@@ -35,6 +35,8 @@ e `folha.rehash()`.
 ## Comandos (rodar dentro desta pasta)
 
 ```
+python3 conferir.py                   # CONFERÊNCIA COMPLETA: rodar antes de publicar (~1 min)
+
 python3 boneco.py guerreira [plano]   # camadas do boneco em peças (com "plano": recalcula a posição da cabeça)
 python3 penteado.py guerreira [nomes] # penteados (sem nomes: todos de dados/<conjunto>/penteados)
 python3 conferir_app.py               # o app desenha igual à montagem? (tem que dar 0 diferentes)
@@ -53,6 +55,8 @@ python3 revisao.py                    # página de revisão em /tmp/revisao/inde
 - `boneco.py`: boneco em peças (cabeça padrão + braço da frente).
 - `penteado.py`: penteados (um desenho por direção que segue a cabeça).
 - `pixellab.py`: leitura das imagens que voltam do PixelLab.
+- `conferir.py`: conferência completa (arquivos e manifesto, gerados refeitos do zero, app x montagem,
+  pedaços soltos, furos, caminho da cabeça, acessórios presos à cabeça, cabelo firme, tamanho da revisão).
 - `conferir_app.py`: confere o `tactics.js` num navegador de verdade.
 - `revisao.py` + `revisao/`: página de revisão.
 
