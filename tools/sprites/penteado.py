@@ -228,29 +228,7 @@ def padrao(st, P):
     cabeça. Nos quadros especiais (queda e começo do dano) fica o desenho original do quadro.
     Fontes: dados/<conjunto>/originais/<camada>.png (as camadas originais, quadro a quadro)."""
     for l in PADRAO:
-        src = boneco.originais(st, l)
-        out = [np.zeros((64, 64, 4), np.uint8) for _ in range(sp.N)]
-        for d, mir in sp.ESPELHO.items():
-            base = src[sp.idx('Idle', d, 0)]
-            for a, n in sp.ANIMS:
-                for k in range(n):
-                    p = P[(d, a, k)]
-                    i = sp.idx(a, d, k)
-                    f = src[i].copy() if p['special'] else shift(base, p['dy'], p['dx'])
-                    out[i] = f
-                    out[sp.idx(a, mir, k)] = f[:, ::-1].copy()
-        sp.save(st, l, animacoes.aplicar(st, out, respiracao=False))
-    fechar(st, ('cabelo', 'cabelo_pele', 'cabelo_fixo'), 'cabelo')
-
-
-def fechar(st, camadas_cabelo, alvo):
-    """furos de 1 pixel entre o cabelo e o corpo: vira contorno do cabelo (camada 'alvo')"""
-    from util import fechar_furos
-    cam = {l: sp.frames(st, l) for l in boneco.CORPO + tuple(camadas_cabelo)}
-    n = fechar_furos(cam, boneco.CORPO + tuple(camadas_cabelo), (alvo,))
-    if n:
-        sp.save(st, alvo, cam[alvo])
-    return n
+        sp.save(st, l, boneco.seguir_cabeca(st, boneco.originais(st, l), P))
 
 
 def construir(st, nome, P=None):
@@ -258,7 +236,6 @@ def construir(st, nome, P=None):
     fonte = carregar(st, nome)
     principal(st, nome, P, fonte)
     tras(st, nome, P, fonte)
-    fechar(st, ('cabelo_' + nome + '_tras', 'cabelo_' + nome), 'cabelo_' + nome)
     com_elmo(st, nome)
 
 
@@ -272,8 +249,7 @@ if __name__ == '__main__':
     st = sys.argv[1] if len(sys.argv) > 1 else 'guerreira'
     nomes = sys.argv[2:] or lista(st)
     P = boneco.carregar_plano(st)
-    import os as _os
-    if _os.path.exists(dados(st, 'originais', 'cabelo.png')):
+    if os.path.exists(dados(st, 'originais', 'cabelo.png')):
         padrao(st, P)
     elmo_p(st)
     for n in nomes:

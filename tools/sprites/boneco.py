@@ -170,6 +170,24 @@ def plano(st='guerreira'):
     return P
 
 
+def seguir_cabeca(st, src, P):
+    """peça presa à cabeça (cabelo, orelha, chifre, elmo...): o desenho do Parado 0 de cada direção,
+    colocado em cada quadro onde a cabeça está (plano). Nos quadros especiais (queda e começo do dano,
+    onde a cabeça gira) fica o desenho original daquele quadro. src: os quadros originais da peça."""
+    import animacoes
+    out = [np.zeros((64, 64, 4), np.uint8) for _ in range(sp.N)]
+    for d, mir in sp.ESPELHO.items():
+        base = src[sp.idx('Idle', d, 0)]
+        for a, n in sp.ANIMS:
+            for k in range(n):
+                p = P[(d, a, k)]
+                i = sp.idx(a, d, k)
+                f = src[i].copy() if p['special'] else shift(base, p['dy'], p['dx'])
+                out[i] = f
+                out[sp.idx(a, mir, k)] = f[:, ::-1].copy()
+    return animacoes.aplicar(st, out, respiracao=False)
+
+
 # ---------- guardar / ler o plano ----------
 
 def salvar_plano(P, st='guerreira'):
@@ -281,7 +299,6 @@ CORPO = ('corpo', 'corpo_fixo', 'roupa', 'corpo_frente', 'corpo_frente_fixo', 'r
 
 def gravar(out, outF, st='guerreira'):
     import animacoes
-    from util import fechar_furos
     cam = {}
     for l in ('corpo', 'roupa'):
         pele = l != 'roupa'
@@ -290,9 +307,6 @@ def gravar(out, outF, st='guerreira'):
             if pele:
                 fr, cam[nome + '_fixo'] = separar_fixo(fr, st)
             cam[nome] = fr
-    # furos de 1 pixel entre as peças do corpo: vira contorno da roupa (ou da pele);
-    # depois a regra das animações de novo (os quadros de respiração saem da pose já fechada)
-    fechar_furos(cam, CORPO, ('roupa_frente', 'roupa', 'corpo_frente', 'corpo'))
     for nome in CORPO:
         sp.save(st, nome, animacoes.aplicar(st, cam[nome]))
     sp.rehash()

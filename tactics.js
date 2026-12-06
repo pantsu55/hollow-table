@@ -132,11 +132,38 @@
     return a[0] + a[1] - 1;
   }
   function animKey(c, anim, dir) { return (anim === 'Attack' && RANGED[c.arma] ? 'Shoot' : anim) + '_' + dir; }
+  /* furo de 1 pixel (pixel vazio com os 4 vizinhos cheios, onde duas peças quase se encostam):
+     vira a cor mais escura entre os vizinhos, como um contorno. A montagem em Python faz igual. */
+  function fillHoles(ctx, F) {
+    const id = ctx.getImageData(0, 0, F, F), d = id.data, src = new Uint8ClampedArray(d);
+    let any = false;
+    for (let y = 1; y < F - 1; y++) for (let x = 1; x < F - 1; x++) {
+      const i = y * F + x;
+      if (src[i * 4 + 3] || !src[(i - F) * 4 + 3] || !src[(i + F) * 4 + 3] || !src[(i - 1) * 4 + 3] || !src[(i + 1) * 4 + 3]) continue;
+      let best = -1, bs = 1e9;
+      [i - F, i + F, i - 1, i + 1].forEach(function (j) { const s = src[j * 4] + src[j * 4 + 1] + src[j * 4 + 2]; if (s < bs) { bs = s; best = j; } });
+      d[i * 4] = src[best * 4]; d[i * 4 + 1] = src[best * 4 + 1]; d[i * 4 + 2] = src[best * 4 + 2]; d[i * 4 + 3] = 255; any = true;
+    }
+    if (any) ctx.putImageData(id, 0, 0);
+  }
+  const frames = new Map();
+  function compose(c, fi) {   // o quadro montado em 64x64 (guardado depois que todas as camadas carregaram)
+    const key = [c.set, c.raca, c.elmo, c.arma, c.pele, c.cabelo, c.pent, fi].join('|');
+    if (frames.has(key)) return frames.get(key);
+    const F = man.frame, cols = man.cols, sx = (fi % cols) * F, sy = Math.floor(fi / cols) * F;
+    const cv = document.createElement('canvas'); cv.width = F; cv.height = F;
+    const ctx = cv.getContext('2d');
+    let ok = true;
+    layersFor(c).forEach(function (l) { const im = layerImg(c, l); if (ready(im)) ctx.drawImage(im, sx, sy, F, F, 0, 0, F, F); else ok = false; });
+    fillHoles(ctx, F);
+    if (ok) frames.set(key, cv);
+    return cv;
+  }
   function blit(cv, c, fi) {
-    const ctx = cv.getContext('2d'), F = man.frame, cols = man.cols, sx = (fi % cols) * F, sy = Math.floor(fi / cols) * F, sc = cv.width / F;
+    const ctx = cv.getContext('2d'), F = man.frame, sc = cv.width / F;
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, cv.width, cv.height);
-    layersFor(c).forEach(function (l) { const im = layerImg(c, l); if (ready(im)) ctx.drawImage(im, sx, sy, F, F, 0, 0, F * sc, F * sc); });
+    ctx.drawImage(compose(c, fi), 0, 0, F, F, 0, 0, F * sc, F * sc);
   }
   function draw(cv, cfg, anim, dir, t, repeat) {
     if (!man) { loadMan(); return false; }

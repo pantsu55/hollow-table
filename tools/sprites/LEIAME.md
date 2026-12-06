@@ -15,8 +15,8 @@ rodar, e é assim que aparecem os "pixels brotando".
 | Tipo | Onde | Exemplos |
 |---|---|---|
 | Fonte (mestre) | `dados/<conjunto>/` | corpo e roupa originais, desenho de cada penteado, cabelo da IA nos quadros especiais, posição da cabeça em cada quadro |
-| Fonte (mestre) | `sprites/tactics/<conjunto>/` | camadas ainda não convertidas: armas, mão, elmo, orelhas, chifres, presas, cabelos antigos, todo o guerreiro |
-| Gerado | `sprites/tactics/<conjunto>/` | `corpo`, `corpo_fixo`, `roupa`, `corpo_frente`, `corpo_frente_fixo`, `roupa_frente`, `cabelo_<penteado>*`, `elmo_p`, `manifest.json` |
+| Fonte (mestre) | `sprites/tactics/<conjunto>/` | camadas que não seguem a cabeça: armas, mão; os cabelos antigos; todo o guerreiro (ainda não está em peças) |
+| Gerado | `sprites/tactics/<conjunto>/` | corpo e roupa em peças, cabelo padrão e penteados, orelhas, presas, chifres, elmo e `elmo_p`, `manifest.json` |
 
 ## Cores
 
@@ -37,8 +37,10 @@ e `folha.rehash()`.
 ```
 python3 conferir.py                   # CONFERÊNCIA COMPLETA: rodar antes de publicar (~1 min)
 
-python3 boneco.py guerreira [plano]   # camadas do boneco em peças (com "plano": recalcula a posição da cabeça)
-python3 penteado.py guerreira [nomes] # penteados (sem nomes: todos de dados/<conjunto>/penteados)
+python3 construir.py guerreira [plano]  # REFAZ TUDO que é gerado, na ordem certa (com "plano": recalcula a posição da cabeça)
+python3 boneco.py guerreira [plano]   # só o corpo e a roupa em peças
+python3 acessorios.py guerreira       # só orelhas, presas, chifres e elmo
+python3 penteado.py guerreira [nomes] # só os penteados (sem nomes: todos de dados/<conjunto>/penteados)
 python3 conferir_app.py               # o app desenha igual à montagem? (tem que dar 0 diferentes)
 python3 -c "import folha; folha.rehash()"   # refaz o manifest.json (hashes e mapas de cor)
 python3 revisao.py                    # página de revisão em /tmp/revisao/index.html
@@ -53,12 +55,26 @@ python3 revisao.py                    # página de revisão em /tmp/revisao/inde
 - `montar.py`: monta um quadro igual ao app (ordem das camadas e cores).
 - `cores.py`: paletas e troca de cor de pele e cabelo.
 - `boneco.py`: boneco em peças (cabeça padrão + braço da frente).
-- `penteado.py`: penteados (um desenho por direção que segue a cabeça).
+- `construir.py`: refaz tudo que é gerado, na ordem certa.
+- `animacoes.py` + `dados/<conjunto>/animacoes.json`: animações por regra (parado e defesa: uma pose +
+  respiração; quadros sem uso vazios) e os pulos de cabeça conferidos.
+- `acessorios.py`: orelhas, presas, chifres e elmo (o desenho do Parado 0 seguindo a cabeça).
+- `penteado.py`: penteados e o cabelo padrão (um desenho por direção que segue a cabeça).
 - `pixellab.py`: leitura das imagens que voltam do PixelLab.
 - `conferir.py`: conferência completa (arquivos e manifesto, gerados refeitos do zero, app x montagem,
   pedaços soltos, furos, caminho da cabeça, acessórios presos à cabeça, cabelo firme, tamanho da revisão).
 - `conferir_app.py`: confere o `tactics.js` num navegador de verdade.
 - `revisao.py` + `revisao/`: página de revisão.
+
+## Regras que valem para tudo
+
+- **Tudo que fica preso à cabeça** (cabelo, orelha, chifre, presa, elmo) é um desenho só por direção,
+  o do Parado 0, colocado onde a cabeça está em cada quadro (`plano.json`). Nada "ferve" nem sai do lugar.
+- **Parado e defesa** saem de uma pose só, com respiração (do peito para cima desce 1 px).
+- **Queda** é um quadro só: caído no chão.
+- **Quadros especiais** (queda e começo do dano, onde a cabeça gira): ali vale o desenho original de cada peça.
+- **Furo de 1 pixel** (pixel vazio com os 4 vizinhos cheios, onde duas peças quase se encostam): o app
+  fecha na hora de desenhar, com a cor mais escura em volta. A montagem em Python faz igual.
 
 ## Boneco em peças
 

@@ -92,7 +92,7 @@ def conferir_gerados():
     for st in sp.MAN['sets']:
         if not em_pecas(st):
             continue
-        for cmd in (['boneco.py', st], ['penteado.py', st]):
+        for cmd in (['construir.py', st],):
             r = subprocess.run([sys.executable, os.path.join(AQUI, cmd[0])] + cmd[1:], env=env, cwd=AQUI,
                                capture_output=True, text=True)
             if r.returncode:
@@ -153,7 +153,7 @@ def cel(g, i):
 
 
 def conferir_pecas():
-    soltos, furos = [], []
+    soltos, furos_ = [], []
     for st in sp.MAN['sets']:
         for pent in penteados(st):
             for elmo in (False, True):
@@ -172,19 +172,18 @@ def conferir_pecas():
                                     sz = np.bincount(lab.ravel())[1:]
                                     for j in np.nonzero(sz <= 3)[0]:
                                         soltos.append((st, pent or 'padrão', 'elmo' if elmo else '', raca, arma, a, d, k, int(sz[j])))
-                                h = ~al
-                                h[1:-1, 1:-1] &= al[:-2, 1:-1] & al[2:, 1:-1] & al[1:-1, :-2] & al[1:-1, 2:]
-                                h[0, :] = h[-1, :] = h[:, 0] = h[:, -1] = False
+                                h = furos(al)
                                 if h.any():
-                                    furos.append((st, pent or 'padrão', 'elmo' if elmo else '', raca, arma, a, d, k, int(h.sum())))
-    for nome, lst, expl in (('Pedaços soltos (até 3 pixels longe do resto)', soltos, 'pedaço'),
-                            ('Furos de 1 pixel no meio do boneco', furos, 'furo')):
-        if lst:
-            uniq = sorted({x[5:8] for x in lst})
-            item('ATENÇÃO', nome, f'{len(lst)} casos em {len(uniq)} quadros; ex.: ' +
-                 '; '.join(' '.join(str(v) for v in x if v != '') for x in lst[:4]))
-        else:
-            item('OK', nome, 'nenhum, em todas as combinações de penteado, elmo, raça e arma')
+                                    furos_.append((st, pent or 'padrão', 'elmo' if elmo else '', raca, arma, a, d, k, int(h.sum())))
+    if soltos:
+        uniq = sorted({x[5:8] for x in soltos})
+        item('ATENÇÃO', 'Pedaços soltos (até 3 pixels longe do resto)', f'{len(soltos)} casos em {len(uniq)} quadros; ex.: ' +
+             '; '.join(' '.join(str(v) for v in x if v != '') for x in soltos[:4]))
+    else:
+        item('OK', 'Pedaços soltos (até 3 pixels longe do resto)', 'nenhum, em todas as combinações de penteado, elmo, raça e arma')
+    # furo de 1 pixel: o app fecha na hora de desenhar (contorno com a cor mais escura em volta), em qualquer combinação
+    qs = sorted({x[5:8] for x in furos_})
+    item('OK', 'Furos de 1 pixel', f'o app fecha na hora de desenhar ({len(furos_)} casos em {len(qs)} quadros, nas combinações testadas)')
 
 
 # ---------------- cabeça: caminho e acessórios ----------------
@@ -261,7 +260,6 @@ def conferir_cabelo_mexendo():
         P = plano(st)
         for pent in penteados(st):
             lay = 'cabelo_' + pent if pent else 'cabelo'
-            extras = ('cabelo_' + pent + '_tras',) if pent else ('cabelo_pele', 'cabelo_fixo')
             g = sp.grid(st, lay)
             if g is None:
                 continue
@@ -276,19 +274,7 @@ def conferir_cabelo_mexendo():
                         f0 = cel(g, sp.idx(a, d, k - 1))
                         f1 = cel(g, sp.idx(a, d, k))
                         s = shift(f0, e1['dy'] - e0['dy'], e1['dx'] - e0['dx'])
-                        # costura: pixel de contorno que fecha o vão entre o cabelo e o corpo (aparece num quadro e
-                        # não no outro, colado no corpo): não é redesenho. Redesenho é mudança no meio do cabelo.
-                        al = s[..., 3] > 0
-                        viz = np.zeros((64, 64), bool)
-                        for cl in CORPO + extras:
-                            if sp.grid(st, cl) is not None:
-                                for kk in (k - 1, k):
-                                    m = cel(sp.grid(st, cl), sp.idx(a, d, kk))[..., 3] > 0
-                                    viz |= m
-                                    if kk == k:
-                                        al |= m
-                        costura = furos(al) | binary_dilation(viz, np.ones((3, 3)))
-                        r = int((np.any(s != f1, -1) & ~costura).sum())
+                        r = int(np.any(s != f1, -1).sum())
                         if r:
                             ruins[f'{a} {d}'] = ruins.get(f'{a} {d}', 0) + r
             nome = pent or 'padrão'
