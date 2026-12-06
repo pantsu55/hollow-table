@@ -79,12 +79,23 @@ python3 revisao.py                    # página de revisão em /tmp/revisao/inde
 ## Boneco em peças
 
 - **Cabeça padrão:** é a cabeça do Parado 0 em cada direção, com o contorno completado pela
-  cabeça nua do PixelLab. Em cada quadro ela é colocada no lugar indicado em `plano.json`. O
+  cabeça nua do PixelLab (`cabeca_nua.png`; linha do queixo em `cabeca.json`). Em cada quadro ela é
+  colocada no lugar indicado em `plano.json`. O
   miolo do rosto (expressão) continua sendo o desenho do quadro.
 - **Braço da frente:** fica nas camadas `corpo_frente` e `roupa_frente`, desenhadas por cima do
   cabelo. Ele é separado com os pontos do esqueleto do PixelLab (`esqueleto_DL.json`). Só de frente.
 - **Quadros especiais:** a queda e o começo do dano. A cabeça gira nesses quadros, então não é
   trocada pela padrão.
+
+## Conjunto novo (corpo) em peças
+
+1. `dados/<conjunto>/originais/`: corpo (com os olhos), roupa, cabelo padrão (`cabelo`, `_pele`, `_fixo` e as
+   versões `_elmo`) e as peças da cabeça (orelhas, presas, chifres, elmo), quadro a quadro.
+2. `careca/<dir>_<anim>.png`: corpo+roupa de cada animação (dano começa no quadro 1; queda com 7 lugares, o 6 é o caído).
+3. `cabeca_nua.png` (rotações SW e NW do personagem base careca, já na posição do quadro 64x64) e `cabeca.json`.
+4. `esqueleto_DL.json`: `estimate_skeleton` do PixelLab em cada quadro de frente (0,1 geração cada).
+5. `animacoes.json`: pose da defesa e pulos de cabeça conferidos.
+6. `python3 construir.py <conjunto> plano`, depois `conferir.py` e revisão comparando com o antes.
 
 ## Penteado novo (receita)
 
@@ -101,7 +112,9 @@ python3 revisao.py                    # página de revisão em /tmp/revisao/inde
 
 ## PixelLab
 
-- Personagem base da guerreira: `a35e3c40-baf5-4d81-bc7b-8c348421346d`.
+- Personagem base da guerreira: `a35e3c40-baf5-4d81-bc7b-8c348421346d` (com os nossos quadros exatos).
+- Personagem base do guerreiro (careca, 48x48, entra no quadro na posição 8,8): `bb25de96-9c95-4e89-85a2-c631b924e9ab`.
+  Para penteados novos dele, primeiro salvar nele os nossos quadros exatos (como na guerreira).
 - Grupos de animação: andar `7d8db374`, magia `5ecd4325`, ataque `ea8078fb`, dano `f9e1decb`,
   defesa `1681cf1f`, queda `0f48c9fd`, levantar `5dd47bc0`, tiro de frente `dc3b17d5`, tiro de
   costas `d39344f3`.

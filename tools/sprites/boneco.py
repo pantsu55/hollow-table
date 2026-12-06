@@ -18,7 +18,19 @@ import folha as sp
 from caminhos import dados
 from util import shift
 
-CHIN = {'DL': 27, 'UL': 26}
+_CAB = {}
+
+
+def cabeca(st):
+    """dados/<conjunto>/cabeca.json: linha do queixo em cada direção"""
+    if st not in _CAB:
+        _CAB[st] = json.load(open(dados(st, 'cabeca.json')))
+    return _CAB[st]
+
+
+def queixo(st, d):
+    """linha do queixo da cabeça padrão (Parado 0) na direção d"""
+    return cabeca(st)['queixo'][d]
 
 
 def SPECIAL(d, a, k):
@@ -52,13 +64,12 @@ def head_template(st, d):
     g = _img(st, 'originais', 'corpo.png')
     i = sp.idx('Idle', d, 0)
     c = g[(i // sp.C) * 64:(i // sp.C + 1) * 64, (i % sp.C) * 64:(i % sp.C + 1) * 64].copy()
-    nua = _img(st, 'cabeca_nua.png')
+    nua = _img(st, 'cabeca_nua.png')       # DL e UL lado a lado, 64x64 cada, já na posição do quadro
     j = 0 if d == 'DL' else 1
-    o = np.zeros((64, 64, 4), np.uint8)
-    o[2:62, 2:62] = nua[:, j * 60:(j + 1) * 60]
+    o = nua[:, j * 64:(j + 1) * 64]
     fill = (o[..., 3] > 0) & (c[..., 3] == 0)
     c[fill] = o[fill]
-    c[CHIN[d] + 1:] = 0
+    c[queixo(st, d) + 1:] = 0
     return c
 
 
@@ -149,7 +160,7 @@ def plano(st='guerreira'):
                 s, dy, dx = track(T, f, fm)
                 Ts = shift(T, dy, dx)[..., 3] > 0
                 body = f[..., 3] > 0
-                chin = CHIN[d] + dy
+                chin = queixo(st, d) + dy
                 above = body & ~binary_dilation(Ts, iterations=1)
                 above[chin:] = False
                 lab, nn = label(above, np.ones((3, 3)))
@@ -243,7 +254,7 @@ def construir(P, st='guerreira'):
                 if not p['special']:
                     Ts = shift(T[d], p['dy'], p['dx'])
                     hm = Ts[..., 3] > 0
-                    chin = CHIN[d] + p['dy']
+                    chin = queixo(st, d) + p['dy']
                     # cabeça antiga: pixels do corpo acima do queixo que não são braço
                     old = (c[..., 3] > 0) & ~p['front']
                     old[chin + 1:] = False

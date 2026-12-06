@@ -132,7 +132,7 @@ def back_from(st, h, d, dy, dx):
     T = shift(boneco.head_template(st, d), dy, dx)[..., 3] > 0
     ys, xs = np.nonzero(T)
     cx = int(round(xs.mean()))
-    chin = boneco.CHIN[d] + dy
+    chin = boneco.queixo(st, d) + dy
     for y in range(chin - 2, 64):
         xx = np.nonzero(hm[y])[0]
         if not len(xx):

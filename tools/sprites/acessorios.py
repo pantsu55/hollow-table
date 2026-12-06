@@ -11,7 +11,7 @@ import boneco
 from caminhos import dados
 
 CAMADAS = ('orelha_elfo', 'orelha_orc', 'presas', 'chifres', 'elmo', 'chifres_elmo',
-           'orelha_elfo_elmo', 'orelha_orc_elmo', 'orelha_elfo_elmo_p', 'orelha_orc_elmo_p')
+           'orelha_elfo_elmo', 'orelha_orc_elmo', 'orelha_elfo_elmo_p', 'orelha_orc_elmo_p', 'pele_elmo')
 
 
 def construir(st, P=None):
