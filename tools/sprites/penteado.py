@@ -11,7 +11,7 @@ Fontes (tools/sprites/dados/<conjunto>/penteados/<nome>/):
   especiais_UL.png
   tras_DL.png        parte de trás do cabelo (atrás do corpo), completada pela IA; sem ele, é calculada
 
-Camadas geradas: cabelo_<nome>, cabelo_<nome>_tras, cabelo_<nome>_elmo (+ cores)
+Camadas geradas: cabelo_<nome>, cabelo_<nome>_tras, cabelo_<nome>_elmo (as cores o app troca na hora)
 """
 import json
 import os
@@ -20,7 +20,6 @@ from PIL import Image
 from scipy.ndimage import binary_dilation
 import folha as sp
 import montar
-import cores
 import boneco
 from caminhos import dados
 from util import shift, pad60, fill_holes
@@ -119,7 +118,6 @@ def principal(st, nome, P, fonte):
             for k in range(n):
                 fr[sp.idx(a, mir, k)] = fr[sp.idx(a, d, k)][:, ::-1].copy()
     sp.save(st, 'cabelo_' + nome, fr)
-    cores.variantes_cabelo(st, 'cabelo_' + nome)
 
 
 # ---------- cabelo de trás (atrás do corpo) ----------
@@ -166,7 +164,6 @@ def tras(st, nome, P, fonte):
                 out[sp.idx(a, d, k)] = b
                 out[sp.idx(a, mir, k)] = b[:, ::-1].copy()
     sp.save(st, 'cabelo_' + nome + '_tras', out)
-    cores.variantes_cabelo(st, 'cabelo_' + nome + '_tras')
 
 
 # ---------- versão com elmo ----------
@@ -191,7 +188,6 @@ def com_elmo(st, nome):
                 h[:top + 4, x] = 0                   # fora do elmo: o cabelo sai por baixo da aba, não por cima
         out.append(h)
     sp.save(st, 'cabelo_' + nome + '_elmo', out)
-    cores.variantes_cabelo(st, 'cabelo_' + nome + '_elmo')
 
 
 def elmo_p(st='guerreira'):

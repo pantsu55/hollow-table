@@ -141,33 +141,67 @@ def tipo(l):
     return None
 
 
-def variantes(st, layer):
-    t = tipo(layer)
-    if t == 'pele':
-        import folha as sp
-        variantes_pele(st, layer, sp.frames(st, layer))
-    elif t == 'cabelo':
-        variantes_cabelo(st, layer)
-
-
-def variantes_cabelo(st, layer):
-    """grava layer~<cor> para cada cor de cabelo"""
+def _cores_usadas(g, flash):
+    """cores (r,g,b) dos pixels visíveis da folha, sem os quadros de clarão"""
     import folha as sp
-    fr = sp.frames(st, layer)
-    tp, th = tints(st)
-    for v, R in CABELOS.items():
-        RR = [hx(h) for h in R]
-        memo = {}
-        sp.save(st, layer + '~' + v, [th.apply_frame(f, RR, memo) for f in fr])
+    a = g[..., 3] > 0
+    for i in flash:
+        a[(i // sp.C) * 64:(i // sp.C + 1) * 64, (i % sp.C) * 64:(i % sp.C + 1) * 64] = False
+    c = g[a][:, :3].astype(np.int64)
+    return {tuple(int(v) for v in x) for x in np.unique(c, axis=0)}
 
 
-def variantes_pele(st, name, fr):
-    """grava name~<pele> para cada cor de pele (menos a clara, que é a própria camada)"""
+def clarao(st, layer):
+    """quadros de clarão (quase todo branco) de uma camada: esses não trocam de cor"""
     import folha as sp
     tp, _ = tints(st)
-    for p, R in PELES.items():
-        if p == 'clara':
-            continue
-        RR = [hx(h) for h in R]
-        memo = {}
-        sp.save(st, name + '~' + p, [tp.apply_frame(f, RR, memo) for f in fr])
+    return [i for i, f in enumerate(sp.frames(st, layer)) if f[..., 3].any() and tp.is_flash(f)]
+
+
+def mapas(st, tinge, clar):
+    """para cada tipo e cor escolhida: 'rrggbbRRGGBB...' (cor do desenho -> cor nova), só das cores usadas"""
+    import folha as sp
+    tp, th = tints(st)
+    usadas = {'pele': set(), 'cabelo': set()}
+    for l, k in tinge.items():
+        usadas[k] |= _cores_usadas(sp.grid(st, l), clar.get(l, []))
+    out = {}
+    for k, T, PAL in (('pele', tp, PELES), ('cabelo', th, CABELOS)):
+        out[k] = {}
+        for v, hexes in PAL.items():
+            R = [hx(h) for h in hexes]
+            s = []
+            for c in sorted(usadas[k]):
+                m = T.map_color(c, R)
+                if m is None:
+                    continue
+                m = tuple(int(x) for x in m)
+                if m != c:
+                    s.append('%02x%02x%02x%02x%02x%02x' % (c + m))
+            out[k][v] = ''.join(s)
+    return out
+
+
+def ler_mapa(s):
+    """'rrggbbRRGGBB...' -> {0xrrggbb: 0xRRGGBB}"""
+    return {int(s[i:i + 6], 16): int(s[i + 6:i + 12], 16) for i in range(0, len(s) - 11, 12)}
+
+
+def aplicar(g, mapa, flash):
+    """troca as cores da folha g pelo mapa (como o app faz), sem mexer nos quadros de clarão"""
+    import folha as sp
+    o = g.copy()
+    a = g[..., 3] > 0
+    for i in flash:
+        a[(i // sp.C) * 64:(i // sp.C + 1) * 64, (i % sp.C) * 64:(i % sp.C + 1) * 64] = False
+    if not mapa or not a.any():
+        return o
+    ys, xs = np.nonzero(a)
+    px = g[ys, xs, :3].astype(np.int64)
+    key = (px[:, 0] << 16) | (px[:, 1] << 8) | px[:, 2]
+    uk, inv = np.unique(key, return_inverse=True)
+    new = np.array([mapa.get(int(k), int(k)) for k in uk], np.int64)[inv]
+    o[ys, xs, 0] = new >> 16
+    o[ys, xs, 1] = (new >> 8) & 255
+    o[ys, xs, 2] = new & 255
+    return o

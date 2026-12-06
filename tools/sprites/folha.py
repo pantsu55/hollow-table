@@ -75,11 +75,19 @@ def save(st, name, fr):
 
 
 def rehash():
+    """refaz o manifest.json: camadas, hash de cada arquivo (para o navegador não usar cópia velha),
+    que troca de cor cada camada recebe ('tinge'), quadros de clarão ('clarao') e os mapas de cor ('cores')"""
+    import cores
+    MAN.setdefault('cores', {})
     for st in MAN['sets']:
         H = {}
         for f in sorted(os.listdir(SPR + st)):
             if f.endswith('.png'):
                 H[f[:-4]] = hashlib.md5(open(SPR + st + '/' + f, 'rb').read()).hexdigest()[:10]
-        MAN['sets'][st]['hash'] = H
-        MAN['sets'][st]['layers'] = [k for k in H if '~' not in k]
+        sd = MAN['sets'][st]
+        sd['hash'] = H
+        sd['layers'] = [k for k in H if '~' not in k]
+        sd['tinge'] = {l: cores.tipo(l) for l in sd['layers'] if cores.tipo(l)}
+        sd['clarao'] = {l: c for l in sd['tinge'] for c in [cores.clarao(st, l)] if c}
+        MAN['cores'][st] = cores.mapas(st, sd['tinge'], sd['clarao'])
     json.dump(MAN, open(SPR + 'manifest.json', 'w'), separators=(',', ':'))

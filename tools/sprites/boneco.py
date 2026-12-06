@@ -262,7 +262,6 @@ def separar_fixo(fr, st):
 
 
 def gravar(out, outF, st='guerreira'):
-    import cores
     for l in ('corpo', 'roupa'):
         pele = l != 'roupa'
         for nome, fr in ((l, out[l]), (l + '_frente', outF[l])):
@@ -270,8 +269,6 @@ def gravar(out, outF, st='guerreira'):
                 fr, fixo = separar_fixo(fr, st)
                 sp.save(st, nome + '_fixo', fixo)
             sp.save(st, nome, fr)
-            if pele:
-                cores.variantes_pele(st, nome, fr)
     sp.rehash()
 
 

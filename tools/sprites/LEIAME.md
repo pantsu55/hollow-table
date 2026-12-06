@@ -16,14 +16,21 @@ rodar, e é assim que aparecem os "pixels brotando".
 |---|---|---|
 | Fonte (mestre) | `dados/<conjunto>/` | corpo e roupa originais, desenho de cada penteado, cabelo da IA nos quadros especiais, posição da cabeça em cada quadro |
 | Fonte (mestre) | `sprites/tactics/<conjunto>/` | camadas ainda não convertidas: armas, mão, elmo, orelhas, chifres, presas, cabelos antigos, todo o guerreiro |
-| Gerado | `sprites/tactics/<conjunto>/` | `corpo`, `corpo_fixo`, `roupa`, `corpo_frente`, `corpo_frente_fixo`, `roupa_frente`, `cabelo_<penteado>*`, `elmo_p` e todas as cores (`camada~cor.png`), `manifest.json` |
+| Gerado | `sprites/tactics/<conjunto>/` | `corpo`, `corpo_fixo`, `roupa`, `corpo_frente`, `corpo_frente_fixo`, `roupa_frente`, `cabelo_<penteado>*`, `elmo_p`, `manifest.json` |
 
 ## Cores
 
-A troca de cor é **pura**: cada cor do desenho vira sempre a mesma cor da paleta escolhida, em
-qualquer quadro (`cores.py`). O que não deve mudar de cor (olho, prendedor do cabelo) fica na
-camada `<nome>_fixo`, desenhada logo depois da camada. Única exceção: o quadro do clarão do dano
-(quase todo branco), que não muda.
+As camadas existem só na cor padrão (pele clara, cabelo castanho). **O app troca a cor na hora**,
+com os mapas de cor que ficam no `manifest.json` (`cores`), gerados por `folha.rehash()` a partir
+das paletas de `cores.py`:
+
+- a troca é **pura**: cada cor do desenho vira sempre a mesma cor da paleta escolhida, em qualquer quadro;
+- o que não deve mudar de cor (olho, prendedor do cabelo) fica na camada `<nome>_fixo`, desenhada logo depois;
+- `tinge` diz que troca cada camada recebe (pele ou cabelo); `clarao` lista os quadros de clarão do
+  dano (quase todo brancos), que ficam como estão.
+
+Cor nova = uma linha nova em `PELES`/`CABELOS` (em `cores.py` e no `tactics.js`, para a bolinha do editor)
+e `folha.rehash()`.
 
 ## Comandos (rodar dentro desta pasta)
 
@@ -31,6 +38,7 @@ camada `<nome>_fixo`, desenhada logo depois da camada. Única exceção: o quadr
 python3 boneco.py guerreira [plano]   # camadas do boneco em peças (com "plano": recalcula a posição da cabeça)
 python3 penteado.py guerreira [nomes] # penteados (sem nomes: todos de dados/<conjunto>/penteados)
 python3 conferir_app.py               # o app desenha igual à montagem? (tem que dar 0 diferentes)
+python3 -c "import folha; folha.rehash()"   # refaz o manifest.json (hashes e mapas de cor)
 python3 revisao.py                    # página de revisão em /tmp/revisao/index.html
 ```
 

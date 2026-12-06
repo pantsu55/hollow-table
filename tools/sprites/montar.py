@@ -44,14 +44,27 @@ def layers(c):
     return L
 
 
-def vname(c, l):
-    hs = sp.MAN['sets'][c['set']]['hash']
+_tg = {}
+
+
+def folha_da_camada(c, l):
+    """a folha da camada já na cor escolhida (a troca de cor é feita aqui, igual ao app)"""
+    sd = sp.MAN['sets'][c['set']]
+    k = sd.get('tinge', {}).get(l)
     v = None
-    if l in SKIN and c['pele'] != 'clara':
-        v = l + '~' + c['pele']
-    if (l in HAIR or l.startswith('cabelo_') and not l.endswith(('_pele', '_fixo'))) and c['cabelo'] != 'castanho':
-        v = l + '~' + c['cabelo']
-    return v if v and v in hs else l
+    if k == 'pele' and c['pele'] != 'clara':
+        v = c['pele']
+    elif k == 'cabelo' and c['cabelo'] != 'castanho':
+        v = c['cabelo']
+    g = sp.grid(c['set'], l)
+    if v is None or g is None:
+        return g
+    key = (c['set'], l, v)
+    if key not in _tg:
+        import cores
+        mapa = cores.ler_mapa(sp.MAN['cores'][c['set']][k][v])
+        _tg[key] = cores.aplicar(g, mapa, sd.get('clarao', {}).get(l, []))
+    return _tg[key]
 
 
 def frame(c, anim, d, k, src=False):
@@ -63,7 +76,7 @@ def frame(c, anim, d, k, src=False):
     out = np.zeros((64, 64, 4), np.uint8)
     who = np.full((64, 64), '', object)
     for l in layers(c):
-        g = sp.grid(c['set'], vname(c, l))
+        g = folha_da_camada(c, l)
         if g is None:
             continue
         f = g[(fi // C) * 64:(fi // C + 1) * 64, (fi % C) * 64:(fi % C + 1) * 64]

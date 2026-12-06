@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const BASE = 'sprites/tactics/';
-  const VER = '10';
+  const VER = '11';
   const SETS = [['guerreira', 'Feminino'], ['guerreiro', 'Masculino']];
   const ARMAS = [['nenhuma', 'Nenhuma'], ['espada', 'Espada'], ['machado', 'Machado'], ['maca', 'Maça'], ['cajado', 'Cajado'], ['arco', 'Arco'], ['besta', 'Besta'], ['pistola', 'Pistola']];
   const RANGED = { arco: 1, besta: 1, pistola: 1 };
@@ -58,11 +58,6 @@
     if (!manP) manP = fetch(BASE + 'manifest.json?v=' + VER, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (m) { man = m; return m; }).catch(function () { manP = null; });
     return manP;
   }
-  /* pele e cabelo: as variações vêm prontas do servidor (camada~opção.png), feitas e revisadas antes de publicar */
-  const SKIN_L = { orelha_elfo_elmo_p: 1, orelha_orc_elmo_p: 1, corpo: 1, mao: 1, pele_elmo: 1, orelha_elfo: 1, orelha_orc: 1, orelha_elfo_elmo: 1, orelha_orc_elmo: 1, roupa_pele: 1, cabelo_pele: 1, cabelo_elmo_pele: 1, corpo_frente: 1, roupa_pele_frente: 1 };
-  ['espada', 'machado', 'maca', 'cajado', 'arco', 'besta', 'pistola'].forEach(function (w) { SKIN_L[w + '_pele'] = 1; });   // mão desenhada junto com a arma
-  const HAIR_L = { cabelo: 1, cabelo_elmo: 1 };
-  ['espada', 'machado', 'maca', 'cajado', 'arco', 'besta', 'pistola'].forEach(function (w) { HAIR_L[w + '_cabelo'] = 1; });   // cabelo desenhado junto com a arma
   function img(set, name) {
     const k = set + '/' + name;
     if (!imgs[k]) {
@@ -71,13 +66,45 @@
     }
     return imgs[k];
   }
-  function layerImg(c, l) {
-    const hs = (man.sets[c.set] || {}).hash || {};
-    let v = null;
-    if (SKIN_L[l] && c.pele !== 'clara') v = l + '~' + c.pele;
-    if ((HAIR_L[l] || (c.pent && l.indexOf('cabelo_' + c.pent) === 0)) && c.cabelo !== 'castanho') v = l + '~' + c.cabelo;
-    return img(c.set, v && hs[v] ? v : l);
+  /* pele e cabelo: as camadas vêm na cor padrão e a troca é feita aqui, com o mapa de cores do manifesto
+     (cada cor do desenho vira sempre a mesma cor; o que não muda de cor fica nas camadas _fixo).
+     Os quadros de clarão do dano ('clarao') ficam como estão. */
+  const tints = {}, cmaps = {};
+  function colorMap(set, kind, v) {
+    const k = set + '/' + kind + '/' + v;
+    if (!cmaps[k]) {
+      const s = (((man.cores || {})[set] || {})[kind] || {})[v] || '', m = new Map();
+      for (let i = 0; i + 12 <= s.length; i += 12) m.set(parseInt(s.substr(i, 6), 16), parseInt(s.substr(i + 6, 6), 16));
+      cmaps[k] = m;
+    }
+    return cmaps[k];
   }
+  function tinted(set, l, kind, v) {
+    const k = set + '/' + l + '~' + v;
+    if (tints[k]) return tints[k];
+    const base = img(set, l);
+    if (!(base.complete && base.naturalWidth)) return null;   // ainda carregando
+    const cv = document.createElement('canvas'); cv.width = base.naturalWidth; cv.height = base.naturalHeight;
+    const ctx = cv.getContext('2d'); ctx.drawImage(base, 0, 0);
+    const id = ctx.getImageData(0, 0, cv.width, cv.height), d = id.data, W = cv.width, F = man.frame, cols = man.cols;
+    const map = colorMap(set, kind, v), fl = ((man.sets[set] || {}).clarao || {})[l] || [], skip = {};
+    fl.forEach(function (i) { skip[i] = 1; });
+    for (let p = 0, q = 0; p < d.length; p += 4, q++) {
+      if (!d[p + 3]) continue;
+      if (fl.length && skip[Math.floor(Math.floor(q / W) / F) * cols + Math.floor((q % W) / F)]) continue;
+      const t = map.get((d[p] << 16) | (d[p + 1] << 8) | d[p + 2]);
+      if (t !== undefined) { d[p] = t >> 16; d[p + 1] = (t >> 8) & 255; d[p + 2] = t & 255; }
+    }
+    ctx.putImageData(id, 0, 0);
+    tints[k] = cv;
+    return cv;
+  }
+  function layerImg(c, l) {
+    const kind = ((man.sets[c.set] || {}).tinge || {})[l];
+    const v = kind === 'pele' ? (c.pele !== 'clara' ? c.pele : null) : kind === 'cabelo' ? (c.cabelo !== 'castanho' ? c.cabelo : null) : null;
+    return v ? tinted(c.set, l, kind, v) : img(c.set, l);
+  }
+  function ready(im) { return !!im && (im.tagName === 'CANVAS' || (im.complete && im.naturalWidth > 0)); }
   function layersFor(c) {
     const have = (man.sets[c.set] || {}).layers || [];
     const ex = (RACAS.filter(function (r) { return r[0] === c.raca; })[0] || RACAS[0])[2];
@@ -109,7 +136,7 @@
     const ctx = cv.getContext('2d'), F = man.frame, cols = man.cols, sx = (fi % cols) * F, sy = Math.floor(fi / cols) * F, sc = cv.width / F;
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, cv.width, cv.height);
-    layersFor(c).forEach(function (l) { const im = layerImg(c, l); if (im.complete && im.naturalWidth) ctx.drawImage(im, sx, sy, F, F, 0, 0, F * sc, F * sc); });
+    layersFor(c).forEach(function (l) { const im = layerImg(c, l); if (ready(im)) ctx.drawImage(im, sx, sy, F, F, 0, 0, F * sc, F * sc); });
   }
   function draw(cv, cfg, anim, dir, t, repeat) {
     if (!man) { loadMan(); return false; }
