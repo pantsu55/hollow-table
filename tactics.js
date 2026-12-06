@@ -82,7 +82,7 @@
     const have = (man.sets[c.set] || {}).layers || [];
     const ex = (RACAS.filter(function (r) { return r[0] === c.raca; })[0] || RACAS[0])[2];
     const has = function (x) { return ex.indexOf(x) >= 0; };
-    const L = ['corpo'];
+    const L = c.pent ? ['cabelo_' + c.pent + '_tras', 'corpo'] : ['corpo'];   // cabelo de trás: atrás do corpo (aparece onde o corpo sai da frente)
     if (has('presas')) L.push('presas');
     L.push('roupa', 'roupa_pele');                    // *_pele: pele que estava desenhada na camada de cima (troca com a pele)
     const hair = c.elmo ? 'cabelo_elmo' : 'cabelo';
