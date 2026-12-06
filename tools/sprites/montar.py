@@ -19,7 +19,7 @@ def cfgn(c):
 
 def layers(c):
     ex = RACAS[c['raca']]
-    L = (['cabelo_' + c['pent'] + '_tras'] if c['pent'] else []) + ['corpo']   # cabelo de trás: atrás do corpo
+    L = (['cabelo_' + c['pent'] + '_tras'] if c['pent'] else []) + ['corpo', 'corpo_fixo']   # cabelo de trás: atrás do corpo; _fixo: olho (não muda de cor)
     if 'presas' in ex:
         L.append('presas')
     L += ['roupa', 'roupa_pele']
@@ -28,7 +28,7 @@ def layers(c):
         L += ['cabelo_' + c['pent'] + ('_elmo' if c['elmo'] else '')]
     else:
         L += [hair, hair + '_pele', hair + '_fixo']
-    L += ['corpo_frente', 'roupa_pele_frente', 'roupa_frente']   # braço da frente: por cima do cabelo
+    L += ['corpo_frente', 'corpo_frente_fixo', 'roupa_pele_frente', 'roupa_frente']   # braço da frente: por cima do cabelo
     ears = [x for x in ex if x.startswith('orelha_')]
     if not c['elmo']:
         L += ears

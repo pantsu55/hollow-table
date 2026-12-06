@@ -36,7 +36,7 @@ def _cel(st, l, i):
 def body_mask(st, d, a, k):
     fi = sp.idx(a, d, k)
     m = np.zeros((64, 64), bool)
-    for l in ('corpo', 'roupa', 'corpo_frente', 'roupa_frente'):
+    for l in ('corpo', 'corpo_fixo', 'roupa', 'corpo_frente', 'corpo_frente_fixo', 'roupa_frente'):
         m |= _cel(st, l, fi)[..., 3] > 0
     return m
 
@@ -95,7 +95,7 @@ def principal(st, nome, P, fonte):
                     if a == 'KO' and k >= (4 if d == 'DL' else 2):
                         fi = sp.idx('KO', d, k)
                         body = np.zeros((64, 64), bool)
-                        for l in ('corpo', 'roupa'):
+                        for l in ('corpo', 'corpo_fixo', 'roupa'):
                             body |= _cel(st, l, fi)[..., 3] > 0
                         dh = np.zeros((64, 64), bool)
                         for l in ('cabelo', 'cabelo_fixo', 'cabelo_pele'):
@@ -198,6 +198,7 @@ def elmo_p(st='guerreira'):
     """tampa a parte da cabeça padrão que fica fora do elmo (nuca/topo): vira borda do elmo"""
     E = sp.frames(st, 'elmo')
     Cp = sp.frames(st, 'corpo')
+    Cf = sp.frames(st, 'corpo_fixo')
     out = []
     for i in range(sp.N):
         e = E[i][..., 3] > 0
@@ -205,7 +206,7 @@ def elmo_p(st='guerreira'):
         if e.any():
             ys, xs = np.nonzero(e)
             bottom = ys.max()
-            c = Cp[i][..., 3] > 0
+            c = (Cp[i][..., 3] > 0) | (Cf[i][..., 3] > 0)
             m = c & ~e & binary_dilation(e, iterations=2)
             m[bottom - 3:] = False
             for y in range(64):                      # só o que está fora da largura do elmo (o rosto fica dentro)

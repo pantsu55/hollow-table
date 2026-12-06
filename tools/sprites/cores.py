@@ -86,25 +86,38 @@ class Tint:
         return (L > 0.8).mean() > 0.6
 
     def apply_frame(self, f, R, memo):
+        """troca pura por cor: cada cor vira sempre a mesma cor. O que não deve mudar de cor
+        (olho, prendedor...) fica na camada <nome>_fixo. Quadro de clarão (dano 0) não muda."""
         o = f.copy()
         a = f[..., 3] > 0
         if not a.any() or self.is_flash(f):
             return o
-        rgbf = f[..., :3].astype(int)
-        L = (rgbf.max(-1) + rgbf.min(-1)) / 510.0
-        C_ = rgbf.max(-1) - rgbf.min(-1)
-        eye = binary_dilation(a & (L > 0.82) & (C_ < 15), np.ones((3, 3)))
         for y, x in zip(*np.nonzero(a)):
             c = tuple(f[y, x, :3])
             if c not in memo:
                 memo[c] = self.map_color(c, R)
             m = memo[c]
-            if m is None:
-                continue
-            if self.kind == 'pele' and hls(c)[1] < self.dark and eye[y, x]:
-                continue
-            o[y, x, :3] = m
+            if m is not None:
+                o[y, x, :3] = m
         return o
+
+    def olho(self, f):
+        """pixels escuros encostados no branco do olho (pupila, cílio): não trocam de cor.
+        Usado só para separar a camada _fixo de uma camada de pele gerada."""
+        k = np.zeros(f.shape[:2], bool)
+        a = f[..., 3] > 0
+        if not a.any() or self.is_flash(f):
+            return k
+        rgbf = f[..., :3].astype(int)
+        L = (rgbf.max(-1) + rgbf.min(-1)) / 510.0
+        C_ = rgbf.max(-1) - rgbf.min(-1)
+        eye = binary_dilation(a & (L > 0.82) & (C_ < 15), np.ones((3, 3)))
+        R = [hx(h) for h in PELES['azulada']]
+        for y, x in zip(*np.nonzero(a & eye)):
+            c = tuple(f[y, x, :3])
+            if hls(c)[1] < self.dark and self.map_color(c, R) is not None:
+                k[y, x] = True
+        return k
 
 
 ANC = {'guerreira': {'pele': [0.31, 0.45, 0.60, 0.70, 0.79], 'cabelo': [0.13, 0.18, 0.25, 0.31, 0.41]},
@@ -116,6 +129,25 @@ def tints(st):
     th = Tint('cabelo', a['cabelo'], 0.12)
     th.full = True
     return Tint('pele', a['pele'], 0.28), th
+
+
+def tipo(l):
+    """que troca de cor a camada recebe: 'pele', 'cabelo' ou None (igual ao app)"""
+    import montar
+    if l in montar.SKIN:
+        return 'pele'
+    if l in montar.HAIR or (l.startswith('cabelo_') and not l.endswith(('_pele', '_fixo'))):
+        return 'cabelo'
+    return None
+
+
+def variantes(st, layer):
+    t = tipo(layer)
+    if t == 'pele':
+        import folha as sp
+        variantes_pele(st, layer, sp.frames(st, layer))
+    elif t == 'cabelo':
+        variantes_cabelo(st, layer)
 
 
 def variantes_cabelo(st, layer):

@@ -248,11 +248,27 @@ def construir(P, st='guerreira'):
     return out, outF
 
 
+def separar_fixo(fr, st):
+    """pele: o que não pode mudar de cor (pupila e cílio encostados no branco do olho) vai para <nome>_fixo"""
+    import cores
+    tp, _ = cores.tints(st)
+    base, fixo = [], []
+    for f in fr:
+        k = tp.olho(f)
+        b = f.copy(); b[k] = 0
+        x = np.zeros_like(f); x[k] = f[k]
+        base.append(b); fixo.append(x)
+    return base, fixo
+
+
 def gravar(out, outF, st='guerreira'):
     import cores
     for l in ('corpo', 'roupa'):
         pele = l != 'roupa'
         for nome, fr in ((l, out[l]), (l + '_frente', outF[l])):
+            if pele:
+                fr, fixo = separar_fixo(fr, st)
+                sp.save(st, nome + '_fixo', fixo)
             sp.save(st, nome, fr)
             if pele:
                 cores.variantes_pele(st, nome, fr)

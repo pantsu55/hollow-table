@@ -82,13 +82,13 @@
     const have = (man.sets[c.set] || {}).layers || [];
     const ex = (RACAS.filter(function (r) { return r[0] === c.raca; })[0] || RACAS[0])[2];
     const has = function (x) { return ex.indexOf(x) >= 0; };
-    const L = c.pent ? ['cabelo_' + c.pent + '_tras', 'corpo'] : ['corpo'];   // cabelo de trás: atrás do corpo (aparece onde o corpo sai da frente)
+    const L = c.pent ? ['cabelo_' + c.pent + '_tras', 'corpo', 'corpo_fixo'] : ['corpo', 'corpo_fixo'];   // cabelo de trás: atrás do corpo (aparece onde o corpo sai da frente); _fixo: olho, não muda de cor
     if (has('presas')) L.push('presas');
     L.push('roupa', 'roupa_pele');                    // *_pele: pele que estava desenhada na camada de cima (troca com a pele)
     const hair = c.elmo ? 'cabelo_elmo' : 'cabelo';
     if (c.pent) L.push('cabelo_' + c.pent + (c.elmo ? '_elmo' : ''));   // penteado novo: uma camada só (com elmo, só o que sai por baixo dele)
     else L.push(hair, hair + '_pele', hair + '_fixo');   // _fixo: olho, prendedor e pedaços de roupa que estavam no cabelo (não mudam)
-    L.push('corpo_frente', 'roupa_pele_frente', 'roupa_frente');   // braço da frente: camada própria, por cima do cabelo
+    L.push('corpo_frente', 'corpo_frente_fixo', 'roupa_pele_frente', 'roupa_frente');   // braço da frente: camada própria, por cima do cabelo
     const ears = ex.filter(function (x) { return x.indexOf('orelha_') === 0; });
     if (!c.elmo) ears.forEach(function (x) { L.push(x); });
     if (c.arma !== 'nenhuma') { L.push(c.arma, c.arma + '_pele'); if (!c.pent) L.push(c.arma + '_cabelo'); }

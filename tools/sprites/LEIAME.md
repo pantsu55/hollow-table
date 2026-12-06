@@ -16,7 +16,14 @@ rodar, e é assim que aparecem os "pixels brotando".
 |---|---|---|
 | Fonte (mestre) | `dados/<conjunto>/` | corpo e roupa originais, desenho de cada penteado, cabelo da IA nos quadros especiais, posição da cabeça em cada quadro |
 | Fonte (mestre) | `sprites/tactics/<conjunto>/` | camadas ainda não convertidas: armas, mão, elmo, orelhas, chifres, presas, cabelos antigos, todo o guerreiro |
-| Gerado | `sprites/tactics/<conjunto>/` | `corpo`, `roupa`, `corpo_frente`, `roupa_frente`, `cabelo_<penteado>*`, `elmo_p` e todas as cores (`camada~cor.png`), `manifest.json` |
+| Gerado | `sprites/tactics/<conjunto>/` | `corpo`, `corpo_fixo`, `roupa`, `corpo_frente`, `corpo_frente_fixo`, `roupa_frente`, `cabelo_<penteado>*`, `elmo_p` e todas as cores (`camada~cor.png`), `manifest.json` |
+
+## Cores
+
+A troca de cor é **pura**: cada cor do desenho vira sempre a mesma cor da paleta escolhida, em
+qualquer quadro (`cores.py`). O que não deve mudar de cor (olho, prendedor do cabelo) fica na
+camada `<nome>_fixo`, desenhada logo depois da camada. Única exceção: o quadro do clarão do dano
+(quase todo branco), que não muda.
 
 ## Comandos (rodar dentro desta pasta)
 
