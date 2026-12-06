@@ -21,6 +21,8 @@ from caminhos import SPR, AQUI, dados
 import folha as sp
 import montar
 import cores
+from boneco import CORPO
+from util import furos
 
 RES = []
 
@@ -198,6 +200,8 @@ def conferir_caminho():
             item('ATENÇÃO', f'Caminho da cabeça ({st})', 'ainda não está em peças')
             continue
         P = plano(st)
+        import animacoes
+        ok = animacoes.saltos_ok(st)
         pulos = []
         for d in ('DL', 'UL'):
             for a, n in sp.ANIMS:
@@ -208,12 +212,12 @@ def conferir_caminho():
                     if e0['especial'] or e1['especial']:
                         continue
                     dy, dx = e1['dy'] - e0['dy'], e1['dx'] - e0['dx']
-                    if max(abs(dy), abs(dx)) > 1:
+                    if max(abs(dy), abs(dx)) > 1 and f'{a} {d} {p}-{k}' not in ok:
                         pulos.append(f'{a} {d} {p}→{k} ({dy:+d},{dx:+d})')
         if pulos:
             item('ATENÇÃO', f'Caminho da cabeça sem pulos ({st})', f'{len(pulos)} pulos de 2+ px: ' + ', '.join(pulos[:8]))
         else:
-            item('OK', f'Caminho da cabeça sem pulos ({st})', 'no máximo 1 px por quadro, inclusive na volta das animações em laço')
+            item('OK', f'Caminho da cabeça sem pulos ({st})', f'no máximo 1 px por quadro, inclusive na volta dos laços ({len(ok)} pulos conferidos: movimento do corpo todo)')
 
 
 def conferir_acessorios():
@@ -257,6 +261,7 @@ def conferir_cabelo_mexendo():
         P = plano(st)
         for pent in penteados(st):
             lay = 'cabelo_' + pent if pent else 'cabelo'
+            extras = ('cabelo_' + pent + '_tras',) if pent else ('cabelo_pele', 'cabelo_fixo')
             g = sp.grid(st, lay)
             if g is None:
                 continue
@@ -271,7 +276,19 @@ def conferir_cabelo_mexendo():
                         f0 = cel(g, sp.idx(a, d, k - 1))
                         f1 = cel(g, sp.idx(a, d, k))
                         s = shift(f0, e1['dy'] - e0['dy'], e1['dx'] - e0['dx'])
-                        r = int(np.any(s != f1, -1).sum())
+                        # costura: pixel de contorno que fecha o vão entre o cabelo e o corpo (aparece num quadro e
+                        # não no outro, colado no corpo): não é redesenho. Redesenho é mudança no meio do cabelo.
+                        al = s[..., 3] > 0
+                        viz = np.zeros((64, 64), bool)
+                        for cl in CORPO + extras:
+                            if sp.grid(st, cl) is not None:
+                                for kk in (k - 1, k):
+                                    m = cel(sp.grid(st, cl), sp.idx(a, d, kk))[..., 3] > 0
+                                    viz |= m
+                                    if kk == k:
+                                        al |= m
+                        costura = furos(al) | binary_dilation(viz, np.ones((3, 3)))
+                        r = int((np.any(s != f1, -1) & ~costura).sum())
                         if r:
                             ruins[f'{a} {d}'] = ruins.get(f'{a} {d}', 0) + r
             nome = pent or 'padrão'
@@ -283,11 +300,39 @@ def conferir_cabelo_mexendo():
                 item('OK', f'Cabelo firme: {nome} ({st})', 'só acompanha a cabeça, sem redesenho entre quadros')
 
 
+# ---------------- animações por regra ----------------
+
+def conferir_regras():
+    import animacoes
+    ruins = []
+    for st in sp.MAN['sets']:
+        R = animacoes.regras(st)
+        u = animacoes.usados()
+        for f in sorted(os.listdir(SPR + st)):
+            l = f[:-4]
+            fr = sp.frames(st, l)
+            vazios = [i for i in range(sp.N) if i not in u and fr[i][..., 3].any()]
+            if vazios:
+                ruins.append(f'{st}/{l}: quadros sem uso com desenho {vazios[:3]}')
+            if l.startswith('cabelo') and not l.endswith(('_pele', '_fixo')) or l in ('elmo_p',):
+                continue   # cabelo segue o caminho da cabeça (desce inteiro)
+            for a, r in R.items():
+                for d in ('DL', 'UL'):
+                    base = fr[sp.idx(a, d, r['pose'][d])]
+                    for k, b in enumerate(r['respira']):
+                        if not np.array_equal(fr[sp.idx(a, d, k)], animacoes.respirar(base, b)):
+                            ruins.append(f'{st}/{l} {a} {d} {k}')
+    if ruins:
+        item('FALHA', 'Animações por regra (parado e defesa: pose + respiração)', f'{len(ruins)} fora da regra: ' + ', '.join(ruins[:6]))
+    else:
+        item('OK', 'Animações por regra (parado e defesa: pose + respiração)', 'todas as camadas seguem a regra; quadros sem uso vazios')
+
+
 # ---------------- revisão ----------------
 
 def conferir_revisao():
     import revisao
-    mb = revisao.montar('/tmp/revisao/index.html')
+    mb = revisao.montar('/tmp/revisao/conferir.html')
     if mb > revisao.LIMITE_MB:
         item('FALHA', 'Página de revisão', f'{mb:.1f} MB, passa do limite de {revisao.LIMITE_MB} MB')
     elif mb > 12:
@@ -302,6 +347,7 @@ if __name__ == '__main__':
     if not rapido:
         conferir_gerados()
         conferir_navegador()
+    conferir_regras()
     conferir_pecas()
     conferir_caminho()
     conferir_acessorios()

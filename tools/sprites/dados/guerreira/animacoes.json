@@ -1,0 +1,12 @@
+{
+ "Idle": {"pose": {"DL": 0, "UL": 0}, "respira": [0, 1]},
+ "Guard": {"pose": {"DL": 2, "UL": 3}, "respira": [0, 0, 0, 0, 1, 1, 1, 1]},
+ "saltos_cabeca": {
+   "Attack DL 2-3": "o corpo todo avança no golpe",
+   "Attack DL 3-4": "o corpo todo volta depois do golpe",
+   "Hurt DL 3-4": "o corpo volta do tranco do dano",
+   "Hurt UL 2-3": "o corpo volta do tranco do dano",
+   "Raise DL 0-1": "abaixa a cabeça ao apontar (desenho original)",
+   "Raise DL 1-2": "levanta a cabeça de novo"
+ }
+}

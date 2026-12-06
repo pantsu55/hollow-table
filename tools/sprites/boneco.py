@@ -35,9 +35,15 @@ def originais(st, l):
     return [g[(i // sp.C) * 64:(i // sp.C + 1) * 64, (i % sp.C) * 64:(i % sp.C + 1) * 64].copy() for i in range(sp.N)]
 
 
+def _k_orig(a, k):
+    """número do quadro nas tiras originais (as que foram ao PixelLab): no dano começa no 1
+    (o 0 do app é o clarão); a queda agora é só o quadro caído"""
+    return k - 1 if a == 'Hurt' else (k + sp.KO_ORIG if a == 'KO' else k)
+
+
 def careca(st, d, a, k):
     s = _img(st, 'careca', f'{d}_{a}.png')
-    kk = k - 1 if a == 'Hurt' else k
+    kk = _k_orig(a, k)
     return s[:, kk * 64:(kk + 1) * 64]
 
 
@@ -90,7 +96,7 @@ def esqueleto(st):
 
 
 def frontmask(st, d, a, k, frame):
-    key = f'{d}_{a}_{k}'
+    key = f'{d}_{a}_{k + sp.KO_ORIG if a == "KO" else k}'
     SK = esqueleto(st)
     if d != 'DL' or key not in SK:
         return np.zeros(frame.shape[:2], bool)
@@ -123,17 +129,15 @@ def track(T, frame, excl, R=4):
 
 
 def plano(st='guerreira'):
+    import animacoes
+    R = animacoes.regras(st)
     P = {}
     for d in ('DL', 'UL'):
         T = head_template(st, d)
         for a, n in sp.ANIMS:
             for k in range(n):
-                if a == 'Idle' and k == 1:
-                    p = dict(P[(d, 'Idle', 0)])
-                    p['dy'] += 1
-                    p['front'] = shift(p['front'].astype(np.uint8), 1, 0).astype(bool)
-                    P[(d, a, k)] = p
-                    continue
+                if a in R and k != R[a]['pose'][d]:
+                    continue                      # sai da pose (segunda passada)
                 if a == 'Hurt' and k == 0:
                     P[(d, a, k)] = dict(special=True, front=np.zeros((64, 64), bool))
                     continue
@@ -153,6 +157,16 @@ def plano(st='guerreira'):
                 above = np.isin(lab, [j for j in range(1, nn + 1) if (near & (lab == j)).any()])   # só pedaços ligados ao braço
                 P[(d, a, k)] = dict(special=False, dy=dy, dx=dx, score=s,
                                     front=(fm | above) if d == 'DL' else np.zeros_like(fm), head=Ts)
+        for a, r in R.items():                    # pose + respiração: a cabeça desce 1 px inteira
+            base = P[(d, a, r['pose'][d])]
+            for k, bb in enumerate(r['respira']):
+                if k == r['pose'][d]:
+                    continue
+                p = dict(base)
+                p['dy'] = base['dy'] + bb
+                p['front'] = animacoes.respirar(base['front'].astype(np.uint8), bb).astype(bool)
+                p['head'] = shift(base['head'].astype(np.uint8), bb, 0).astype(bool)
+                P[(d, a, k)] = p
     return P
 
 
@@ -196,7 +210,8 @@ def carregar_plano(st='guerreira'):
 # ---------- camadas ----------
 
 def construir(P, st='guerreira'):
-    L = {l: originais(st, l) for l in ('corpo', 'roupa')}
+    import animacoes
+    L = {l: animacoes.aplicar(st, originais(st, l)) for l in ('corpo', 'roupa')}
     out = {l: [f.copy() for f in L[l]] for l in L}
     outF = {l: [np.zeros_like(f) for f in L[l]] for l in L}
     T = {d: head_template(st, d) for d in ('DL', 'UL')}
@@ -261,14 +276,25 @@ def separar_fixo(fr, st):
     return base, fixo
 
 
+CORPO = ('corpo', 'corpo_fixo', 'roupa', 'corpo_frente', 'corpo_frente_fixo', 'roupa_frente')
+
+
 def gravar(out, outF, st='guerreira'):
+    import animacoes
+    from util import fechar_furos
+    cam = {}
     for l in ('corpo', 'roupa'):
         pele = l != 'roupa'
         for nome, fr in ((l, out[l]), (l + '_frente', outF[l])):
+            fr = animacoes.aplicar(st, fr)
             if pele:
-                fr, fixo = separar_fixo(fr, st)
-                sp.save(st, nome + '_fixo', fixo)
-            sp.save(st, nome, fr)
+                fr, cam[nome + '_fixo'] = separar_fixo(fr, st)
+            cam[nome] = fr
+    # furos de 1 pixel entre as peças do corpo: vira contorno da roupa (ou da pele);
+    # depois a regra das animações de novo (os quadros de respiração saem da pose já fechada)
+    fechar_furos(cam, CORPO, ('roupa_frente', 'roupa', 'corpo_frente', 'corpo'))
+    for nome in CORPO:
+        sp.save(st, nome, animacoes.aplicar(st, cam[nome]))
     sp.rehash()
 
 

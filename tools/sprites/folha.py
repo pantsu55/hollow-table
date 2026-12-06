@@ -16,8 +16,8 @@ C = MAN['cols']
 N = MAN['count']
 A = ['Idle', 'Walk', 'Cast', 'Attack', 'Hurt', 'Guard', 'KO', 'Raise', 'Shoot']
 D = ['DL', 'DR', 'UL', 'UR']
-ANIMS = (('Idle', 2), ('Walk', 6), ('Cast', 4), ('Attack', 6), ('Hurt', 5),
-         ('Guard', 8), ('KO', 7), ('Raise', 5), ('Shoot', 8))
+ANIMS = tuple((a, MAN['anims'][a + '_DL'][1]) for a in A)   # (animação, nº de quadros)
+KO_ORIG = 6   # a queda original tinha 7 quadros (tiras carecas, PixelLab); o caído no chão é o 6
 ESPELHO = {'DL': 'DR', 'UL': 'UR'}   # DR e UR são DL e UL espelhados
 
 _c = {}

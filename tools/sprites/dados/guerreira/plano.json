@@ -142,15 +142,9 @@
   "Guard": [
    {
     "especial": false,
-    "dy": -1,
-    "dx": -1,
-    "nota": 0.731
-   },
-   {
-    "especial": false,
-    "dy": -1,
+    "dy": -2,
     "dx": -2,
-    "nota": 0.726
+    "nota": 0.747
    },
    {
     "especial": false,
@@ -162,52 +156,40 @@
     "especial": false,
     "dy": -2,
     "dx": -2,
-    "nota": 0.75
+    "nota": 0.747
    },
    {
     "especial": false,
     "dy": -2,
     "dx": -2,
-    "nota": 0.737
+    "nota": 0.747
    },
    {
     "especial": false,
-    "dy": -2,
+    "dy": -1,
     "dx": -2,
-    "nota": 0.733
+    "nota": 0.747
    },
    {
     "especial": false,
-    "dy": -2,
+    "dy": -1,
     "dx": -2,
-    "nota": 0.749
+    "nota": 0.747
    },
    {
     "especial": false,
-    "dy": -2,
+    "dy": -1,
+    "dx": -2,
+    "nota": 0.747
+   },
+   {
+    "especial": false,
+    "dy": -1,
     "dx": -2,
     "nota": 0.747
    }
   ],
   "KO": [
-   {
-    "especial": true
-   },
-   {
-    "especial": true
-   },
-   {
-    "especial": true
-   },
-   {
-    "especial": true
-   },
-   {
-    "especial": true
-   },
-   {
-    "especial": true
-   },
    {
     "especial": true
    }
@@ -444,72 +426,54 @@
   "Guard": [
    {
     "especial": false,
+    "dy": -1,
+    "dx": -2,
+    "nota": 0.994
+   },
+   {
+    "especial": false,
+    "dy": -1,
+    "dx": -2,
+    "nota": 0.994
+   },
+   {
+    "especial": false,
+    "dy": -1,
+    "dx": -2,
+    "nota": 0.994
+   },
+   {
+    "especial": false,
+    "dy": -1,
+    "dx": -2,
+    "nota": 0.994
+   },
+   {
+    "especial": false,
     "dy": 0,
-    "dx": -1,
-    "nota": 1.0
+    "dx": -2,
+    "nota": 0.994
    },
    {
     "especial": false,
     "dy": 0,
-    "dx": -1,
-    "nota": 1.0
-   },
-   {
-    "especial": false,
-    "dy": -1,
-    "dx": -2,
-    "nota": 0.988
-   },
-   {
-    "especial": false,
-    "dy": -1,
     "dx": -2,
     "nota": 0.994
    },
    {
     "especial": false,
-    "dy": -1,
+    "dy": 0,
     "dx": -2,
     "nota": 0.994
    },
    {
     "especial": false,
-    "dy": -1,
+    "dy": 0,
     "dx": -2,
     "nota": 0.994
-   },
-   {
-    "especial": false,
-    "dy": -1,
-    "dx": -2,
-    "nota": 1.0
-   },
-   {
-    "especial": false,
-    "dy": -1,
-    "dx": -2,
-    "nota": 1.0
    }
   ],
   "KO": [
-   {
-    "especial": true
-   },
-   {
-    "especial": true
-   },
-   {
-    "especial": true
-   },
-   {
-    "especial": true
-   },
-   {
-    "especial": true
-   },
-   {
-    "especial": true
-   },
    {
     "especial": true
    }

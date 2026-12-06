@@ -1,0 +1,4 @@
+{
+ "Idle": {"pose": {"DL": 0, "UL": 0}, "respira": [0, 1]},
+ "Guard": {"pose": {"DL": 3, "UL": 3}, "respira": [0, 0, 0, 0, 1, 1, 1, 1]}
+}
