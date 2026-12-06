@@ -1,0 +1,269 @@
+"""Boneco em peças: cabeça padrão + braço da frente em camadas próprias.
+
+Fontes (tools/sprites/dados/<conjunto>/):
+  originais/corpo.png, roupa.png   corpo e roupa antes da divisão em peças (desenho mestre)
+  careca/<dir>_<anim>.png          nossos quadros exatos sem cabelo (os mesmos enviados ao PixelLab)
+  cabeca_nua.png                   cabeça sem cabelo do PixelLab (DL e UL, 60x60) para completar o contorno
+  esqueleto_DL.json                pontos do braço (ombro, cotovelo, pulso) por quadro, do PixelLab
+  plano.json + plano_frente.png + plano_cabeca.png
+                                   posição da cabeça em cada quadro e máscaras (saída de plano())
+
+Passos: plano() -> salvar_plano(); construir(carregar_plano()) -> gravar()
+"""
+import json
+import numpy as np
+from PIL import Image
+from scipy.ndimage import binary_dilation, binary_erosion, label
+import folha as sp
+from caminhos import dados
+from util import shift
+
+CHIN = {'DL': 27, 'UL': 26}
+
+
+def SPECIAL(d, a, k):
+    """quadros onde a cabeça não é trocada pela padrão: queda inteira, clarão do dano e dano forte de frente"""
+    return a == 'KO' or (a == 'Hurt' and (k == 0 or (d == 'DL' and k in (1, 2))))
+
+
+def _img(*p):
+    return np.array(Image.open(dados(*p)).convert('RGBA'))
+
+
+def originais(st, l):
+    g = _img(st, 'originais', l + '.png')
+    return [g[(i // sp.C) * 64:(i // sp.C + 1) * 64, (i % sp.C) * 64:(i % sp.C + 1) * 64].copy() for i in range(sp.N)]
+
+
+def careca(st, d, a, k):
+    s = _img(st, 'careca', f'{d}_{a}.png')
+    kk = k - 1 if a == 'Hurt' else k
+    return s[:, kk * 64:(kk + 1) * 64]
+
+
+def head_template(st, d):
+    """cabeça padrão da direção: a cabeça do Parado 0, com o contorno completado pela cabeça nua"""
+    g = _img(st, 'originais', 'corpo.png')
+    i = sp.idx('Idle', d, 0)
+    c = g[(i // sp.C) * 64:(i // sp.C + 1) * 64, (i % sp.C) * 64:(i % sp.C + 1) * 64].copy()
+    nua = _img(st, 'cabeca_nua.png')
+    j = 0 if d == 'DL' else 1
+    o = np.zeros((64, 64, 4), np.uint8)
+    o[2:62, 2:62] = nua[:, j * 60:(j + 1) * 60]
+    fill = (o[..., 3] > 0) & (c[..., 3] == 0)
+    c[fill] = o[fill]
+    c[CHIN[d] + 1:] = 0
+    return c
+
+
+def _segdist(P, a, b):
+    a = np.array(a, float); b = np.array(b, float); ab = b - a
+    t = np.clip(((P - a) @ ab) / max(1e-6, ab @ ab), 0, 1)
+    return np.linalg.norm(P - (a + t[:, None] * ab), axis=1)
+
+
+def arm_mask(frame, kp, R=2.6, Rh=3.2, start=0.35, ext=2.0):
+    """pixels do quadro perto da linha ombro-cotovelo-pulso (o braço)"""
+    s, e, w = [np.array(p) * 64 for p in kp[:3]]
+    s2 = s + (e - s) * start
+    v = w - e
+    n = np.linalg.norm(v)
+    w2 = w + (v / n * ext if n > 0 else 0)
+    al = frame[..., 3] > 0
+    ys, xs = np.nonzero(al)
+    P = np.stack([xs + .5, ys + .5], 1)
+    d = np.minimum(_segdist(P, s2, e), _segdist(P, e, w2))
+    dh = np.linalg.norm(P - w, axis=1)
+    sel = (d <= R) | (dh <= Rh)
+    m = np.zeros(al.shape, bool)
+    m[ys[sel], xs[sel]] = True
+    return m
+
+
+_SK = {}
+
+
+def esqueleto(st):
+    if st not in _SK:
+        _SK[st] = json.load(open(dados(st, 'esqueleto_DL.json')))
+    return _SK[st]
+
+
+def frontmask(st, d, a, k, frame):
+    key = f'{d}_{a}_{k}'
+    SK = esqueleto(st)
+    if d != 'DL' or key not in SK:
+        return np.zeros(frame.shape[:2], bool)
+    kp = SK[key]
+    m = arm_mask(frame, kp[:3])
+    neck = kp[6]
+    if kp[5][0] < neck[0] - 0.01:   # braço de trás cruzando na frente do corpo
+        m |= arm_mask(frame, kp[3:6])
+    return m
+
+
+def track(T, frame, excl, R=4):
+    """onde a cabeça padrão T encaixa melhor no quadro (fração de pixels com a mesma cor)"""
+    tm = T[..., 3] > 0
+    ty, tx = np.nonzero(tm)
+    col = T[ty, tx, :3].astype(int)
+    best = (-1, 0, 0)
+    for dy in range(-R, R + 1):
+        for dx in range(-R, R + 1):
+            y = ty + dy; x = tx + dx
+            ok = (y >= 0) & (y < 64) & (x >= 0) & (x < 64)
+            yy, xx, cc = y[ok], x[ok], col[ok]
+            f = frame[yy, xx]
+            use = ~excl[yy, xx]
+            good = (f[:, 3] > 0) & (np.abs(f[:, :3].astype(int) - cc).sum(1) < 45) & use
+            s = good.sum() / max(1, use.sum())
+            if s > best[0]:
+                best = (round(float(s), 3), dy, dx)
+    return best
+
+
+def plano(st='guerreira'):
+    P = {}
+    for d in ('DL', 'UL'):
+        T = head_template(st, d)
+        for a, n in sp.ANIMS:
+            for k in range(n):
+                if a == 'Idle' and k == 1:
+                    p = dict(P[(d, 'Idle', 0)])
+                    p['dy'] += 1
+                    p['front'] = shift(p['front'].astype(np.uint8), 1, 0).astype(bool)
+                    P[(d, a, k)] = p
+                    continue
+                if a == 'Hurt' and k == 0:
+                    P[(d, a, k)] = dict(special=True, front=np.zeros((64, 64), bool))
+                    continue
+                f = careca(st, d, a, k)
+                fm = frontmask(st, d, a, k, f)
+                if SPECIAL(d, a, k):
+                    P[(d, a, k)] = dict(special=True, front=fm)
+                    continue
+                s, dy, dx = track(T, f, fm)
+                Ts = shift(T, dy, dx)[..., 3] > 0
+                body = f[..., 3] > 0
+                chin = CHIN[d] + dy
+                above = body & ~binary_dilation(Ts, iterations=1)
+                above[chin:] = False
+                lab, nn = label(above, np.ones((3, 3)))
+                near = binary_dilation(fm, iterations=1)
+                above = np.isin(lab, [j for j in range(1, nn + 1) if (near & (lab == j)).any()])   # só pedaços ligados ao braço
+                P[(d, a, k)] = dict(special=False, dy=dy, dx=dx, score=s,
+                                    front=(fm | above) if d == 'DL' else np.zeros_like(fm), head=Ts)
+    return P
+
+
+# ---------- guardar / ler o plano ----------
+
+def salvar_plano(P, st='guerreira'):
+    js = {}
+    fr = [np.zeros((64, 64), np.uint8) for _ in range(sp.N)]
+    hd = [np.zeros((64, 64), np.uint8) for _ in range(sp.N)]
+    for (d, a, k), p in P.items():
+        e = {'especial': bool(p['special'])}
+        if not p['special']:
+            e.update(dy=int(p['dy']), dx=int(p['dx']), nota=float(p['score']))
+        js.setdefault(d, {}).setdefault(a, []).append(e)
+        i = sp.idx(a, d, k)
+        fr[i] = p['front'].astype(np.uint8) * 255
+        if 'head' in p:
+            hd[i] = p['head'].astype(np.uint8) * 255
+    json.dump(js, open(dados(st, 'plano.json'), 'w'), ensure_ascii=False, indent=1)
+    Image.fromarray(sp.montar_grade(fr)).save(dados(st, 'plano_frente.png'), optimize=True)
+    Image.fromarray(sp.montar_grade(hd)).save(dados(st, 'plano_cabeca.png'), optimize=True)
+
+
+def carregar_plano(st='guerreira'):
+    js = json.load(open(dados(st, 'plano.json')))
+    F = np.array(Image.open(dados(st, 'plano_frente.png'))) > 0
+    Hd = np.array(Image.open(dados(st, 'plano_cabeca.png'))) > 0
+    P = {}
+    for d in js:
+        for a in js[d]:
+            for k, e in enumerate(js[d][a]):
+                i = sp.idx(a, d, k)
+                sl = np.s_[(i // sp.C) * 64:(i // sp.C + 1) * 64, (i % sp.C) * 64:(i % sp.C + 1) * 64]
+                p = {'special': e['especial'], 'front': F[sl].copy()}
+                if not e['especial']:
+                    p.update(dy=e['dy'], dx=e['dx'], score=e['nota'], head=Hd[sl].copy())
+                P[(d, a, k)] = p
+    return P
+
+
+# ---------- camadas ----------
+
+def construir(P, st='guerreira'):
+    L = {l: originais(st, l) for l in ('corpo', 'roupa')}
+    out = {l: [f.copy() for f in L[l]] for l in L}
+    outF = {l: [np.zeros_like(f) for f in L[l]] for l in L}
+    T = {d: head_template(st, d) for d in ('DL', 'UL')}
+    for d, mir in sp.ESPELHO.items():
+        for a, n in sp.ANIMS:
+            for k in range(n):
+                p = P[(d, a, k)]
+                i = sp.idx(a, d, k)
+                j = sp.idx(a, mir, k)
+                c = out['corpo'][i]
+                if not p['special']:
+                    Ts = shift(T[d], p['dy'], p['dx'])
+                    hm = Ts[..., 3] > 0
+                    chin = CHIN[d] + p['dy']
+                    # cabeça antiga: pixels do corpo acima do queixo que não são braço
+                    old = (c[..., 3] > 0) & ~p['front']
+                    old[chin + 1:] = False
+                    keep = c.copy()
+                    inner = binary_erosion(hm, iterations=1)          # miolo da cabeça: mantém o rosto/expressão do quadro
+                    ring = binary_dilation(hm, iterations=3) & ~hm
+                    ys, xs = np.nonzero(hm)
+                    cx = (xs.min() + xs.max()) / 2
+                    top = ys.min()
+                    zone = np.zeros_like(hm)
+                    if d == 'DL':
+                        zone[:, int(cx):] = True
+                        zone[:top + 3] = True    # nuca/topo: onde o cabelo encosta
+                    ring &= zone                 # de costas não apaga nada
+                    c[old & ring] = 0
+                    c[hm] = Ts[hm]               # só a borda de 1 pixel em volta da cabeça padrão pode sumir
+                    use = inner & old
+                    c[use] = keep[use]
+                    low = np.zeros_like(hm)
+                    low[chin - 3:chin + 1] = True   # queixo/bochecha de baixo: fica o desenho do quadro
+                    c[low & old] = keep[low & old]
+                    c[low & hm & ~old] = 0
+                    fr_ = p['front']
+                    c[fr_] = keep[fr_]          # o braço na frente do rosto continua o desenho original
+                    out['roupa'][i][hm & (c[..., 3] > 0) & (np.arange(64)[:, None] < chin - 3)] = 0   # nada de roupa por cima do rosto
+                fm = p['front']
+                for l in L:
+                    src = out[l][i]
+                    m = fm & (src[..., 3] > 0)
+                    outF[l][i][m] = src[m]
+                    src[m] = 0
+                for l in L:
+                    out[l][j] = out[l][i][:, ::-1].copy()
+                    outF[l][j] = outF[l][i][:, ::-1].copy()
+    return out, outF
+
+
+def gravar(out, outF, st='guerreira'):
+    import cores
+    for l in ('corpo', 'roupa'):
+        pele = l != 'roupa'
+        for nome, fr in ((l, out[l]), (l + '_frente', outF[l])):
+            sp.save(st, nome, fr)
+            if pele:
+                cores.variantes_pele(st, nome, fr)
+    sp.rehash()
+
+
+if __name__ == '__main__':
+    import sys
+    st = sys.argv[1] if len(sys.argv) > 1 else 'guerreira'
+    if 'plano' in sys.argv:
+        salvar_plano(plano(st), st)
+    out, outF = construir(carregar_plano(st), st)
+    gravar(out, outF, st)
+    print('ok')

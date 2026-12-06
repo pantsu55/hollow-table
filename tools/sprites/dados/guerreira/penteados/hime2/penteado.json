@@ -1,0 +1,9 @@
+{
+ "nome": "Hime cut reto",
+ "pixellab": {
+  "personagem": "a35e3c40-baf5-4d81-bc7b-8c348421346d",
+  "item": "2a2793ec-a05c-4223-91a4-9c0865dd280f",
+  "item_nome": "Hime B"
+ },
+ "origem": "desenho = camada do item nas rotações SW/NW; especiais = dress_animation de KO e Hurt; tras_DL = inpaint_image_pro_flash"
+}

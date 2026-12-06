@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisão das miniaturas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bancada de trabalho de pixel art, direta, para conferir quadro a quadro
+   IDEA: a mesa de luz do artista: folhas de sprite sobre um tampo escuro
+   PICTURE: as miniaturas vivas nas 4 direções, grandes, no topo da ferramenta
+   COLOUR and TYPE: tampo grafite, papel claro, acento âmbar de vela; Pixelify Sans nos títulos, Inter no texto
+   LAYOUT: título curto, o que mudou (antes/depois), depois a ferramenta com controles e quadros */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#16151a);--panel:light-dark(#ffffff,#211f27);--well:light-dark(#2b2930,#0f0e12);--ink:light-dark(#1d1b22,#ecebf0);--mute:light-dark(#5d5a66,#a7a4b1);--line:light-dark(#dedad3,#34313c);--acc:light-dark(#b5620c,#f0a23c);--accbg:light-dark(#fbefe0,#3a2a14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Pixelify Sans",Inter,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 10px}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:28px;margin-top:8px}
+p{max-width:68ch;margin:6px 0}.mute{color:var(--mute)}
+.changes{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h3{margin:0 0 4px;font-size:17px}
+.pair{display:grid;gap:6px;margin-top:10px}
+.pair figure{margin:0}.pair figcaption{font-size:13px;color:var(--mute);margin-bottom:3px}
+.pair .im{background:var(--well);border-radius:8px;padding:8px;overflow-x:auto}
+.pair img{display:block;image-rendering:pixelated;max-width:none;height:auto}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);grid-template-areas:"stage opts" "frames opts";gap:22px;align-items:start;margin-top:14px}
+.stage{grid-area:stage}.opts{grid-area:opts}.fr{grid-area:frames}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "opts" "frames"}}
+.stage{background:var(--well);border-radius:14px;padding:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.stage{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stage figure{margin:0;text-align:center}.stage figcaption{color:#c9c6d2;font-size:13px}
+canvas{image-rendering:pixelated;width:100%;height:auto;display:block}
+.opts{display:grid;gap:12px}
+.grp label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:14px;min-height:36px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accbg);border-color:var(--acc);color:var(--ink);font-weight:600}
+.chip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.frames{margin-top:0}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}
+.row b{font-size:13px;color:var(--mute)}
+.strip{display:flex;gap:6px;overflow-x:auto;background:var(--well);border-radius:10px;padding:6px}
+.strip canvas{width:128px;flex:none}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Revisão das miniaturas</h1>
+  <p>Rodada com os pontos que você apontou: orelha do elfo masculino, orelhas e chifres de costas apontando para trás, pele no cabelo no levantar e no ataque, o ataque sem arma e a pele na armadura do masculino. Embaixo dá para testar qualquer combinação, quadro a quadro.</p>
+  <div class="changes">
+    <div class="card"><h3>Orelha do elfo masculino menor</h3><p class="mute">A orelha do masculino agora sai só 3 pixels da cabeça, como a do feminino. Vale com e sem elmo e para o meio-elfo. Último exemplo: a feminina, para comparar.</p>
+      <div class="pair"><figure><figcaption>Antes</figcaption><div class="im"><img alt="antes" src="@@orelha_m_a@@"></div></figure><figure><figcaption>Depois</figcaption><div class="im"><img alt="depois" src="@@orelha_m_d@@"></div></figure></div></div>
+    <div class="card"><h3>De costas: orelhas e chifres apontam para trás</h3><p class="mute">De frente tudo aponta para a direita, que é para trás. De costas agora também: a orelha sai da orelha de verdade e vai para a direita, e os dois chifres fazem a curva para a direita. Feminino: elfo, tiefling, orc, tiefling com elmo.</p>
+      <div class="pair"><figure><figcaption>Antes</figcaption><div class="im"><img alt="antes" src="@@costas_a_a@@"></div></figure><figure><figcaption>Depois</figcaption><div class="im"><img alt="depois" src="@@costas_a_d@@"></div></figure></div><div class="pair" style="margin-top:10px"><figure><figcaption>Masculino, antes</figcaption><div class="im"><img alt="antes" src="@@costas_o_a@@"></div></figure><figure><figcaption>Masculino, depois</figcaption><div class="im"><img alt="depois" src="@@costas_o_d@@"></div></figure></div></div>
+    <div class="card"><h3>Levantar feminino: pele no cabelo</h3><p class="mute">O pedaço marrom no alto da cabeça e um pixel de pele no meio do cabelo voltaram a ser cabelo. Também corrigi a gola, que ficava com uma faixa da cor do cabelo.</p>
+      <div class="pair"><figure><figcaption>Antes</figcaption><div class="im"><img alt="antes" src="@@levantar_a@@"></div></figure><figure><figcaption>Depois</figcaption><div class="im"><img alt="depois" src="@@levantar_d@@"></div></figure></div></div>
+    <div class="card"><h3>Ataque feminino</h3><p class="mute">No 2º quadro a faixa de pele no meio do rabo de cavalo era a mão segurando a espada atrás da cabeça: agora é cabelo. Sem arma, o cabelo tinha um buraco onde ficava a espada (o “quadrado preto”) e a mão sumia: agora o cabelo está inteiro e a mão aparece fechada. Primeiro exemplo com espada, os outros sem arma.</p>
+      <div class="pair"><figure><figcaption>Antes</figcaption><div class="im"><img alt="antes" src="@@ataque_a_a@@"></div></figure><figure><figcaption>Depois</figcaption><div class="im"><img alt="depois" src="@@ataque_a_d@@"></div></figure></div></div>
+    <div class="card"><h3>Machado, maça e cajado: braço erguido</h3><p class="mute">Achei isto revisando: no golpe de cima, com machado, maça e cajado, o braço erguido sumia e a mão ficava flutuando no cabo. Agora o braço aparece.</p>
+      <div class="pair"><figure><figcaption>Antes</figcaption><div class="im"><img alt="antes" src="@@ataque_arma_a@@"></div></figure><figure><figcaption>Depois</figcaption><div class="im"><img alt="depois" src="@@ataque_arma_d@@"></div></figure></div></div>
+    <div class="card"><h3>Ataque masculino: pele na armadura</h3><p class="mute">Eram uns pixels de pele no meio das costas, na altura do cinto. Agora são da roupa. Exemplo com pele verde para dar para ver.</p>
+      <div class="pair"><figure><figcaption>Antes</figcaption><div class="im"><img alt="antes" src="@@ataque_m_a@@"></div></figure><figure><figcaption>Depois</figcaption><div class="im"><img alt="depois" src="@@ataque_m_d@@"></div></figure></div></div>
+    <div class="card"><h3>Pontinhos soltos</h3><p class="mute">Revisando quadro a quadro achei mais alguns pixels soltos: um pixel do olho e a linha do queixo do masculino, a gola do levantar e um pixel no ombro de costas mudavam de cor junto com o cabelo. Agora ficam fixos ou acompanham a pele.</p>
+      <div class="pair"><figure><figcaption>Antes</figcaption><div class="im"><img alt="antes" src="@@pontos_a@@"></div></figure><figure><figcaption>Depois</figcaption><div class="im"><img alt="depois" src="@@pontos_d@@"></div></figure></div></div>
+  </div>
+</div>
+<div class="band">
+  <h2>Testar qualquer combinação</h2>
+  <div class="tool">
+    <div class="stage" id="stage"></div>
+    <div class="opts" id="opts"></div>
+    <div class="fr">
+      <div class="frames" id="frames"></div>
+      <p class="note">Quadro a quadro da animação escolhida nas 4 direções. Com arma de longe (arco, besta, pistola) o ataque vira o tiro.</p>
+    </div>
+  </div>
+</div>
+<script>window.HTTAC_INLINE=@@INLINE@@;</script>
+<script>@@TACTICS@@</script>
+<script>
+{
+const T=window.HTTac, O=T.opts;
+const ANIMS=[['Idle','Parado'],['Walk','Andando'],['Attack','Ataque'],['Cast','Magia'],['Guard','Defesa'],['Hurt','Dano'],['KO','Caído'],['Raise','Levantar']];
+const DIRS=[['DL','Frente esq.'],['DR','Frente dir.'],['UL','Costas esq.'],['UR','Costas dir.']];
+let cfg={set:'guerreira',raca:'humano',pele:'clara',cabelo:'castanho',elmo:false,arma:'nenhuma',pent:'curto'}, anim='Idle';
+try{const s=JSON.parse(localStorage.getItem('htrev')||'null'); if(s){cfg=Object.assign(cfg,s.cfg||{}); anim=s.anim||anim;}}catch(e){}
+function save(){try{localStorage.setItem('htrev',JSON.stringify({cfg:cfg,anim:anim}))}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function chips(k,opts){return '<div class="grp"><label>'+esc(k[1])+'</label><div class="chips">'+opts.map(o=>'<button type="button" class="chip" data-k="'+k[0]+'" data-v="'+esc(o[0])+'" aria-pressed="'+(String(k[0]==='anim'?anim:cfg[k[0]])===String(o[0]))+'">'+esc(o[1])+'</button>').join('')+'</div></div>';}
+function sws(k,opts){return '<div class="grp"><label>'+esc(k[1])+'</label><div class="chips">'+opts.map(o=>{const c=o[2]?'#'+o[2][3]:(k[0]==='pele'?'#f5c29a':'#7a4b31');return '<button type="button" class="sw" title="'+esc(o[1])+'" aria-label="'+esc(o[1])+'" data-k="'+k[0]+'" data-v="'+esc(o[0])+'" style="background:'+c+'" aria-pressed="'+(cfg[k[0]]===o[0])+'"></button>'}).join('')+'</div></div>';}
+const opts=document.getElementById('opts');
+function drawOpts(){opts.innerHTML=chips(['anim','Animação'],ANIMS)+chips(['set','Corpo'],O.sets)+chips(['pent','Penteado'],O.pents[cfg.set])+chips(['raca','Raça'],O.racas)+sws(['pele','Pele'],O.peles)+sws(['cabelo','Cabelo'],O.cabelos)+chips(['elmo','Elmo'],[['false','Sem elmo'],['true','Com elmo']])+chips(['arma','Arma'],O.armas);}
+opts.addEventListener('click',e=>{const b=e.target.closest('[data-k]'); if(!b)return; const k=b.dataset.k,v=b.dataset.v;
+  if(k==='anim')anim=v; else cfg[k]=k==='elmo'?v==='true':v; if(k==='set'&&!O.pents[cfg.set].some(p=>p[0]===cfg.pent))cfg.pent=''; save(); drawOpts(); buildFrames(); t0=performance.now();});
+const stage=document.getElementById('stage');
+stage.innerHTML=DIRS.map(d=>'<figure><canvas width="192" height="192" data-d="'+d[0]+'" aria-label="'+esc(d[1])+'"></canvas><figcaption>'+esc(d[1])+'</figcaption></figure>').join('');
+const big=[...stage.querySelectorAll('canvas')];
+const frames=document.getElementById('frames'); let small=[];
+function buildFrames(){
+  frames.innerHTML=DIRS.map(d=>{const n=T.frameCount(cfg,anim,d[0])||0; let h='';for(let i=0;i<n;i++)h+='<canvas width="128" height="128" data-d="'+d[0]+'" data-i="'+i+'"></canvas>';return '<div class="row"><b>'+d[0]+'</b><div class="strip">'+h+'</div></div>';}).join('');
+  small=[...frames.querySelectorAll('canvas')];
+}
+let t0=performance.now(), last=0;
+function loop(now){requestAnimationFrame(loop); if(now-last<60)return; last=now;
+  big.forEach(cv=>T.draw(cv,cfg,anim,cv.dataset.d,now-t0,true));
+  small.forEach(cv=>T.drawIndex(cv,cfg,anim,cv.dataset.d,+cv.dataset.i));}
+T.load().then(()=>{drawOpts(); buildFrames(); requestAnimationFrame(loop);});
+}
+</script>
+</body>
+</html>

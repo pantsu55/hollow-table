@@ -1,0 +1,59 @@
+"""Leitura das imagens que voltam do PixelLab.
+
+O PixelLab devolve folhas (ex.: pixelart_workbench join) com fundo; load() corta
+em quadros e apaga o fundo. extrair_especiais() pega o cabelo que a IA desenhou
+nos quadros da queda e do dano comparando com os nossos quadros exatos (carecas).
+"""
+import numpy as np
+from PIL import Image
+from caminhos import dados
+from util import shift
+
+
+def load(path, ncols, nrows, cell=64):
+    a = np.array(Image.open(path).convert('RGBA')).astype(np.uint8)
+    H = a.shape[0] - nrows * cell
+    bg = a[-1, -1].copy()
+    body = a[H:].copy()
+    m = np.all(body == bg, axis=-1)
+    body[m] = 0
+    return [[body[r * cell:(r + 1) * cell, c * cell:(c + 1) * cell] for c in range(ncols)] for r in range(nrows)]
+
+
+def careca(st, d, a):
+    """nossos quadros exatos, sem cabelo (corpo + roupa), do jeito que foram enviados ao PixelLab.
+    No dano, a tira começa no quadro 1 do app (o 0 é o clarão branco)."""
+    s = np.array(Image.open(dados(st, 'careca', f'{d}_{a}.png')).convert('RGBA'))
+    return [s[:, i * 64:(i + 1) * 64] for i in range(s.shape[1] // 64)]
+
+
+def match(w, o, R=8):
+    """quantos pixels com a mesma cor exata quando 'w' é deslocado sobre 'o' (melhor deslocamento)"""
+    best = None
+    for dy in range(-R, R + 1):
+        for dx in range(-R, R + 1):
+            s = shift(w, dy, dx)
+            m = (s[..., 3] > 0) & (o[..., 3] > 0)
+            sc = int((np.all(s[..., :3] == o[..., :3], -1) & m).sum())
+            if best is None or sc > best[0]:
+                best = (sc, dy, dx)
+    return best
+
+
+def extrair_especiais(path, st):
+    """path: imagem com 3 linhas de 7 quadros (queda DL, queda UL, dano DL) do personagem
+    vestindo o penteado. Devolve {'DL': {(anim,k): cabelo}, 'UL': {...}}."""
+    W = load(path, 7, 3, 64)
+    out = {'DL': {}, 'UL': {}}
+    for row, (d, a) in enumerate((('DL', 'KO'), ('UL', 'KO'), ('DL', 'Hurt'))):
+        O = careca(st, d, a)
+        wf = [f for f in W[row] if f[..., 3].any()]
+        for k, o in enumerate(O):
+            (sc, dy, dx), j = max(((match(w, o), j) for j, w in enumerate(wf)), key=lambda t: t[0][0])
+            ws = shift(wf[j], dy, dx)
+            body = o[..., 3] > 0
+            hair = (ws[..., 3] > 0) & (~body | np.any(ws[..., :3] != o[..., :3], -1))
+            h = np.zeros_like(ws)
+            h[hair] = ws[hair]
+            out[d][(a, k)] = h
+    return out

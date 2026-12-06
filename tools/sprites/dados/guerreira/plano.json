@@ -1,0 +1,600 @@
+{
+ "DL": {
+  "Idle": [
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.932
+   },
+   {
+    "especial": false,
+    "dy": 1,
+    "dx": 0,
+    "nota": 0.932
+   }
+  ],
+  "Walk": [
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.881
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.858
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.869
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.864
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.875
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.864
+   }
+  ],
+  "Cast": [
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.875
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.811
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.816
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.816
+   }
+  ],
+  "Attack": [
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.835
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.841
+   },
+   {
+    "especial": false,
+    "dy": 1,
+    "dx": -1,
+    "nota": 0.884
+   },
+   {
+    "especial": false,
+    "dy": 2,
+    "dx": -3,
+    "nota": 0.835
+   },
+   {
+    "especial": false,
+    "dy": 1,
+    "dx": -1,
+    "nota": 0.886
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.835
+   }
+  ],
+  "Hurt": [
+   {
+    "especial": true
+   },
+   {
+    "especial": true
+   },
+   {
+    "especial": true
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 2,
+    "nota": 0.79
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.847
+   }
+  ],
+  "Guard": [
+   {
+    "especial": false,
+    "dy": -1,
+    "dx": -1,
+    "nota": 0.731
+   },
+   {
+    "especial": false,
+    "dy": -1,
+    "dx": -2,
+    "nota": 0.726
+   },
+   {
+    "especial": false,
+    "dy": -2,
+    "dx": -2,
+    "nota": 0.747
+   },
+   {
+    "especial": false,
+    "dy": -2,
+    "dx": -2,
+    "nota": 0.75
+   },
+   {
+    "especial": false,
+    "dy": -2,
+    "dx": -2,
+    "nota": 0.737
+   },
+   {
+    "especial": false,
+    "dy": -2,
+    "dx": -2,
+    "nota": 0.733
+   },
+   {
+    "especial": false,
+    "dy": -2,
+    "dx": -2,
+    "nota": 0.749
+   },
+   {
+    "especial": false,
+    "dy": -2,
+    "dx": -2,
+    "nota": 0.747
+   }
+  ],
+  "KO": [
+   {
+    "especial": true
+   },
+   {
+    "especial": true
+   },
+   {
+    "especial": true
+   },
+   {
+    "especial": true
+   },
+   {
+    "especial": true
+   },
+   {
+    "especial": true
+   },
+   {
+    "especial": true
+   }
+  ],
+  "Raise": [
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.841
+   },
+   {
+    "especial": false,
+    "dy": 2,
+    "dx": -1,
+    "nota": 0.625
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": -1,
+    "nota": 0.716
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.624
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.571
+   }
+  ],
+  "Shoot": [
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.932
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": -1,
+    "nota": 0.915
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.915
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.915
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 1,
+    "nota": 0.915
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.915
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.915
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.915
+   }
+  ]
+ },
+ "UL": {
+  "Idle": [
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.939
+   },
+   {
+    "especial": false,
+    "dy": 1,
+    "dx": 0,
+    "nota": 0.939
+   }
+  ],
+  "Walk": [
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.939
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.939
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.939
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.939
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.939
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.939
+   }
+  ],
+  "Cast": [
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.926
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.945
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.951
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.951
+   }
+  ],
+  "Attack": [
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.908
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.908
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": -1,
+    "nota": 0.877
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": -2,
+    "nota": 0.89
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": -1,
+    "nota": 0.896
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.908
+   }
+  ],
+  "Hurt": [
+   {
+    "especial": true
+   },
+   {
+    "especial": false,
+    "dy": 3,
+    "dx": 4,
+    "nota": 0.859
+   },
+   {
+    "especial": false,
+    "dy": 3,
+    "dx": 4,
+    "nota": 0.871
+   },
+   {
+    "especial": false,
+    "dy": 1,
+    "dx": 1,
+    "nota": 0.865
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.945
+   }
+  ],
+  "Guard": [
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": -1,
+    "nota": 1.0
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": -1,
+    "nota": 1.0
+   },
+   {
+    "especial": false,
+    "dy": -1,
+    "dx": -2,
+    "nota": 0.988
+   },
+   {
+    "especial": false,
+    "dy": -1,
+    "dx": -2,
+    "nota": 0.994
+   },
+   {
+    "especial": false,
+    "dy": -1,
+    "dx": -2,
+    "nota": 0.994
+   },
+   {
+    "especial": false,
+    "dy": -1,
+    "dx": -2,
+    "nota": 0.994
+   },
+   {
+    "especial": false,
+    "dy": -1,
+    "dx": -2,
+    "nota": 1.0
+   },
+   {
+    "especial": false,
+    "dy": -1,
+    "dx": -2,
+    "nota": 1.0
+   }
+  ],
+  "KO": [
+   {
+    "especial": true
+   },
+   {
+    "especial": true
+   },
+   {
+    "especial": true
+   },
+   {
+    "especial": true
+   },
+   {
+    "especial": true
+   },
+   {
+    "especial": true
+   },
+   {
+    "especial": true
+   }
+  ],
+  "Raise": [
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.945
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": -1,
+    "nota": 0.859
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": -1,
+    "nota": 0.847
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": -1,
+    "nota": 0.84
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": -1,
+    "nota": 0.84
+   }
+  ],
+  "Shoot": [
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.939
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.939
+   },
+   {
+    "especial": false,
+    "dy": 1,
+    "dx": 0,
+    "nota": 0.939
+   },
+   {
+    "especial": false,
+    "dy": 1,
+    "dx": 0,
+    "nota": 0.939
+   },
+   {
+    "especial": false,
+    "dy": 1,
+    "dx": 1,
+    "nota": 0.939
+   },
+   {
+    "especial": false,
+    "dy": 1,
+    "dx": 0,
+    "nota": 0.914
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.939
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": 0,
+    "nota": 0.939
+   }
+  ]
+ }
+}
