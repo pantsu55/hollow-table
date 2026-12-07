@@ -17,7 +17,7 @@ RANGED = {'arco', 'besta', 'pistola'}
 
 def cfgn(c):
     return dict({'pent': '', 'set': 'guerreira', 'raca': 'humano', 'pele': 'clara', 'cabelo': 'castanho',
-                 'elmo': False, 'arma': 'nenhuma', 'nu': False}, **c)   # nu: sem roupa (só na revisão)
+                 'elmo': False, 'arma': 'nenhuma', 'nu': False, 'roupa': ''}, **c)   # nu: sem roupa (só na revisão); roupa '': a armadura
 
 
 def layers(c):
@@ -25,14 +25,15 @@ def layers(c):
     L = (['cabelo_' + c['pent'] + '_tras'] if c['pent'] else []) + ['corpo', 'corpo_fixo']   # cabelo de trás: atrás do corpo; _fixo: olho (não muda de cor)
     if 'presas' in ex:
         L.append('presas')
+    R = 'roupa_' + c['roupa'] if c['roupa'] else 'roupa'
     if not c['nu']:
-        L += ['roupa', 'roupa_pele']
+        L += [R, R + '_pele']
     hair = 'cabelo_elmo' if c['elmo'] else 'cabelo'
     if c['pent']:
         L += ['cabelo_' + c['pent'] + ('_elmo' if c['elmo'] else '')]
     else:
         L += [hair, hair + '_pele', hair + '_fixo']
-    L += ['corpo_frente', 'corpo_frente_fixo'] + ([] if c['nu'] else ['roupa_pele_frente', 'roupa_frente'])   # braço da frente: por cima do cabelo
+    L += ['corpo_frente', 'corpo_frente_fixo'] + ([] if c['nu'] else [R + '_pele_frente', R + '_frente'])   # braço da frente: por cima do cabelo
     ears = [x for x in ex if x.startswith('orelha_')]
     if not c['elmo']:
         L += ears

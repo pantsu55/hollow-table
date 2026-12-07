@@ -155,7 +155,7 @@ def tints(st):
 def tipo(l):
     """que troca de cor a camada recebe: 'pele', 'cabelo' ou None (igual ao app)"""
     import montar
-    if l in montar.SKIN:
+    if l in montar.SKIN or (l.startswith('roupa_') and l.endswith(('_pele', '_pele_frente'))):
         return 'pele'
     if l in montar.HAIR or (l.startswith('cabelo_') and not l.endswith(('_pele', '_fixo'))):
         return 'cabelo'

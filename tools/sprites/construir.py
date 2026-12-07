@@ -13,6 +13,7 @@ import folha as sp
 import boneco
 import acessorios
 import penteado
+import roupas
 
 
 def construir(st, plano=False):
@@ -29,6 +30,8 @@ def construir(st, plano=False):
     penteado.elmo_p(st)
     for n in penteado.lista(st):
         penteado.construir(st, n, P)
+    for n in roupas.lista(st):
+        roupas.construir(st, n, P)
     sp.rehash()
 
 

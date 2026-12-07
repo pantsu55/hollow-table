@@ -164,3 +164,18 @@ DL e a queda UL (`join ... --as rows`), `pixellab.extrair_especiais`, e gravar `
 ## Cópia no PC (Aseprite)
 
 É uma cópia de mão única (repositório → PC), sem caminho de volta. Quem editar lá perde o que fez.
+
+## Roupa nova (receita)
+
+As bases do PixelLab têm, na animação "Walk esqueleto" (guerreira `7d8db374`, guerreiro `abb7b5ee`), o boneco
+pelado em todas as posições de que a roupa precisa, numa tira só por direção (`dados/<conjunto>/pelado/<dir>_Todos.png`,
+ordem em `Todos.json`: parado, andar, magia, ataque, pose da defesa, levantar, tiro, dano 1-4 e o caído).
+Uma roupa custa cerca de 15 gerações: `make_item` (6) e `dress_animation` nessa animação (9).
+
+1. `character_equipment make_item` (slot `top`) na base; conferir as rotações.
+2. `dress_animation` com o item no grupo acima.
+3. `export_asset(format="gif", animation_group_id=..., direction="south-west"/"north-west", outfit=<item>)`
+   e `pixelart_workbench join <gif> --as sheet --columns 8`; cortar com `pixellab.load(img, 8, 5, 64)`
+   (36 quadros) e gravar `dados/<conjunto>/roupas/<nome>/item_DL.png` e `item_UL.png` (tira) e `roupa.json`.
+4. O nome entra em `revisao.ROUPAS_TODOS` (e, aprovada, no `ROUPAS` do `tactics.js`).
+5. `python3 construir.py <conjunto>` (chama `roupas.py`), `conferir.py`, revisão.

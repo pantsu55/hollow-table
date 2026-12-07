@@ -22,6 +22,11 @@ PENTS_TODOS = {
                   ['rabobaixo', 'Rabo baixo'], ['solto', 'Longo solto'], ['ombro', 'No ombro'],
                   ['rabotranca', 'Rabo com trança']],
 }
+# roupas que aparecem na revisão (no app ficam escondidas até serem aprovadas)
+ROUPAS_TODOS = {
+    'guerreira': [['', 'Armadura'], ['mago', 'Robe de maga']],
+    'guerreiro': [['', 'Armadura'], ['mago', 'Robe de mago']],
+}
 LIMITE_MB = 16.0
 
 
@@ -32,6 +37,11 @@ def tactics_com_penteados():
         tac, n = re.subn(r"(\n    %s: )\[\[.*?\]\](,?\n)" % st,
                          lambda m: m.group(1) + json.dumps(lst, ensure_ascii=False).replace('"', "'") + m.group(2), tac, count=1)
         assert n == 1, f'não achei a lista de penteados de {st} no tactics.js'
+    bloco = 'const ROUPAS = {\n' + ',\n'.join('    %s: %s' % (st, json.dumps(lst, ensure_ascii=False).replace('"', "'"))
+                                               for st, lst in ROUPAS_TODOS.items()) + '\n  };'
+    tac, n = re.subn(r'const ROUPAS = \{.*?\n  \};', lambda m: bloco, tac, count=1, flags=re.S)
+    assert n == 1, 'não achei a lista de roupas no tactics.js'
+    tac = tac.replace("'<div class=\"grp\" hidden><label>Roupa</label>", "'<div class=\"grp\"><label>Roupa</label>")
     return tac
 
 

@@ -36,7 +36,12 @@
     guerreira: [['', 'Rabo de cavalo'], ['hime', 'Hime cut'], ['hime2', 'Hime cut reto'], ['chanel', 'Chanel'], ['joaozinho', 'Joãozinho'], ['tiara', 'Trança tiara'], ['solto', 'Longo solto'], ['rabobaixo', 'Rabo baixo'], ['ondulado', 'Ondulado'], ['rabotranca', 'Rabo com trança']],
     guerreiro: [['', 'Clássico'], ['careca', 'Careca'], ['raspado', 'Raspado'], ['franja', 'Franja de lado'], ['topete', 'Topete para trás'], ['espetado', 'Espetado'], ['espetadocima', 'Espetado para cima'], ['espetadolado', 'Espetado de lado'], ['espetadofranja', 'Espetado com franja'], ['rabobaixo', 'Rabo baixo'], ['solto', 'Longo solto'], ['ombro', 'No ombro'], ['rabotranca', 'Rabo com trança']]
   };
-  const DEF = { set: 'guerreira', raca: 'humano', elmo: false, arma: 'espada', pele: 'clara', cabelo: 'castanho', pent: '' };
+  /* roupas por corpo ('' = a armadura de guerreiro) */
+  const ROUPAS = {
+    guerreira: [['', 'Armadura']],   // roupas novas fora do ar até passarem na revisão
+    guerreiro: [['', 'Armadura']]
+  };
+  const DEF = { set: 'guerreira', raca: 'humano', elmo: false, arma: 'espada', pele: 'clara', cabelo: 'castanho', pent: '', roupa: '' };
   let man = null, manP = null;
   const imgs = {};
   /* prévia do editor: Idle; ao escolher uma arma, um golpe e volta ao Idle */
@@ -50,7 +55,8 @@
     if (!CABELOS.some(function (a) { return a[0] === c.cabelo; })) c.cabelo = DEF.cabelo;
     if (!RACAS.some(function (a) { return a[0] === c.raca; })) c.raca = DEF.raca;
     if (!(PENTS[c.set] || []).some(function (a) { return a[0] === c.pent; })) c.pent = '';
-    return { set: c.set, raca: c.raca, elmo: !!c.elmo, arma: c.arma, pele: c.pele, cabelo: c.cabelo, pent: c.pent, nu: !!c.nu };   // nu: sem roupa (só na página de revisão)
+    if (!(ROUPAS[c.set] || []).some(function (a) { return a[0] === c.roupa; })) c.roupa = '';
+    return { set: c.set, raca: c.raca, elmo: !!c.elmo, arma: c.arma, pele: c.pele, cabelo: c.cabelo, pent: c.pent, roupa: c.roupa, nu: !!c.nu };   // nu: sem roupa (só na página de revisão)
   }
   const INL = window.HTTAC_INLINE || null;   // página de revisão: manifest e imagens embutidos
   function loadMan() {
@@ -111,12 +117,13 @@
     const has = function (x) { return ex.indexOf(x) >= 0; };
     const L = c.pent ? ['cabelo_' + c.pent + '_tras', 'corpo', 'corpo_fixo'] : ['corpo', 'corpo_fixo'];   // cabelo de trás: atrás do corpo (aparece onde o corpo sai da frente); _fixo: olho, não muda de cor
     if (has('presas')) L.push('presas');
-    if (!c.nu) L.push('roupa', 'roupa_pele');         // *_pele: pele que estava desenhada na camada de cima (troca com a pele)
+    const R = c.roupa ? 'roupa_' + c.roupa : 'roupa';
+    if (!c.nu) L.push(R, R + '_pele');         // *_pele: pele que estava desenhada na camada de cima (troca com a pele)
     const hair = c.elmo ? 'cabelo_elmo' : 'cabelo';
     if (c.pent) L.push('cabelo_' + c.pent + (c.elmo ? '_elmo' : ''));   // penteado novo: uma camada só (com elmo, só o que sai por baixo dele)
     else L.push(hair, hair + '_pele', hair + '_fixo');   // _fixo: olho, prendedor e pedaços de roupa que estavam no cabelo (não mudam)
     L.push('corpo_frente', 'corpo_frente_fixo');      // braço da frente: camada própria, por cima do cabelo
-    if (!c.nu) L.push('roupa_pele_frente', 'roupa_frente');
+    if (!c.nu) L.push(R + '_pele_frente', R + '_frente');
     const ears = ex.filter(function (x) { return x.indexOf('orelha_') === 0; });
     if (!c.elmo) ears.forEach(function (x) { L.push(x); });
     if (c.arma !== 'nenhuma') { L.push(c.arma, c.arma + '_pele'); if (!c.pent) L.push(c.arma + '_cabelo'); }
@@ -149,7 +156,7 @@
   }
   const frames = new Map();
   function compose(c, fi) {   // o quadro montado em 64x64 (guardado depois que todas as camadas carregaram)
-    const key = [c.set, c.raca, c.elmo, c.arma, c.pele, c.cabelo, c.pent, c.nu, fi].join('|');
+    const key = [c.set, c.raca, c.elmo, c.arma, c.pele, c.cabelo, c.pent, c.roupa, c.nu, fi].join('|');
     if (frames.has(key)) return frames.get(key);
     const F = man.frame, cols = man.cols, sx = (fi % cols) * F, sy = Math.floor(fi / cols) * F;
     const cv = document.createElement('canvas'); cv.width = F; cv.height = F;
@@ -231,6 +238,7 @@
       '<div class="grp"><label>Pele <b class="tac-nm" data-nm="pele">' + esc(nameOf(PELES, c.pele)) + '</b></label>' + swatches('pele', PELES, c.pele) + '</div>' +
       '<div class="grp"><label>Penteado</label><div data-pents>' + chips('pent', PENTS[c.set], c.pent) + '</div></div>' +
       '<div class="grp"><label>Cabelo <b class="tac-nm" data-nm="cabelo">' + esc(nameOf(CABELOS, c.cabelo)) + '</b></label>' + swatches('cabelo', CABELOS, c.cabelo) + '</div>' +
+      '<div class="grp" hidden><label>Roupa</label><div data-roupas>' + chips('roupa', ROUPAS[c.set], c.roupa) + '</div></div>' +
       '<div class="grp"><label>Elmo</label>' + chips('elmo', [['false', 'Sem elmo'], ['true', 'Com elmo']], c.elmo) + '</div>' +
       '<div class="grp"><label>Arma</label>' + chips('arma', ARMAS, c.arma) + '</div>' +
       '<p class="hint">Por enquanto só existe a armadura de guerreiro. Roupas e chapéus novos vão aparecendo aqui.</p>' +
@@ -264,11 +272,13 @@
       if (k === 'set') {   // cada corpo tem os seus penteados
         if (!PENTS[c.set].some(function (a) { return a[0] === c.pent; })) c.pent = '';
         ov.querySelector('[data-pents]').innerHTML = chips('pent', PENTS[c.set], c.pent);
+        if (!ROUPAS[c.set].some(function (a) { return a[0] === c.roupa; })) c.roupa = '';
+        ov.querySelector('[data-roupas]').innerHTML = chips('roupa', ROUPAS[c.set], c.roupa);
       }
       cv.dataset.tac = JSON.stringify(c);
       mark(k);
       if (k === 'arma' && v !== 'nenhuma') { prev.shot = 'Attack'; prev.t0 = performance.now(); }   // a arma só aparece no golpe: mostra um
     });
   }
-  window.HTTac = { open: open, norm: norm, draw: draw, drawIndex: drawIndex, frameCount: frameCount, load: loadMan, dirs: DIRS, opts: { sets: SETS, racas: RACAS, peles: PELES, cabelos: CABELOS, armas: ARMAS, pents: PENTS } };
+  window.HTTac = { open: open, norm: norm, draw: draw, drawIndex: drawIndex, frameCount: frameCount, load: loadMan, dirs: DIRS, opts: { sets: SETS, racas: RACAS, peles: PELES, cabelos: CABELOS, armas: ARMAS, pents: PENTS, roupas: ROUPAS } };
 })();

@@ -15,7 +15,7 @@ import numpy as np
 from caminhos import SPR
 import folha as sp
 import montar
-from revisao import tactics_com_penteados, PENTS_TODOS
+from revisao import tactics_com_penteados, PENTS_TODOS, ROUPAS_TODOS
 
 CHROME = '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome'
 PAGINA = '''<!doctype html><meta charset="utf-8"><body><script src="/tactics.js?x=1"></script>
@@ -44,6 +44,7 @@ def configs(seed=7):
     out = []
     for st in ('guerreira', 'guerreiro'):
         PT = [p[0] for p in PENTS_TODOS[st]]
+        RO = [p[0] for p in ROUPAS_TODOS[st]]
         for r in ('humano', 'elfo', 'meio-elfo', 'orc', 'meio-orc', 'tiefling'):
             for el in (False, True):
                 for a in sp.A:
@@ -52,7 +53,7 @@ def configs(seed=7):
                             if a == 'Shoot':
                                 continue
                             c = {'set': st, 'raca': r, 'elmo': el, 'pele': random.choice(PE), 'cabelo': random.choice(CA),
-                                 'arma': random.choice(AR), 'pent': random.choice(PT), 'nu': random.random() < 0.2}
+                                 'arma': random.choice(AR), 'pent': random.choice(PT), 'roupa': random.choice(RO), 'nu': random.random() < 0.15}
                             out.append({'c': c, 'a': a, 'd': d, 'k': k})
     return out
 
