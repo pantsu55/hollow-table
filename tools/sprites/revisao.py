@@ -12,7 +12,6 @@ from caminhos import SPR, REPO, AQUI
 
 # penteados que aparecem na revisão (no app eles ficam escondidos até serem aprovados).
 # 'careca' não tem camada nenhuma: mostra a cabeça sem cabelo (para conferir o rosto).
-# Os antigos (trança e coque) foram feitos para a cabeça antiga e não aparecem.
 PENTS_TODOS = {
     'guerreira': [['', 'Rabo de cavalo'], ['careca', 'Careca'], ['hime', 'Hime cut'], ['hime2', 'Hime cut reto'], ['chanel', 'Chanel'],
                   ['joaozinho', 'Joãozinho'], ['tiara', 'Trança tiara'], ['solto', 'Longo solto'],
