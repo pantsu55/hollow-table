@@ -21,6 +21,7 @@ from scipy.ndimage import binary_dilation
 import folha as sp
 import montar
 import boneco
+import animacoes
 from caminhos import dados
 from util import shift, pad60, fill_holes
 
@@ -91,7 +92,7 @@ def principal(st, nome, P, fonte):
                 else:
                     j = k - 1 if a == 'Hurt' else k
                     h = AI[(a, j)].copy()
-                    if a == 'KO' and k >= (4 if d == 'DL' else 2):
+                    if a == 'KO':                    # caído no chão: só o cabelo que sai do corpo
                         fi = sp.idx('KO', d, k)
                         body = np.zeros((64, 64), bool)
                         for l in ('corpo', 'corpo_fixo', 'roupa'):
@@ -117,7 +118,7 @@ def principal(st, nome, P, fonte):
         for a, n in sp.ANIMS:
             for k in range(n):
                 fr[sp.idx(a, mir, k)] = fr[sp.idx(a, d, k)][:, ::-1].copy()
-    sp.save(st, 'cabelo_' + nome, fr)
+    sp.save(st, 'cabelo_' + nome, animacoes.aplicar(st, fr, respiracao=False))
 
 
 # ---------- cabelo de trás (atrás do corpo) ----------
@@ -131,7 +132,7 @@ def back_from(st, h, d, dy, dx):
     T = shift(boneco.head_template(st, d), dy, dx)[..., 3] > 0
     ys, xs = np.nonzero(T)
     cx = int(round(xs.mean()))
-    chin = boneco.CHIN[d] + dy
+    chin = boneco.queixo(st, d) + dy
     for y in range(chin - 2, 64):
         xx = np.nonzero(hm[y])[0]
         if not len(xx):
@@ -163,7 +164,7 @@ def tras(st, nome, P, fonte):
                     b = back_from(st, fr[sp.idx(a, d, k)], d, p['dy'], p['dx'])
                 out[sp.idx(a, d, k)] = b
                 out[sp.idx(a, mir, k)] = b[:, ::-1].copy()
-    sp.save(st, 'cabelo_' + nome + '_tras', out)
+    sp.save(st, 'cabelo_' + nome + '_tras', animacoes.aplicar(st, out, respiracao=False))
 
 
 # ---------- versão com elmo ----------
@@ -187,7 +188,7 @@ def com_elmo(st, nome):
             else:
                 h[:top + 4, x] = 0                   # fora do elmo: o cabelo sai por baixo da aba, não por cima
         out.append(h)
-    sp.save(st, 'cabelo_' + nome + '_elmo', out)
+    sp.save(st, 'cabelo_' + nome + '_elmo', animacoes.aplicar(st, out, respiracao=False))
 
 
 def elmo_p(st='guerreira'):
@@ -214,7 +215,20 @@ def elmo_p(st='guerreira'):
             o[m, :3] = dk
             o[m, 3] = 255
         out.append(o)
-    sp.save(st, 'elmo_p', out)
+    sp.save(st, 'elmo_p', animacoes.aplicar(st, out, respiracao=False))
+
+
+# ---------- cabelo padrão (rabo de cavalo / clássico) ----------
+
+PADRAO = ('cabelo', 'cabelo_pele', 'cabelo_fixo', 'cabelo_elmo', 'cabelo_elmo_pele', 'cabelo_elmo_fixo')
+
+
+def padrao(st, P):
+    """o cabelo que vem com o corpo: o desenho do Parado 0 de cada direção, firme, seguindo a
+    cabeça. Nos quadros especiais (queda e começo do dano) fica o desenho original do quadro.
+    Fontes: dados/<conjunto>/originais/<camada>.png (as camadas originais, quadro a quadro)."""
+    for l in PADRAO:
+        sp.save(st, l, boneco.seguir_cabeca(st, boneco.originais(st, l), P))
 
 
 def construir(st, nome, P=None):
@@ -235,6 +249,8 @@ if __name__ == '__main__':
     st = sys.argv[1] if len(sys.argv) > 1 else 'guerreira'
     nomes = sys.argv[2:] or lista(st)
     P = boneco.carregar_plano(st)
+    if os.path.exists(dados(st, 'originais', 'cabelo.png')):
+        padrao(st, P)
     elmo_p(st)
     for n in nomes:
         construir(st, n, P)

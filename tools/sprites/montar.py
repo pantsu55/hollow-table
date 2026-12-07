@@ -1,6 +1,9 @@
 """Monta um quadro igual ao app (mesma ordem de camadas e mesmas variações do tactics.js)."""
+import os
 import numpy as np
 import folha as sp
+
+_SEM_FECHAR = bool(os.environ.get('HT_SEM_FECHAR'))   # só para mostrar o antes nas comparações
 
 RACAS = {'humano': [], 'elfo': ['orelha_elfo'], 'meio-elfo': ['orelha_elfo'], 'orc': ['orelha_orc', 'presas'],
          'meio-orc': ['presas'], 'tiefling': ['chifres']}
@@ -83,4 +86,24 @@ def frame(c, anim, d, k, src=False):
         m = f[..., 3] > 0
         out[m] = f[m]
         who[m] = l
+    if not _SEM_FECHAR:
+        fechar_furos_quadro(out, who)
     return (out, who) if src else out
+
+
+def fechar_furos_quadro(out, who=None):
+    """furo de 1 pixel (vazio com os 4 vizinhos cheios, onde duas peças quase se encostam): vira a cor
+    mais escura entre os vizinhos, como um contorno. Igual ao app (tactics.js, fillHoles)."""
+    from util import furos
+    h = furos(out[..., 3] > 0)
+    if not h.any():
+        return 0
+    src = out.copy()
+    for y, x in zip(*np.nonzero(h)):
+        viz = ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))
+        p = min(range(4), key=lambda j: (int(src[viz[j]][0]) + int(src[viz[j]][1]) + int(src[viz[j]][2]), j))
+        out[y, x, :3] = src[viz[p]][:3]
+        out[y, x, 3] = 255
+        if who is not None:
+            who[y, x] = 'furo'
+    return int(h.sum())

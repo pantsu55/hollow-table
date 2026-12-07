@@ -18,7 +18,19 @@ import folha as sp
 from caminhos import dados
 from util import shift
 
-CHIN = {'DL': 27, 'UL': 26}
+_CAB = {}
+
+
+def cabeca(st):
+    """dados/<conjunto>/cabeca.json: linha do queixo em cada direção"""
+    if st not in _CAB:
+        _CAB[st] = json.load(open(dados(st, 'cabeca.json')))
+    return _CAB[st]
+
+
+def queixo(st, d):
+    """linha do queixo da cabeça padrão (Parado 0) na direção d"""
+    return cabeca(st)['queixo'][d]
 
 
 def SPECIAL(d, a, k):
@@ -35,9 +47,15 @@ def originais(st, l):
     return [g[(i // sp.C) * 64:(i // sp.C + 1) * 64, (i % sp.C) * 64:(i % sp.C + 1) * 64].copy() for i in range(sp.N)]
 
 
+def _k_orig(a, k):
+    """número do quadro nas tiras originais (as que foram ao PixelLab): no dano começa no 1
+    (o 0 do app é o clarão); a queda agora é só o quadro caído"""
+    return k - 1 if a == 'Hurt' else (k + sp.KO_ORIG if a == 'KO' else k)
+
+
 def careca(st, d, a, k):
     s = _img(st, 'careca', f'{d}_{a}.png')
-    kk = k - 1 if a == 'Hurt' else k
+    kk = _k_orig(a, k)
     return s[:, kk * 64:(kk + 1) * 64]
 
 
@@ -46,13 +64,12 @@ def head_template(st, d):
     g = _img(st, 'originais', 'corpo.png')
     i = sp.idx('Idle', d, 0)
     c = g[(i // sp.C) * 64:(i // sp.C + 1) * 64, (i % sp.C) * 64:(i % sp.C + 1) * 64].copy()
-    nua = _img(st, 'cabeca_nua.png')
+    nua = _img(st, 'cabeca_nua.png')       # DL e UL lado a lado, 64x64 cada, já na posição do quadro
     j = 0 if d == 'DL' else 1
-    o = np.zeros((64, 64, 4), np.uint8)
-    o[2:62, 2:62] = nua[:, j * 60:(j + 1) * 60]
+    o = nua[:, j * 64:(j + 1) * 64]
     fill = (o[..., 3] > 0) & (c[..., 3] == 0)
     c[fill] = o[fill]
-    c[CHIN[d] + 1:] = 0
+    c[queixo(st, d) + 1:] = 0
     return c
 
 
@@ -90,7 +107,7 @@ def esqueleto(st):
 
 
 def frontmask(st, d, a, k, frame):
-    key = f'{d}_{a}_{k}'
+    key = f'{d}_{a}_{k + sp.KO_ORIG if a == "KO" else k}'
     SK = esqueleto(st)
     if d != 'DL' or key not in SK:
         return np.zeros(frame.shape[:2], bool)
@@ -123,17 +140,16 @@ def track(T, frame, excl, R=4):
 
 
 def plano(st='guerreira'):
+    import animacoes
+    R = animacoes.regras(st)
+    fixo = animacoes.caminho_fixo(st)
     P = {}
     for d in ('DL', 'UL'):
         T = head_template(st, d)
         for a, n in sp.ANIMS:
             for k in range(n):
-                if a == 'Idle' and k == 1:
-                    p = dict(P[(d, 'Idle', 0)])
-                    p['dy'] += 1
-                    p['front'] = shift(p['front'].astype(np.uint8), 1, 0).astype(bool)
-                    P[(d, a, k)] = p
-                    continue
+                if a in R and k != R[a]['pose'][d]:
+                    continue                      # sai da pose (segunda passada)
                 if a == 'Hurt' and k == 0:
                     P[(d, a, k)] = dict(special=True, front=np.zeros((64, 64), bool))
                     continue
@@ -143,9 +159,11 @@ def plano(st='guerreira'):
                     P[(d, a, k)] = dict(special=True, front=fm)
                     continue
                 s, dy, dx = track(T, f, fm)
+                if (a, d) in fixo:                    # caminho da cabeça corrigido à mão (animacoes.json)
+                    dy, dx = fixo[(a, d)][k]
                 Ts = shift(T, dy, dx)[..., 3] > 0
                 body = f[..., 3] > 0
-                chin = CHIN[d] + dy
+                chin = queixo(st, d) + dy
                 above = body & ~binary_dilation(Ts, iterations=1)
                 above[chin:] = False
                 lab, nn = label(above, np.ones((3, 3)))
@@ -153,7 +171,35 @@ def plano(st='guerreira'):
                 above = np.isin(lab, [j for j in range(1, nn + 1) if (near & (lab == j)).any()])   # só pedaços ligados ao braço
                 P[(d, a, k)] = dict(special=False, dy=dy, dx=dx, score=s,
                                     front=(fm | above) if d == 'DL' else np.zeros_like(fm), head=Ts)
+        for a, r in R.items():                    # pose + respiração: a cabeça desce 1 px inteira
+            base = P[(d, a, r['pose'][d])]
+            for k, bb in enumerate(r['respira']):
+                if k == r['pose'][d]:
+                    continue
+                p = dict(base)
+                p['dy'] = base['dy'] + bb
+                p['front'] = animacoes.respirar(base['front'].astype(np.uint8), bb).astype(bool)
+                p['head'] = shift(base['head'].astype(np.uint8), bb, 0).astype(bool)
+                P[(d, a, k)] = p
     return P
+
+
+def seguir_cabeca(st, src, P):
+    """peça presa à cabeça (cabelo, orelha, chifre, elmo...): o desenho do Parado 0 de cada direção,
+    colocado em cada quadro onde a cabeça está (plano). Nos quadros especiais (queda e começo do dano,
+    onde a cabeça gira) fica o desenho original daquele quadro. src: os quadros originais da peça."""
+    import animacoes
+    out = [np.zeros((64, 64, 4), np.uint8) for _ in range(sp.N)]
+    for d, mir in sp.ESPELHO.items():
+        base = src[sp.idx('Idle', d, 0)]
+        for a, n in sp.ANIMS:
+            for k in range(n):
+                p = P[(d, a, k)]
+                i = sp.idx(a, d, k)
+                f = src[i].copy() if p['special'] else shift(base, p['dy'], p['dx'])
+                out[i] = f
+                out[sp.idx(a, mir, k)] = f[:, ::-1].copy()
+    return animacoes.aplicar(st, out, respiracao=False)
 
 
 # ---------- guardar / ler o plano ----------
@@ -196,7 +242,8 @@ def carregar_plano(st='guerreira'):
 # ---------- camadas ----------
 
 def construir(P, st='guerreira'):
-    L = {l: originais(st, l) for l in ('corpo', 'roupa')}
+    import animacoes
+    L = {l: animacoes.aplicar(st, originais(st, l)) for l in ('corpo', 'roupa')}
     out = {l: [f.copy() for f in L[l]] for l in L}
     outF = {l: [np.zeros_like(f) for f in L[l]] for l in L}
     T = {d: head_template(st, d) for d in ('DL', 'UL')}
@@ -210,7 +257,7 @@ def construir(P, st='guerreira'):
                 if not p['special']:
                     Ts = shift(T[d], p['dy'], p['dx'])
                     hm = Ts[..., 3] > 0
-                    chin = CHIN[d] + p['dy']
+                    chin = queixo(st, d) + p['dy']
                     # cabeça antiga: pixels do corpo acima do queixo que não são braço
                     old = (c[..., 3] > 0) & ~p['front']
                     old[chin + 1:] = False
@@ -261,14 +308,21 @@ def separar_fixo(fr, st):
     return base, fixo
 
 
+CORPO = ('corpo', 'corpo_fixo', 'roupa', 'corpo_frente', 'corpo_frente_fixo', 'roupa_frente')
+
+
 def gravar(out, outF, st='guerreira'):
+    import animacoes
+    cam = {}
     for l in ('corpo', 'roupa'):
         pele = l != 'roupa'
         for nome, fr in ((l, out[l]), (l + '_frente', outF[l])):
+            fr = animacoes.aplicar(st, fr)
             if pele:
-                fr, fixo = separar_fixo(fr, st)
-                sp.save(st, nome + '_fixo', fixo)
-            sp.save(st, nome, fr)
+                fr, cam[nome + '_fixo'] = separar_fixo(fr, st)
+            cam[nome] = fr
+    for nome in CORPO:
+        sp.save(st, nome, animacoes.aplicar(st, cam[nome]))
     sp.rehash()
 
 

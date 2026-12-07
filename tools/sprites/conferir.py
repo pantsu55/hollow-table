@@ -21,6 +21,8 @@ from caminhos import SPR, AQUI, dados
 import folha as sp
 import montar
 import cores
+from boneco import CORPO
+from util import furos
 
 RES = []
 
@@ -90,7 +92,7 @@ def conferir_gerados():
     for st in sp.MAN['sets']:
         if not em_pecas(st):
             continue
-        for cmd in (['boneco.py', st], ['penteado.py', st]):
+        for cmd in (['construir.py', st],):
             r = subprocess.run([sys.executable, os.path.join(AQUI, cmd[0])] + cmd[1:], env=env, cwd=AQUI,
                                capture_output=True, text=True)
             if r.returncode:
@@ -151,7 +153,7 @@ def cel(g, i):
 
 
 def conferir_pecas():
-    soltos, furos = [], []
+    soltos, furos_ = [], []
     for st in sp.MAN['sets']:
         for pent in penteados(st):
             for elmo in (False, True):
@@ -170,19 +172,18 @@ def conferir_pecas():
                                     sz = np.bincount(lab.ravel())[1:]
                                     for j in np.nonzero(sz <= 3)[0]:
                                         soltos.append((st, pent or 'padrão', 'elmo' if elmo else '', raca, arma, a, d, k, int(sz[j])))
-                                h = ~al
-                                h[1:-1, 1:-1] &= al[:-2, 1:-1] & al[2:, 1:-1] & al[1:-1, :-2] & al[1:-1, 2:]
-                                h[0, :] = h[-1, :] = h[:, 0] = h[:, -1] = False
+                                h = furos(al)
                                 if h.any():
-                                    furos.append((st, pent or 'padrão', 'elmo' if elmo else '', raca, arma, a, d, k, int(h.sum())))
-    for nome, lst, expl in (('Pedaços soltos (até 3 pixels longe do resto)', soltos, 'pedaço'),
-                            ('Furos de 1 pixel no meio do boneco', furos, 'furo')):
-        if lst:
-            uniq = sorted({x[5:8] for x in lst})
-            item('ATENÇÃO', nome, f'{len(lst)} casos em {len(uniq)} quadros; ex.: ' +
-                 '; '.join(' '.join(str(v) for v in x if v != '') for x in lst[:4]))
-        else:
-            item('OK', nome, 'nenhum, em todas as combinações de penteado, elmo, raça e arma')
+                                    furos_.append((st, pent or 'padrão', 'elmo' if elmo else '', raca, arma, a, d, k, int(h.sum())))
+    if soltos:
+        uniq = sorted({x[5:8] for x in soltos})
+        item('ATENÇÃO', 'Pedaços soltos (até 3 pixels longe do resto)', f'{len(soltos)} casos em {len(uniq)} quadros; ex.: ' +
+             '; '.join(' '.join(str(v) for v in x if v != '') for x in soltos[:4]))
+    else:
+        item('OK', 'Pedaços soltos (até 3 pixels longe do resto)', 'nenhum, em todas as combinações de penteado, elmo, raça e arma')
+    # furo de 1 pixel: o app fecha na hora de desenhar (contorno com a cor mais escura em volta), em qualquer combinação
+    qs = sorted({x[5:8] for x in furos_})
+    item('OK', 'Furos de 1 pixel', f'o app fecha na hora de desenhar ({len(furos_)} casos em {len(qs)} quadros, nas combinações testadas)')
 
 
 # ---------------- cabeça: caminho e acessórios ----------------
@@ -198,6 +199,8 @@ def conferir_caminho():
             item('ATENÇÃO', f'Caminho da cabeça ({st})', 'ainda não está em peças')
             continue
         P = plano(st)
+        import animacoes
+        ok = animacoes.saltos_ok(st)
         pulos = []
         for d in ('DL', 'UL'):
             for a, n in sp.ANIMS:
@@ -208,12 +211,16 @@ def conferir_caminho():
                     if e0['especial'] or e1['especial']:
                         continue
                     dy, dx = e1['dy'] - e0['dy'], e1['dx'] - e0['dx']
-                    if max(abs(dy), abs(dx)) > 1:
+                    if max(abs(dy), abs(dx)) > 1 and f'{a} {d} {p}-{k}' not in ok:
                         pulos.append(f'{a} {d} {p}→{k} ({dy:+d},{dx:+d})')
+        for d in ('DL', 'UL'):          # no andar (laço que mais aparece) a cabeça não vai para a frente e volta
+            xs = {P[(d, 'Walk', k)]['dx'] for k in range(sp.nfr('Walk', d)) if not P[(d, 'Walk', k)]['especial']}
+            if len(xs) > 1:
+                pulos.append(f'Walk {d}: cabeça vai e volta na horizontal {sorted(xs)}')
         if pulos:
             item('ATENÇÃO', f'Caminho da cabeça sem pulos ({st})', f'{len(pulos)} pulos de 2+ px: ' + ', '.join(pulos[:8]))
         else:
-            item('OK', f'Caminho da cabeça sem pulos ({st})', 'no máximo 1 px por quadro, inclusive na volta das animações em laço')
+            item('OK', f'Caminho da cabeça sem pulos ({st})', f'no máximo 1 px por quadro, inclusive na volta dos laços ({len(ok)} pulos conferidos: movimento do corpo todo)')
 
 
 def conferir_acessorios():
@@ -283,11 +290,39 @@ def conferir_cabelo_mexendo():
                 item('OK', f'Cabelo firme: {nome} ({st})', 'só acompanha a cabeça, sem redesenho entre quadros')
 
 
+# ---------------- animações por regra ----------------
+
+def conferir_regras():
+    import animacoes
+    ruins = []
+    for st in sp.MAN['sets']:
+        R = animacoes.regras(st)
+        u = animacoes.usados()
+        for f in sorted(os.listdir(SPR + st)):
+            l = f[:-4]
+            fr = sp.frames(st, l)
+            vazios = [i for i in range(sp.N) if i not in u and fr[i][..., 3].any()]
+            if vazios:
+                ruins.append(f'{st}/{l}: quadros sem uso com desenho {vazios[:3]}')
+            if l.startswith('cabelo') and not l.endswith(('_pele', '_fixo')) or l in ('elmo_p',):
+                continue   # cabelo segue o caminho da cabeça (desce inteiro)
+            for a, r in R.items():
+                for d in ('DL', 'UL'):
+                    base = fr[sp.idx(a, d, r['pose'][d])]
+                    for k, b in enumerate(r['respira']):
+                        if not np.array_equal(fr[sp.idx(a, d, k)], animacoes.respirar(base, b)):
+                            ruins.append(f'{st}/{l} {a} {d} {k}')
+    if ruins:
+        item('FALHA', 'Animações por regra (parado e defesa: pose + respiração)', f'{len(ruins)} fora da regra: ' + ', '.join(ruins[:6]))
+    else:
+        item('OK', 'Animações por regra (parado e defesa: pose + respiração)', 'todas as camadas seguem a regra; quadros sem uso vazios')
+
+
 # ---------------- revisão ----------------
 
 def conferir_revisao():
     import revisao
-    mb = revisao.montar('/tmp/revisao/index.html')
+    mb = revisao.montar('/tmp/revisao/conferir.html')
     if mb > revisao.LIMITE_MB:
         item('FALHA', 'Página de revisão', f'{mb:.1f} MB, passa do limite de {revisao.LIMITE_MB} MB')
     elif mb > 12:
@@ -302,6 +337,7 @@ if __name__ == '__main__':
     if not rapido:
         conferir_gerados()
         conferir_navegador()
+    conferir_regras()
     conferir_pecas()
     conferir_caminho()
     conferir_acessorios()

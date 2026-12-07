@@ -34,3 +34,12 @@ def fill_holes(h, who_body):
 def tiras(img, n, cell=64):
     """tira horizontal de n quadros -> lista de quadros"""
     return [img[:, i * cell:(i + 1) * cell].copy() for i in range(n)]
+
+
+def furos(alfa):
+    """furo de 1 pixel: pixel vazio com os 4 vizinhos (cima, baixo, lados) cheios"""
+    h = ~alfa
+    h[1:-1, 1:-1] &= alfa[:-2, 1:-1] & alfa[2:, 1:-1] & alfa[1:-1, :-2] & alfa[1:-1, 2:]
+    h[0, :] = h[-1, :] = False
+    h[:, 0] = h[:, -1] = False
+    return h

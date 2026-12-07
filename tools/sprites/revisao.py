@@ -1,6 +1,7 @@
 """Página de revisão: um HTML só, com o tactics.js do app e todas as camadas embutidas.
 
-python3 revisao.py [saida.html]   (padrão: /tmp/revisao/index.html; não vai para o repositório)
+python3 revisao.py [saida.html] [rodada.json]   (padrão: /tmp/revisao/index.html; não vai para o repositório)
+rodada.json (opcional): o que mudou nesta rodada, com imagens de antes e depois.
 Na revisão os penteados em teste aparecem (no app eles ficam escondidos até serem aprovados).
 """
 import base64
@@ -9,11 +10,11 @@ import os
 import sys
 from caminhos import SPR, REPO, AQUI
 
-# todos os penteados, inclusive os que ainda estão escondidos no app
+# penteados que aparecem na revisão (no app eles ficam escondidos até serem aprovados).
+# Os antigos (curto, longo, trança, coque) foram feitos para a cabeça antiga e vão ser refeitos.
 PENTS_TODOS = {
-    'guerreira': [['', 'Rabo de cavalo'], ['curto', 'Curto'], ['longo', 'Longo solto'], ['tranca', 'Trança'],
-                  ['hime', 'Hime cut'], ['hime2', 'Hime cut reto']],
-    'guerreiro': [['', 'Clássico'], ['curto', 'Bagunçado'], ['longo', 'Longo solto'], ['coque', 'Coque']],
+    'guerreira': [['', 'Rabo de cavalo'], ['hime', 'Hime cut'], ['hime2', 'Hime cut reto']],
+    'guerreiro': [['', 'Clássico']],
 }
 LIMITE_MB = 16.0
 
@@ -23,11 +24,28 @@ def tactics_com_penteados():
     for st, lst in PENTS_TODOS.items():
         old = "%s: [['', '%s']]" % (st, lst[0][1])
         assert old in tac, f'não achei a lista de penteados de {st} no tactics.js'
-        tac = tac.replace(old, '%s: %s' % (st, json.dumps(lst, ensure_ascii=False).replace('"', "'").replace("', '", "', '")), 1)
+        tac = tac.replace(old, '%s: %s' % (st, json.dumps(lst, ensure_ascii=False).replace('"', "'")), 1)
+    tac = tac.replace("'<div class=\"grp\" hidden><label>Penteado</label>", "'<div class=\"grp\"><label>Penteado</label>")   # na revisão o grupo aparece
     return tac
 
 
-def montar(saida='/tmp/revisao/index.html'):
+def rodada_html(path):
+    """cartões 'o que mudou nesta rodada': JSON {"intro": "...", "cartoes": [{"titulo", "texto", "imagem"}]}"""
+    import html
+    if not path or not os.path.exists(path):
+        return '  <p class="mute">Teste qualquer combinação abaixo.</p>'
+    R = json.load(open(path))
+    out = ['  <p>' + html.escape(R.get('intro', '')) + '</p>', '  <div class="changes">']
+    for c in R.get('cartoes', []):
+        src = 'data:image/' + c['imagem'].rsplit('.', 1)[1] + ';base64,' + base64.b64encode(open(c['imagem'], 'rb').read()).decode()
+        out.append('    <div class="card"><h3>' + html.escape(c['titulo']) + '</h3><p class="mute">' + html.escape(c['texto']) +
+                   '</p><div class="pair"><figure><div class="im"><img alt="' + html.escape(c['titulo']) + '" src="' + src +
+                   '"></div></figure></div></div>')
+    out.append('  </div>')
+    return '\n'.join(out)
+
+
+def montar(saida='/tmp/revisao/index.html', rodada=None):
     man = json.load(open(SPR + 'manifest.json'))
     files = {}
     for st in man['sets']:
@@ -37,11 +55,8 @@ def montar(saida='/tmp/revisao/index.html'):
     inline = json.dumps({'manifest': man, 'files': files}, separators=(',', ':'))
     tac = tactics_com_penteados()
     pasta = os.path.join(AQUI, 'revisao')
-    cmp = json.load(open(os.path.join(pasta, 'cmp5.json')))
     h = open(os.path.join(pasta, 'template.html')).read()
-    for k in sorted(cmp, key=len, reverse=True):
-        v = cmp[k]
-        h = h.replace('@@%s_a@@' % k, v['antes']).replace('@@%s_d@@' % k, v['depois'])
+    h = h.replace('@@RODADA@@', rodada_html(rodada))
     h = h.replace('@@TACTICS@@', tac.replace('</script', '<\\/script')).replace('@@INLINE@@', inline)
     os.makedirs(os.path.dirname(saida), exist_ok=True)
     open(saida, 'w').write(h)

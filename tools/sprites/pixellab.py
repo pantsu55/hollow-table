@@ -42,18 +42,22 @@ def match(w, o, R=8):
 
 def extrair_especiais(path, st):
     """path: imagem com 3 linhas de 7 quadros (queda DL, queda UL, dano DL) do personagem
-    vestindo o penteado. Devolve {'DL': {(anim,k): cabelo}, 'UL': {...}}."""
+    vestindo o penteado. Devolve {'DL': {(anim,k): cabelo}, 'UL': {...}}: do dano, os quadros
+    1-4 do app (k=0..3); da queda, só o caído no chão (k=0)."""
+    import folha as sp
     W = load(path, 7, 3, 64)
     out = {'DL': {}, 'UL': {}}
     for row, (d, a) in enumerate((('DL', 'KO'), ('UL', 'KO'), ('DL', 'Hurt'))):
         O = careca(st, d, a)
         wf = [f for f in W[row] if f[..., 3].any()]
         for k, o in enumerate(O):
+            if a == 'KO' and k != sp.KO_ORIG:
+                continue                      # da queda só vale o quadro caído no chão
             (sc, dy, dx), j = max(((match(w, o), j) for j, w in enumerate(wf)), key=lambda t: t[0][0])
             ws = shift(wf[j], dy, dx)
             body = o[..., 3] > 0
             hair = (ws[..., 3] > 0) & (~body | np.any(ws[..., :3] != o[..., :3], -1))
             h = np.zeros_like(ws)
             h[hair] = ws[hair]
-            out[d][(a, k)] = h
+            out[d][(a, 0 if a == 'KO' else k)] = h
     return out

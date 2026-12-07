@@ -26,7 +26,7 @@ p{max-width:68ch;margin:6px 0}.mute{color:var(--mute)}
 .pair{display:grid;gap:6px;margin-top:10px}
 .pair figure{margin:0}.pair figcaption{font-size:13px;color:var(--mute);margin-bottom:3px}
 .pair .im{background:var(--well);border-radius:8px;padding:8px;overflow-x:auto}
-.pair img{display:block;image-rendering:pixelated;max-width:none;height:auto}
+.pair img{display:block;image-rendering:pixelated;max-width:100%;height:auto}
 .tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);grid-template-areas:"stage opts" "frames opts";gap:22px;align-items:start;margin-top:14px}
 .stage{grid-area:stage}.opts{grid-area:opts}.fr{grid-area:frames}
 @media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "opts" "frames"}}
@@ -53,23 +53,7 @@ canvas{image-rendering:pixelated;width:100%;height:auto;display:block}
 <body>
 <div class="band">
   <h1>Revisão das miniaturas</h1>
-  <p>Rodada com os pontos que você apontou: orelha do elfo masculino, orelhas e chifres de costas apontando para trás, pele no cabelo no levantar e no ataque, o ataque sem arma e a pele na armadura do masculino. Embaixo dá para testar qualquer combinação, quadro a quadro.</p>
-  <div class="changes">
-    <div class="card"><h3>Orelha do elfo masculino menor</h3><p class="mute">A orelha do masculino agora sai só 3 pixels da cabeça, como a do feminino. Vale com e sem elmo e para o meio-elfo. Último exemplo: a feminina, para comparar.</p>
-      <div class="pair"><figure><figcaption>Antes</figcaption><div class="im"><img alt="antes" src="@@orelha_m_a@@"></div></figure><figure><figcaption>Depois</figcaption><div class="im"><img alt="depois" src="@@orelha_m_d@@"></div></figure></div></div>
-    <div class="card"><h3>De costas: orelhas e chifres apontam para trás</h3><p class="mute">De frente tudo aponta para a direita, que é para trás. De costas agora também: a orelha sai da orelha de verdade e vai para a direita, e os dois chifres fazem a curva para a direita. Feminino: elfo, tiefling, orc, tiefling com elmo.</p>
-      <div class="pair"><figure><figcaption>Antes</figcaption><div class="im"><img alt="antes" src="@@costas_a_a@@"></div></figure><figure><figcaption>Depois</figcaption><div class="im"><img alt="depois" src="@@costas_a_d@@"></div></figure></div><div class="pair" style="margin-top:10px"><figure><figcaption>Masculino, antes</figcaption><div class="im"><img alt="antes" src="@@costas_o_a@@"></div></figure><figure><figcaption>Masculino, depois</figcaption><div class="im"><img alt="depois" src="@@costas_o_d@@"></div></figure></div></div>
-    <div class="card"><h3>Levantar feminino: pele no cabelo</h3><p class="mute">O pedaço marrom no alto da cabeça e um pixel de pele no meio do cabelo voltaram a ser cabelo. Também corrigi a gola, que ficava com uma faixa da cor do cabelo.</p>
-      <div class="pair"><figure><figcaption>Antes</figcaption><div class="im"><img alt="antes" src="@@levantar_a@@"></div></figure><figure><figcaption>Depois</figcaption><div class="im"><img alt="depois" src="@@levantar_d@@"></div></figure></div></div>
-    <div class="card"><h3>Ataque feminino</h3><p class="mute">No 2º quadro a faixa de pele no meio do rabo de cavalo era a mão segurando a espada atrás da cabeça: agora é cabelo. Sem arma, o cabelo tinha um buraco onde ficava a espada (o “quadrado preto”) e a mão sumia: agora o cabelo está inteiro e a mão aparece fechada. Primeiro exemplo com espada, os outros sem arma.</p>
-      <div class="pair"><figure><figcaption>Antes</figcaption><div class="im"><img alt="antes" src="@@ataque_a_a@@"></div></figure><figure><figcaption>Depois</figcaption><div class="im"><img alt="depois" src="@@ataque_a_d@@"></div></figure></div></div>
-    <div class="card"><h3>Machado, maça e cajado: braço erguido</h3><p class="mute">Achei isto revisando: no golpe de cima, com machado, maça e cajado, o braço erguido sumia e a mão ficava flutuando no cabo. Agora o braço aparece.</p>
-      <div class="pair"><figure><figcaption>Antes</figcaption><div class="im"><img alt="antes" src="@@ataque_arma_a@@"></div></figure><figure><figcaption>Depois</figcaption><div class="im"><img alt="depois" src="@@ataque_arma_d@@"></div></figure></div></div>
-    <div class="card"><h3>Ataque masculino: pele na armadura</h3><p class="mute">Eram uns pixels de pele no meio das costas, na altura do cinto. Agora são da roupa. Exemplo com pele verde para dar para ver.</p>
-      <div class="pair"><figure><figcaption>Antes</figcaption><div class="im"><img alt="antes" src="@@ataque_m_a@@"></div></figure><figure><figcaption>Depois</figcaption><div class="im"><img alt="depois" src="@@ataque_m_d@@"></div></figure></div></div>
-    <div class="card"><h3>Pontinhos soltos</h3><p class="mute">Revisando quadro a quadro achei mais alguns pixels soltos: um pixel do olho e a linha do queixo do masculino, a gola do levantar e um pixel no ombro de costas mudavam de cor junto com o cabelo. Agora ficam fixos ou acompanham a pele.</p>
-      <div class="pair"><figure><figcaption>Antes</figcaption><div class="im"><img alt="antes" src="@@pontos_a@@"></div></figure><figure><figcaption>Depois</figcaption><div class="im"><img alt="depois" src="@@pontos_d@@"></div></figure></div></div>
-  </div>
+@@RODADA@@
 </div>
 <div class="band">
   <h2>Testar qualquer combinação</h2>
@@ -89,7 +73,7 @@ canvas{image-rendering:pixelated;width:100%;height:auto;display:block}
 const T=window.HTTac, O=T.opts;
 const ANIMS=[['Idle','Parado'],['Walk','Andando'],['Attack','Ataque'],['Cast','Magia'],['Guard','Defesa'],['Hurt','Dano'],['KO','Caído'],['Raise','Levantar']];
 const DIRS=[['DL','Frente esq.'],['DR','Frente dir.'],['UL','Costas esq.'],['UR','Costas dir.']];
-let cfg={set:'guerreira',raca:'humano',pele:'clara',cabelo:'castanho',elmo:false,arma:'nenhuma',pent:'curto'}, anim='Idle';
+let cfg={set:'guerreira',raca:'humano',pele:'clara',cabelo:'castanho',elmo:false,arma:'nenhuma',pent:''}, anim='Guard';
 try{const s=JSON.parse(localStorage.getItem('htrev')||'null'); if(s){cfg=Object.assign(cfg,s.cfg||{}); anim=s.anim||anim;}}catch(e){}
 function save(){try{localStorage.setItem('htrev',JSON.stringify({cfg:cfg,anim:anim}))}catch(e){}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
