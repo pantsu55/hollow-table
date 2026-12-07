@@ -121,10 +121,16 @@
     "especial": true
    },
    {
-    "especial": true
+    "especial": false,
+    "dy": 0,
+    "dx": 4,
+    "nota": 0.399
    },
    {
-    "especial": true
+    "especial": false,
+    "dy": 0,
+    "dx": 4,
+    "nota": 0.437
    },
    {
     "especial": false,

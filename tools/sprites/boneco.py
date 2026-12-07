@@ -34,8 +34,10 @@ def queixo(st, d):
 
 
 def SPECIAL(d, a, k):
-    """quadros onde a cabeça não é trocada pela padrão: queda inteira, clarão do dano e dano forte de frente"""
-    return a == 'KO' or (a == 'Hurt' and (k == 0 or (d == 'DL' and k in (1, 2))))
+    """quadros onde a cabeça não é trocada pela padrão: a queda (caído no chão) e o clarão do dano
+    (que é o quadro 1 do dano em branco). No dano de frente, onde a cabeça girava, ela agora usa o
+    rosto de outro quadro (animacoes.json, "rosto_de")."""
+    return a == 'KO' or (a == 'Hurt' and k == 0)
 
 
 def _img(*p):
@@ -143,6 +145,7 @@ def plano(st='guerreira'):
     import animacoes
     R = animacoes.regras(st)
     fixo = animacoes.caminho_fixo(st)
+    rosto = animacoes.rosto_de(st)
     P = {}
     for d in ('DL', 'UL'):
         T = head_template(st, d)
@@ -169,6 +172,8 @@ def plano(st='guerreira'):
                 lab, nn = label(above, np.ones((3, 3)))
                 near = binary_dilation(fm, iterations=1)
                 above = np.isin(lab, [j for j in range(1, nn + 1) if (near & (lab == j)).any()])   # só pedaços ligados ao braço
+                if (d, a, k) in rosto:
+                    above[:] = False                  # cabeça girada: o que sobra dela não é braço
                 P[(d, a, k)] = dict(special=False, dy=dy, dx=dx, score=s,
                                     front=(fm | above) if d == 'DL' else np.zeros_like(fm), head=Ts)
         for a, r in R.items():                    # pose + respiração: a cabeça desce 1 px inteira
@@ -243,6 +248,7 @@ def carregar_plano(st='guerreira'):
 
 def construir(P, st='guerreira'):
     import animacoes
+    rosto = animacoes.rosto_de(st)
     L = {l: animacoes.aplicar(st, originais(st, l)) for l in ('corpo', 'roupa')}
     out = {l: [f.copy() for f in L[l]] for l in L}
     outF = {l: [np.zeros_like(f) for f in L[l]] for l in L}
@@ -262,6 +268,16 @@ def construir(P, st='guerreira'):
                     old = (c[..., 3] > 0) & ~p['front']
                     old[chin + 1:] = False
                     keep = c.copy()
+                    rosto_src = keep                  # de onde vem o miolo do rosto
+                    if (d, a, k) in rosto:            # a cabeça girada sai inteira; entra a de outro quadro
+                        q = P[(d, a, rosto[(d, a, k)])]
+                        src = L['corpo'][sp.idx(a, d, rosto[(d, a, k)])]
+                        ddy, ddx = p['dy'] - q['dy'], p['dx'] - q['dx']
+                        oq = (src[..., 3] > 0) & ~q['front']
+                        oq[queixo(st, d) + q['dy'] + 1:] = False
+                        c[old] = 0
+                        old = shift(oq.astype(np.uint8), ddy, ddx).astype(bool)
+                        rosto_src = shift(src, ddy, ddx)
                     inner = binary_erosion(hm, iterations=1)          # miolo da cabeça: mantém o rosto/expressão do quadro
                     ring = binary_dilation(hm, iterations=3) & ~hm
                     ys, xs = np.nonzero(hm)
@@ -275,14 +291,20 @@ def construir(P, st='guerreira'):
                     c[old & ring] = 0
                     c[hm] = Ts[hm]               # só a borda de 1 pixel em volta da cabeça padrão pode sumir
                     use = inner & old
-                    c[use] = keep[use]
+                    c[use] = rosto_src[use]
                     low = np.zeros_like(hm)
                     low[chin - 3:chin + 1] = True   # queixo/bochecha de baixo: fica o desenho do quadro
-                    c[low & old] = keep[low & old]
+                    c[low & old] = rosto_src[low & old]
                     c[low & hm & ~old] = 0
                     fr_ = p['front']
                     c[fr_] = keep[fr_]          # o braço na frente do rosto continua o desenho original
                     out['roupa'][i][hm & (c[..., 3] > 0) & (np.arange(64)[:, None] < chin - 3)] = 0   # nada de roupa por cima do rosto
+                    # sobra da cabeça antiga: pedacinho (até 3 px) solto acima do queixo, longe do resto do boneco
+                    lab, nn = label((c[..., 3] > 0) | (out['roupa'][i][..., 3] > 0), np.ones((3, 3)))
+                    sobra = (np.bincount(lab.ravel())[lab] <= 3) & (lab > 0)
+                    sobra[chin + 1:] = False
+                    c[sobra] = 0
+                    out['roupa'][i][sobra] = 0
                 fm = p['front']
                 for l in L:
                     src = out[l][i]

@@ -1,0 +1,10 @@
+{
+ "nome": "Espetado para trás",
+ "base": "pelado",
+ "pixellab": {
+  "personagem": "bb25de96-9c95-4e89-85a2-c631b924e9ab",
+  "item": "7685109c-86d0-4d3f-b666-22b6959bf823",
+  "item_nome": "Espetado B (para trás)"
+ },
+ "origem": "desenho = camada do item nas rotações SW/NW do boneco pelado; caído = cabelo genérico do conjunto; clarão = dano 1 em branco"
+}

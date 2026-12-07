@@ -79,7 +79,13 @@ python3 revisao.py                    # página de revisão em /tmp/revisao/inde
   o do Parado 0, colocado onde a cabeça está em cada quadro (`plano.json`). Nada "ferve" nem sai do lugar.
 - **Parado e defesa** saem de uma pose só, com respiração (do peito para cima desce 1 px).
 - **Queda** é um quadro só: caído no chão.
-- **Quadros especiais** (queda e começo do dano, onde a cabeça gira): ali vale o desenho original de cada peça.
+- **Quadro especial** é só o caído, onde a cabeça gira: ali vale o desenho original de cada peça. Nos
+  penteados do boneco pelado, o caído usa o cabelo genérico do conjunto (o do penteado padrão, que já
+  está no app; o comprimento fica escondido embaixo do corpo).
+- **Dano de frente:** a cabeça não gira. Nos quadros 1 e 2 ela acompanha o recuo do corpo com o rosto do
+  quadro 3 (`rosto_de` em `animacoes.json`).
+- **Clarão do dano** (quadro 0): é o quadro 1 em branco, em todas as camadas geradas, com as cores do
+  clarão original (`animacoes.branco`). O app não troca a cor desse quadro.
 - **Furo de 1 pixel** (pixel vazio com os 4 vizinhos cheios, onde duas peças quase se encostam): o app
   fecha na hora de desenhar, com a cor mais escura em volta. A montagem em Python faz igual.
 - **Cabelo com elmo** (`penteado.sob_elmo`): só aparece o que sai por baixo da aba e o que cobre a cabeça
@@ -95,8 +101,8 @@ python3 revisao.py                    # página de revisão em /tmp/revisao/inde
   miolo do rosto (expressão) continua sendo o desenho do quadro.
 - **Braço da frente:** fica nas camadas `corpo_frente` e `roupa_frente`, desenhadas por cima do
   cabelo. Ele é separado com os pontos do esqueleto do PixelLab (`esqueleto_DL.json`). Só de frente.
-- **Quadros especiais:** a queda e o começo do dano. A cabeça gira nesses quadros, então não é
-  trocada pela padrão.
+- **Quadro especial:** o caído. A cabeça gira nele, então não é trocada pela padrão.
+- **Sobra da cabeça antiga:** pedacinho de até 3 pixels solto acima do queixo sai.
 
 ## Conjunto novo (corpo) em peças
 
@@ -110,9 +116,12 @@ python3 revisao.py                    # página de revisão em /tmp/revisao/inde
 
 ## Penteado novo (receita)
 
-As bases do PixelLab têm o boneco pelado de `dados/<conjunto>/pelado/` (rotações SW e NW, a queda com os
-quadros 2 a 6 da queda original e o dano 1 a 4). Se o corpo mudar, refazer esses arquivos e salvá-los de
-novo nas bases (`save_to_asset`; animação: `pixelart_workbench split <tira> --grid Nx1` antes).
+As bases do PixelLab têm o boneco pelado de `dados/<conjunto>/pelado/` (rotações SW e NW; também a queda,
+com os quadros 2 a 6 da queda original, e o dano 1 a 4, que só seriam usados para pedir à IA o cabelo de
+um quadro especial). Se o corpo mudar, refazer esses arquivos e salvá-los de novo nas bases
+(`save_to_asset`; animação: `pixelart_workbench split <tira> --grid Nx1` antes).
+
+Um penteado novo custa só as opções (6 gerações cada): o resto sai do desenho.
 
 1. **Opções:** `character_equipment make_item` (slot `hair`, cabelo "dark brown") na base do conjunto.
    Três ou mais opções; até 8 trabalhos ao mesmo tempo. Tirar o item vestido (`take_off`) antes de uma
@@ -121,14 +130,15 @@ novo nas bases (`save_to_asset`; animação: `pixelart_workbench split <tira> --
    com `pixelart_workbench join <urls> --as sheet --columns 2` e cortar com `pixellab.load(img, 2, linhas, 60)`.
    Cada opção vira um `desenho.png` (DL e UL lado a lado, 60x60 cada).
 3. **Escolha:** `python3 opcoes.py opcoes.json` monta a página com todas as opções no testador (andando,
-   atacando, com elmo, em outras cores). A queda e o começo do dano ficam sem cabelo até a escolha.
-4. **Escolhido:** `dados/<conjunto>/penteados/<nome>/desenho.png` e `penteado.json` com `"base": "pelado"`.
-5. **Quadros especiais:** `dress_animation` do item nos grupos da queda e do dano. Juntar a queda DL, a
-   queda UL e o dano DL numa imagem de 3 linhas (`join ... --as rows`) e rodar
-   `pixellab.extrair_especiais(img, conjunto)`. Gravar `especiais_DL.png` e `especiais_UL.png`, com a ordem
-   em `especiais.json`.
-6. **Parte de trás** (opcional): `inpaint_image_pro_flash` no desenho DL → `tras_DL.png`.
-7. `python3 construir.py <conjunto>`, depois `conferir.py`, depois a revisão.
+   atacando, com elmo, caído, em outras cores), já como vão ficar.
+4. **Escolhido:** `dados/<conjunto>/penteados/<nome>/desenho.png` e `penteado.json` com `"base": "pelado"`;
+   o nome no app entra em `revisao.PENTS_TODOS` (e, depois de aprovado, no `PENTS` do `tactics.js`).
+5. **Parte de trás** (opcional): `inpaint_image_pro_flash` no desenho DL → `tras_DL.png`.
+6. `python3 construir.py <conjunto>`, depois `conferir.py`, depois a revisão.
+
+Cabelo da IA no caído (opcional, 8 gerações): `dress_animation` do item no grupo da queda, juntar a queda
+DL e a queda UL (`join ... --as rows`), `pixellab.extrair_especiais`, e gravar `especiais_DL.png`,
+`especiais_UL.png` e `especiais.json` (`{"DL": [["KO", 0]], "UL": [["KO", 0]]}`).
 
 ## PixelLab
 
@@ -143,7 +153,7 @@ novo nas bases (`save_to_asset`; animação: `pixelart_workbench split <tira> --
   costas `d39344f3`.
 - Grupos do guerreiro: dano `d0f0fd11`, queda `07188871`.
 - No dano, o quadro k do app é o quadro k-1 do PixelLab (o 0 do app é o clarão branco).
-- Custos: opção de cabelo (`make_item`) 6 gerações; `dress_animation` 8 por animação (queda + dano = 16).
+- Custos: opção de cabelo (`make_item`) 6 gerações; `dress_animation` 8 por animação.
 
 ## Cópia no PC (Aseprite)
 

@@ -1,0 +1,11 @@
+{
+ "nome": "Franja de lado",
+ "base": "pelado",
+ "inspiracao": "Controlled Chaos (FFXIV)",
+ "pixellab": {
+  "personagem": "bb25de96-9c95-4e89-85a2-c631b924e9ab",
+  "item": "11117f00-6b7c-4c93-b708-f11f06e4ca96",
+  "item_nome": "Curto B (franja de lado)"
+ },
+ "origem": "desenho = camada do item nas rotações SW/NW do boneco pelado; caído = cabelo genérico do conjunto; clarão = dano 1 em branco"
+}

@@ -4,9 +4,13 @@
  "saltos_cabeca": {
    "Attack DL 2-3": "o corpo todo avança no golpe",
    "Attack DL 3-4": "o corpo todo volta depois do golpe",
+   "Hurt DL 2-3": "o corpo volta do tranco do dano",
    "Hurt DL 3-4": "o corpo volta do tranco do dano",
    "Hurt UL 2-3": "o corpo volta do tranco do dano",
    "Raise DL 0-1": "abaixa a cabeça ao apontar (desenho original)",
    "Raise DL 1-2": "levanta a cabeça de novo"
+ },
+ "rosto_de": {
+   "Hurt DL": {"quadros": {"1": 3, "2": 3}, "motivo": "no desenho original a cabeça girava no tranco do dano; agora ela só acompanha o recuo do corpo, com o rosto do quadro 3, e tudo que é preso à cabeça segue igual nos outros quadros"}
  }
 }

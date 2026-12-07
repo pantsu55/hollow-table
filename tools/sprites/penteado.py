@@ -1,14 +1,15 @@
 """Penteados no boneco em peças.
 
 Cada penteado é UM desenho por direção (frente DL e costas UL) que só muda de
-posição junto com a cabeça. Exceção: os quadros especiais (queda e começo do
-dano), onde a cabeça gira; ali vale o cabelo que a IA desenhou quadro a quadro.
+posição junto com a cabeça. Exceção: o caído no chão, onde a cabeça gira; ali vale o
+cabelo genérico (ou, nas himes, o que a IA desenhou). O clarão do dano é o quadro 1
+em branco (animacoes.aplicar).
 
 Fontes (tools/sprites/dados/<conjunto>/penteados/<nome>/):
   penteado.json      nome no app, item do PixelLab, base em que foi desenhado, observações
   desenho.png        o desenho: DL e UL lado a lado (60x60 cada, como vem do PixelLab)
-  especiais_DL.png   cabelo da IA nos quadros especiais (tira de quadros 64x64), ordem em especiais.json
-  especiais_UL.png
+  especiais_DL.png   cabelo da IA no caído (tira de quadros 64x64), ordem em especiais.json; sem eles
+  especiais_UL.png   (penteados do boneco pelado), o caído usa o cabelo genérico (caido_generico)
   tras_DL.png        parte de trás do cabelo (atrás do corpo), completada pela IA; sem ele, é calculada
 
 Camadas geradas: cabelo_<nome>, cabelo_<nome>_tras, cabelo_<nome>_elmo (as cores o app troca na hora)
@@ -55,7 +56,8 @@ def carregar(st, nome):
     des = np.array(Image.open(os.path.join(pasta, 'desenho.png')).convert('RGBA'))
     n = des.shape[1] // 2
     rot = [des[:, :n], des[:, n:]]
-    chaves = json.load(open(os.path.join(pasta, 'especiais.json')))
+    p = os.path.join(pasta, 'especiais.json')
+    chaves = json.load(open(p)) if os.path.exists(p) else {}
     esp = {}
     for d, ks in chaves.items():
         tira = np.array(Image.open(os.path.join(pasta, f'especiais_{d}.png')).convert('RGBA'))
@@ -65,35 +67,27 @@ def carregar(st, nome):
     return preparar(st, dict(info=info, rot=rot, esp=esp, tras=tras))
 
 
+def caido_generico(st):
+    """o cabelo do caído dos penteados do boneco pelado: o do cabelo padrão do conjunto, que já está no
+    app. O resto do penteado fica, por assim dizer, escondido no chão, embaixo do corpo. Sem o prendedor."""
+    O = boneco.originais(st, 'cabelo')
+    return {d: fill_holes(O[sp.idx('KO', d, 0)].copy(), np.ones((64, 64), bool)) for d in ('DL', 'UL')}
+
+
 def preparar(st, fonte):
-    """penteado do boneco pelado: cores no castanho padrão do conjunto. O das himes fica como veio."""
+    """penteado do boneco pelado: cores no castanho padrão do conjunto e, no caído, o cabelo genérico
+    (caido_generico). O das himes fica como veio."""
     import cores
     fonte['roupa'] = fonte['info'].get('base', 'careca') == 'careca'
     if not fonte['roupa']:
+        G = caido_generico(st)
+        for d in ('DL', 'UL'):
+            fonte['esp'].setdefault(d, {}).setdefault(('KO', 0), G[d])
         fonte['rot'] = [cores.castanho(st, r) for r in fonte['rot']]
         fonte['esp'] = {d: {k: cores.castanho(st, f) for k, f in v.items()} for d, v in fonte['esp'].items()}
         if fonte['tras'] is not None:
             fonte['tras'] = cores.castanho(st, fonte['tras'])
     return fonte
-
-
-# ---------- clarão do dano (quadro 0): o cabelo vira as cores do clarão ----------
-
-def _flash_pairs(st, d):
-    f0 = sp.cell(st, 'corpo', 'Hurt', d, 0)
-    f1 = montar.frame(dict(set=st), 'Hurt', d, 1)
-    m = (f0[..., 3] > 0) & (f1[..., 3] > 0)
-    return f1[m][:, :3].astype(int), f0[m][:, :3].astype(int)
-
-
-def whiten(h, st, d):
-    src, dst = _flash_pairs(st, d)
-    o = h.copy()
-    for y, x in zip(*np.nonzero(h[..., 3] > 0)):
-        c = h[y, x, :3].astype(int)
-        i = np.argmin(np.abs(src - c).sum(1))
-        o[y, x, :3] = dst[i]
-    return o
 
 
 # ---------- camada principal ----------
@@ -136,7 +130,6 @@ def principal(st, nome, P, fonte):
                                 h[y, x, :3] = dk
                                 h[y, x, 3] = 255
                 fr[sp.idx(a, d, k)] = h
-        fr[sp.idx('Hurt', d, 0)] = whiten(fr[sp.idx('Hurt', d, 1)], st, d)
         for a, n in sp.ANIMS:
             for k in range(n):
                 fr[sp.idx(a, mir, k)] = fr[sp.idx(a, d, k)][:, ::-1].copy()

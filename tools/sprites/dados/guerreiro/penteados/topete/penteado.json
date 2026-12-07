@@ -1,0 +1,10 @@
+{
+ "nome": "Topete para trás",
+ "base": "pelado",
+ "pixellab": {
+  "personagem": "bb25de96-9c95-4e89-85a2-c631b924e9ab",
+  "item": "e46b975a-c76c-46c9-88ce-94a580f0ac02",
+  "item_nome": "Curto C (topete para trás)"
+ },
+ "origem": "desenho = camada do item nas rotações SW/NW do boneco pelado; caído = cabelo genérico do conjunto; clarão = dano 1 em branco"
+}

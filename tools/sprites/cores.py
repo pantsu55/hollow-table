@@ -173,10 +173,10 @@ def _cores_usadas(g, flash):
 
 
 def clarao(st, layer):
-    """quadros de clarão (quase todo branco) de uma camada: esses não trocam de cor"""
+    """quadros de clarão de uma camada (o quadro 0 do dano, em branco): esses não trocam de cor"""
     import folha as sp
-    tp, _ = tints(st)
-    return [i for i, f in enumerate(sp.frames(st, layer)) if f[..., 3].any() and tp.is_flash(f)]
+    fr = sp.frames(st, layer)
+    return sorted(i for i in (sp.idx('Hurt', d, 0) for d in sp.D) if fr[i][..., 3].any())
 
 
 def mapas(st, tinge, clar):

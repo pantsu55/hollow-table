@@ -8,8 +8,7 @@ opcoes.json: {"intro": "...", "conjuntos": {"<conjunto>": [{"chave": "curtoA", "
 
 Cada opção vira um penteado de verdade (o desenho seguindo a cabeça, com a parte de trás calculada e
 a versão com elmo), numa CÓPIA dos sprites: nada muda no app nem em dados/. A página de revisão sai
-com todas as opções no testador. Na queda e no começo do dano a opção fica sem cabelo, porque esses
-quadros só são feitos (dress_animation) depois da escolha.
+com todas as opções no testador, já como vão ficar (o caído usa o cabelo genérico).
 
 No topo da página vai um cartão por opção: parada de frente e de costas, nas cores padrão e de contraste
 (sem rodada.json, os cartões são montados a partir do opcoes.json).
@@ -19,7 +18,6 @@ import os
 import shutil
 import sys
 import tempfile
-from collections import defaultdict
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 REAL = os.path.join(AQUI, '..', '..', 'sprites', 'tactics')
@@ -41,9 +39,8 @@ CONTRASTE = dict(pele='azulada', cabelo='ruivo')
 def montar_opcao(st, chave, desenho, P):
     des = np.array(Image.open(desenho).convert('RGBA'))
     n = des.shape[1] // 2
-    vazio = defaultdict(lambda: np.zeros((64, 64, 4), np.uint8))
-    fonte = penteado.preparar(st, dict(info={'base': 'pelado'}, rot=[des[:, :n], des[:, n:]], esp={}, tras=None))
-    fonte['esp'] = {'DL': vazio, 'UL': vazio}
+    fonte = penteado.preparar(st, dict(info={'base': 'pelado'}, rot=[des[:, :n], des[:, n:]],
+                                       esp={'DL': {}, 'UL': {}}, tras=None))
     penteado.principal(st, chave, P, fonte)
     penteado.tras(st, chave, P, fonte)
     penteado.com_elmo(st, chave)

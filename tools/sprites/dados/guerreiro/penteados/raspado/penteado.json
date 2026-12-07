@@ -1,0 +1,11 @@
+{
+ "nome": "Raspado",
+ "base": "pelado",
+ "inspiracao": "A Close Shave (FFXIV)",
+ "pixellab": {
+  "personagem": "bb25de96-9c95-4e89-85a2-c631b924e9ab",
+  "item": "24b3de69-a4b6-4f6e-b433-853d949fa253",
+  "item_nome": "Curto A (raspado)"
+ },
+ "origem": "desenho = camada do item nas rotações SW/NW do boneco pelado; caído = cabelo genérico do conjunto; clarão = dano 1 em branco"
+}

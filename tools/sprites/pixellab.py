@@ -49,12 +49,11 @@ def match(w, o, R=8):
 
 
 def extrair_especiais(path, st, base='pelado'):
-    """path: imagem com 3 linhas de quadros 64x64 (queda DL, queda UL, dano DL) do personagem
-    vestindo o penteado. Devolve {'DL': {(anim,k): cabelo}, 'UL': {...}}: do dano, os quadros
-    1-4 do app (k=0..3); da queda, só o caído no chão (k=0)."""
-    W = load(path, None, 3, 64)
+    """path: imagem com 2 linhas de quadros 64x64 (queda DL e queda UL) do personagem vestindo o
+    penteado. Devolve {'DL': {('KO', 0): cabelo}, 'UL': {...}}: só o caído no chão, o último quadro."""
+    W = load(path, None, 2, 64)
     out = {'DL': {}, 'UL': {}}
-    for row, (d, a) in enumerate((('DL', 'KO'), ('UL', 'KO'), ('DL', 'Hurt'))):
+    for row, (d, a) in enumerate((('DL', 'KO'), ('UL', 'KO'))):
         O = enviados(st, d, a, base)
         wf = [f for f in W[row] if f[..., 3].any()]
         for k, o in enumerate(O):

@@ -1,0 +1,11 @@
+{
+ "nome": "Rabo com trança",
+ "base": "pelado",
+ "inspiracao": "Gyr Abanian Plait (FFXIV)",
+ "pixellab": {
+  "personagem": "a35e3c40-baf5-4d81-bc7b-8c348421346d",
+  "item": "ea4d6c56-7e92-47e0-900c-b6fb9eaa926b",
+  "item_nome": "Novo (rabo com trança)"
+ },
+ "origem": "desenho = camada do item nas rotações SW/NW do boneco pelado; caído = cabelo genérico do conjunto; clarão = dano 1 em branco"
+}
