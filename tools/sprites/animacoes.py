@@ -4,6 +4,8 @@
   respira=1, do peito para cima desce 1 px (as pernas, da linha CORTE para baixo, não mexem).
   É assim no Parado e na Defesa: nada "ferve" entre os quadros.
 
+"caminho_cabeca": posição da cabeça decidida à mão numa animação (quando o desenho da IA mexe a
+  cabeça sem o corpo acompanhar, e o cabelo firme ficaria "pulando").
 "saltos_cabeca": pulos de 2+ px da cabeça entre dois quadros que foram conferidos e são
   movimento de verdade (o corpo todo se move, ou a cabeça abaixa no desenho original).
 
@@ -28,6 +30,18 @@ def regras(st):
             assert r['respira'][p] == 0, f'{st} {a} {d}: o quadro da pose ({p}) tem que ter respira=0'
         assert len(r['respira']) == sp.nfr(a, 'DL'), f'{st} {a}: respira com tamanho errado'
     return R
+
+
+def caminho_fixo(st):
+    """"caminho_cabeca": {"Walk UL": {"quadros": [[dy, dx], ...], "motivo": "..."}}: posição da cabeça
+    decidida à mão (em vez da que o desenho da IA sugere) -> {(anim, dir): [(dy, dx), ...]}"""
+    C = json.load(open(dados(st, 'animacoes.json'))).get('caminho_cabeca', {})
+    out = {}
+    for k, v in C.items():
+        an, d = k.split()
+        assert len(v['quadros']) == sp.nfr(an, d), f'{st} {k}: número de quadros errado'
+        out[(an, d)] = [tuple(x) for x in v['quadros']]
+    return out
 
 
 def saltos_ok(st):

@@ -142,6 +142,7 @@ def track(T, frame, excl, R=4):
 def plano(st='guerreira'):
     import animacoes
     R = animacoes.regras(st)
+    fixo = animacoes.caminho_fixo(st)
     P = {}
     for d in ('DL', 'UL'):
         T = head_template(st, d)
@@ -158,6 +159,8 @@ def plano(st='guerreira'):
                     P[(d, a, k)] = dict(special=True, front=fm)
                     continue
                 s, dy, dx = track(T, f, fm)
+                if (a, d) in fixo:                    # caminho da cabeça corrigido à mão (animacoes.json)
+                    dy, dx = fixo[(a, d)][k]
                 Ts = shift(T, dy, dx)[..., 3] > 0
                 body = f[..., 3] > 0
                 chin = queixo(st, d) + dy

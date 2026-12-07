@@ -213,6 +213,10 @@ def conferir_caminho():
                     dy, dx = e1['dy'] - e0['dy'], e1['dx'] - e0['dx']
                     if max(abs(dy), abs(dx)) > 1 and f'{a} {d} {p}-{k}' not in ok:
                         pulos.append(f'{a} {d} {p}→{k} ({dy:+d},{dx:+d})')
+        for d in ('DL', 'UL'):          # no andar (laço que mais aparece) a cabeça não vai para a frente e volta
+            xs = {P[(d, 'Walk', k)]['dx'] for k in range(sp.nfr('Walk', d)) if not P[(d, 'Walk', k)]['especial']}
+            if len(xs) > 1:
+                pulos.append(f'Walk {d}: cabeça vai e volta na horizontal {sorted(xs)}')
         if pulos:
             item('ATENÇÃO', f'Caminho da cabeça sem pulos ({st})', f'{len(pulos)} pulos de 2+ px: ' + ', '.join(pulos[:8]))
         else:

@@ -57,7 +57,8 @@ python3 revisao.py                    # página de revisão em /tmp/revisao/inde
 - `boneco.py`: boneco em peças (cabeça padrão + braço da frente).
 - `construir.py`: refaz tudo que é gerado, na ordem certa.
 - `animacoes.py` + `dados/<conjunto>/animacoes.json`: animações por regra (parado e defesa: uma pose +
-  respiração; quadros sem uso vazios) e os pulos de cabeça conferidos.
+  respiração; quadros sem uso vazios), os pulos de cabeça conferidos (`saltos_cabeca`) e as posições
+  de cabeça decididas à mão (`caminho_cabeca`, quando a IA mexe a cabeça sem o corpo acompanhar).
 - `acessorios.py`: orelhas, presas, chifres e elmo (o desenho do Parado 0 seguindo a cabeça).
 - `penteado.py`: penteados e o cabelo padrão (um desenho por direção que segue a cabeça).
 - `pixellab.py`: leitura das imagens que voltam do PixelLab.

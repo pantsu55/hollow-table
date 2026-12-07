@@ -6,5 +6,9 @@
    "Hurt DL 3-4": "a cabeça volta do tranco do dano",
    "Hurt UL 2-3": "a cabeça volta do tranco do dano",
    "Hurt UL 3-4": "a cabeça volta do tranco do dano"
+ },
+ "caminho_cabeca": {
+   "Walk UL": {"quadros": [[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],
+               "motivo": "no desenho da IA a cabeça ia 1 px para a frente nos quadros 1 e 4 sem o corpo acompanhar: o cabelo ficava pulando"}
  }
 }
