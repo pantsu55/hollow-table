@@ -1,0 +1,11 @@
+{
+ "nome": "Espetado de lado",
+ "base": "pelado",
+ "inspiracao": "anime, curto e espetado",
+ "pixellab": {
+  "personagem": "bb25de96-9c95-4e89-85a2-c631b924e9ab",
+  "item": "f65a28d0-fefc-4f79-bfc6-b17af4363206",
+  "item_nome": "Espetadinho C"
+ },
+ "origem": "desenho = camada do item nas rotações SW/NW do boneco pelado; caído = cabelo genérico do conjunto; clarão = dano 1 em branco"
+}

@@ -50,7 +50,7 @@
     if (!CABELOS.some(function (a) { return a[0] === c.cabelo; })) c.cabelo = DEF.cabelo;
     if (!RACAS.some(function (a) { return a[0] === c.raca; })) c.raca = DEF.raca;
     if (!(PENTS[c.set] || []).some(function (a) { return a[0] === c.pent; })) c.pent = '';
-    return { set: c.set, raca: c.raca, elmo: !!c.elmo, arma: c.arma, pele: c.pele, cabelo: c.cabelo, pent: c.pent };
+    return { set: c.set, raca: c.raca, elmo: !!c.elmo, arma: c.arma, pele: c.pele, cabelo: c.cabelo, pent: c.pent, nu: !!c.nu };   // nu: sem roupa (só na página de revisão)
   }
   const INL = window.HTTAC_INLINE || null;   // página de revisão: manifest e imagens embutidos
   function loadMan() {
@@ -111,11 +111,12 @@
     const has = function (x) { return ex.indexOf(x) >= 0; };
     const L = c.pent ? ['cabelo_' + c.pent + '_tras', 'corpo', 'corpo_fixo'] : ['corpo', 'corpo_fixo'];   // cabelo de trás: atrás do corpo (aparece onde o corpo sai da frente); _fixo: olho, não muda de cor
     if (has('presas')) L.push('presas');
-    L.push('roupa', 'roupa_pele');                    // *_pele: pele que estava desenhada na camada de cima (troca com a pele)
+    if (!c.nu) L.push('roupa', 'roupa_pele');         // *_pele: pele que estava desenhada na camada de cima (troca com a pele)
     const hair = c.elmo ? 'cabelo_elmo' : 'cabelo';
     if (c.pent) L.push('cabelo_' + c.pent + (c.elmo ? '_elmo' : ''));   // penteado novo: uma camada só (com elmo, só o que sai por baixo dele)
     else L.push(hair, hair + '_pele', hair + '_fixo');   // _fixo: olho, prendedor e pedaços de roupa que estavam no cabelo (não mudam)
-    L.push('corpo_frente', 'corpo_frente_fixo', 'roupa_pele_frente', 'roupa_frente');   // braço da frente: camada própria, por cima do cabelo
+    L.push('corpo_frente', 'corpo_frente_fixo');      // braço da frente: camada própria, por cima do cabelo
+    if (!c.nu) L.push('roupa_pele_frente', 'roupa_frente');
     const ears = ex.filter(function (x) { return x.indexOf('orelha_') === 0; });
     if (!c.elmo) ears.forEach(function (x) { L.push(x); });
     if (c.arma !== 'nenhuma') { L.push(c.arma, c.arma + '_pele'); if (!c.pent) L.push(c.arma + '_cabelo'); }
@@ -148,7 +149,7 @@
   }
   const frames = new Map();
   function compose(c, fi) {   // o quadro montado em 64x64 (guardado depois que todas as camadas carregaram)
-    const key = [c.set, c.raca, c.elmo, c.arma, c.pele, c.cabelo, c.pent, fi].join('|');
+    const key = [c.set, c.raca, c.elmo, c.arma, c.pele, c.cabelo, c.pent, c.nu, fi].join('|');
     if (frames.has(key)) return frames.get(key);
     const F = man.frame, cols = man.cols, sx = (fi % cols) * F, sy = Math.floor(fi / cols) * F;
     const cv = document.createElement('canvas'); cv.width = F; cv.height = F;

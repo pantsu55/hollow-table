@@ -10,7 +10,7 @@
    "Raise DL 0-1": "abaixa a cabeça ao apontar (desenho original)",
    "Raise DL 1-2": "levanta a cabeça de novo"
  },
- "rosto_de": {
-   "Hurt DL": {"quadros": {"1": 3, "2": 3}, "motivo": "no desenho original a cabeça girava no tranco do dano; agora ela só acompanha o recuo do corpo, com o rosto do quadro 3, e tudo que é preso à cabeça segue igual nos outros quadros"}
+ "cabeca_girada": {
+   "Hurt DL": {"quadros": [1, 2], "motivo": "no desenho original a cabeça girava no tranco do dano; ela sai inteira e entra a cabeça padrão, que só acompanha o recuo do corpo"}
  }
 }

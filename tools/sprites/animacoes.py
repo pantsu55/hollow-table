@@ -8,8 +8,8 @@
   cabeça sem o corpo acompanhar, e o cabelo firme ficaria "pulando").
 "saltos_cabeca": pulos de 2+ px da cabeça entre dois quadros que foram conferidos e são
   movimento de verdade (o corpo todo se move, ou a cabeça abaixa no desenho original).
-"rosto_de": quadros em que a cabeça girava no desenho original e que agora usam a cabeça (com o
-  rosto) de outro quadro da mesma animação, no lugar onde a cabeça está (o dano de frente).
+"cabeca_girada": quadros em que a cabeça girava no desenho original (o dano de frente): ela sai
+  inteira e entra a cabeça padrão, no lugar onde a cabeça está.
 
 Clarão do dano (quadro 0 do dano): é sempre o quadro 1 em branco, em todas as camadas geradas,
 com as cores do clarão original (branco()).
@@ -49,14 +49,13 @@ def caminho_fixo(st):
     return out
 
 
-def rosto_de(st):
-    """"rosto_de": {"Hurt DL": {"quadros": {"1": 3, "2": 3}, "motivo": "..."}} -> {(dir, anim, k): k_origem}"""
-    C = json.load(open(dados(st, 'animacoes.json'))).get('rosto_de', {})
-    out = {}
+def cabeca_girada(st):
+    """"cabeca_girada": {"Hurt DL": {"quadros": [1, 2], "motivo": "..."}} -> {(dir, anim, k), ...}"""
+    C = json.load(open(dados(st, 'animacoes.json'))).get('cabeca_girada', {})
+    out = set()
     for key, v in C.items():
         an, d = key.split()
-        for k, ko in v['quadros'].items():
-            out[(d, an, int(k))] = int(ko)
+        out.update((d, an, int(k)) for k in v['quadros'])
     return out
 
 

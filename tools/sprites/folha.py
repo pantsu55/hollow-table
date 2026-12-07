@@ -5,6 +5,7 @@ Cada camada é um PNG em sprites/tactics/<conjunto>/<camada>.png: uma grade de
 quadro começa cada animação de cada direção).
 """
 import json
+import re
 import os
 import hashlib
 import numpy as np
@@ -62,7 +63,7 @@ def montar_grade(fr):
 
 
 def save(st, name, fr):
-    assert name and '[' not in name and '/' not in name, f'nome de camada inválido: {name!r}'
+    assert re.fullmatch(r'[a-z0-9_]+', name or ''), f'nome de camada inválido (só minúsculas, números e _): {name!r}'
     im = montar_grade(fr)
     p = f'{SPR}{st}/{name}.png'
     if not im[..., 3].any():

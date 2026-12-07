@@ -1,10 +1,11 @@
 {
  "nome": "Espetado",
  "base": "pelado",
+ "inspiracao": "anime, curto e espetado",
  "pixellab": {
   "personagem": "bb25de96-9c95-4e89-85a2-c631b924e9ab",
-  "item": "8784b025-d1a8-46e4-9d28-e300d7232a52",
-  "item_nome": "Espetado A (para cima)"
+  "item": "81a84663-3477-4fff-9569-19f936bece08",
+  "item_nome": "Espetadinho A"
  },
  "origem": "desenho = camada do item nas rotações SW/NW do boneco pelado; caído = cabelo genérico do conjunto; clarão = dano 1 em branco"
 }

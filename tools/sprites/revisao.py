@@ -11,13 +11,15 @@ import sys
 from caminhos import SPR, REPO, AQUI
 
 # penteados que aparecem na revisão (no app eles ficam escondidos até serem aprovados).
+# 'careca' não tem camada nenhuma: mostra a cabeça sem cabelo (para conferir o rosto).
 # Os antigos (trança e coque) foram feitos para a cabeça antiga e não aparecem.
 PENTS_TODOS = {
-    'guerreira': [['', 'Rabo de cavalo'], ['hime', 'Hime cut'], ['hime2', 'Hime cut reto'], ['chanel', 'Chanel'],
+    'guerreira': [['', 'Rabo de cavalo'], ['careca', 'Careca'], ['hime', 'Hime cut'], ['hime2', 'Hime cut reto'], ['chanel', 'Chanel'],
                   ['joaozinho', 'Joãozinho'], ['tiara', 'Trança tiara'], ['solto', 'Longo solto'],
                   ['rabobaixo', 'Rabo baixo'], ['ondulado', 'Ondulado'], ['rabotranca', 'Rabo com trança']],
-    'guerreiro': [['', 'Clássico'], ['raspado', 'Raspado'], ['franja', 'Franja de lado'], ['topete', 'Topete para trás'],
-                  ['espetado', 'Espetado'], ['espetado2', 'Espetado para trás'], ['espetado3', 'Espetado com franja'],
+    'guerreiro': [['', 'Clássico'], ['careca', 'Careca'], ['raspado', 'Raspado'], ['franja', 'Franja de lado'], ['topete', 'Topete para trás'],
+                  ['espetado', 'Espetado'], ['espetadocima', 'Espetado para cima'], ['espetadolado', 'Espetado de lado'],
+                  ['espetadofranja', 'Espetado com franja'],
                   ['rabobaixo', 'Rabo baixo'], ['solto', 'Longo solto'], ['ombro', 'No ombro'],
                   ['rabotranca', 'Rabo com trança']],
 }

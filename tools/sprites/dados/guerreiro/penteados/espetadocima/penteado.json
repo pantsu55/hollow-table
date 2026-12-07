@@ -1,10 +1,11 @@
 {
- "nome": "Espetado com franja",
+ "nome": "Espetado para cima",
  "base": "pelado",
+ "inspiracao": "anime, curto e espetado",
  "pixellab": {
   "personagem": "bb25de96-9c95-4e89-85a2-c631b924e9ab",
-  "item": "1a8ef864-d0d5-4ee8-87a8-4d8089830a18",
-  "item_nome": "Espetado C (franja)"
+  "item": "2db7ee68-1ee0-4e99-ab70-16537f02609b",
+  "item_nome": "Espetadinho B"
  },
  "origem": "desenho = camada do item nas rotações SW/NW do boneco pelado; caído = cabelo genérico do conjunto; clarão = dano 1 em branco"
 }

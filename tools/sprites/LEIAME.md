@@ -48,7 +48,8 @@ python3 penteado.py guerreira [nomes] # só os penteados (sem nomes: todos de da
 python3 opcoes.py opcoes.json         # prévia das opções de um penteado novo (página com todas no testador)
 python3 conferir_app.py               # o app desenha igual à montagem? (tem que dar 0 diferentes)
 python3 -c "import folha; folha.rehash()"   # refaz o manifest.json (hashes e mapas de cor)
-python3 revisao.py                    # página de revisão em /tmp/revisao/index.html
+python3 revisao.py                    # página de revisão em /tmp/revisao/index.html (com "Careca" e "Sem roupa"
+                                      # no testador, para conferir rosto e corpo sem nada por cima)
 ```
 
 `HT_SPRITES=/outra/pasta` faz tudo ler e gravar numa cópia dos sprites, para testar sem mexer no app.
@@ -82,8 +83,14 @@ python3 revisao.py                    # página de revisão em /tmp/revisao/inde
 - **Quadro especial** é só o caído, onde a cabeça gira: ali vale o desenho original de cada peça. Nos
   penteados do boneco pelado, o caído usa o cabelo genérico do conjunto (o do penteado padrão, que já
   está no app; o comprimento fica escondido embaixo do corpo).
-- **Dano de frente:** a cabeça não gira. Nos quadros 1 e 2 ela acompanha o recuo do corpo com o rosto do
-  quadro 3 (`rosto_de` em `animacoes.json`).
+- **Cabeça e rosto são um desenho só**, a cabeça pelada do PixelLab (`cabeca_nua.png`, em
+  `boneco.cabeca_limpa`), igual em todos os quadros menos os especiais. Assim nenhum resto de cabelo ou
+  sombra dele aparece no rosto, qualquer que seja o penteado. O contorno da cabeça antiga que sobra em
+  volta dela (até 2 px, sem ligação com braço ou ombro) sai.
+- **Dano de frente:** a cabeça não gira. Nos quadros 1 e 2 a cabeça girada sai inteira e entra a padrão,
+  que acompanha o recuo do corpo (`cabeca_girada` em `animacoes.json`).
+- **Ombro do braço da frente** (raio de 3,5 px no ponto do ombro): fica embaixo do cabelo, que cai por
+  cima dele (`boneco.ombro`). O braço da frente só passa por cima do cabelo dali para baixo.
 - **Clarão do dano** (quadro 0): é o quadro 1 em branco, em todas as camadas geradas, com as cores do
   clarão original (`animacoes.branco`). O app não troca a cor desse quadro.
 - **Furo de 1 pixel** (pixel vazio com os 4 vizinhos cheios, onde duas peças quase se encostam): o app
@@ -95,10 +102,9 @@ python3 revisao.py                    # página de revisão em /tmp/revisao/inde
 
 ## Boneco em peças
 
-- **Cabeça padrão:** é a cabeça do Parado 0 em cada direção, com o contorno completado pela
-  cabeça nua do PixelLab (`cabeca_nua.png`; linha do queixo em `cabeca.json`). Em cada quadro ela é
-  colocada no lugar indicado em `plano.json`. O
-  miolo do rosto (expressão) continua sendo o desenho do quadro.
+- **Cabeça padrão:** a cabeça pelada do PixelLab (`cabeca_nua.png`; linha do queixo em `cabeca.json`),
+  com rosto e tudo, colocada em cada quadro no lugar indicado em `plano.json`. Para achar esse lugar
+  (`plano`), usa-se a cabeça do Parado 0 completada pela nua (`head_template`), que tem o mesmo contorno.
 - **Braço da frente:** fica nas camadas `corpo_frente` e `roupa_frente`, desenhadas por cima do
   cabelo. Ele é separado com os pontos do esqueleto do PixelLab (`esqueleto_DL.json`). Só de frente.
 - **Quadro especial:** o caído. A cabeça gira nele, então não é trocada pela padrão.

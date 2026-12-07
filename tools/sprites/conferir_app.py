@@ -52,7 +52,7 @@ def configs(seed=7):
                             if a == 'Shoot':
                                 continue
                             c = {'set': st, 'raca': r, 'elmo': el, 'pele': random.choice(PE), 'cabelo': random.choice(CA),
-                                 'arma': random.choice(AR), 'pent': random.choice(PT)}
+                                 'arma': random.choice(AR), 'pent': random.choice(PT), 'nu': random.random() < 0.2}
                             out.append({'c': c, 'a': a, 'd': d, 'k': k})
     return out
 

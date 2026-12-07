@@ -35,8 +35,8 @@ def queixo(st, d):
 
 def SPECIAL(d, a, k):
     """quadros onde a cabeça não é trocada pela padrão: a queda (caído no chão) e o clarão do dano
-    (que é o quadro 1 do dano em branco). No dano de frente, onde a cabeça girava, ela agora usa o
-    rosto de outro quadro (animacoes.json, "rosto_de")."""
+    (que é o quadro 1 do dano em branco). No dano de frente, onde a cabeça girava, ela sai inteira e
+    entra a padrão (animacoes.json, "cabeca_girada")."""
     return a == 'KO' or (a == 'Hurt' and k == 0)
 
 
@@ -61,8 +61,19 @@ def careca(st, d, a, k):
     return s[:, kk * 64:(kk + 1) * 64]
 
 
+def cabeca_limpa(st, d):
+    """a cabeça desenhada em todos os quadros (menos os especiais): a cabeça pelada do PixelLab, limpa,
+    sem sobra de cabelo nem sombra dele no rosto. Tem o mesmo contorno de head_template."""
+    nua = _img(st, 'cabeca_nua.png')
+    j = 0 if d == 'DL' else 1
+    o = nua[:, j * 64:(j + 1) * 64].copy()
+    o[queixo(st, d) + 1:] = 0
+    return o
+
+
 def head_template(st, d):
-    """cabeça padrão da direção: a cabeça do Parado 0, com o contorno completado pela cabeça nua"""
+    """cabeça padrão da direção, para achar a cabeça nos quadros (plano): a cabeça do Parado 0, com o
+    contorno completado pela cabeça nua"""
     g = _img(st, 'originais', 'corpo.png')
     i = sp.idx('Idle', d, 0)
     c = g[(i // sp.C) * 64:(i // sp.C + 1) * 64, (i % sp.C) * 64:(i % sp.C + 1) * 64].copy()
@@ -121,6 +132,19 @@ def frontmask(st, d, a, k, frame):
     return m
 
 
+def ombro(st, d, a, k, R=3.5):
+    """o ombro do braço da frente (raio R em volta do ponto do ombro): fica embaixo do cabelo, que cai
+    por cima dele; o braço da frente só passa por cima do cabelo dali para baixo"""
+    m = np.zeros((64, 64), bool)
+    key = f'{d}_{a}_{k + sp.KO_ORIG if a == "KO" else k}'
+    SK = esqueleto(st)
+    if d != 'DL' or key not in SK:
+        return m
+    sx, sy = (np.array(SK[key][0]) * 64)
+    yy, xx = np.mgrid[0:64, 0:64]
+    return (xx + .5 - sx) ** 2 + (yy + .5 - sy) ** 2 <= R * R
+
+
 def track(T, frame, excl, R=4):
     """onde a cabeça padrão T encaixa melhor no quadro (fração de pixels com a mesma cor)"""
     tm = T[..., 3] > 0
@@ -145,7 +169,7 @@ def plano(st='guerreira'):
     import animacoes
     R = animacoes.regras(st)
     fixo = animacoes.caminho_fixo(st)
-    rosto = animacoes.rosto_de(st)
+    girada = animacoes.cabeca_girada(st)
     P = {}
     for d in ('DL', 'UL'):
         T = head_template(st, d)
@@ -172,7 +196,7 @@ def plano(st='guerreira'):
                 lab, nn = label(above, np.ones((3, 3)))
                 near = binary_dilation(fm, iterations=1)
                 above = np.isin(lab, [j for j in range(1, nn + 1) if (near & (lab == j)).any()])   # só pedaços ligados ao braço
-                if (d, a, k) in rosto:
+                if (d, a, k) in girada:
                     above[:] = False                  # cabeça girada: o que sobra dela não é braço
                 P[(d, a, k)] = dict(special=False, dy=dy, dx=dx, score=s,
                                     front=(fm | above) if d == 'DL' else np.zeros_like(fm), head=Ts)
@@ -248,11 +272,11 @@ def carregar_plano(st='guerreira'):
 
 def construir(P, st='guerreira'):
     import animacoes
-    rosto = animacoes.rosto_de(st)
+    girada = animacoes.cabeca_girada(st)
     L = {l: animacoes.aplicar(st, originais(st, l)) for l in ('corpo', 'roupa')}
     out = {l: [f.copy() for f in L[l]] for l in L}
     outF = {l: [np.zeros_like(f) for f in L[l]] for l in L}
-    T = {d: head_template(st, d) for d in ('DL', 'UL')}
+    T = {d: cabeca_limpa(st, d) for d in ('DL', 'UL')}
     for d, mir in sp.ESPELHO.items():
         for a, n in sp.ANIMS:
             for k in range(n):
@@ -268,17 +292,8 @@ def construir(P, st='guerreira'):
                     old = (c[..., 3] > 0) & ~p['front']
                     old[chin + 1:] = False
                     keep = c.copy()
-                    rosto_src = keep                  # de onde vem o miolo do rosto
-                    if (d, a, k) in rosto:            # a cabeça girada sai inteira; entra a de outro quadro
-                        q = P[(d, a, rosto[(d, a, k)])]
-                        src = L['corpo'][sp.idx(a, d, rosto[(d, a, k)])]
-                        ddy, ddx = p['dy'] - q['dy'], p['dx'] - q['dx']
-                        oq = (src[..., 3] > 0) & ~q['front']
-                        oq[queixo(st, d) + q['dy'] + 1:] = False
+                    if (d, a, k) in girada:           # a cabeça girada sai inteira
                         c[old] = 0
-                        old = shift(oq.astype(np.uint8), ddy, ddx).astype(bool)
-                        rosto_src = shift(src, ddy, ddx)
-                    inner = binary_erosion(hm, iterations=1)          # miolo da cabeça: mantém o rosto/expressão do quadro
                     ring = binary_dilation(hm, iterations=3) & ~hm
                     ys, xs = np.nonzero(hm)
                     cx = (xs.min() + xs.max()) / 2
@@ -289,13 +304,17 @@ def construir(P, st='guerreira'):
                         zone[:top + 3] = True    # nuca/topo: onde o cabelo encosta
                     ring &= zone                 # de costas não apaga nada
                     c[old & ring] = 0
-                    c[hm] = Ts[hm]               # só a borda de 1 pixel em volta da cabeça padrão pode sumir
-                    use = inner & old
-                    c[use] = rosto_src[use]
-                    low = np.zeros_like(hm)
-                    low[chin - 3:chin + 1] = True   # queixo/bochecha de baixo: fica o desenho do quadro
-                    c[low & old] = rosto_src[low & old]
-                    c[low & hm & ~old] = 0
+                    c[hm] = Ts[hm]               # a cabeça limpa inteira, rosto junto: igual em todos os quadros
+                    # contorno da cabeça antiga que sobrou em volta da padrão: pedaço que fica todo a até 2 px
+                    # dela (braço e ombro vão além e ficam)
+                    resto = (c[..., 3] > 0) & ~hm & ~p['front']
+                    resto[chin + 1:] = False
+                    lab, nn = label(resto, np.ones((3, 3)))
+                    perto = binary_dilation(hm, iterations=2)
+                    for jj in range(1, nn + 1):
+                        pd = lab == jj
+                        if not (pd & ~perto).any():
+                            c[pd] = 0
                     fr_ = p['front']
                     c[fr_] = keep[fr_]          # o braço na frente do rosto continua o desenho original
                     out['roupa'][i][hm & (c[..., 3] > 0) & (np.arange(64)[:, None] < chin - 3)] = 0   # nada de roupa por cima do rosto
@@ -305,7 +324,7 @@ def construir(P, st='guerreira'):
                     sobra[chin + 1:] = False
                     c[sobra] = 0
                     out['roupa'][i][sobra] = 0
-                fm = p['front']
+                fm = p['front'] & ~ombro(st, d, a, k)
                 for l in L:
                     src = out[l][i]
                     m = fm & (src[..., 3] > 0)
