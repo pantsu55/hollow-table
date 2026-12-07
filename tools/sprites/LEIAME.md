@@ -179,3 +179,20 @@ Uma roupa custa cerca de 15 gerações: `make_item` (6) e `dress_animation` ness
    (36 quadros) e gravar `dados/<conjunto>/roupas/<nome>/item_DL.png` e `item_UL.png` (tira) e `roupa.json`.
 4. O nome entra em `revisao.ROUPAS_TODOS` (e, aprovada, no `ROUPAS` do `tactics.js`).
 5. `python3 construir.py <conjunto>` (chama `roupas.py`), `conferir.py`, revisão.
+
+`roupa.json` de cada roupa (todas as chaves menos `nome`, `item` e `personagem` são opcionais):
+- `tecido`, `ambiguo`: regras em OKLab (`h` matiz em graus, `c` croma, `l` luz, ou `cores` exatas) do que troca de
+  cor; o resto (couro, metal, dourado) vai para `roupa_<nome>_fixo`. `ambiguo`: cor usada em dois materiais,
+  decidida pela vizinhança. A armadura usa `cores.TECIDO_ARMADURA` e também fica em `roupa` + `roupa_fixo`.
+- `semente: "cabeca"`: só o tecido ligado à cabeça (o cachecol da ladina; as calças da mesma cor do couro ficam).
+- `bracos`: peça do braço que a IA esqueceu num quadro (`de`/`ate`: luva do cotovelo à mão, manga do ombro ao
+  punho), desenhada em cima do braço do boneco (`esqueleto_DL.json`/`esqueleto_UL.json`) com o sombreado que a
+  própria IA usou nessa peça (`extra` ou `cores`).
+- `apagar`: pontinhos de cor estranha (ruído) viram a cor da vizinhança.
+- `prata`: o que a descrição pede em prata e veio de outra cor vira cinza-prata com a mesma luz.
+- `emblema`: o emblema do peito (quadro `modelo`) entra nos quadros em que a IA o esqueceu.
+- `extras` (`colar`: só onde há corpo), `neutralizar`, `trocar`: como antes.
+
+A cor nova: `cores.TECIDOS` tem 7 tons por cor (contorno, sombra 2, sombra 1, base, meio-claro, claro, brilho);
+`cores.Tecido` leva cada cor do tecido para a rampa pela luz, a partir da cor base, com a mais escura no
+contorno (o contorno nunca clareia). As mesmas rampas estão no `TECIDOS` do `tactics.js`.

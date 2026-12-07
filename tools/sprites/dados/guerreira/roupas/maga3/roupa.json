@@ -14,13 +14,22 @@
  "tecido": [
   {
    "h": [
-    255,
-    300
+    285,
+    320
    ],
-   "s": [
-    0.15,
+   "c": [
+    0.045,
     1
    ]
+  }
+ ],
+ "bracos": [
+  {
+   "peca": "luvas",
+   "de": "cotovelo",
+   "ate": "mao",
+   "extra": "luvas",
+   "minimo": 3
   }
  ]
 }

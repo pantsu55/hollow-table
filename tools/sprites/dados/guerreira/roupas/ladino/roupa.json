@@ -6,14 +6,29 @@
  "descricao": "female rogue outfit: fitted dark charcoal leather armor top with straps and buckles, dark grey scarf around the neck, black fingerless gloves, dark leggings, thigh-high black boots",
  "tecido": [
   {
-   "s": [
-    0,
-    0.15
+   "h": [
+    240,
+    300
+   ],
+   "c": [
+    0.008,
+    1
    ],
    "l": [
-    0.06,
-    0.45
+    0.2,
+    0.6
+   ]
+  },
+  {
+   "h": [
+    200,
+    232
+   ],
+   "c": [
+    0.025,
+    1
    ]
   }
- ]
+ ],
+ "semente": "cabeca"
 }

@@ -27,12 +27,13 @@
     ['roxo', 'Roxo', ['24143a', '3c2260', '583488', '7448a8', '9468c8']], ['verde', 'Verde', ['142a1c', '1f4430', '2e6044', '42805a', '62a078']]
   ];
   /* cor do tecido da roupa ('' = a cor do desenho): troca só a cor principal de cada roupa */
-  const TECIDOS = [
-    ['', 'Original', null], ['vermelho', 'Vermelho', ['3c0c10', '6a161a', '9a2426', 'c23a34', 'e0604e']], ['azul', 'Azul', ['101c3e', '1c3270', '2c4ea4', '466ec8', '6e92e0']],
-    ['verde', 'Verde', ['10281a', '1c442a', '2c643c', '448656', '68a874']], ['roxo', 'Roxo', ['24123a', '3c1e5e', '582e86', '7646a8', '9a6cc8']],
-    ['preto', 'Preto', ['0c0c10', '18181e', '26262e', '363640', '4a4a56']], ['branco', 'Branco', ['6a6c78', '9a9caa', 'c4c6d2', 'e2e4ec', 'f6f6fa']],
-    ['marrom', 'Marrom', ['281608', '432614', '623a20', '82522e', 'a06c40']], ['cinza', 'Cinza', ['24262a', '3e4248', '5c6068', '7e848c', 'a4aab2']],
-    ['amarelo', 'Amarelo', ['4a3408', '7a5810', 'a67c1c', 'cca030', 'e8c450']], ['rosa', 'Rosa', ['4a1428', '7a2444', 'a83a62', 'cc5c84', 'e888a8']]
+  const TECIDOS = [   // 7 tons (contorno ... brilho); a bolinha mostra o 4º, a base
+    ['', 'Original', null], ['vermelho', 'Vermelho', ['300810', '520c1b', '7a1424', 'a3212b', 'c44039', 'dd654f', 'f19170']],
+    ['azul', 'Azul', ['131433', '1d2655', '243b79', '2b559f', '3975c2', '5497d9', '7cbcec']], ['verde', 'Verde', ['001f12', '00361b', '0b5022', '2a6b28', '508836', '79a54b', 'a5c569']],
+    ['roxo', 'Roxo', ['1a1133', '301a51', '4a2870', '6a3b91', '8c56ad', 'af75c0', 'd49ad1']], ['preto', 'Preto', ['05050a', '0b0d13', '13161d', '1d222a', '2a313a', '3b434c', '525c64']],
+    ['branco', 'Branco', ['2a2d39', '7b808d', 'a5abb5', 'cfd5dc', 'e0e5e9', 'f3f2ed', 'fdfcf8']], ['marrom', 'Marrom', ['210e08', '381b0f', '502a15', '6b3d1e', '84532c', '9e6f42', 'b79060']],
+    ['cinza', 'Cinza', ['13161c', '282b32', '3d434b', '575e67', '737b84', '909aa2', 'b3bcc3']], ['amarelo', 'Amarelo', ['47230c', '6d3d0a', '925b00', 'b37e00', 'cea116', 'e1c34b', 'f0e07f']],
+    ['rosa', 'Rosa', ['360e24', '601f3e', '8c3458', 'b74e71', 'd77089', 'ee939e', 'ffb8b5']]
   ];
   /* raças: camadas extras e a pele sugerida ao escolher */
   const RACAS = [
@@ -128,12 +129,12 @@
     const L = c.pent ? ['cabelo_' + c.pent + '_tras', 'corpo', 'corpo_fixo'] : ['corpo', 'corpo_fixo'];   // cabelo de trás: atrás do corpo (aparece onde o corpo sai da frente); _fixo: olho, não muda de cor
     if (has('presas')) L.push('presas');
     const R = c.roupa ? 'roupa_' + c.roupa : 'roupa';
-    if (!c.nu) L.push(R, R + '_pele');         // *_pele: pele que estava desenhada na camada de cima (troca com a pele)
+    if (!c.nu) L.push(R, R + '_fixo', R + '_pele');   // R: o tecido (troca de cor); _fixo: couro, metal, dourado (não troca); *_pele: pele que estava desenhada na camada de cima (troca com a pele)
     const hair = c.elmo ? 'cabelo_elmo' : 'cabelo';
     if (c.pent) L.push('cabelo_' + c.pent + (c.elmo ? '_elmo' : ''));   // penteado novo: uma camada só (com elmo, só o que sai por baixo dele)
     else L.push(hair, hair + '_pele', hair + '_fixo');   // _fixo: olho, prendedor e pedaços de roupa que estavam no cabelo (não mudam)
     L.push('corpo_frente', 'corpo_frente_fixo');      // braço da frente: camada própria, por cima do cabelo
-    if (!c.nu) L.push(R + '_pele_frente', R + '_frente');
+    if (!c.nu) L.push(R + '_pele_frente', R + '_frente', R + '_fixo_frente');
     const ears = ex.filter(function (x) { return x.indexOf('orelha_') === 0; });
     if (!c.elmo) ears.forEach(function (x) { L.push(x); });
     if (c.arma !== 'nenhuma') { L.push(c.arma, c.arma + '_pele'); if (!c.pent) L.push(c.arma + '_cabelo'); }

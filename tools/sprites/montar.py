@@ -27,13 +27,13 @@ def layers(c):
         L.append('presas')
     R = 'roupa_' + c['roupa'] if c['roupa'] else 'roupa'
     if not c['nu']:
-        L += [R, R + '_pele']
+        L += [R, R + '_fixo', R + '_pele']   # R: o tecido (troca de cor); _fixo: couro, metal, dourado
     hair = 'cabelo_elmo' if c['elmo'] else 'cabelo'
     if c['pent']:
         L += ['cabelo_' + c['pent'] + ('_elmo' if c['elmo'] else '')]
     else:
         L += [hair, hair + '_pele', hair + '_fixo']
-    L += ['corpo_frente', 'corpo_frente_fixo'] + ([] if c['nu'] else [R + '_pele_frente', R + '_frente'])   # braço da frente: por cima do cabelo
+    L += ['corpo_frente', 'corpo_frente_fixo'] + ([] if c['nu'] else [R + '_pele_frente', R + '_frente', R + '_fixo_frente'])   # braço da frente: por cima do cabelo
     ears = [x for x in ex if x.startswith('orelha_')]
     if not c['elmo']:
         L += ears

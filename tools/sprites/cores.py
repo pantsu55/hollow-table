@@ -18,14 +18,19 @@ CABELOS = {
     'ruivo': ['4a160c', '7a2814', 'a83c1c', 'c8582a', 'e07a3e'], 'branco': ['5a5660', '8a8690', 'b4b0ba', 'd4d2da', 'eeeef2'],
     'azul': ['141c3c', '23306a', '34489a', '4c64c0', '7088dc'], 'roxo': ['24143a', '3c2260', '583488', '7448a8', '9468c8'],
     'verde': ['142a1c', '1f4430', '2e6044', '42805a', '62a078']}
-# cor do tecido das roupas: troca só a cor principal de cada roupa (a de mais pixels); o resto (metal,
-# couro, dourado, pele) fica como está
+# cor do tecido das roupas: rampas de 7 tons (OKLab, com o matiz puxado para frio na sombra e para quente
+# na luz, como na pixel art): contorno, sombra 2, sombra 1, base, meio-claro, claro, brilho
 TECIDOS = {
-    'vermelho': ['3c0c10', '6a161a', '9a2426', 'c23a34', 'e0604e'], 'azul': ['101c3e', '1c3270', '2c4ea4', '466ec8', '6e92e0'],
-    'verde': ['10281a', '1c442a', '2c643c', '448656', '68a874'], 'roxo': ['24123a', '3c1e5e', '582e86', '7646a8', '9a6cc8'],
-    'preto': ['0c0c10', '18181e', '26262e', '363640', '4a4a56'], 'branco': ['6a6c78', '9a9caa', 'c4c6d2', 'e2e4ec', 'f6f6fa'],
-    'marrom': ['281608', '432614', '623a20', '82522e', 'a06c40'], 'cinza': ['24262a', '3e4248', '5c6068', '7e848c', 'a4aab2'],
-    'amarelo': ['4a3408', '7a5810', 'a67c1c', 'cca030', 'e8c450'], 'rosa': ['4a1428', '7a2444', 'a83a62', 'cc5c84', 'e888a8']}
+    'vermelho': ['300810', '520c1b', '7a1424', 'a3212b', 'c44039', 'dd654f', 'f19170'],
+    'azul': ['131433', '1d2655', '243b79', '2b559f', '3975c2', '5497d9', '7cbcec'],
+    'verde': ['001f12', '00361b', '0b5022', '2a6b28', '508836', '79a54b', 'a5c569'],
+    'roxo': ['1a1133', '301a51', '4a2870', '6a3b91', '8c56ad', 'af75c0', 'd49ad1'],
+    'preto': ['05050a', '0b0d13', '13161d', '1d222a', '2a313a', '3b434c', '525c64'],
+    'branco': ['2a2d39', '7b808d', 'a5abb5', 'cfd5dc', 'e0e5e9', 'f3f2ed', 'fdfcf8'],
+    'marrom': ['210e08', '381b0f', '502a15', '6b3d1e', '84532c', '9e6f42', 'b79060'],
+    'cinza': ['13161c', '282b32', '3d434b', '575e67', '737b84', '909aa2', 'b3bcc3'],
+    'amarelo': ['47230c', '6d3d0a', '925b00', 'b37e00', 'cea116', 'e1c34b', 'f0e07f'],
+    'rosa': ['360e24', '601f3e', '8c3458', 'b74e71', 'd77089', 'ee939e', 'ffb8b5']}
 
 
 def hx(h):
@@ -162,10 +167,12 @@ def tints(st):
 
 def tipo(l):
     """que troca de cor a camada recebe: 'pele', 'cabelo', 'roupa' / 'roupa_<nome>' (o tecido de cada
-    roupa) ou None (igual ao app)"""
+    roupa) ou None (igual ao app). As camadas _fixo (couro, metal, dourado... da roupa) não trocam."""
     import montar
     if l in montar.SKIN or (l.startswith('roupa_') and l.endswith(('_pele', '_pele_frente'))):
         return 'pele'
+    if l.startswith('roupa') and l.endswith(('_fixo', '_fixo_frente')):
+        return None
     if l == 'roupa' or l.startswith('roupa_'):
         return l[:-len('_frente')] if l.endswith('_frente') else l
     if l in montar.HAIR or (l.startswith('cabelo_') and not l.endswith(('_pele', '_fixo'))):
@@ -190,65 +197,64 @@ def clarao(st, layer):
     return sorted(i for i in (sp.idx('Hurt', d, 0) for d in sp.D) if fr[i][..., 3].any())
 
 
-# cor do tecido: alvo (matiz em graus, saturação, luz média). O tecido escolhido de cada roupa
-# (roupa.json "tecido", ou TECIDO_ARMADURA) muda de matiz e vai para essa luz média, mantendo o
-# sombreado do desenho (claro continua claro, escuro continua escuro); o resto da roupa não muda.
-TECIDO_ALVOS = {
-    'vermelho': (355, 0.62, 0.40), 'azul': (218, 0.58, 0.42), 'verde': (135, 0.42, 0.36), 'roxo': (275, 0.42, 0.40),
-    'preto': (230, 0.10, 0.17), 'branco': (220, 0.10, 0.84), 'marrom': (25, 0.45, 0.32), 'cinza': (220, 0.07, 0.50),
-    'amarelo': (45, 0.72, 0.50), 'rosa': (335, 0.52, 0.58)}
-# armadura: o tecido vermelho-escuro (saia, túnica)
-TECIDO_ARMADURA = [{'h': [315, 360], 's': [0.25, 1]}]
+# o tecido de cada roupa: as regras (roupa.json "tecido", ou TECIDO_ARMADURA) separam, ao montar, o
+# tecido (camada roupa_<nome>, que troca de cor) do resto (roupa_<nome>_fixo: couro, metal, dourado...)
+TECIDO_ARMADURA = {
+    'guerreira': {'tecido': [{'h': [0, 28], 'c': [0.055, 1]}, {'h': [330, 360], 'c': [0.05, 1]}],
+                  'ambiguo': [{'h': [0, 32], 'c': [0.035, 0.055], 'l': [0, 0.32]}]},
+    'guerreiro': {'tecido': [{'h': [0, 24], 'c': [0.045, 1], 'l': [0, 0.6]}, {'h': [330, 360], 'c': [0.045, 1]}],
+                  'ambiguo': [{'h': [0, 30], 'c': [0.035, 0.045], 'l': [0, 0.32]}]}}
+
+
+def _lab(c):
+    import materiais
+    return materiais.oklab(np.asarray(c, float))
 
 
 class Tecido:
-    """regras: lista de {"h": [h0, h1] graus, "s": [min, max], "l": [min, max]}; uma cor é tecido se
-    cumpre alguma regra"""
-    def __init__(self, contagem, regras):
-        self.regras = regras or []
-        mem = [(hls(c), n) for c, n in contagem.items() if self.dentro(c)]
-        w = np.array([n for _, n in mem], float)
-        if len(mem):
-            L = np.array([x[1] for x, _ in mem]); S = np.array([x[2] for x, _ in mem])
-            self.Lg = float((L * w).sum() / w.sum()); self.Sg = float((S * w).sum() / w.sum())
-            self.Ld = float(np.sqrt(((L - self.Lg) ** 2 * w).sum() / w.sum())) or 0.1
+    """o tecido de uma roupa (todas as cores da camada de tecido) pintado com uma rampa de TECIDOS.
+    Cada cor vai para a rampa pela luz (OKLab L), contada a partir da cor base do tecido (a mediana da
+    luz, pesada pelos pixels):
+    - a base vai para o tom base da rampa;
+    - para baixo: se o tecido tem contorno (a cor mais escura com L < 0.30), ela vai para o contorno da
+      rampa e as do meio ficam proporcionais -- o contorno continua contorno e escuro em toda cor, nunca
+      clareia; sem contorno, a diferença de luz do desenho fica (x1.2), sem passar da sombra 2;
+    - para cima: a diferença de luz fica (apertada se não couber até o brilho).
+    O croma e o matiz saem da rampa naquela luz."""
+    def __init__(self, contagem):
+        cs = [(c, n) for c, n in contagem.items() if n > 0]
+        if not cs:
+            self.Lb, self.Lmin, self.Lmax = 0.4, 0.2, 0.6
         else:
-            self.Lg, self.Sg, self.Ld = 0.4, 0.4, 0.1
+            L = _lab(np.array([c for c, _ in cs]))[:, 0]
+            w = np.array([n for _, n in cs], float)
+            o = np.argsort(L); L, w = L[o], w[o]
+            acc = np.cumsum(w) / w.sum()
 
-    def dentro(self, c):
-        h, l, s = hls(c)
-        h *= 360
-        for r in self.regras:
-            h0, h1 = r.get('h', [0, 360])
-            okh = (h0 <= h <= h1) if h0 <= h1 else (h >= h0 or h <= h1)
-            s0, s1 = r.get('s', [0, 1]); l0, l1 = r.get('l', [0.04, 0.97])
-            c0, c1 = r.get('c', [0, 1])          # croma (max-min): separa branco/cinza de cor clara
-            cr = (max(c) - min(c)) / 255
-            if okh and s0 <= s <= s1 and l0 <= l <= l1 and c0 <= cr <= c1:
-                return True
-        return False
+            def pct(p):
+                return float(L[min(len(L) - 1, np.searchsorted(acc, p))])
+            self.Lb, self.Lmin, self.Lmax = pct(0.5), pct(0.015), pct(0.99)
+        self.contorno = self.Lmin < 0.30
 
-    def map_color(self, c, alvo):
-        if not self.dentro(c):
-            return None
-        import colorsys
-        ht, st_, lt = alvo
-        h, l, s = hls(c)
-        # o contraste do desenho fica, mas num tecido escuro ou claro demais ele aperta para caber
-        k = min(1.0, 0.16 / max(self.Ld, 1e-3)) if lt < 0.25 or lt > 0.75 else 1.0
-        l2 = min(0.97, max(0.03, lt + (l - self.Lg) * k))
-        s2 = st_ if self.Sg < 0.12 else min(1.0, st_ * (s / self.Sg) ** 0.5)
-        r, g, b = colorsys.hls_to_rgb(ht / 360, l2, s2)
-        return np.round(np.array([r, g, b]) * 255)
+    def luz(self, L, RL):
+        """luz da cor nova, na escala da rampa (RL: luz dos 7 tons)"""
+        if L <= self.Lb:
+            if self.contorno:
+                k = (RL[3] - RL[0]) / max(0.02, self.Lb - self.Lmin)
+                return max(RL[0], RL[3] - (self.Lb - L) * k)
+            return max(RL[1], RL[3] - (self.Lb - L) * 1.2)
+        span = self.Lmax - self.Lb
+        k = 1.0 if span <= 1e-3 else min(1.3, (RL[6] - RL[3]) / span)
+        return min(RL[6], RL[3] + (L - self.Lb) * k)
 
-
-def _regras_tecido(st, k):
-    import json, os
-    from caminhos import dados
-    if k == 'roupa':
-        return TECIDO_ARMADURA
-    p = dados(st, 'roupas', k[len('roupa_'):], 'roupa.json')
-    return json.load(open(p)).get('tecido') if os.path.exists(p) else None
+    def map_color(self, c, R):
+        import materiais
+        lab = _lab(np.array([hx(h) for h in R]))
+        RL = lab[:, 0]
+        Lt = self.luz(float(_lab(np.array(c, float))[0]), RL)
+        j = int(np.clip(np.searchsorted(RL, Lt), 1, len(RL) - 1))
+        t = (Lt - RL[j - 1]) / max(1e-6, RL[j] - RL[j - 1])
+        return materiais.oklab_rgb(lab[j - 1] + (lab[j] - lab[j - 1]) * np.clip(t, 0, 1)).astype(float)
 
 
 def _contagem(g, flash):
@@ -277,11 +283,11 @@ def mapas(st, tinge, clar):
     trab = [('pele', tp, PELES), ('cabelo', th, CABELOS)]
     for k, cc in sorted(cont.items()):
         usadas[k] = set(cc)
-        trab.append((k, Tecido(cc, _regras_tecido(st, k)), TECIDO_ALVOS))
+        trab.append((k, Tecido(cc), TECIDOS))
     for k, T, PAL in trab:
         out[k] = {}
         for v, hexes in PAL.items():
-            R = hexes if PAL is TECIDO_ALVOS else [hx(h) for h in hexes]
+            R = hexes if PAL is TECIDOS else [hx(h) for h in hexes]
             s = []
             for c in sorted(usadas[k]):
                 m = T.map_color(c, R)

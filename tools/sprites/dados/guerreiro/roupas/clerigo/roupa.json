@@ -6,14 +6,32 @@
  "descricao": "battle cleric outfit: white surcoat with a gold sun emblem over a chainmail shirt, brown leather belt, grey trousers, brown boots",
  "tecido": [
   {
-   "l": [
-    0.72,
-    1.0
-   ],
-   "c": [
-    0,
-    0.1
+   "cores": [
+    "d9d9d8",
+    "fdfae6",
+    "fbfcfa"
    ]
   }
- ]
+ ],
+ "apagar": [
+  "69a3a7"
+ ],
+ "emblema": {
+  "cores": [
+   "d2b03f",
+   "c4b06c"
+  ],
+  "sobre": [
+   "fbfcfa",
+   "fdfae6",
+   "d9d9d8"
+  ],
+  "modelo": 28,
+  "lugar": [
+   32,
+   28
+  ],
+  "direcao": "DL",
+  "minimo": 10
+ }
 }

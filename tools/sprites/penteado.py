@@ -39,7 +39,7 @@ def _cel(st, l, i):
 
 
 CORPO = ('corpo', 'corpo_fixo', 'corpo_frente', 'corpo_frente_fixo')      # o boneco pelado
-ROUPA = ('roupa', 'roupa_frente')
+ROUPA = ('roupa', 'roupa_fixo', 'roupa_frente', 'roupa_fixo_frente')   # a armadura: tecido + o resto
 
 
 def body_mask(st, d, a, k, roupa=True):
@@ -111,7 +111,7 @@ def principal(st, nome, P, fonte):
                     if a == 'KO':                    # caído no chão: só o cabelo que sai do corpo
                         fi = sp.idx('KO', d, k)
                         body = np.zeros((64, 64), bool)
-                        for l in ('corpo', 'corpo_fixo') + (('roupa',) if roupa else ()):
+                        for l in ('corpo', 'corpo_fixo') + (('roupa', 'roupa_fixo') if roupa else ()):
                             body |= _cel(st, l, fi)[..., 3] > 0
                         dh = np.zeros((64, 64), bool)
                         for l in ('cabelo', 'cabelo_fixo', 'cabelo_pele'):

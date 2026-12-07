@@ -6,13 +6,49 @@
  "descricao": "female bard outfit: red velvet bodice with gold lacing over a white blouse with long sleeves, knee-length red skirt with gold trim, brown belt with a small pouch, brown leggings, brown boots",
  "tecido": [
   {
-   "h": [
-    340,
-    12
-   ],
-   "s": [
-    0.35,
-    1
+   "cores": [
+    "380904",
+    "460807",
+    "550b0a",
+    "630b0c",
+    "730e0e",
+    "7f0811",
+    "8a1312",
+    "822620",
+    "9a1e1a",
+    "aa241c",
+    "572022"
+   ]
+  }
+ ],
+ "bracos": [
+  {
+   "peca": "mangas",
+   "de": "ombro",
+   "ate": "pulso",
+   "cores": [
+    "f2f2f2",
+    "e0cece",
+    "bebec2",
+    "b2abac",
+    "f1dfdf",
+    "898888",
+    "807879",
+    "776261"
+   ]
+  }
+ ],
+ "apagar": [
+  "8ba8ab",
+  "29635f",
+  "59a5ae",
+  "59b9b1",
+  "578f9a"
+ ],
+ "ambiguo": [
+  {
+   "cores": [
+    "38120d"
    ]
   }
  ]

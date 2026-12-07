@@ -391,7 +391,44 @@ def separar_fixo(fr, st):
     return base, fixo
 
 
-CORPO = ('corpo', 'corpo_fixo', 'roupa', 'corpo_frente', 'corpo_frente_fixo', 'roupa_frente')
+CORPO = ('corpo', 'corpo_fixo', 'roupa', 'roupa_fixo', 'corpo_frente', 'corpo_frente_fixo', 'roupa_frente',
+         'roupa_fixo_frente')
+
+
+def soltos(cam, R=1):
+    """pedacinhos da roupa que ficaram soltos no ar, longe do corpo (ex. um resto do cabo da espada
+    original perto da cabeça num quadro do ataque): saem"""
+    from scipy.ndimage import label
+    for i in range(sp.N):
+        tudo = np.zeros((64, 64), bool)
+        for l in ('corpo', 'corpo_frente', 'roupa', 'roupa_frente'):
+            tudo |= cam[l][i][..., 3] > 0
+        lab, n = label(tudo, np.ones((3, 3)))
+        if n <= 1:
+            continue
+        maior = np.argmax(np.bincount(lab.ravel())[1:]) + 1
+        for j in range(1, n + 1):
+            m = lab == j
+            if j == maior or m.sum() > 12:
+                continue
+            for l in ('roupa', 'roupa_frente'):
+                f = cam[l][i]
+                if (f[..., 3][m] > 0).all() or not (cam['corpo'][i][..., 3][m] > 0).any():
+                    f[m & (f[..., 3] > 0)] = 0
+
+
+def dividir_tecido(fr, st):
+    """a roupa da armadura em duas camadas: o tecido (troca de cor, cores.TECIDO_ARMADURA) e o resto
+    (couro, metal: _fixo). No clarão do dano (branco) não há tecido; fica tudo no _fixo"""
+    import materiais
+    regras, amb = materiais.regras_de(st, 'armadura')
+    te, fx = [], []
+    for f in fr:
+        m = materiais.separar(f, regras, amb) if f[..., 3].any() else np.zeros(f.shape[:2], bool)
+        a = f.copy(); a[~m] = 0
+        b = f.copy(); b[m] = 0
+        te.append(a); fx.append(b)
+    return te, fx
 
 
 def gravar(out, outF, st='guerreira'):
@@ -404,6 +441,9 @@ def gravar(out, outF, st='guerreira'):
             if pele:
                 fr, cam[nome + '_fixo'] = separar_fixo(fr, st)
             cam[nome] = fr
+    soltos(cam)
+    for nome in ('roupa', 'roupa_frente'):
+        cam[nome], cam[nome.replace('roupa', 'roupa_fixo')] = dividir_tecido(cam[nome], st)
     for nome in CORPO:
         sp.save(st, nome, animacoes.aplicar(st, cam[nome]))
     sp.rehash()
