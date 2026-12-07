@@ -18,6 +18,14 @@ CABELOS = {
     'ruivo': ['4a160c', '7a2814', 'a83c1c', 'c8582a', 'e07a3e'], 'branco': ['5a5660', '8a8690', 'b4b0ba', 'd4d2da', 'eeeef2'],
     'azul': ['141c3c', '23306a', '34489a', '4c64c0', '7088dc'], 'roxo': ['24143a', '3c2260', '583488', '7448a8', '9468c8'],
     'verde': ['142a1c', '1f4430', '2e6044', '42805a', '62a078']}
+# cor do tecido das roupas: troca só a cor principal de cada roupa (a de mais pixels); o resto (metal,
+# couro, dourado, pele) fica como está
+TECIDOS = {
+    'vermelho': ['3c0c10', '6a161a', '9a2426', 'c23a34', 'e0604e'], 'azul': ['101c3e', '1c3270', '2c4ea4', '466ec8', '6e92e0'],
+    'verde': ['10281a', '1c442a', '2c643c', '448656', '68a874'], 'roxo': ['24123a', '3c1e5e', '582e86', '7646a8', '9a6cc8'],
+    'preto': ['0c0c10', '18181e', '26262e', '363640', '4a4a56'], 'branco': ['6a6c78', '9a9caa', 'c4c6d2', 'e2e4ec', 'f6f6fa'],
+    'marrom': ['281608', '432614', '623a20', '82522e', 'a06c40'], 'cinza': ['24262a', '3e4248', '5c6068', '7e848c', 'a4aab2'],
+    'amarelo': ['4a3408', '7a5810', 'a67c1c', 'cca030', 'e8c450'], 'rosa': ['4a1428', '7a2444', 'a83a62', 'cc5c84', 'e888a8']}
 
 
 def hx(h):
@@ -153,10 +161,13 @@ def tints(st):
 
 
 def tipo(l):
-    """que troca de cor a camada recebe: 'pele', 'cabelo' ou None (igual ao app)"""
+    """que troca de cor a camada recebe: 'pele', 'cabelo', 'roupa' / 'roupa_<nome>' (o tecido de cada
+    roupa) ou None (igual ao app)"""
     import montar
     if l in montar.SKIN or (l.startswith('roupa_') and l.endswith(('_pele', '_pele_frente'))):
         return 'pele'
+    if l == 'roupa' or l.startswith('roupa_'):
+        return l[:-len('_frente')] if l.endswith('_frente') else l
     if l in montar.HAIR or (l.startswith('cabelo_') and not l.endswith(('_pele', '_fixo'))):
         return 'cabelo'
     return None
@@ -179,15 +190,87 @@ def clarao(st, layer):
     return sorted(i for i in (sp.idx('Hurt', d, 0) for d in sp.D) if fr[i][..., 3].any())
 
 
+class Tecido:
+    """a cor principal de uma roupa: o grupo de matiz com mais pixels (cores com saturação). Cada cor do
+    grupo vai para a rampa nova pela luz; as outras cores não mudam."""
+    def __init__(self, contagem, modo=None):
+        cs = [(c, n) + hls(c) for c, n in contagem.items()]
+        ok = [(c, n, h, l, s) for c, n, h, l, s in cs if s >= 0.18 and 0.06 < l < 0.92]
+        hist = np.zeros(12)
+        for c, n, h, l, s in ok:
+            hist[int(h * 12) % 12] += n
+        b = int(hist.argmax())
+        ang = np.array([h for _, _, h, _, _ in ok]) * 2 * np.pi
+        w = np.array([n if int(h * 12) % 12 in (b, (b + 1) % 12, (b - 1) % 12) else 0 for _, n, h, _, _ in ok], float)
+        self.h0 = (np.arctan2((np.sin(ang) * w).sum(), (np.cos(ang) * w).sum()) / (2 * np.pi)) % 1
+        self.neutro = False
+        tot = sum(n for _, n, _, l, _ in cs if l > 0.04)
+        if modo == 'neutro' or (modo is None and sum(n for c, n, h, l, s in ok if self.dentro(h, s, l)) < 0.3 * tot):
+            self.neutro = True          # roupa sem cor forte (preta, cinza, branca): o tecido é o cinza
+        mem = [(l, n) for c, n, h, l, s in cs if self.dentro(h, s, l)]
+        ls = np.repeat([l for l, _ in mem], [n for _, n in mem])
+        self.A = np.quantile(ls, [0.05, 0.3, 0.55, 0.8, 0.97]) if len(ls) else np.array([0.2, 0.3, 0.4, 0.5, 0.6])
+        self.A = np.maximum.accumulate(self.A + np.arange(5) * 1e-3)
+
+    def dentro(self, h, s, l):
+        if getattr(self, 'neutro', False):
+            return s < 0.18 and 0.04 < l < 0.97
+        d = abs(h - self.h0)
+        return min(d, 1 - d) <= 0.075 and s >= 0.18 and 0.06 < l < 0.92
+
+    def map_color(self, c, R):
+        h, l, s = hls(c)
+        if not self.dentro(h, s, l):
+            return None
+        A = self.A
+        if l <= A[0]:
+            return np.round(np.asarray(R[0], float) * max(0.45, l / max(A[0], 1e-3)))
+        if l >= A[-1]:
+            top = np.asarray(R[4], float)
+            return np.round(top + (255 - top) * min(0.5, (l - A[-1]) * 2))
+        i = int(np.searchsorted(A, l) - 1)
+        f = (l - A[i]) / max(A[i + 1] - A[i], 1e-6)
+        return np.round(R[i] + (R[i + 1] - R[i]) * f)
+
+
+def _modo_tecido(st, k):
+    """roupa.json pode dizer qual tecido troca de cor: "tecido": "neutro" (branco, cinza, preto) ou "cor"."""
+    import json, os
+    from caminhos import dados
+    if k == 'roupa':
+        return None
+    p = dados(st, 'roupas', k[len('roupa_'):], 'roupa.json')
+    return json.load(open(p)).get('tecido') if os.path.exists(p) else None
+
+
+def _contagem(g, flash):
+    import folha as sp
+    a = g[..., 3] > 0
+    for i in flash:
+        a[(i // sp.C) * 64:(i // sp.C + 1) * 64, (i % sp.C) * 64:(i % sp.C + 1) * 64] = False
+    c = g[a][:, :3].astype(np.int64)
+    u, n = np.unique(c, axis=0, return_counts=True)
+    return {tuple(int(v) for v in x): int(k) for x, k in zip(u, n)}
+
+
 def mapas(st, tinge, clar):
     """para cada tipo e cor escolhida: 'rrggbbRRGGBB...' (cor do desenho -> cor nova), só das cores usadas"""
     import folha as sp
     tp, th = tints(st)
     usadas = {'pele': set(), 'cabelo': set()}
+    cont = {}
     for l, k in tinge.items():
-        usadas[k] |= _cores_usadas(sp.grid(st, l), clar.get(l, []))
+        if k in usadas:
+            usadas[k] |= _cores_usadas(sp.grid(st, l), clar.get(l, []))
+        else:
+            for c, n in _contagem(sp.grid(st, l), clar.get(l, [])).items():
+                cont.setdefault(k, {})[c] = cont.get(k, {}).get(c, 0) + n
     out = {}
-    for k, T, PAL in (('pele', tp, PELES), ('cabelo', th, CABELOS)):
+    trab = [('pele', tp, PELES), ('cabelo', th, CABELOS)]
+    for k, cc in sorted(cont.items()):
+        usadas[k] = set(cc)
+        trab.append((k, Tecido(cc, _modo_tecido(st, k)), TECIDOS))
+    for k, T, PAL in trab:
         out[k] = {}
         for v, hexes in PAL.items():
             R = [hx(h) for h in hexes]

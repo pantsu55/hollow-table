@@ -26,6 +26,14 @@
     ['branco', 'Branco', ['5a5660', '8a8690', 'b4b0ba', 'd4d2da', 'eeeef2']], ['azul', 'Azul', ['141c3c', '23306a', '34489a', '4c64c0', '7088dc']],
     ['roxo', 'Roxo', ['24143a', '3c2260', '583488', '7448a8', '9468c8']], ['verde', 'Verde', ['142a1c', '1f4430', '2e6044', '42805a', '62a078']]
   ];
+  /* cor do tecido da roupa ('' = a cor do desenho): troca só a cor principal de cada roupa */
+  const TECIDOS = [
+    ['', 'Original', null], ['vermelho', 'Vermelho', ['3c0c10', '6a161a', '9a2426', 'c23a34', 'e0604e']], ['azul', 'Azul', ['101c3e', '1c3270', '2c4ea4', '466ec8', '6e92e0']],
+    ['verde', 'Verde', ['10281a', '1c442a', '2c643c', '448656', '68a874']], ['roxo', 'Roxo', ['24123a', '3c1e5e', '582e86', '7646a8', '9a6cc8']],
+    ['preto', 'Preto', ['0c0c10', '18181e', '26262e', '363640', '4a4a56']], ['branco', 'Branco', ['6a6c78', '9a9caa', 'c4c6d2', 'e2e4ec', 'f6f6fa']],
+    ['marrom', 'Marrom', ['281608', '432614', '623a20', '82522e', 'a06c40']], ['cinza', 'Cinza', ['24262a', '3e4248', '5c6068', '7e848c', 'a4aab2']],
+    ['amarelo', 'Amarelo', ['4a3408', '7a5810', 'a67c1c', 'cca030', 'e8c450']], ['rosa', 'Rosa', ['4a1428', '7a2444', 'a83a62', 'cc5c84', 'e888a8']]
+  ];
   /* raças: camadas extras e a pele sugerida ao escolher */
   const RACAS = [
     ['humano', 'Humano', [], null], ['elfo', 'Elfo', ['orelha_elfo'], null], ['meio-elfo', 'Meio-elfo', ['orelha_elfo'], null],
@@ -41,7 +49,7 @@
     guerreira: [['', 'Armadura']],   // roupas novas fora do ar até passarem na revisão
     guerreiro: [['', 'Armadura']]
   };
-  const DEF = { set: 'guerreira', raca: 'humano', elmo: false, arma: 'espada', pele: 'clara', cabelo: 'castanho', pent: '', roupa: '' };
+  const DEF = { set: 'guerreira', raca: 'humano', elmo: false, arma: 'espada', pele: 'clara', cabelo: 'castanho', pent: '', roupa: '', tecido: '' };
   let man = null, manP = null;
   const imgs = {};
   /* prévia do editor: Idle; ao escolher uma arma, um golpe e volta ao Idle */
@@ -53,10 +61,11 @@
     if (!ARMAS.some(function (a) { return a[0] === c.arma; })) c.arma = DEF.arma;
     if (!PELES.some(function (a) { return a[0] === c.pele; })) c.pele = DEF.pele;
     if (!CABELOS.some(function (a) { return a[0] === c.cabelo; })) c.cabelo = DEF.cabelo;
+    if (!TECIDOS.some(function (a) { return a[0] === c.tecido; })) c.tecido = '';
     if (!RACAS.some(function (a) { return a[0] === c.raca; })) c.raca = DEF.raca;
     if (!(PENTS[c.set] || []).some(function (a) { return a[0] === c.pent; })) c.pent = '';
     if (!(ROUPAS[c.set] || []).some(function (a) { return a[0] === c.roupa; })) c.roupa = '';
-    return { set: c.set, raca: c.raca, elmo: !!c.elmo, arma: c.arma, pele: c.pele, cabelo: c.cabelo, pent: c.pent, roupa: c.roupa, nu: !!c.nu };   // nu: sem roupa (só na página de revisão)
+    return { set: c.set, raca: c.raca, elmo: !!c.elmo, arma: c.arma, pele: c.pele, cabelo: c.cabelo, pent: c.pent, roupa: c.roupa, tecido: c.tecido, nu: !!c.nu };   // nu: sem roupa (só na página de revisão)
   }
   const INL = window.HTTAC_INLINE || null;   // página de revisão: manifest e imagens embutidos
   function loadMan() {
@@ -107,7 +116,8 @@
   }
   function layerImg(c, l) {
     const kind = ((man.sets[c.set] || {}).tinge || {})[l];
-    const v = kind === 'pele' ? (c.pele !== 'clara' ? c.pele : null) : kind === 'cabelo' ? (c.cabelo !== 'castanho' ? c.cabelo : null) : null;
+    const v = kind === 'pele' ? (c.pele !== 'clara' ? c.pele : null) : kind === 'cabelo' ? (c.cabelo !== 'castanho' ? c.cabelo : null)
+      : kind && kind.indexOf('roupa') === 0 ? (c.tecido || null) : null;
     return v ? tinted(c.set, l, kind, v) : img(c.set, l);
   }
   function ready(im) { return !!im && (im.tagName === 'CANVAS' || (im.complete && im.naturalWidth > 0)); }
@@ -156,7 +166,7 @@
   }
   const frames = new Map();
   function compose(c, fi) {   // o quadro montado em 64x64 (guardado depois que todas as camadas carregaram)
-    const key = [c.set, c.raca, c.elmo, c.arma, c.pele, c.cabelo, c.pent, c.roupa, c.nu, fi].join('|');
+    const key = [c.set, c.raca, c.elmo, c.arma, c.pele, c.cabelo, c.pent, c.roupa, c.tecido, c.nu, fi].join('|');
     if (frames.has(key)) return frames.get(key);
     const F = man.frame, cols = man.cols, sx = (fi % cols) * F, sy = Math.floor(fi / cols) * F;
     const cv = document.createElement('canvas'); cv.width = F; cv.height = F;
@@ -212,7 +222,7 @@
     }).join('') + '</div>';
   }
   /* cores: só bolinhas (o nome da escolhida aparece no título do grupo) */
-  const SW0 = { pele: 'f4be92', cabelo: '6c4532' };
+  const SW0 = { pele: 'f4be92', cabelo: '6c4532', tecido: '9a948a' };
   function swatches(key, opts, val) {
     return '<div class="tac-sws" role="group">' + opts.map(function (o) {
       const col = o[2] ? o[2][3] : SW0[key];
@@ -239,6 +249,7 @@
       '<div class="grp"><label>Penteado</label><div data-pents>' + chips('pent', PENTS[c.set], c.pent) + '</div></div>' +
       '<div class="grp"><label>Cabelo <b class="tac-nm" data-nm="cabelo">' + esc(nameOf(CABELOS, c.cabelo)) + '</b></label>' + swatches('cabelo', CABELOS, c.cabelo) + '</div>' +
       '<div class="grp" hidden><label>Roupa</label><div data-roupas>' + chips('roupa', ROUPAS[c.set], c.roupa) + '</div></div>' +
+      '<div class="grp"><label>Cor da roupa <b class="tac-nm" data-nm="tecido">' + esc(nameOf(TECIDOS, c.tecido)) + '</b></label>' + swatches('tecido', TECIDOS, c.tecido) + '</div>' +
       '<div class="grp"><label>Elmo</label>' + chips('elmo', [['false', 'Sem elmo'], ['true', 'Com elmo']], c.elmo) + '</div>' +
       '<div class="grp"><label>Arma</label>' + chips('arma', ARMAS, c.arma) + '</div>' +
       '<p class="hint">Por enquanto só existe a armadura de guerreiro. Roupas e chapéus novos vão aparecendo aqui.</p>' +
@@ -252,7 +263,7 @@
     function mark(k) {
       ov.querySelectorAll('[data-tac-set="' + k + '"]').forEach(function (y) { y.setAttribute('aria-pressed', String(y.dataset.v === String(c[k]))); });
       const nm = ov.querySelector('[data-nm="' + k + '"]');
-      if (nm) nm.textContent = nameOf(k === 'pele' ? PELES : CABELOS, c[k]);
+      if (nm) nm.textContent = nameOf(k === 'pele' ? PELES : k === 'tecido' ? TECIDOS : CABELOS, c[k]);
     }
     ov.addEventListener('click', function (e) {
       if (e.target === ov) { close(); return; }
@@ -280,5 +291,5 @@
       if (k === 'arma' && v !== 'nenhuma') { prev.shot = 'Attack'; prev.t0 = performance.now(); }   // a arma só aparece no golpe: mostra um
     });
   }
-  window.HTTac = { open: open, norm: norm, draw: draw, drawIndex: drawIndex, frameCount: frameCount, load: loadMan, dirs: DIRS, opts: { sets: SETS, racas: RACAS, peles: PELES, cabelos: CABELOS, armas: ARMAS, pents: PENTS, roupas: ROUPAS } };
+  window.HTTac = { open: open, norm: norm, draw: draw, drawIndex: drawIndex, frameCount: frameCount, load: loadMan, dirs: DIRS, opts: { sets: SETS, racas: RACAS, peles: PELES, cabelos: CABELOS, tecidos: TECIDOS, armas: ARMAS, pents: PENTS, roupas: ROUPAS } };
 })();

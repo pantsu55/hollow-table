@@ -17,7 +17,7 @@ RANGED = {'arco', 'besta', 'pistola'}
 
 def cfgn(c):
     return dict({'pent': '', 'set': 'guerreira', 'raca': 'humano', 'pele': 'clara', 'cabelo': 'castanho',
-                 'elmo': False, 'arma': 'nenhuma', 'nu': False, 'roupa': ''}, **c)   # nu: sem roupa (só na revisão); roupa '': a armadura
+                 'elmo': False, 'arma': 'nenhuma', 'nu': False, 'roupa': '', 'tecido': ''}, **c)   # nu: sem roupa (só na revisão); roupa '': a armadura
 
 
 def layers(c):
@@ -61,6 +61,8 @@ def folha_da_camada(c, l):
         v = c['pele']
     elif k == 'cabelo' and c['cabelo'] != 'castanho':
         v = c['cabelo']
+    elif k and k.startswith('roupa') and c['tecido']:
+        v = c['tecido']
     g = sp.grid(c['set'], l)
     if v is None or g is None:
         return g

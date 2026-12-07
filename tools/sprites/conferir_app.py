@@ -12,6 +12,7 @@ import random
 import tempfile
 import threading
 import numpy as np
+import cores
 from caminhos import SPR
 import folha as sp
 import montar
@@ -45,6 +46,7 @@ def configs(seed=7):
     for st in ('guerreira', 'guerreiro'):
         PT = [p[0] for p in PENTS_TODOS[st]]
         RO = [p[0] for p in ROUPAS_TODOS[st]]
+        TE = [''] * 4 + list(cores.TECIDOS)
         for r in ('humano', 'elfo', 'meio-elfo', 'orc', 'meio-orc', 'tiefling'):
             for el in (False, True):
                 for a in sp.A:
@@ -53,7 +55,7 @@ def configs(seed=7):
                             if a == 'Shoot':
                                 continue
                             c = {'set': st, 'raca': r, 'elmo': el, 'pele': random.choice(PE), 'cabelo': random.choice(CA),
-                                 'arma': random.choice(AR), 'pent': random.choice(PT), 'roupa': random.choice(RO), 'nu': random.random() < 0.15}
+                                 'arma': random.choice(AR), 'pent': random.choice(PT), 'roupa': random.choice(RO), 'tecido': random.choice(TE), 'nu': random.random() < 0.15}
                             out.append({'c': c, 'a': a, 'd': d, 'k': k})
     return out
 

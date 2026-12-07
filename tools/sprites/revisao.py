@@ -24,8 +24,8 @@ PENTS_TODOS = {
 }
 # roupas que aparecem na revisão (no app ficam escondidas até serem aprovadas)
 ROUPAS_TODOS = {
-    'guerreira': [['', 'Armadura'], ['mago', 'Robe de maga']],
-    'guerreiro': [['', 'Armadura'], ['mago', 'Robe de mago']],
+    'guerreira': [['', 'Armadura'], ['maga', 'Maga'], ['clerigo', 'Clériga'], ['ladino', 'Ladina (couro)'], ['ladino2', 'Ladina (corpete)']],
+    'guerreiro': [['', 'Armadura'], ['clerigo', 'Clérigo']],
 }
 LIMITE_MB = 16.0
 
