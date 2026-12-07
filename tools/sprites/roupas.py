@@ -81,6 +81,27 @@ def construir(st, nome, P=None):
         mir = sp.ESPELHO[d]
         fr = tira(os.path.join(pasta, f'item_{d}.png'))
         assert len(fr) == len(O[d]), f'{nome} {d}: {len(fr)} quadros, esperava {len(O[d])}'
+        # peças extras (ex. luvas) por cima; "colar": só onde há corpo, sem engrossar o braço
+        nu = tira(dados(st, 'pelado', f'{d}_Todos.png'))
+        for ex, ecfg in cfg.get('extras', {}).items():
+            ef = tira(os.path.join(pasta, f'extra_{ex}_{d}.png'))
+            for q, (f, e) in enumerate(zip(fr, ef)):
+                m = e[..., 3] >= 128
+                if ecfg.get('colar'):
+                    m &= nu[q][..., 3] > 0
+                f = f.copy()
+                f[m] = e[m]
+                fr[q] = f
+        # pedaços soltos longe do corpo (a IA às vezes desenha uma bola de magia, um fiapo) saem
+        from scipy.ndimage import label as _lab, binary_dilation as _dil
+        for q, f in enumerate(fr):
+            corpo = _dil(nu[q][..., 3] > 0, iterations=2)
+            lab, n = _lab(f[..., 3] > 0, np.ones((3, 3)))
+            f = f.copy()
+            for j in range(1, n + 1):
+                if not (corpo & (lab == j)).any():
+                    f[lab == j] = 0
+            fr[q] = f
         for (a, k), f in zip(O[d], fr):
             i, j = sp.idx(a, d, k), sp.idx(a, mir, k)
             p = P[(d, a, k)]

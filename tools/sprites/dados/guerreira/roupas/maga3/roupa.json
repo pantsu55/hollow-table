@@ -1,0 +1,14 @@
+{
+ "nome": "Bruxa",
+ "item": "cbcc34bf-52b7-4b06-bad0-1ccf014cb144",
+ "personagem": "a35e3c40-baf5-4d81-bc7b-8c348421346d",
+ "slot": "top",
+ "descricao": "stylish witch outfit: fitted black and purple corset top with bare shoulders, short layered purple skirt, purple and black striped thigh-high stockings, black ankle boots, short purple cape on the back",
+ "extras": {
+  "luvas": {
+   "item": "ba8c11f2-b44d-4679-ab8c-ecf274539a61",
+   "slot": "arms",
+   "colar": true
+  }
+ }
+}
