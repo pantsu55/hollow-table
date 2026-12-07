@@ -4,7 +4,7 @@ python3 revisao.py [saida.html] [rodada.json]   (padrão: /tmp/revisao/index.htm
 rodada.json (opcional): o que mudou nesta rodada, com imagens de antes e depois.
 Na revisão os penteados em teste aparecem (no app eles ficam escondidos até serem aprovados).
 """
-import base64
+import re, base64
 import json
 import os
 import sys
@@ -27,12 +27,12 @@ LIMITE_MB = 16.0
 
 
 def tactics_com_penteados():
+    """na revisão entram todos os penteados, inclusive os que o app não oferece (careca nos dois, para conferir o rosto)"""
     tac = open(os.path.join(REPO, 'tactics.js')).read()
     for st, lst in PENTS_TODOS.items():
-        old = "%s: [['', '%s']]" % (st, lst[0][1])
-        assert old in tac, f'não achei a lista de penteados de {st} no tactics.js'
-        tac = tac.replace(old, '%s: %s' % (st, json.dumps(lst, ensure_ascii=False).replace('"', "'")), 1)
-    tac = tac.replace("'<div class=\"grp\" hidden><label>Penteado</label>", "'<div class=\"grp\"><label>Penteado</label>")   # na revisão o grupo aparece
+        tac, n = re.subn(r"(\n    %s: )\[\[.*?\]\](,?\n)" % st,
+                         lambda m: m.group(1) + json.dumps(lst, ensure_ascii=False).replace('"', "'") + m.group(2), tac, count=1)
+        assert n == 1, f'não achei a lista de penteados de {st} no tactics.js'
     return tac
 
 
