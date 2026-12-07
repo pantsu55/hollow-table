@@ -3,5 +3,17 @@
  "item": "66a362a1-22a0-47d6-955a-aee8129a197d",
  "personagem": "bb25de96-9c95-4e89-85a2-c631b924e9ab",
  "slot": "top",
- "descricao": "wizard outfit: purple robe to the ankles closed at the front with silver clasps, wide sleeves, dark blue sash belt, silver star embroidery on the hem, brown boots"
+ "descricao": "wizard outfit: purple robe to the ankles closed at the front with silver clasps, wide sleeves, dark blue sash belt, silver star embroidery on the hem, brown boots",
+ "tecido": [
+  {
+   "h": [
+    235,
+    305
+   ],
+   "s": [
+    0.12,
+    1
+   ]
+  }
+ ]
 }

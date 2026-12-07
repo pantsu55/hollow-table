@@ -3,5 +3,17 @@
  "item": "a61aa75b-6e52-499f-86b4-94626d49cea3",
  "personagem": "a35e3c40-baf5-4d81-bc7b-8c348421346d",
  "slot": "top",
- "descricao": "female bard outfit: red velvet bodice with gold lacing over a white blouse with long sleeves, knee-length red skirt with gold trim, brown belt with a small pouch, brown leggings, brown boots"
+ "descricao": "female bard outfit: red velvet bodice with gold lacing over a white blouse with long sleeves, knee-length red skirt with gold trim, brown belt with a small pouch, brown leggings, brown boots",
+ "tecido": [
+  {
+   "h": [
+    340,
+    12
+   ],
+   "s": [
+    0.35,
+    1
+   ]
+  }
+ ]
 }

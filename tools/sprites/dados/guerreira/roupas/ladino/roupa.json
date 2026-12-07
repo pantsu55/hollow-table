@@ -3,5 +3,17 @@
  "item": "e675fcd1-48da-4405-a44b-4094f50a6a94",
  "personagem": "a35e3c40-baf5-4d81-bc7b-8c348421346d",
  "slot": "top",
- "descricao": "female rogue outfit: fitted dark charcoal leather armor top with straps and buckles, dark grey scarf around the neck, black fingerless gloves, dark leggings, thigh-high black boots"
+ "descricao": "female rogue outfit: fitted dark charcoal leather armor top with straps and buckles, dark grey scarf around the neck, black fingerless gloves, dark leggings, thigh-high black boots",
+ "tecido": [
+  {
+   "s": [
+    0,
+    0.15
+   ],
+   "l": [
+    0.06,
+    0.45
+   ]
+  }
+ ]
 }

@@ -3,5 +3,17 @@
  "item": "88f77034-2aa4-427e-8cc1-c02cdeb09a5a",
  "personagem": "a35e3c40-baf5-4d81-bc7b-8c348421346d",
  "slot": "top",
- "descricao": "elegant sorceress outfit: fitted dark violet corset dress with bare shoulders, short flared skirt to mid-thigh with gold trim, long dark violet gloves up to the elbows, thigh-high black boots"
+ "descricao": "elegant sorceress outfit: fitted dark violet corset dress with bare shoulders, short flared skirt to mid-thigh with gold trim, long dark violet gloves up to the elbows, thigh-high black boots",
+ "tecido": [
+  {
+   "h": [
+    255,
+    300
+   ],
+   "s": [
+    0.15,
+    1
+   ]
+  }
+ ]
 }

@@ -190,55 +190,63 @@ def clarao(st, layer):
     return sorted(i for i in (sp.idx('Hurt', d, 0) for d in sp.D) if fr[i][..., 3].any())
 
 
+# cor do tecido: alvo (matiz em graus, saturação, luz média). O tecido escolhido de cada roupa
+# (roupa.json "tecido", ou TECIDO_ARMADURA) muda de matiz e vai para essa luz média, mantendo o
+# sombreado do desenho (claro continua claro, escuro continua escuro); o resto da roupa não muda.
+TECIDO_ALVOS = {
+    'vermelho': (355, 0.62, 0.40), 'azul': (218, 0.58, 0.42), 'verde': (135, 0.42, 0.36), 'roxo': (275, 0.42, 0.40),
+    'preto': (230, 0.10, 0.17), 'branco': (220, 0.10, 0.84), 'marrom': (25, 0.45, 0.32), 'cinza': (220, 0.07, 0.50),
+    'amarelo': (45, 0.72, 0.50), 'rosa': (335, 0.52, 0.58)}
+# armadura: o tecido vermelho-escuro (saia, túnica)
+TECIDO_ARMADURA = [{'h': [315, 360], 's': [0.25, 1]}]
+
+
 class Tecido:
-    """a cor principal de uma roupa: o grupo de matiz com mais pixels (cores com saturação). Cada cor do
-    grupo vai para a rampa nova pela luz; as outras cores não mudam."""
-    def __init__(self, contagem, modo=None):
-        cs = [(c, n) + hls(c) for c, n in contagem.items()]
-        ok = [(c, n, h, l, s) for c, n, h, l, s in cs if s >= 0.18 and 0.06 < l < 0.92]
-        hist = np.zeros(12)
-        for c, n, h, l, s in ok:
-            hist[int(h * 12) % 12] += n
-        b = int(hist.argmax())
-        ang = np.array([h for _, _, h, _, _ in ok]) * 2 * np.pi
-        w = np.array([n if int(h * 12) % 12 in (b, (b + 1) % 12, (b - 1) % 12) else 0 for _, n, h, _, _ in ok], float)
-        self.h0 = (np.arctan2((np.sin(ang) * w).sum(), (np.cos(ang) * w).sum()) / (2 * np.pi)) % 1
-        self.neutro = False
-        tot = sum(n for _, n, _, l, _ in cs if l > 0.04)
-        if modo == 'neutro' or (modo is None and sum(n for c, n, h, l, s in ok if self.dentro(h, s, l)) < 0.3 * tot):
-            self.neutro = True          # roupa sem cor forte (preta, cinza, branca): o tecido é o cinza
-        mem = [(l, n) for c, n, h, l, s in cs if self.dentro(h, s, l)]
-        ls = np.repeat([l for l, _ in mem], [n for _, n in mem])
-        self.A = np.quantile(ls, [0.05, 0.3, 0.55, 0.8, 0.97]) if len(ls) else np.array([0.2, 0.3, 0.4, 0.5, 0.6])
-        self.A = np.maximum.accumulate(self.A + np.arange(5) * 1e-3)
+    """regras: lista de {"h": [h0, h1] graus, "s": [min, max], "l": [min, max]}; uma cor é tecido se
+    cumpre alguma regra"""
+    def __init__(self, contagem, regras):
+        self.regras = regras or []
+        mem = [(hls(c), n) for c, n in contagem.items() if self.dentro(c)]
+        w = np.array([n for _, n in mem], float)
+        if len(mem):
+            L = np.array([x[1] for x, _ in mem]); S = np.array([x[2] for x, _ in mem])
+            self.Lg = float((L * w).sum() / w.sum()); self.Sg = float((S * w).sum() / w.sum())
+            self.Ld = float(np.sqrt(((L - self.Lg) ** 2 * w).sum() / w.sum())) or 0.1
+        else:
+            self.Lg, self.Sg, self.Ld = 0.4, 0.4, 0.1
 
-    def dentro(self, h, s, l):
-        if getattr(self, 'neutro', False):
-            return s < 0.18 and 0.04 < l < 0.97
-        d = abs(h - self.h0)
-        return min(d, 1 - d) <= 0.075 and s >= 0.18 and 0.06 < l < 0.92
-
-    def map_color(self, c, R):
+    def dentro(self, c):
         h, l, s = hls(c)
-        if not self.dentro(h, s, l):
+        h *= 360
+        for r in self.regras:
+            h0, h1 = r.get('h', [0, 360])
+            okh = (h0 <= h <= h1) if h0 <= h1 else (h >= h0 or h <= h1)
+            s0, s1 = r.get('s', [0, 1]); l0, l1 = r.get('l', [0.04, 0.97])
+            c0, c1 = r.get('c', [0, 1])          # croma (max-min): separa branco/cinza de cor clara
+            cr = (max(c) - min(c)) / 255
+            if okh and s0 <= s <= s1 and l0 <= l <= l1 and c0 <= cr <= c1:
+                return True
+        return False
+
+    def map_color(self, c, alvo):
+        if not self.dentro(c):
             return None
-        A = self.A
-        if l <= A[0]:
-            return np.round(np.asarray(R[0], float) * max(0.45, l / max(A[0], 1e-3)))
-        if l >= A[-1]:
-            top = np.asarray(R[4], float)
-            return np.round(top + (255 - top) * min(0.5, (l - A[-1]) * 2))
-        i = int(np.searchsorted(A, l) - 1)
-        f = (l - A[i]) / max(A[i + 1] - A[i], 1e-6)
-        return np.round(R[i] + (R[i + 1] - R[i]) * f)
+        import colorsys
+        ht, st_, lt = alvo
+        h, l, s = hls(c)
+        # o contraste do desenho fica, mas num tecido escuro ou claro demais ele aperta para caber
+        k = min(1.0, 0.16 / max(self.Ld, 1e-3)) if lt < 0.25 or lt > 0.75 else 1.0
+        l2 = min(0.97, max(0.03, lt + (l - self.Lg) * k))
+        s2 = st_ if self.Sg < 0.12 else min(1.0, st_ * (s / self.Sg) ** 0.5)
+        r, g, b = colorsys.hls_to_rgb(ht / 360, l2, s2)
+        return np.round(np.array([r, g, b]) * 255)
 
 
-def _modo_tecido(st, k):
-    """roupa.json pode dizer qual tecido troca de cor: "tecido": "neutro" (branco, cinza, preto) ou "cor"."""
+def _regras_tecido(st, k):
     import json, os
     from caminhos import dados
     if k == 'roupa':
-        return None
+        return TECIDO_ARMADURA
     p = dados(st, 'roupas', k[len('roupa_'):], 'roupa.json')
     return json.load(open(p)).get('tecido') if os.path.exists(p) else None
 
@@ -269,11 +277,11 @@ def mapas(st, tinge, clar):
     trab = [('pele', tp, PELES), ('cabelo', th, CABELOS)]
     for k, cc in sorted(cont.items()):
         usadas[k] = set(cc)
-        trab.append((k, Tecido(cc, _modo_tecido(st, k)), TECIDOS))
+        trab.append((k, Tecido(cc, _regras_tecido(st, k)), TECIDO_ALVOS))
     for k, T, PAL in trab:
         out[k] = {}
         for v, hexes in PAL.items():
-            R = [hx(h) for h in hexes]
+            R = hexes if PAL is TECIDO_ALVOS else [hx(h) for h in hexes]
             s = []
             for c in sorted(usadas[k]):
                 m = T.map_color(c, R)

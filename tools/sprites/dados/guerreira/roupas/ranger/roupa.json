@@ -3,5 +3,17 @@
  "item": "d65751b2-3158-4cda-8bd8-3525ef2659b1",
  "personagem": "a35e3c40-baf5-4d81-bc7b-8c348421346d",
  "slot": "top",
- "descricao": "female ranger outfit: green leather tunic with long sleeves, brown leather corset belt, brown leather bracers, fitted brown pants, knee-high brown boots, a quiver strap across the chest"
+ "descricao": "female ranger outfit: green leather tunic with long sleeves, brown leather corset belt, brown leather bracers, fitted brown pants, knee-high brown boots, a quiver strap across the chest",
+ "tecido": [
+  {
+   "h": [
+    70,
+    165
+   ],
+   "s": [
+    0.2,
+    1
+   ]
+  }
+ ]
 }

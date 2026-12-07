@@ -3,5 +3,17 @@
  "item": "de875cfa-2d19-4aaa-a0f2-fc3bfd43efcc",
  "personagem": "bb25de96-9c95-4e89-85a2-c631b924e9ab",
  "slot": "top",
- "descricao": "rogue outfit: dark blue-grey fitted leather coat to mid-thigh with a high collar and buckles, black belt with small pouches, dark trousers, black boots"
+ "descricao": "rogue outfit: dark blue-grey fitted leather coat to mid-thigh with a high collar and buckles, black belt with small pouches, dark trousers, black boots",
+ "tecido": [
+  {
+   "h": [
+    195,
+    245
+   ],
+   "s": [
+    0.15,
+    1
+   ]
+  }
+ ]
 }

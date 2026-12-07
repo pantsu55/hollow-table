@@ -4,5 +4,16 @@
  "personagem": "bb25de96-9c95-4e89-85a2-c631b924e9ab",
  "slot": "top",
  "descricao": "battle cleric outfit: white surcoat with a gold sun emblem over a chainmail shirt, brown leather belt, grey trousers, brown boots",
- "tecido": "neutro"
+ "tecido": [
+  {
+   "l": [
+    0.72,
+    1.0
+   ],
+   "c": [
+    0,
+    0.1
+   ]
+  }
+ ]
 }

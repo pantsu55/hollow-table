@@ -3,5 +3,21 @@
  "item": "1ffe2ffc-08da-427b-871d-e0620d5272da",
  "personagem": "a35e3c40-baf5-4d81-bc7b-8c348421346d",
  "slot": "top",
- "descricao": "glamorous sorceress outfit: sleeveless fitted midnight blue gown with a high slit up one leg, gold belt at the waist, gold cuffs on both upper arms, long black gloves, black heeled boots"
+ "descricao": "glamorous sorceress outfit: sleeveless fitted midnight blue gown with a high slit up one leg, gold belt at the waist, gold cuffs on both upper arms, long black gloves, black heeled boots",
+ "tecido": [
+  {
+   "h": [
+    200,
+    240
+   ],
+   "s": [
+    0.2,
+    1
+   ],
+   "c": [
+    0.12,
+    1
+   ]
+  }
+ ]
 }
