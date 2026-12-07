@@ -12,5 +12,8 @@
  },
  "cabeca_girada": {
    "Hurt DL": {"quadros": [1, 2], "motivo": "no desenho original a cabeça girava no tranco do dano; ela sai inteira e entra a cabeça padrão, que só acompanha o recuo do corpo"}
+ },
+ "caminho_cabeca": {
+   "Guard DL": {"quadros": [[-1, -2], [-1, -2], [-1, -2], [-1, -2], [-1, -2], [-1, -2], [-1, -2], [-1, -2]], "motivo": "a cabeça da pose estava 1 px fora do rosto original (mostrava o queixo antigo); posição conferida pelos olhos. Só a pose vale, a respiração vem da regra"}
  }
 }

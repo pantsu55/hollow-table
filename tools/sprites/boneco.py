@@ -71,6 +71,17 @@ def cabeca_limpa(st, d):
     return o
 
 
+def pescoco(st, d):
+    """a linha logo abaixo do queixo da cabeça pelada: o começo do pescoço, igual em todos os quadros (o
+    contorno do queixo antigo do desenho original ficava ali)"""
+    nua = _img(st, 'cabeca_nua.png')
+    j = 0 if d == 'DL' else 1
+    o = np.zeros((64, 64, 4), np.uint8)
+    q = queixo(st, d) + 1
+    o[q] = nua[q, j * 64:(j + 1) * 64]
+    return o
+
+
 def head_template(st, d):
     """cabeça padrão da direção, para achar a cabeça nos quadros (plano): a cabeça do Parado 0, com o
     contorno completado pela cabeça nua"""
@@ -305,6 +316,19 @@ def construir(P, st='guerreira'):
                     ring &= zone                 # de costas não apaga nada
                     c[old & ring] = 0
                     c[hm] = Ts[hm]               # a cabeça limpa inteira, rosto junto: igual em todos os quadros
+                    # começo do pescoço: a linha da cabeça pelada logo abaixo do queixo, e o contorno antigo que
+                    # sobrava encostado nela do lado do rosto sai
+                    N = shift(pescoco(st, d), p['dy'], p['dx'])
+                    nm = (N[..., 3] > 0) & (c[..., 3] > 0) & ~p['front']
+                    c[nm] = N[nm]
+                    q1 = chin + 1
+                    xs_ = np.nonzero(N[q1, :, 3] > 0)[0]
+                    if d == 'DL' and len(xs_) and 0 <= q1 < 64:
+                        for x in (xs_.min() - 1, xs_.min() - 2):
+                            px = c[q1, x]
+                            if px[3] and int(px[:3].astype(int).sum()) < 250 and not p['front'][q1, x] \
+                                    and c[q1, x - 1, 3] == 0:
+                                c[q1, x] = 0
                     # contorno da cabeça antiga que sobrou em volta da padrão: pedaço que fica todo a até 2 px
                     # dela (braço e ombro vão além e ficam)
                     resto = (c[..., 3] > 0) & ~hm & ~p['front']
@@ -317,6 +341,22 @@ def construir(P, st='guerreira'):
                             c[pd] = 0
                     fr_ = p['front']
                     c[fr_] = keep[fr_]          # o braço na frente do rosto continua o desenho original
+                    # a máscara do braço (esqueleto) é larga e pega pedaços do rosto original, que estava em outro
+                    # lugar: dentro da cabeça limpa só fica do original o que é braço de verdade -- pele ligada ao
+                    # braço de fora da cabeça e o contorno encostado nela; o resto (olho, bochecha antiga) volta a
+                    # ser a cabeça limpa e sai da camada da frente
+                    L_ = keep[..., :3].astype(int).sum(-1)
+                    a_ = keep[..., 3] > 0
+                    dentro = fr_ & hm & a_
+                    pele = fr_ & a_ & (L_ >= 250) & (L_ <= 660)
+                    lab, nn = label(pele)
+                    fora = fr_ & ~hm & a_
+                    bracos = [jj for jj in range(1, nn + 1) if ((lab == jj) & ~hm).any()]
+                    braco = np.isin(lab, bracos) & pele
+                    cruz = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool)
+                    contorno = dentro & (L_ < 250) & binary_dilation(braco | fora & (L_ < 250), cruz)
+                    tira = dentro & ~(braco | contorno)
+                    c[tira] = Ts[tira]
                     out['roupa'][i][hm & (c[..., 3] > 0) & (np.arange(64)[:, None] < chin - 3)] = 0   # nada de roupa por cima do rosto
                     # sobra da cabeça antiga: pedacinho (até 3 px) solto acima do queixo, longe do resto do boneco
                     lab, nn = label((c[..., 3] > 0) | (out['roupa'][i][..., 3] > 0), np.ones((3, 3)))
@@ -325,6 +365,8 @@ def construir(P, st='guerreira'):
                     c[sobra] = 0
                     out['roupa'][i][sobra] = 0
                 fm = p['front'] & ~ombro(st, d, a, k)
+                if not p['special']:
+                    fm &= ~tira
                 for l in L:
                     src = out[l][i]
                     m = fm & (src[..., 3] > 0)

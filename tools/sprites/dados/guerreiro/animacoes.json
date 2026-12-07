@@ -9,7 +9,8 @@
    "Hurt UL 3-4": "a cabeça volta do tranco do dano"
  },
  "caminho_cabeca": {
-   "Walk UL": {"quadros": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], "motivo": "no desenho da IA a cabeça ia 1 px para a frente nos quadros 1 e 4 sem o corpo acompanhar: o cabelo ficava pulando"}
+   "Walk UL": {"quadros": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], "motivo": "no desenho da IA a cabeça ia 1 px para a frente nos quadros 1 e 4 sem o corpo acompanhar: o cabelo ficava pulando"},
+   "Guard DL": {"quadros": [[-1, -4], [-1, -4], [-1, -4], [-1, -4], [-1, -4], [-1, -4], [-1, -4], [-1, -4]], "motivo": "a cabeça da pose estava 1 px fora do rosto original (mostrava o queixo antigo); posição conferida pelos olhos. Só a pose vale, a respiração vem da regra"}
  },
  "cabeca_girada": {
    "Hurt DL": {"quadros": [1, 2], "motivo": "no desenho original a cabeça girava no tranco do dano; ela sai inteira e entra a cabeça padrão, que só acompanha o recuo do corpo"}

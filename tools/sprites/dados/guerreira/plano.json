@@ -148,30 +148,6 @@
   "Guard": [
    {
     "especial": false,
-    "dy": -2,
-    "dx": -2,
-    "nota": 0.747
-   },
-   {
-    "especial": false,
-    "dy": -2,
-    "dx": -2,
-    "nota": 0.747
-   },
-   {
-    "especial": false,
-    "dy": -2,
-    "dx": -2,
-    "nota": 0.747
-   },
-   {
-    "especial": false,
-    "dy": -2,
-    "dx": -2,
-    "nota": 0.747
-   },
-   {
-    "especial": false,
     "dy": -1,
     "dx": -2,
     "nota": 0.747
@@ -191,6 +167,30 @@
    {
     "especial": false,
     "dy": -1,
+    "dx": -2,
+    "nota": 0.747
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": -2,
+    "nota": 0.747
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": -2,
+    "nota": 0.747
+   },
+   {
+    "especial": false,
+    "dy": 0,
+    "dx": -2,
+    "nota": 0.747
+   },
+   {
+    "especial": false,
+    "dy": 0,
     "dx": -2,
     "nota": 0.747
    }
