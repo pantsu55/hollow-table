@@ -14,7 +14,7 @@ rodar, e é assim que aparecem os "pixels brotando".
 
 | Tipo | Onde | Exemplos |
 |---|---|---|
-| Fonte (mestre) | `dados/<conjunto>/` | corpo e roupa originais, desenho de cada penteado, cabelo da IA nos quadros especiais, posição da cabeça em cada quadro |
+| Fonte (mestre) | `dados/<conjunto>/` | corpo e roupa originais, desenho de cada penteado, cabelo da IA nos quadros especiais, posição da cabeça em cada quadro, boneco pelado enviado ao PixelLab (`pelado/`) |
 | Fonte (mestre) | `sprites/tactics/<conjunto>/` | camadas que não seguem a cabeça: armas, mão; os cabelos antigos; todo o guerreiro (ainda não está em peças) |
 | Gerado | `sprites/tactics/<conjunto>/` | corpo e roupa em peças, cabelo padrão e penteados, orelhas, presas, chifres, elmo e `elmo_p`, `manifest.json` |
 
@@ -32,6 +32,10 @@ das paletas de `cores.py`:
 Cor nova = uma linha nova em `PELES`/`CABELOS` (em `cores.py` e no `tactics.js`, para a bolinha do editor)
 e `folha.rehash()`.
 
+Penteado novo (feito no boneco pelado) passa, ao ser montado, para o castanho do cabelo padrão do
+conjunto (`cores.CASTANHO`, troca pura por luz). Assim o castanho é o mesmo em todos os penteados, e as
+outras cores saem iguais também. As himes ficaram nas cores em que vieram.
+
 ## Comandos (rodar dentro desta pasta)
 
 ```
@@ -41,6 +45,7 @@ python3 construir.py guerreira [plano]  # REFAZ TUDO que é gerado, na ordem cer
 python3 boneco.py guerreira [plano]   # só o corpo e a roupa em peças
 python3 acessorios.py guerreira       # só orelhas, presas, chifres e elmo
 python3 penteado.py guerreira [nomes] # só os penteados (sem nomes: todos de dados/<conjunto>/penteados)
+python3 opcoes.py opcoes.json         # prévia das opções de um penteado novo (página com todas no testador)
 python3 conferir_app.py               # o app desenha igual à montagem? (tem que dar 0 diferentes)
 python3 -c "import folha; folha.rehash()"   # refaz o manifest.json (hashes e mapas de cor)
 python3 revisao.py                    # página de revisão em /tmp/revisao/index.html
@@ -61,6 +66,7 @@ python3 revisao.py                    # página de revisão em /tmp/revisao/inde
   de cabeça decididas à mão (`caminho_cabeca`, quando a IA mexe a cabeça sem o corpo acompanhar).
 - `acessorios.py`: orelhas, presas, chifres e elmo (o desenho do Parado 0 seguindo a cabeça).
 - `penteado.py`: penteados e o cabelo padrão (um desenho por direção que segue a cabeça).
+- `opcoes.py`: prévia das opções de penteado, para escolher antes de fazer a queda e o dano.
 - `pixellab.py`: leitura das imagens que voltam do PixelLab.
 - `conferir.py`: conferência completa (arquivos e manifesto, gerados refeitos do zero, app x montagem,
   pedaços soltos, furos, caminho da cabeça, acessórios presos à cabeça, cabelo firme, tamanho da revisão).
@@ -76,6 +82,10 @@ python3 revisao.py                    # página de revisão em /tmp/revisao/inde
 - **Quadros especiais** (queda e começo do dano, onde a cabeça gira): ali vale o desenho original de cada peça.
 - **Furo de 1 pixel** (pixel vazio com os 4 vizinhos cheios, onde duas peças quase se encostam): o app
   fecha na hora de desenhar, com a cor mais escura em volta. A montagem em Python faz igual.
+- **Cabelo com elmo** (`penteado.sob_elmo`): só aparece o que sai por baixo da aba e o que cobre a cabeça
+  onde ela passa do elmo. Mecha subindo pelo lado do elmo e sobra de até 3 pixels saem.
+- **O que vai sobre o corpo é desenhado no boneco pelado** (corpo, olhos e braço da frente, sem roupa):
+  assim o cabelo não se molda à armadura e serve para qualquer roupa que entrar depois.
 
 ## Boneco em peças
 
@@ -100,26 +110,40 @@ python3 revisao.py                    # página de revisão em /tmp/revisao/inde
 
 ## Penteado novo (receita)
 
-1. **PixelLab:** no personagem base da guerreira (`a35e3c40-baf5-4d81-bc7b-8c348421346d`, que
-   tem os nossos quadros exatos sem cabelo), `character_equipment make_item` com slot `hair`.
-   Fazer 3 opções e escolher olhando as rotações.
-2. Do item escolhido, guardar as rotações SW e NW em `dados/<conjunto>/penteados/<nome>/desenho.png`
-   (DL e UL lado a lado, 60x60 cada).
-3. **Quadros especiais:** `dress_animation` nos grupos da queda e do dano. Juntar a queda DL, a
-   queda UL e o dano DL numa imagem de 3 linhas e rodar `pixellab.extrair_especiais`. Gravar em
-   `especiais_DL.png` e `especiais_UL.png`, com a ordem em `especiais.json`.
-4. **Parte de trás** (opcional): `inpaint_image_pro_flash` no desenho DL → `tras_DL.png`.
-5. `python3 penteado.py guerreira <nome>`, depois `conferir_app.py`, depois a revisão.
+As bases do PixelLab têm o boneco pelado de `dados/<conjunto>/pelado/` (rotações SW e NW, a queda com os
+quadros 2 a 6 da queda original e o dano 1 a 4). Se o corpo mudar, refazer esses arquivos e salvá-los de
+novo nas bases (`save_to_asset`; animação: `pixelart_workbench split <tira> --grid Nx1` antes).
+
+1. **Opções:** `character_equipment make_item` (slot `hair`, cabelo "dark brown") na base do conjunto.
+   Três ou mais opções; até 8 trabalhos ao mesmo tempo. Tirar o item vestido (`take_off`) antes de uma
+   leva nova, para a IA não desenhar por cima de outro cabelo.
+2. **Desenhos:** `character_equipment show` com o `item_id` dá as camadas por direção; juntar as SW e NW
+   com `pixelart_workbench join <urls> --as sheet --columns 2` e cortar com `pixellab.load(img, 2, linhas, 60)`.
+   Cada opção vira um `desenho.png` (DL e UL lado a lado, 60x60 cada).
+3. **Escolha:** `python3 opcoes.py opcoes.json` monta a página com todas as opções no testador (andando,
+   atacando, com elmo, em outras cores). A queda e o começo do dano ficam sem cabelo até a escolha.
+4. **Escolhido:** `dados/<conjunto>/penteados/<nome>/desenho.png` e `penteado.json` com `"base": "pelado"`.
+5. **Quadros especiais:** `dress_animation` do item nos grupos da queda e do dano. Juntar a queda DL, a
+   queda UL e o dano DL numa imagem de 3 linhas (`join ... --as rows`) e rodar
+   `pixellab.extrair_especiais(img, conjunto)`. Gravar `especiais_DL.png` e `especiais_UL.png`, com a ordem
+   em `especiais.json`.
+6. **Parte de trás** (opcional): `inpaint_image_pro_flash` no desenho DL → `tras_DL.png`.
+7. `python3 construir.py <conjunto>`, depois `conferir.py`, depois a revisão.
 
 ## PixelLab
 
-- Personagem base da guerreira: `a35e3c40-baf5-4d81-bc7b-8c348421346d` (com os nossos quadros exatos).
-- Personagem base do guerreiro (careca, 48x48, entra no quadro na posição 8,8): `bb25de96-9c95-4e89-85a2-c631b924e9ab`.
-  Para penteados novos dele, primeiro salvar nele os nossos quadros exatos (como na guerreira).
-- Grupos de animação: andar `7d8db374`, magia `5ecd4325`, ataque `ea8078fb`, dano `f9e1decb`,
+- Personagem base da guerreira: `a35e3c40-baf5-4d81-bc7b-8c348421346d` (60x60; no quadro do app, posição 2,2).
+- Personagem base do guerreiro: `bb25de96-9c95-4e89-85a2-c631b924e9ab` (era 48x48; o PixelLab aumentou a tela
+  para 60x60 no primeiro cabelo, com o boneco no centro: no quadro do app, também posição 2,2).
+- Nas duas, as rotações SW e NW e as animações de queda e dano (SW e NW) têm o boneco pelado. As outras
+  animações ainda têm os quadros antigos (com roupa), que os penteados não usam.
+- Animações têm tela de 64x64 (o nosso quadro inteiro), mesmo com a rotação menor.
+- Grupos da guerreira: andar `7d8db374`, magia `5ecd4325`, ataque `ea8078fb`, dano `f9e1decb`,
   defesa `1681cf1f`, queda `0f48c9fd`, levantar `5dd47bc0`, tiro de frente `dc3b17d5`, tiro de
   costas `d39344f3`.
+- Grupos do guerreiro: dano `d0f0fd11`, queda `07188871`.
 - No dano, o quadro k do app é o quadro k-1 do PixelLab (o 0 do app é o clarão branco).
+- Custos: opção de cabelo (`make_item`) 6 gerações; `dress_animation` 8 por animação (queda + dano = 16).
 
 ## Cópia no PC (Aseprite)
 

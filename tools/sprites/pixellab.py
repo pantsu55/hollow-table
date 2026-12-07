@@ -2,7 +2,9 @@
 
 O PixelLab devolve folhas (ex.: pixelart_workbench join) com fundo; load() corta
 em quadros e apaga o fundo. extrair_especiais() pega o cabelo que a IA desenhou
-nos quadros da queda e do dano comparando com os nossos quadros exatos (carecas).
+nos quadros da queda e do dano comparando com os quadros que mandamos para lá:
+o boneco pelado (dados/<conjunto>/pelado/, penteados novos) ou, nas himes, o boneco
+com a roupa (dados/<conjunto>/careca/).
 """
 import numpy as np
 from PIL import Image
@@ -12,6 +14,7 @@ from util import shift
 
 def load(path, ncols, nrows, cell=64):
     a = np.array(Image.open(path).convert('RGBA')).astype(np.uint8)
+    ncols = ncols or a.shape[1] // cell
     H = a.shape[0] - nrows * cell
     bg = a[-1, -1].copy()
     body = a[H:].copy()
@@ -20,11 +23,16 @@ def load(path, ncols, nrows, cell=64):
     return [[body[r * cell:(r + 1) * cell, c * cell:(c + 1) * cell] for c in range(ncols)] for r in range(nrows)]
 
 
-def careca(st, d, a):
-    """nossos quadros exatos, sem cabelo (corpo + roupa), do jeito que foram enviados ao PixelLab.
-    No dano, a tira começa no quadro 1 do app (o 0 é o clarão branco)."""
-    s = np.array(Image.open(dados(st, 'careca', f'{d}_{a}.png')).convert('RGBA'))
+def enviados(st, d, a, base='pelado'):
+    """os quadros exatos que foram ao PixelLab para o cabelo ser desenhado neles: o boneco pelado
+    (pelado/) ou o boneco com a roupa (careca/). No dano, a tira começa no quadro 1 do app
+    (o 0 é o clarão branco); na queda, o último quadro é o caído no chão."""
+    s = np.array(Image.open(dados(st, base, f'{d}_{a}.png')).convert('RGBA'))
     return [s[:, i * 64:(i + 1) * 64] for i in range(s.shape[1] // 64)]
+
+
+def careca(st, d, a):
+    return enviados(st, d, a, 'careca')
 
 
 def match(w, o, R=8):
@@ -40,19 +48,18 @@ def match(w, o, R=8):
     return best
 
 
-def extrair_especiais(path, st):
-    """path: imagem com 3 linhas de 7 quadros (queda DL, queda UL, dano DL) do personagem
+def extrair_especiais(path, st, base='pelado'):
+    """path: imagem com 3 linhas de quadros 64x64 (queda DL, queda UL, dano DL) do personagem
     vestindo o penteado. Devolve {'DL': {(anim,k): cabelo}, 'UL': {...}}: do dano, os quadros
     1-4 do app (k=0..3); da queda, só o caído no chão (k=0)."""
-    import folha as sp
-    W = load(path, 7, 3, 64)
+    W = load(path, None, 3, 64)
     out = {'DL': {}, 'UL': {}}
     for row, (d, a) in enumerate((('DL', 'KO'), ('UL', 'KO'), ('DL', 'Hurt'))):
-        O = careca(st, d, a)
+        O = enviados(st, d, a, base)
         wf = [f for f in W[row] if f[..., 3].any()]
         for k, o in enumerate(O):
-            if a == 'KO' and k != sp.KO_ORIG:
-                continue                      # da queda só vale o quadro caído no chão
+            if a == 'KO' and k != len(O) - 1:
+                continue                      # da queda só vale o último quadro: o caído no chão
             (sc, dy, dx), j = max(((match(w, o), j) for j, w in enumerate(wf)), key=lambda t: t[0][0])
             ws = shift(wf[j], dy, dx)
             body = o[..., 3] > 0

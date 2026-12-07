@@ -124,6 +124,27 @@ ANC = {'guerreira': {'pele': [0.31, 0.45, 0.60, 0.70, 0.79], 'cabelo': [0.13, 0.
        'guerreiro': {'pele': [0.31, 0.45, 0.60, 0.70, 0.79], 'cabelo': [0.13, 0.19, 0.25, 0.33, 0.40]}}
 
 
+# O castanho do cabelo padrão de cada conjunto, nas luzes de ANC. Todo penteado novo (desenho da IA)
+# passa para esta rampa ao ser montado, para o castanho ser o mesmo em todos os penteados.
+CASTANHO = {'guerreira': ['291e1b', '41241a', '583525', '6c4532', '885c45'],
+            'guerreiro': ['2e1912', '452519', '5a3222', '794a31', '7e4f34']}
+
+
+def castanho(st, f):
+    """cabelo desenhado pela IA na rampa de castanho do conjunto (troca pura por luz, igual às outras cores)"""
+    _, th = tints(st)
+    R = [hx(h) for h in CASTANHO[st]]
+    o = f.copy()
+    memo = {}
+    for y, x in zip(*np.nonzero(f[..., 3] > 0)):
+        c = tuple(int(v) for v in f[y, x, :3])
+        if c not in memo:
+            memo[c] = th.map_color(c, R)
+        if memo[c] is not None:
+            o[y, x, :3] = memo[c]
+    return o
+
+
 def tints(st):
     a = ANC[st]
     th = Tint('cabelo', a['cabelo'], 0.12)

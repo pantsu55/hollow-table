@@ -12,10 +12,12 @@ def shift(f, dy, dx):
     return o
 
 
-def pad60(f):
-    """desenho do PixelLab (60x60) no quadro do app (64x64): borda de 2 pixels"""
+def centro(f):
+    """desenho do PixelLab (rotação de 60x60) no quadro do app (64x64), centralizado: borda de 2 pixels"""
     o = np.zeros((64, 64, 4), np.uint8)
-    o[2:62, 2:62] = f
+    h, w = f.shape[:2]
+    y, x = (64 - h) // 2, (64 - w) // 2
+    o[y:y + h, x:x + w] = f
     return o
 
 
