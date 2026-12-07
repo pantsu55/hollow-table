@@ -55,6 +55,18 @@ def cores_pele(st):
     return {tuple(c) for c in np.unique(px, axis=0)}
 
 
+def neutralizar(f, h0, h1, alvo=215):
+    import colorsys
+    out = f.copy()
+    for c in {tuple(x) for x in f[f[..., 3] > 0][:, :3]}:
+        h, l, sat = colorsys.rgb_to_hls(*(v / 255 for v in c))
+        if sat > 0.05 and h0 <= h * 360 <= h1:
+            r, g, b = colorsys.hls_to_rgb(alvo / 360, l, min(sat, 0.14))
+            m = (f[..., :3] == c).all(-1) & (f[..., 3] > 0)
+            out[m, :3] = (round(r * 255), round(g * 255), round(b * 255))
+    return out
+
+
 def construir(st, nome, P=None):
     import animacoes
     P = P or boneco.carregar_plano(st)
@@ -63,6 +75,8 @@ def construir(st, nome, P=None):
     out = {k: vazio() for k in ('r', 'p', 'rf', 'pf')}
     pele = cores_pele(st)
     O = ordem(st)
+    cfg = json.load(open(os.path.join(pasta, 'roupa.json')))
+    neutro = cfg.get('neutralizar')     # [h0, h1] em graus: cores dessa faixa (contorno esverdeado da IA) viram cinza azulado
     for d in ('DL', 'UL'):
         mir = sp.ESPELHO[d]
         fr = tira(os.path.join(pasta, f'item_{d}.png'))
@@ -71,6 +85,8 @@ def construir(st, nome, P=None):
             i, j = sp.idx(a, d, k), sp.idx(a, mir, k)
             p = P[(d, a, k)]
             f = f.copy()
+            if neutro:
+                f = neutralizar(f, *neutro)
             f[f[..., 3] < 128] = 0
             f[..., 3][f[..., 3] > 0] = 255
             cor = f[..., :3]
