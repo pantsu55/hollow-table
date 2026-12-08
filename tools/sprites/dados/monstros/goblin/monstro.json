@@ -4,11 +4,11 @@
  "tamanho": "pequeno (1 quadrado)",
  "descricao": "small goblin warrior, green skin, big pointed ears, ragged brown leather tunic, rusty short dagger",
  "animacoes": {
-  "Idle": 5,
+  "Idle": 8,
   "Walk": 6,
   "Attack": 7,
   "Hurt": 5,
   "KO": 7
  },
- "nota": "quadros 64x64 já no lugar do app (pés na linha y=49, como os bonecos); DR e UR são o espelho de DL e UL"
+ "nota": "quadros 64x64 já no lugar do app (pés na linha y=49, como os bonecos); DR e UR são o espelho de DL e UL. O parado já vem em vai-e-volta (0-4-1) e no andando de costas o 6º quadro repete o 4º, para o braço não voltar de uma vez."
 }
