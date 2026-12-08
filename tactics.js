@@ -46,9 +46,9 @@
     guerreiro: [['', 'Clássico'], ['careca', 'Careca'], ['raspado', 'Raspado'], ['franja', 'Franja de lado'], ['topete', 'Topete para trás'], ['espetado', 'Espetado'], ['espetadocima', 'Espetado para cima'], ['espetadolado', 'Espetado de lado'], ['espetadofranja', 'Espetado com franja'], ['rabobaixo', 'Rabo baixo'], ['solto', 'Longo solto'], ['ombro', 'No ombro'], ['rabotranca', 'Rabo com trança']]
   };
   /* roupas por corpo ('' = a armadura de guerreiro) */
-  const ROUPAS = {
-    guerreira: [['', 'Armadura']],   // roupas novas fora do ar até passarem na revisão
-    guerreiro: [['', 'Armadura']]
+  const ROUPAS = {   // roupa do corpo; "Cor da roupa" troca só o tecido
+    guerreira: [['', 'Armadura'], ['maga', 'Maga (corpete)'], ['maga2', 'Maga (vestido longo)'], ['maga3', 'Bruxa'], ['clerigo', 'Clériga'], ['ladino', 'Ladina (couro)'], ['ladino2', 'Ladina (corpete)'], ['ranger', 'Ranger'], ['bardo', 'Barda']],
+    guerreiro: [['', 'Armadura'], ['mago', 'Mago'], ['clerigo', 'Clérigo'], ['ranger', 'Ranger'], ['ladino', 'Ladino'], ['bardo', 'Bardo']]
   };
   const DEF = { set: 'guerreira', raca: 'humano', elmo: false, arma: 'espada', pele: 'clara', cabelo: 'castanho', pent: '', roupa: '', tecido: '' };
   let man = null, manP = null;
@@ -249,7 +249,7 @@
       '<div class="grp"><label>Pele <b class="tac-nm" data-nm="pele">' + esc(nameOf(PELES, c.pele)) + '</b></label>' + swatches('pele', PELES, c.pele) + '</div>' +
       '<div class="grp"><label>Penteado</label><div data-pents>' + chips('pent', PENTS[c.set], c.pent) + '</div></div>' +
       '<div class="grp"><label>Cabelo <b class="tac-nm" data-nm="cabelo">' + esc(nameOf(CABELOS, c.cabelo)) + '</b></label>' + swatches('cabelo', CABELOS, c.cabelo) + '</div>' +
-      '<div class="grp" hidden><label>Roupa</label><div data-roupas>' + chips('roupa', ROUPAS[c.set], c.roupa) + '</div></div>' +
+      '<div class="grp"><label>Roupa</label><div data-roupas>' + chips('roupa', ROUPAS[c.set], c.roupa) + '</div></div>' +
       '<div class="grp"><label>Cor da roupa <b class="tac-nm" data-nm="tecido">' + esc(nameOf(TECIDOS, c.tecido)) + '</b></label>' + swatches('tecido', TECIDOS, c.tecido) + '</div>' +
       '<div class="grp"><label>Elmo</label>' + chips('elmo', [['false', 'Sem elmo'], ['true', 'Com elmo']], c.elmo) + '</div>' +
       '<div class="grp"><label>Arma</label>' + chips('arma', ARMAS, c.arma) + '</div>' +
