@@ -15,5 +15,11 @@
     1
    ]
   }
- ]
+ ],
+ "tronco": {
+  "animacoes": [
+   "Cast"
+  ],
+  "modelo": 0
+ }
 }

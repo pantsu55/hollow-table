@@ -29,5 +29,11 @@
   "a599a7",
   "b7aabe",
   "705c6d"
- ]
+ ],
+ "tronco": {
+  "animacoes": [
+   "Cast"
+  ],
+  "modelo": 0
+ }
 }

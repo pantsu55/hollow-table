@@ -90,15 +90,34 @@ def frames_limpos(st, nome, d):
             fr[q] = f
     out = []
     P = boneco.carregar_plano(st)
+    tr = cfg.get('tronco')
+    if tr and tr.get('direcao', 'DL') == d:
+        qm = tr.get('modelo', 0)
+        modelo = limpar(fr[qm], nu[qm], P[(d,) + tuple(O[d][qm])], boneco.queixo(st, d))
+        pos_emb = None
+        if cfg.get('emblema'):
+            # onde o emblema fica no quadro modelo pronto (a IA pode tê-lo esquecido ali também)
+            me = emblema(modelo, P[(d,) + tuple(O[d][qm])], qm, cfg['emblema'], pasta, d)
+            ce = {tuple(_hexrgb(h)) for h in cfg['emblema']['cores']}
+            pe = [(y, x) for y, x in zip(*np.nonzero(me[..., 3])) if tuple(int(v) for v in me[y, x, :3]) in ce]
+            if pe:
+                pos_emb = (min(y for y, _ in pe), min(x for _, x in pe))
+    else:
+        tr = None
     for q, f in enumerate(fr):
         p = P[(d,) + tuple(O[d][q])]
         f = limpar(f, nu[q], p, boneco.queixo(st, d))
+        fixo = None
+        if tr and O[d][q][0] in tr['animacoes']:
+            import esqueleto
+            f = tronco(f, nu[q], p, esqueleto.pontos(st, d, *O[d][q]), modelo)
+            fixo = pos_emb
         if cfg.get('prata'):
             f = trocar(f, prata(cfg['prata']))
         if cfg.get('apagar'):
             f = apagar(f, cfg['apagar'])
         if cfg.get('emblema') and cfg['emblema'].get('direcao', d) == d:
-            f = emblema(f, p, q, cfg['emblema'], pasta, d)
+            f = emblema(f, p, q, cfg['emblema'], pasta, d, fixo)
         for peca in cfg.get('bracos', []):
             import esqueleto
             f = braco(f, nu[q], esqueleto.pontos(st, d, *O[d][q]), p, dict(peca, tabela=aprender(st, nome, peca)))
@@ -137,6 +156,55 @@ def limpar(f, nu, p, queixo):
         if 0 < y < 63 and 0 < x < 63 and a[y - 1, x] and a[y + 1, x] and a[y, x - 1] and a[y, x + 1]:
             viz = [tuple(f[yy, xx]) for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))]
             f[y, x] = max(set(viz), key=viz.count)
+    return f
+
+
+def tronco(f, nu, p, bracos, modelo):
+    """o peito que a IA deixou à mostra (no corpo masculino, na magia, ela vestiu só o braço dobrado e a
+    saia). O tronco não sai do lugar nessa animação, então onde o peito do boneco aparece sem roupa entra a
+    roupa do quadro modelo (parado) no mesmo pixel (ou a cor do pixel do modelo mais perto).
+    O peito: a pele ligada à linha do meio do tronco (entre os ombros, até a cintura), sem atravessar
+    contorno escuro, mais as linhas escuras de músculo cercadas por ela. A mão e o antebraço que passam na
+    frente (perto da linha cotovelo-pulso e do pulso) ficam de fora, e a cabeça e o pescoço também."""
+    from scipy.ndimage import label as _lab, binary_dilation as _dil
+    import materiais as M
+    if not bracos or p['special']:
+        return f
+    f = f.copy()
+    corpo = nu[..., 3] > 0
+    L = M.oklab(nu[..., :3].astype(float))[..., 0]
+    cab = _dil(p['head'], iterations=1)
+    pele = corpo & (L >= .33) & ~cab
+    lab, _ = _lab(pele)
+    Y, X = np.mgrid[0:64, 0:64]
+    PX, PY = X + .5, Y + .5
+
+    def dseg(a, b):
+        ab = b - a
+        n2 = max(1e-6, float(ab @ ab))
+        t = np.clip(((PX - a[0]) * ab[0] + (PY - a[1]) * ab[1]) / n2, 0, 1)
+        return np.hypot(PX - (a[0] + t * ab[0]), PY - (a[1] + t * ab[1]))
+
+    mao = np.zeros(corpo.shape, bool)
+    for s, e, w in bracos:
+        mao |= (np.hypot(PX - w[0], PY - w[1]) <= 2.8) | (dseg(e, w) <= 1.6)
+    s1, s2 = bracos[0][0], bracos[1][0]
+    mx, sy = (s1[0] + s2[0]) / 2, (s1[1] + s2[1]) / 2
+    meio = (np.abs(PX - mx) <= 2.5) & (PY >= sy + 1) & (PY <= sy + 9)
+    js = set(lab[meio & pele & ~mao].tolist()) - {0}
+    alvo = np.isin(lab, list(js)) & ~mao
+    for _ in range(2):
+        viz = sum(np.roll(alvo, k, a) for k in (-1, 1) for a in (0, 1))
+        alvo |= corpo & ~pele & ~cab & ~mao & (viz >= 3)
+    alvo &= f[..., 3] == 0
+    mod = modelo[..., 3] > 0
+    my, mx_ = np.nonzero(mod)
+    for y, x in zip(*np.nonzero(alvo)):
+        if mod[y, x]:
+            f[y, x] = modelo[y, x]
+        else:
+            k = int(np.argmin((my - y) ** 2 + (mx_ - x) ** 2))
+            f[y, x] = modelo[my[k], mx_[k]]
     return f
 
 
@@ -284,12 +352,13 @@ def prata(cores):
 _EMB = {}
 
 
-def emblema(f, p, q, cfg, pasta, d):
+def emblema(f, p, q, cfg, pasta, d, fixo=None):
     """o emblema do peito (ex. o sol dourado do clérigo) em todos os quadros: a IA desenhou em alguns e
     esqueceu em outros (pisca ao animar). Onde falta (menos de cfg["minimo"] pixels dele), sai o pedaço
     que houver e entra o emblema do quadro modelo (cfg["modelo"]), no lugar do peito: perto de
     cfg["lugar"] (mais metade do quanto a cabeça se mexeu), onde ele cai inteiro sobre o tecido do peito
-    (cfg["sobre"])."""
+    (cfg["sobre"]). fixo=(y, x): o peito não saiu do lugar (quadros do "tronco"): o emblema entra nessa
+    posição, só no que cair sobre o tecido (o braço que passa na frente o cobre em parte)."""
     cores = {tuple(_hexrgb(h)) for h in cfg['cores']}
     sobre = {tuple(_hexrgb(h)) for h in cfg['sobre']}
     key = (pasta, d)
@@ -307,6 +376,12 @@ def emblema(f, p, q, cfg, pasta, d):
     fundo = np.array(_hexrgb(cfg['sobre'][0]))
     for y, x in em:
         f[y, x, :3] = fundo
+    if fixo:
+        for ty, tx, c in T:
+            y, x = fixo[0] + ty, fixo[1] + tx
+            if 0 <= y < 64 and 0 <= x < 64 and f[y, x, 3] and tuple(int(v) for v in f[y, x, :3]) in sobre:
+                f[y, x, :3] = c
+        return f
     ey, ex = cfg['lugar']
     ey += int(round(p.get('dy', 0) / 2)); ex += int(round(p.get('dx', 0) / 2))
     melhor = None
@@ -321,10 +396,9 @@ def emblema(f, p, q, cfg, pasta, d):
             if melhor is None or sc > melhor[0]:
                 melhor = (sc, dy, dx)
     (ok, _), dy, dx = melhor
-    if ok < 0.9 * len(T):
-        return f
-    for ty, tx, c in T:
-        f[ey + dy + ty, ex + dx + tx, :3] = c
+    if ok >= 0.9 * len(T):
+        for ty, tx, c in T:
+            f[ey + dy + ty, ex + dx + tx, :3] = c
     return f
 
 

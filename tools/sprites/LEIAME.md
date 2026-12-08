@@ -191,6 +191,10 @@ Uma roupa custa cerca de 15 gerações: `make_item` (6) e `dress_animation` ness
 - `apagar`: pontinhos de cor estranha (ruído) viram a cor da vizinhança.
 - `prata`: o que a descrição pede em prata e veio de outra cor vira cinza-prata com a mesma luz.
 - `emblema`: o emblema do peito (quadro `modelo`) entra nos quadros em que a IA o esqueceu.
+- `tronco` (`{"animacoes": ["Cast"], "modelo": 0}`): o peito que a IA deixou à mostra nessas animações (no
+  corpo masculino, na magia, ela vestiu só o braço dobrado e a saia). O tronco não sai do lugar ali, então a
+  pele do peito sem roupa recebe a roupa do quadro modelo no mesmo pixel; a mão e o antebraço que passam na
+  frente ficam. Nesses quadros o emblema fica no lugar do modelo, só onde cai sobre o tecido.
 - `extras` (`colar`: só onde há corpo), `neutralizar`, `trocar`: como antes.
 
 A cor nova: `cores.TECIDOS` tem 7 tons por cor (contorno, sombra 2, sombra 1, base, meio-claro, claro, brilho);

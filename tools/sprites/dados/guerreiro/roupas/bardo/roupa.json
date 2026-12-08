@@ -22,5 +22,11 @@
     "252d38"
    ]
   }
- ]
+ ],
+ "tronco": {
+  "animacoes": [
+   "Cast"
+  ],
+  "modelo": 0
+ }
 }

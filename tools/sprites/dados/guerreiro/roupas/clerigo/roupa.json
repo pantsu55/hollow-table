@@ -33,5 +33,11 @@
   ],
   "direcao": "DL",
   "minimo": 10
+ },
+ "tronco": {
+  "animacoes": [
+   "Cast"
+  ],
+  "modelo": 0
  }
 }
