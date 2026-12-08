@@ -1,0 +1,30 @@
+{
+ "nome": "Chapéu de bardo",
+ "item": {
+  "guerreira": "62a737bb-559c-4aae-a99a-a5a133e6affa"
+ },
+ "descricao": "elegant bard's feathered hat, deep red felt cavalier hat with a wide brim swept up on one side, a long flowing white feather plume sweeping backward from a thin gold band",
+ "tecido": [
+  {
+   "h": [
+    0,
+    32
+   ],
+   "c": [
+    0.05,
+    1
+   ]
+  },
+  {
+   "h": [
+    340,
+    360
+   ],
+   "c": [
+    0.05,
+    1
+   ]
+  }
+ ],
+ "base": "guerreira (a cabeça dos dois corpos tem o mesmo contorno)"
+}

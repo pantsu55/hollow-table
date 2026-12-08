@@ -1,6 +1,6 @@
 /* Hollow Table · miniatura tática (sprite em camadas, estilo FFT)
    Carrega sprites/tactics/manifest.json e as camadas PNG; desenha qualquer <canvas data-tac='{"set":…}'> que estiver na página.
-   Config salva na ficha (SH.tac): { set: 'guerreira'|'guerreiro', elmo: bool, arma: 'nenhuma'|'espada'|… }
+   Config salva na ficha (SH.tac): { set: 'guerreira'|'guerreiro', elmo: bool, chapeu: ''|'mago'|'bardo', arma: 'nenhuma'|'espada'|… }
    Uso: HTTac.open(cfg, onSave)  -> abre o editor (janela por cima da ficha)
         HTTac.draw(canvas, cfg, anim, dir, t) -> desenha um quadro (para o mapa tático) */
 (function () {
@@ -50,7 +50,9 @@
     guerreira: [['', 'Armadura'], ['maga', 'Maga (corpete)'], ['maga2', 'Maga (vestido longo)'], ['maga3', 'Bruxa'], ['clerigo', 'Clériga'], ['ladino', 'Ladina (couro)'], ['ladino2', 'Ladina (corpete)'], ['ranger', 'Ranger'], ['bardo', 'Barda']],
     guerreiro: [['', 'Armadura'], ['mago', 'Mago'], ['clerigo', 'Clérigo'], ['ranger', 'Ranger'], ['ladino', 'Ladino'], ['bardo', 'Bardo']]
   };
-  const DEF = { set: 'guerreira', raca: 'humano', elmo: false, arma: 'espada', pele: 'clara', cabelo: 'castanho', pent: '', roupa: '', tecido: '' };
+  /* chapéus (no lugar do elmo): o feltro troca com a "Cor da roupa"; o cabelo aparece só por baixo da aba */
+  const CHAPEUS = [['mago', 'Chapéu de mago'], ['bardo', 'Chapéu de bardo']];
+  const DEF = { set: 'guerreira', raca: 'humano', elmo: false, arma: 'espada', pele: 'clara', cabelo: 'castanho', pent: '', roupa: '', tecido: '', chapeu: '' };
   let man = null, manP = null;
   const imgs = {};
   /* prévia do editor: Idle; ao escolher uma arma, um golpe e volta ao Idle */
@@ -66,7 +68,8 @@
     if (!RACAS.some(function (a) { return a[0] === c.raca; })) c.raca = DEF.raca;
     if (!(PENTS[c.set] || []).some(function (a) { return a[0] === c.pent; })) c.pent = '';
     if (!(ROUPAS[c.set] || []).some(function (a) { return a[0] === c.roupa; })) c.roupa = '';
-    return { set: c.set, raca: c.raca, elmo: !!c.elmo, arma: c.arma, pele: c.pele, cabelo: c.cabelo, pent: c.pent, roupa: c.roupa, tecido: c.tecido, nu: !!c.nu };   // nu: sem roupa (só na página de revisão)
+    if (c.elmo || !CHAPEUS.some(function (a) { return a[0] === c.chapeu; })) c.chapeu = '';   // elmo ou chapéu, um só
+    return { set: c.set, raca: c.raca, elmo: !!c.elmo, arma: c.arma, pele: c.pele, cabelo: c.cabelo, pent: c.pent, roupa: c.roupa, tecido: c.tecido, chapeu: c.chapeu, nu: !!c.nu };   // nu: sem roupa (só na página de revisão)
   }
   const INL = window.HTTAC_INLINE || null;   // página de revisão: manifest e imagens embutidos
   function loadMan() {
@@ -118,7 +121,7 @@
   function layerImg(c, l) {
     const kind = ((man.sets[c.set] || {}).tinge || {})[l];
     const v = kind === 'pele' ? (c.pele !== 'clara' ? c.pele : null) : kind === 'cabelo' ? (c.cabelo !== 'castanho' ? c.cabelo : null)
-      : kind && kind.indexOf('roupa') === 0 ? (c.tecido || null) : null;
+      : kind && (kind.indexOf('roupa') === 0 || kind.indexOf('chapeu') === 0) ? (c.tecido || null) : null;   // roupa e feltro do chapéu: a "Cor da roupa"
     return v ? tinted(c.set, l, kind, v) : img(c.set, l);
   }
   function ready(im) { return !!im && (im.tagName === 'CANVAS' || (im.complete && im.naturalWidth > 0)); }
@@ -130,9 +133,10 @@
     if (has('presas')) L.push('presas');
     const R = c.roupa ? 'roupa_' + c.roupa : 'roupa';
     if (!c.nu) L.push(R, R + '_fixo', R + '_pele');   // R: o tecido (troca de cor); _fixo: couro, metal, dourado (não troca); *_pele: pele que estava desenhada na camada de cima (troca com a pele)
-    const hair = c.elmo ? 'cabelo_elmo' : 'cabelo';
-    if (c.pent) L.push('cabelo_' + c.pent + (c.elmo ? '_elmo' : ''));   // penteado novo: uma camada só (com elmo, só o que sai por baixo dele)
-    else L.push(hair, hair + '_pele', hair + '_fixo');   // _fixo: olho, prendedor e pedaços de roupa que estavam no cabelo (não mudam)
+    const ch = c.elmo ? '' : (c.chapeu || '');
+    const cob = c.elmo ? '_elmo' : ch ? '_' + ch : '';   // com elmo ou chapéu: o cabelo só aparece por baixo dele
+    if (c.pent) L.push('cabelo_' + c.pent + cob);   // penteado novo: uma camada só
+    else L.push('cabelo' + cob, 'cabelo' + cob + '_pele', 'cabelo' + cob + '_fixo');   // _fixo: olho, prendedor e pedaços de roupa que estavam no cabelo (não mudam)
     L.push('corpo_frente', 'corpo_frente_fixo');      // braço da frente: camada própria, por cima do cabelo
     if (!c.nu) L.push(R + '_pele_frente', R + '_frente', R + '_fixo_frente');
     const ears = ex.filter(function (x) { return x.indexOf('orelha_') === 0; });
@@ -141,6 +145,7 @@
     else L.push('mao');                               // sem arma: a mão que segurava a arma (punho fechado)
     if (c.elmo) { L.push('pele_elmo', 'elmo'); if (c.pent) L.push('elmo_p'); ears.forEach(function (x) { L.push(x + '_elmo' + (c.pent && have.indexOf(x + '_elmo_p') >= 0 ? '_p' : '')); }); }   // _p: orelha encostada no elmo (o rabo de cavalo não preenche mais o vão)   // com elmo: orelha por fora dele
     if (has('chifres')) L.push(c.elmo ? 'chifres_elmo' : 'chifres');
+    if (ch) L.push('chapeu_' + ch, 'chapeu_' + ch + '_fixo');   // por cima de tudo: orelha e chifre ficam por baixo da aba
     return L.filter(function (l) { return have.indexOf(l) >= 0; });
   }
   function total(key) { const a = man.anims[key]; let s = 0; if (a) for (let i = 0; i < a[1]; i++) s += man.durations[a[0] + i]; return s; }
@@ -167,7 +172,7 @@
   }
   const frames = new Map();
   function compose(c, fi) {   // o quadro montado em 64x64 (guardado depois que todas as camadas carregaram)
-    const key = [c.set, c.raca, c.elmo, c.arma, c.pele, c.cabelo, c.pent, c.roupa, c.tecido, c.nu, fi].join('|');
+    const key = [c.set, c.raca, c.elmo, c.chapeu, c.arma, c.pele, c.cabelo, c.pent, c.roupa, c.tecido, c.nu, fi].join('|');
     if (frames.has(key)) return frames.get(key);
     const F = man.frame, cols = man.cols, sx = (fi % cols) * F, sy = Math.floor(fi / cols) * F;
     const cv = document.createElement('canvas'); cv.width = F; cv.height = F;
@@ -230,6 +235,7 @@
       return '<button type="button" class="tac-swb" data-tac-set="' + key + '" data-v="' + o[0] + '" aria-pressed="' + (val === o[0]) + '" aria-label="' + esc(o[1]) + '" title="' + esc(o[1]) + '" style="--sw:#' + col + '"></button>';
     }).join('') + '</div>';
   }
+  function cabOf(c) { return c.elmo ? 'elmo' : (c.chapeu || ''); }   // o que vai na cabeça: '', 'elmo' ou um chapéu
   function nameOf(opts, v) { const o = opts.filter(function (x) { return x[0] === v; })[0]; return o ? o[1] : ''; }
   /* editor em janela: trabalha num rascunho; só grava ao Salvar */
   function open(cfg, onSave) {
@@ -251,9 +257,9 @@
       '<div class="grp"><label>Cabelo <b class="tac-nm" data-nm="cabelo">' + esc(nameOf(CABELOS, c.cabelo)) + '</b></label>' + swatches('cabelo', CABELOS, c.cabelo) + '</div>' +
       '<div class="grp"><label>Roupa</label><div data-roupas>' + chips('roupa', ROUPAS[c.set], c.roupa) + '</div></div>' +
       '<div class="grp"><label>Cor da roupa <b class="tac-nm" data-nm="tecido">' + esc(nameOf(TECIDOS, c.tecido)) + '</b></label>' + swatches('tecido', TECIDOS, c.tecido) + '</div>' +
-      '<div class="grp"><label>Elmo</label>' + chips('elmo', [['false', 'Sem elmo'], ['true', 'Com elmo']], c.elmo) + '</div>' +
+      '<div class="grp"><label>Cabeça</label>' + chips('cab', [['', 'Nada'], ['elmo', 'Elmo']].concat(CHAPEUS), cabOf(c)) + '</div>' +
       '<div class="grp"><label>Arma</label>' + chips('arma', ARMAS, c.arma) + '</div>' +
-      '<p class="hint">Por enquanto só existe a armadura de guerreiro. Roupas e chapéus novos vão aparecendo aqui.</p>' +
+      '<p class="hint">Novas roupas e chapéus vão aparecendo aqui.</p>' +
       '</div></div></div>' +
       '<div class="tac-ft"><button type="button" class="btn q sm" data-tac-x="cancel">Cancelar</button><button type="button" class="btn sm" data-tac-x="ok">Salvar</button></div></div>';
     document.body.appendChild(ov);
@@ -262,7 +268,8 @@
     function key(e) { if (e.key === 'Escape') close(); }
     document.addEventListener('keydown', key);
     function mark(k) {
-      ov.querySelectorAll('[data-tac-set="' + k + '"]').forEach(function (y) { y.setAttribute('aria-pressed', String(y.dataset.v === String(c[k]))); });
+      const cur = k === 'cab' ? cabOf(c) : String(c[k]);
+      ov.querySelectorAll('[data-tac-set="' + k + '"]').forEach(function (y) { y.setAttribute('aria-pressed', String(y.dataset.v === cur)); });
       const nm = ov.querySelector('[data-nm="' + k + '"]');
       if (nm) nm.textContent = nameOf(k === 'pele' ? PELES : k === 'tecido' ? TECIDOS : CABELOS, c[k]);
     }
@@ -275,7 +282,8 @@
       const b = e.target.closest('[data-tac-set]');
       if (!b) return;
       const k = b.dataset.tacSet, v = b.dataset.v;
-      c[k] = k === 'elmo' ? v === 'true' : v;
+      if (k === 'cab') { c.elmo = v === 'elmo'; c.chapeu = v === 'elmo' ? '' : v; }   // elmo ou um chapéu (ou nada)
+      else c[k] = v;
       if (k === 'raca') {   // a raça sugere a pele dela (dá para trocar depois)
         const rr = RACAS.filter(function (x) { return x[0] === v; })[0];
         c.pele = rr && rr[3] ? rr[3] : (['verde', 'cinza', 'vermelha', 'roxa', 'azulada'].indexOf(c.pele) >= 0 ? 'clara' : c.pele);
@@ -292,5 +300,5 @@
       if (k === 'arma' && v !== 'nenhuma') { prev.shot = 'Attack'; prev.t0 = performance.now(); }   // a arma só aparece no golpe: mostra um
     });
   }
-  window.HTTac = { open: open, norm: norm, draw: draw, drawIndex: drawIndex, frameCount: frameCount, load: loadMan, dirs: DIRS, opts: { sets: SETS, racas: RACAS, peles: PELES, cabelos: CABELOS, tecidos: TECIDOS, armas: ARMAS, pents: PENTS, roupas: ROUPAS } };
+  window.HTTac = { open: open, norm: norm, draw: draw, drawIndex: drawIndex, frameCount: frameCount, load: loadMan, dirs: DIRS, opts: { sets: SETS, racas: RACAS, peles: PELES, cabelos: CABELOS, tecidos: TECIDOS, armas: ARMAS, pents: PENTS, roupas: ROUPAS, chapeus: CHAPEUS } };
 })();

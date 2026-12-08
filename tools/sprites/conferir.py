@@ -20,6 +20,7 @@ from scipy.ndimage import label, binary_dilation
 from caminhos import SPR, AQUI, dados
 import folha as sp
 import montar
+import chapeus
 import cores
 from boneco import CORPO
 from util import furos
@@ -156,10 +157,10 @@ def conferir_pecas():
     soltos, furos_ = [], []
     for st in sp.MAN['sets']:
         for pent in penteados(st):
-            for elmo in (False, True):
+            for elmo, chapeu in [(False, ''), (True, '')] + [(False, ch) for ch in chapeus.lista(st)]:
                 for raca in ('humano', 'elfo', 'orc', 'tiefling'):
                     for arma in ('nenhuma', 'espada', 'arco', 'cajado'):
-                        c = dict(set=st, pent=pent, elmo=elmo, raca=raca, arma=arma)
+                        c = dict(set=st, pent=pent, elmo=elmo, chapeu=chapeu, raca=raca, arma=arma)
                         G = folha_montada(c)
                         longe = arma in montar.RANGED   # arma de longe: o ataque é o tiro
                         for d in ('DL', 'UL'):
@@ -171,16 +172,16 @@ def conferir_pecas():
                                 if n > 1:
                                     sz = np.bincount(lab.ravel())[1:]
                                     for j in np.nonzero(sz <= 3)[0]:
-                                        soltos.append((st, pent or 'padrão', 'elmo' if elmo else '', raca, arma, a, d, k, int(sz[j])))
+                                        soltos.append((st, pent or 'padrão', 'elmo' if elmo else chapeu, raca, arma, a, d, k, int(sz[j])))
                                 h = furos(al)
                                 if h.any():
-                                    furos_.append((st, pent or 'padrão', 'elmo' if elmo else '', raca, arma, a, d, k, int(h.sum())))
+                                    furos_.append((st, pent or 'padrão', 'elmo' if elmo else chapeu, raca, arma, a, d, k, int(h.sum())))
     if soltos:
         uniq = sorted({x[5:8] for x in soltos})
         item('ATENÇÃO', 'Pedaços soltos (até 3 pixels longe do resto)', f'{len(soltos)} casos em {len(uniq)} quadros; ex.: ' +
              '; '.join(' '.join(str(v) for v in x if v != '') for x in soltos[:4]))
     else:
-        item('OK', 'Pedaços soltos (até 3 pixels longe do resto)', 'nenhum, em todas as combinações de penteado, elmo, raça e arma')
+        item('OK', 'Pedaços soltos (até 3 pixels longe do resto)', 'nenhum, em todas as combinações de penteado, elmo ou chapéu, raça e arma')
     # furo de 1 pixel: o app fecha na hora de desenhar (contorno com a cor mais escura em volta), em qualquer combinação
     qs = sorted({x[5:8] for x in furos_})
     item('OK', 'Furos de 1 pixel', f'o app fecha na hora de desenhar ({len(furos_)} casos em {len(qs)} quadros, nas combinações testadas)')

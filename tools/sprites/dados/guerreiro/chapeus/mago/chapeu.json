@@ -1,0 +1,20 @@
+{
+ "nome": "Chapéu de mago",
+ "item": {
+  "guerreira": "2c02b1d0-a330-4a5d-8cb1-08ddb751bdb3"
+ },
+ "descricao": "big pointed wizard hat in fantasy anime style, deep purple felt, very wide round floppy brim, tall cone that bends and droops backward at the tip, wide dark band with a small gold buckle",
+ "tecido": [
+  {
+   "h": [
+    285,
+    335
+   ],
+   "c": [
+    0.04,
+    1
+   ]
+  }
+ ],
+ "base": "guerreira (a cabeça dos dois corpos tem o mesmo contorno)"
+}

@@ -196,3 +196,26 @@ Uma roupa custa cerca de 15 gerações: `make_item` (6) e `dress_animation` ness
 A cor nova: `cores.TECIDOS` tem 7 tons por cor (contorno, sombra 2, sombra 1, base, meio-claro, claro, brilho);
 `cores.Tecido` leva cada cor do tecido para a rampa pela luz, a partir da cor base, com a mais escura no
 contorno (o contorno nunca clareia). As mesmas rampas estão no `TECIDOS` do `tactics.js`.
+
+## Chapéu novo (receita)
+
+Um chapéu custa 6 gerações (`make_item` no slot `head` da base pelada). O mesmo desenho serve nos dois
+corpos: a cabeça dos dois tem o mesmo contorno.
+
+1. Tirar o que estiver vestido na base (`take_off`); `character_equipment make_item` (slot `head`) na guerreira.
+2. `character_equipment show` com o `item_id`: camadas SW e NW → `pixelart_workbench join <urls> --as sheet
+   --columns 2` → `pixellab.load(img, 2, 1, 60)`.
+3. `dados/<conjunto>/chapeus/<nome>/desenho.png` (DL e UL lado a lado, 60x60) e `chapeu.json` (nome, item e
+   `tecido`: regras OKLab do feltro, que troca com a "Cor da roupa"), nos dois conjuntos.
+4. O nome entra no `CHAPEUS` do `tactics.js`.
+5. `python3 construir.py <conjunto>` (chama `chapeus.py`: o chapéu seguindo a cabeça, o feltro e o resto, e o
+   cabelo de cada penteado só por baixo da aba), `conferir.py`, revisão.
+
+No caído o chapéu não aparece (caiu). Para ele aparecer no chão: `dress_animation` do item no grupo da queda.
+
+## Monstros
+
+`dados/monstros/<nome>/`: tiras 64x64 por animação e direção (Idle, Walk, Attack, Hurt, KO; DL e UL), já no lugar
+do app (pés na linha y=49, como os bonecos), e `monstro.json`. Feitos com `create_character` (v3, 36 px, vista
+"high top-down") e `animate_character` em modo v3, que parte da rotação e mantém o mesmo desenho e tamanho em
+todas as animações (os moldes "template" redesenham o boneco menor e às vezes de lado). Ainda não entram no app.

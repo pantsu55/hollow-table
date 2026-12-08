@@ -5,7 +5,8 @@
 1. boneco: corpo e roupa em peças (com "plano": recalcula antes a posição da cabeça)
 2. acessórios: orelhas, presas, chifres e elmo seguindo a cabeça
 3. penteados: cabelo padrão, borda do elmo e todos os penteados de dados/<conjunto>/penteados
-4. manifest.json
+4. roupas (dados/<conjunto>/roupas) e chapéus (dados/<conjunto>/chapeus, com o cabelo de cada penteado)
+5. manifest.json
 Depois: python3 conferir.py
 """
 import sys
@@ -14,6 +15,7 @@ import boneco
 import acessorios
 import penteado
 import roupas
+import chapeus
 
 
 def construir(st, plano=False):
@@ -32,6 +34,8 @@ def construir(st, plano=False):
         penteado.construir(st, n, P)
     for n in roupas.lista(st):
         roupas.construir(st, n, P)
+    for n in chapeus.lista(st):        # depois dos penteados: faz o cabelo de cada um com o chapéu
+        chapeus.construir(st, n, P)
     sp.rehash()
 
 

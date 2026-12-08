@@ -167,12 +167,17 @@ def tints(st):
 
 def tipo(l):
     """que troca de cor a camada recebe: 'pele', 'cabelo', 'roupa' / 'roupa_<nome>' (o tecido de cada
-    roupa) ou None (igual ao app). As camadas _fixo (couro, metal, dourado... da roupa) não trocam."""
+    roupa), 'chapeu_<nome>' (o feltro do chapéu) ou None (igual ao app). As camadas _fixo (couro, metal,
+    dourado, pena...) não trocam."""
     import montar
     if l in montar.SKIN or (l.startswith('roupa_') and l.endswith(('_pele', '_pele_frente'))):
         return 'pele'
     if l.startswith('roupa') and l.endswith(('_fixo', '_fixo_frente')):
         return None
+    if l.startswith('chapeu_'):                 # o feltro do chapéu troca com a "Cor da roupa"; _fixo não
+        return None if l.endswith('_fixo') else l
+    if l.startswith('cabelo_') and l.endswith('_pele'):   # pele desenhada na camada do cabelo (com chapéu)
+        return 'pele'
     if l == 'roupa' or l.startswith('roupa_'):
         return l[:-len('_frente')] if l.endswith('_frente') else l
     if l in montar.HAIR or (l.startswith('cabelo_') and not l.endswith(('_pele', '_fixo'))):

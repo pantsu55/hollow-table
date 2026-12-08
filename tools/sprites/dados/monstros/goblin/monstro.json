@@ -1,0 +1,14 @@
+{
+ "nome": "Goblin",
+ "personagem": "a1d8fc68-6f90-498d-8a53-a984b803332d",
+ "tamanho": "pequeno (1 quadrado)",
+ "descricao": "small goblin warrior, green skin, big pointed ears, ragged brown leather tunic, rusty short dagger",
+ "animacoes": {
+  "Idle": 5,
+  "Walk": 6,
+  "Attack": 7,
+  "Hurt": 5,
+  "KO": 7
+ },
+ "nota": "quadros 64x64 já no lugar do app (pés na linha y=49, como os bonecos); DR e UR são o espelho de DL e UL"
+}

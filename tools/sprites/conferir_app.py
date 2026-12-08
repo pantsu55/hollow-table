@@ -1,6 +1,6 @@
 """Confere o app: o tactics.js, rodando num navegador de verdade, tem que desenhar
 exatamente o mesmo que montar.py, pixel a pixel, em milhares de combinações
-(corpo, raça, pele, cabelo, penteado, elmo, arma, animação, direção, quadro).
+(corpo, raça, pele, cabelo, penteado, elmo ou chapéu, arma, animação, direção, quadro).
 
 python3 conferir_app.py      -> imprime quantas combinações deram diferente (tem que ser 0)
 """
@@ -9,6 +9,7 @@ import functools
 import http.server
 import os
 import random
+import chapeus
 import tempfile
 import threading
 import numpy as np
@@ -47,6 +48,7 @@ def configs(seed=7):
         PT = [p[0] for p in PENTS_TODOS[st]]
         RO = [p[0] for p in ROUPAS_TODOS[st]]
         TE = [''] * 4 + list(cores.TECIDOS)
+        CH = ['', ''] + chapeus.lista(st)
         for r in ('humano', 'elfo', 'meio-elfo', 'orc', 'meio-orc', 'tiefling'):
             for el in (False, True):
                 for a in sp.A:
@@ -55,7 +57,8 @@ def configs(seed=7):
                             if a == 'Shoot':
                                 continue
                             c = {'set': st, 'raca': r, 'elmo': el, 'pele': random.choice(PE), 'cabelo': random.choice(CA),
-                                 'arma': random.choice(AR), 'pent': random.choice(PT), 'roupa': random.choice(RO), 'tecido': random.choice(TE), 'nu': random.random() < 0.15}
+                                 'arma': random.choice(AR), 'pent': random.choice(PT), 'roupa': random.choice(RO), 'tecido': random.choice(TE), 'nu': random.random() < 0.15,
+                                 'chapeu': '' if el else random.choice(CH)}
                             out.append({'c': c, 'a': a, 'd': d, 'k': k})
     return out
 

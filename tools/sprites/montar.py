@@ -17,7 +17,7 @@ RANGED = {'arco', 'besta', 'pistola'}
 
 def cfgn(c):
     return dict({'pent': '', 'set': 'guerreira', 'raca': 'humano', 'pele': 'clara', 'cabelo': 'castanho',
-                 'elmo': False, 'arma': 'nenhuma', 'nu': False, 'roupa': '', 'tecido': ''}, **c)   # nu: sem roupa (só na revisão); roupa '': a armadura
+                 'elmo': False, 'arma': 'nenhuma', 'nu': False, 'roupa': '', 'tecido': '', 'chapeu': ''}, **c)   # nu: sem roupa (só na revisão); roupa '': a armadura; chapeu: no lugar do elmo
 
 
 def layers(c):
@@ -28,11 +28,12 @@ def layers(c):
     R = 'roupa_' + c['roupa'] if c['roupa'] else 'roupa'
     if not c['nu']:
         L += [R, R + '_fixo', R + '_pele']   # R: o tecido (troca de cor); _fixo: couro, metal, dourado
-    hair = 'cabelo_elmo' if c['elmo'] else 'cabelo'
+    ch = '' if c['elmo'] else c['chapeu']
+    cob = '_elmo' if c['elmo'] else '_' + ch if ch else ''   # cabelo com elmo ou chapéu: só o que sai por baixo
     if c['pent']:
-        L += ['cabelo_' + c['pent'] + ('_elmo' if c['elmo'] else '')]
+        L += ['cabelo_' + c['pent'] + cob]
     else:
-        L += [hair, hair + '_pele', hair + '_fixo']
+        L += ['cabelo' + cob, 'cabelo' + cob + '_pele', 'cabelo' + cob + '_fixo']
     L += ['corpo_frente', 'corpo_frente_fixo'] + ([] if c['nu'] else [R + '_pele_frente', R + '_frente', R + '_fixo_frente'])   # braço da frente: por cima do cabelo
     ears = [x for x in ex if x.startswith('orelha_')]
     if not c['elmo']:
@@ -46,6 +47,8 @@ def layers(c):
              [x + '_elmo' + ('_p' if c['pent'] and c['set'] == 'guerreira' else '') for x in ears]
     if 'chifres' in ex:
         L.append('chifres_elmo' if c['elmo'] else 'chifres')
+    if ch:
+        L += ['chapeu_' + ch, 'chapeu_' + ch + '_fixo']   # por cima de tudo: orelha e chifre ficam por baixo da aba
     return L
 
 
@@ -61,7 +64,7 @@ def folha_da_camada(c, l):
         v = c['pele']
     elif k == 'cabelo' and c['cabelo'] != 'castanho':
         v = c['cabelo']
-    elif k and k.startswith('roupa') and c['tecido']:
+    elif k and k.startswith(('roupa', 'chapeu')) and c['tecido']:
         v = c['tecido']
     g = sp.grid(c['set'], l)
     if v is None or g is None:
