@@ -1,0 +1,14 @@
+{
+ "nome": "Zumbi",
+ "personagem": "8f74f005-1763-4007-9b8a-fafbc2c2fb96",
+ "tamanho": "médio (1 quadrado)",
+ "descricao": "shambling zombie, rotting grey-green skin, glowing pale eyes, messy dark hair, torn peasant shirt and patched trousers, bare feet, hunched",
+ "animacoes": {
+  "Idle": 8,
+  "Walk": 6,
+  "Attack": 7,
+  "Hurt": 5,
+  "KO": 7
+ },
+ "nota": "quadros 64x64 já no lugar do app (pés na linha y=49, como os bonecos); DR e UR são o espelho de DL e UL. O parado já vem em vai-e-volta (0-4-1). O dano de costas é o \"Hurt v3b\" (o primeiro pulava)."
+}
