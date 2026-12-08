@@ -1,0 +1,7 @@
+{
+ "nome": "Máscara de bandido",
+ "rosto": true,
+ "tecido": "tudo",
+ "descricao": "lenço de bandido cobrindo nariz e boca, com a ponta caindo sobre o pescoço, amarrado atrás da cabeça (nó com duas pontas)",
+ "base": "desenhada à mão (desenhos/mascara.py) sobre a cabeça do Parado 0, nas cores da rampa vermelha; a cabeça dos dois corpos tem o mesmo contorno"
+}

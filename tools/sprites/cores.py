@@ -175,7 +175,7 @@ def tipo(l):
     if l.startswith('roupa') and l.endswith(('_fixo', '_fixo_frente')):
         return None
     if l.startswith('chapeu_'):                 # o feltro do chapéu troca com a "Cor da roupa"; _fixo não
-        return None if l.endswith('_fixo') else l
+        return None if l.endswith('_fixo') else l[:-len('_costas')] if l.endswith('_costas') else l   # _costas: a mesma troca da frente
     if l.startswith('cabelo_') and l.endswith('_pele'):   # pele desenhada na camada do cabelo (com chapéu)
         return 'pele'
     if l == 'roupa' or l.startswith('roupa_'):

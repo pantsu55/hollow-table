@@ -1,6 +1,6 @@
 /* Hollow Table · miniatura tática (sprite em camadas, estilo FFT)
    Carrega sprites/tactics/manifest.json e as camadas PNG; desenha qualquer <canvas data-tac='{"set":…}'> que estiver na página.
-   Config salva na ficha (SH.tac): { set: 'guerreira'|'guerreiro', elmo: bool, chapeu: ''|'mago'|'bardo', arma: 'nenhuma'|'espada'|… }
+   Config salva na ficha (SH.tac): { set: 'guerreira'|'guerreiro', elmo: bool, chapeu: ''|'mago'|'bardo'|'mascara', arma: 'nenhuma'|'espada'|… }
    Uso: HTTac.open(cfg, onSave)  -> abre o editor (janela por cima da ficha)
         HTTac.draw(canvas, cfg, anim, dir, t) -> desenha um quadro (para o mapa tático) */
 (function () {
@@ -51,7 +51,8 @@
     guerreiro: [['', 'Armadura'], ['mago', 'Mago'], ['clerigo', 'Clérigo'], ['ranger', 'Ranger'], ['ladino', 'Ladino'], ['bardo', 'Bardo']]
   };
   /* chapéus (no lugar do elmo): o feltro troca com a "Cor da roupa"; o cabelo aparece só por baixo da aba */
-  const CHAPEUS = [['mago', 'Chapéu de mago'], ['bardo', 'Chapéu de bardo']];
+  const CHAPEUS = [['mago', 'Chapéu de mago'], ['bardo', 'Chapéu de bardo'], ['mascara', 'Máscara de bandido']];
+  const ROSTO = ['mascara'];   // peças do rosto: o cabelo fica inteiro e passa por cima delas (de costas, o nó vai por cima do cabelo)
   const DEF = { set: 'guerreira', raca: 'humano', elmo: false, arma: 'espada', pele: 'clara', cabelo: 'castanho', pent: '', roupa: '', tecido: '', chapeu: '' };
   let man = null, manP = null;
   const imgs = {};
@@ -130,13 +131,16 @@
     const ex = (RACAS.filter(function (r) { return r[0] === c.raca; })[0] || RACAS[0])[2];
     const has = function (x) { return ex.indexOf(x) >= 0; };
     const L = c.pent ? ['cabelo_' + c.pent + '_tras', 'corpo', 'corpo_fixo'] : ['corpo', 'corpo_fixo'];   // cabelo de trás: atrás do corpo (aparece onde o corpo sai da frente); _fixo: olho, não muda de cor
-    if (has('presas')) L.push('presas');
+    const ch = c.elmo ? '' : (c.chapeu || '');
+    const ro = ROSTO.indexOf(ch) >= 0;                // máscara: no rosto, não cobre o cabelo
+    if (has('presas') && !ro) L.push('presas');       // com a máscara as presas ficam por baixo do lenço
     const R = c.roupa ? 'roupa_' + c.roupa : 'roupa';
     if (!c.nu) L.push(R, R + '_fixo', R + '_pele');   // R: o tecido (troca de cor); _fixo: couro, metal, dourado (não troca); *_pele: pele que estava desenhada na camada de cima (troca com a pele)
-    const ch = c.elmo ? '' : (c.chapeu || '');
-    const cob = c.elmo ? '_elmo' : ch ? '_' + ch : '';   // com elmo ou chapéu: o cabelo só aparece por baixo dele
+    const cob = c.elmo ? '_elmo' : ch && !ro ? '_' + ch : '';   // com elmo ou chapéu: o cabelo só aparece por baixo dele
+    if (ro) L.push('chapeu_' + ch, 'chapeu_' + ch + '_fixo');   // de frente: sobre a pele e a roupa, por baixo do cabelo e dos braços
     if (c.pent) L.push('cabelo_' + c.pent + cob);   // penteado novo: uma camada só
     else L.push('cabelo' + cob, 'cabelo' + cob + '_pele', 'cabelo' + cob + '_fixo');   // _fixo: olho, prendedor e pedaços de roupa que estavam no cabelo (não mudam)
+    if (ro) L.push('chapeu_' + ch + '_costas', 'chapeu_' + ch + '_costas_fixo');   // de costas (o nó): por cima do cabelo
     L.push('corpo_frente', 'corpo_frente_fixo');      // braço da frente: camada própria, por cima do cabelo
     if (!c.nu) L.push(R + '_pele_frente', R + '_frente', R + '_fixo_frente');
     const ears = ex.filter(function (x) { return x.indexOf('orelha_') === 0; });
@@ -145,7 +149,7 @@
     else L.push('mao');                               // sem arma: a mão que segurava a arma (punho fechado)
     if (c.elmo) { L.push('pele_elmo', 'elmo'); if (c.pent) L.push('elmo_p'); ears.forEach(function (x) { L.push(x + '_elmo' + (c.pent && have.indexOf(x + '_elmo_p') >= 0 ? '_p' : '')); }); }   // _p: orelha encostada no elmo (o rabo de cavalo não preenche mais o vão)   // com elmo: orelha por fora dele
     if (has('chifres')) L.push(c.elmo ? 'chifres_elmo' : 'chifres');
-    if (ch) L.push('chapeu_' + ch, 'chapeu_' + ch + '_fixo');   // por cima de tudo: orelha e chifre ficam por baixo da aba
+    if (ch && !ro) L.push('chapeu_' + ch, 'chapeu_' + ch + '_fixo');   // por cima de tudo: orelha e chifre ficam por baixo da aba
     return L.filter(function (l) { return have.indexOf(l) >= 0; });
   }
   function total(key) { const a = man.anims[key]; let s = 0; if (a) for (let i = 0; i < a[1]; i++) s += man.durations[a[0] + i]; return s; }

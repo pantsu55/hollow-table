@@ -213,6 +213,20 @@ corpos: a cabeça dos dois tem o mesmo contorno.
 
 No caído o chapéu não aparece (caiu). Para ele aparecer no chão: `dress_animation` do item no grupo da queda.
 
+### Peças do rosto (máscara de bandido)
+
+`"rosto": true` no `chapeu.json` (e o nome em `ROSTO` no `tactics.js`): a peça fica na "Cabeça", no lugar do
+chapéu, mas não cobre o cabelo. De frente ela fica sobre a pele e a roupa e por baixo do cabelo, dos braços
+e da arma (`chapeu_<nome>`); de costas o nó fica por cima do cabelo (`chapeu_<nome>_costas`, mesma troca de
+cor). Em cada quadro, o que o plano marca como "na frente da cabeça" (braço erguido na defesa, mão na magia,
+braços cruzados no arco) fica na frente do lenço; o ombro de perto, que encosta só no canto de baixo em
+quase todos os quadros, fica atrás (sem piscar entre quadros). Com a máscara as presas do orc não aparecem
+(ficam por baixo do lenço). `"tecido": "tudo"`: a peça inteira troca com a "Cor da roupa".
+
+A máscara foi desenhada à mão (`desenhos/mascara.py`, grava `desenho.png` e `caido.png` nos dois corpos):
+custo zero de gerações e controle de cada pixel. `caido.png` é o caído (DL e UL, 64x64 já no lugar); de
+costas, caído, o rosto fica virado e cada penteado o desenha de um jeito, então lá ela não aparece.
+
 ## Monstros
 
 `dados/monstros/<nome>/`: tiras 64x64 por animação e direção (Idle, Walk, Attack, Hurt, KO; DL e UL), já no lugar

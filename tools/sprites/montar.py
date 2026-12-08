@@ -23,17 +23,22 @@ def cfgn(c):
 def layers(c):
     ex = RACAS[c['raca']]
     L = (['cabelo_' + c['pent'] + '_tras'] if c['pent'] else []) + ['corpo', 'corpo_fixo']   # cabelo de trás: atrás do corpo; _fixo: olho (não muda de cor)
-    if 'presas' in ex:
+    ch = '' if c['elmo'] else c['chapeu']
+    ro = rosto(c['set'], ch)   # peça do rosto (máscara): o cabelo fica inteiro e passa por cima dela
+    if 'presas' in ex and not ro:   # com a máscara as presas ficam por baixo do lenço
         L.append('presas')
     R = 'roupa_' + c['roupa'] if c['roupa'] else 'roupa'
     if not c['nu']:
         L += [R, R + '_fixo', R + '_pele']   # R: o tecido (troca de cor); _fixo: couro, metal, dourado
-    ch = '' if c['elmo'] else c['chapeu']
-    cob = '_elmo' if c['elmo'] else '_' + ch if ch else ''   # cabelo com elmo ou chapéu: só o que sai por baixo
+    cob = '_elmo' if c['elmo'] else '_' + ch if ch and not ro else ''   # cabelo com elmo ou chapéu: só o que sai por baixo
+    if ro:
+        L += ['chapeu_' + ch, 'chapeu_' + ch + '_fixo']   # de frente: sobre a pele e a roupa, por baixo do cabelo e dos braços
     if c['pent']:
         L += ['cabelo_' + c['pent'] + cob]
     else:
         L += ['cabelo' + cob, 'cabelo' + cob + '_pele', 'cabelo' + cob + '_fixo']
+    if ro:
+        L += ['chapeu_' + ch + '_costas', 'chapeu_' + ch + '_costas_fixo']   # de costas (o nó): por cima do cabelo
     L += ['corpo_frente', 'corpo_frente_fixo'] + ([] if c['nu'] else [R + '_pele_frente', R + '_frente', R + '_fixo_frente'])   # braço da frente: por cima do cabelo
     ears = [x for x in ex if x.startswith('orelha_')]
     if not c['elmo']:
@@ -47,9 +52,25 @@ def layers(c):
              [x + '_elmo' + ('_p' if c['pent'] and c['set'] == 'guerreira' else '') for x in ears]
     if 'chifres' in ex:
         L.append('chifres_elmo' if c['elmo'] else 'chifres')
-    if ch:
+    if ch and not ro:
         L += ['chapeu_' + ch, 'chapeu_' + ch + '_fixo']   # por cima de tudo: orelha e chifre ficam por baixo da aba
     return L
+
+
+_ro = {}
+
+
+def rosto(st, ch):
+    """o chapéu é uma peça do rosto ("rosto": true no chapeu.json)?"""
+    if not ch:
+        return False
+    if (st, ch) not in _ro:
+        import chapeus
+        try:
+            _ro[(st, ch)] = bool(chapeus.info(st, ch).get('rosto'))
+        except FileNotFoundError:
+            _ro[(st, ch)] = False
+    return _ro[(st, ch)]
 
 
 _tg = {}
