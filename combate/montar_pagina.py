@@ -1,0 +1,31 @@
+import json, sys, base64
+L = open('/tmp/vila/original.html').read().split('\n')
+motor = '\n'.join(L[296:456])
+assert L[66].startswith('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">')
+assert L[296] == '<script>' and L[455] == '</script>'
+
+# casca nova (estrutura e estilos) com as fontes embutidas: Crimson Text e Source Sans 3 (OFL), recortadas para o português
+def b64(p): return base64.b64encode(open(p, 'rb').read()).decode()
+F = '/tmp/vila/fontes/'
+faces = [('HT Crimson', 'crimson-400.woff', 400, 'normal'), ('HT Crimson', 'crimson-400i.woff', 400, 'italic'),
+         ('HT Crimson', 'crimson-600.woff', 600, 'normal'), ('HT Source', 'source-600.woff', 600, 'normal'),
+         ('HT Source', 'source-700.woff', 700, 'normal')]
+fontes = '\n'.join('@font-face{font-family:"%s";src:url(data:font/woff;base64,%s) format("woff");font-weight:%d;font-style:%s;font-display:swap}'
+                   % (fam, b64(F + arq), w, st) for fam, arq, w, st in faces)
+cab = open('/tmp/vila/casca.html').read()
+assert cab.count('/*__FONTES__*/') == 1
+cab = cab.replace('/*__FONTES__*/', fontes)
+
+folhas = open('/tmp/vila/folhas.js').read().replace('__FOLHAS__', open('/tmp/vila/sheets.json').read())
+_fx = json.load(open('/tmp/vila/fx/meta.json'))
+for _k, _v in _fx.items():
+    _v['src'] = 'data:image/png;base64,' + b64('/tmp/vila/fx/%s.png' % _k)
+    _v.pop('id', None)
+folhas += '\n/* efeitos do PixelLab (VFX): folha, quadros, fps e âncora de cada um */\nvar FX=' + json.dumps(_fx, separators=(',', ':')) + ';\n'
+folhas += '\n' + open('/tmp/vila/icones.js').read()
+pag = (cab + '\n' + L[66] + '\n<script>\n' + folhas + '\n</script>\n<script>\n' + open('/tmp/vila/regras.js').read() + '\n</script>\n' + motor +
+       '\n<script>\n' + open('/tmp/vila/jogo.js').read() + '\n</script>\n')
+open('/tmp/vila/index.html', 'w').write(pag)
+orig = open('/tmp/vila/original.html').read()
+open('/tmp/vila/teste.html', 'w').write(orig[:orig.index('<body>') + 6] + '\n' + pag + '\n</body></html>')
+print(len(pag) // 1024, 'KB')

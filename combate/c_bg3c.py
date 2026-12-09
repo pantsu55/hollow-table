@@ -1,0 +1,13 @@
+exec(open('/tmp/vila/c_base.py').read())
+vp=pg.viewport_size; tag='%dx%d'%(vp['width'],vp['height'])
+def foto(n): pg.screenshot(path='/tmp/vila/ui/c_%s_%s.png'%(tag,n))
+vez('Ilyra'); espera(1300)
+foto('1_ilyra')
+ev("document.querySelector('#upanel').click()"); espera(400); foto('2_ficha')
+ev("document.querySelector('#fxF').click()"); espera(200)
+ev("__G.forca(function(G){G.abreFicha(G.U.filter(function(u){return u.name==='Capitão Rask'})[0])})"); espera(400); foto('3_ficha_rask')
+ev("document.querySelector('#fxF').click()"); espera(200)
+ev("document.querySelector('#bOpc').click()"); espera(300); foto('4_opcoes')
+ev("document.querySelector('#bOpc').click()"); espera(200)
+for m in ['lado','esq-baixo','dir-meio','esq-cima']:
+    ev("__G.forca(function(G){G.menuModo('%s')})"%m); espera(900); foto('5_modo_'+m)

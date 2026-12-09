@@ -1,0 +1,26 @@
+exec(open('/tmp/vila/c_base.py').read())
+def dados(v): ev("window.__rnd=window.__rnd||Math.random;Math.random=function(){return %f}"%((v-0.5)/20))
+def solta(): ev("if(window.__rnd){Math.random=window.__rnd}")
+def pos(n,x,z): setu(n,'u.x=%d;u.z=%d;u.px=%d;u.pz=%d;u.py=G.H(%d,%d)'%(x,z,x,z,x,z))
+def tela(x,z,dy=.05):
+    return ev("""__G.forca(function(G){var V=G.V,v=new THREE.Vector3(V.WX(%d)+.5,G.H(%d,%d)*V.LV+%f,V.WZ(%d)+.5).project(V.cam),r=V.renderer.domElement.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]})"""%(x,x,z,dy,z))
+vp=pg.viewport_size; tag='%dx%d'%(vp['width'],vp['height'])
+# 1) Vesh escondida atrás da casa B (lado oeste), câmera girada para vê-la; dica roxa
+pos('Vesh',1,13)
+vez('Vesh'); espera(500)
+print('Vesh vista por:', ev("__G.forca(function(G){return G.vistoPor(G.U.filter(function(o){return o.name==='Vesh'})[0]).map(function(o){return o.name})})"))
+dados(14); clica('Esconder (ardilosa)'); espera(300); pronto(); solta(); novos()
+ev("__G.rotate(-1)"); espera(1000)
+q=tela(2,12); pg.mouse.move(q[0],q[1]); espera(300)
+print('dica:', ev("document.querySelector('#dica').innerText.replace(/\\n+/g,' | ')"), ev("document.querySelector('#dp').className"))
+pg.screenshot(path='/tmp/vila/ui/v1_%s.png'%tag)
+pg.mouse.move(5,5); ev("__G.rotate(1)"); espera(600)
+fim()
+# 2) turno de herói com goblin escondido
+pos('Goblin',7,0); setu('Goblin','u.ef.escondido={cd:17,x:u.x,z:u.z}')
+vez('Zarek'); espera(900)
+pg.screenshot(path='/tmp/vila/ui/v2_%s.png'%tag)
+# 3) opções
+ev("document.querySelector('#bOpc').click()"); espera(300)
+pg.screenshot(path='/tmp/vila/ui/v3_%s.png'%tag)
+ev("document.querySelector('#bOpc').click()")

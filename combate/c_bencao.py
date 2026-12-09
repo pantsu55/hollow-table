@@ -1,0 +1,10 @@
+exec(open('/tmp/vila/c_base.py').read())
+vez('Pip'); espera(900)
+print(escolhe('Ação','Magia','1º círculo','Bênção'))
+espera(200); print('pede:', ev("document.querySelector('#pede').innerText.replace(/\\n+/g,' | ')"))
+for n in ['Vesh','Zarek']:
+    tocaU(n)
+print('pede:', ev("document.querySelector('#pede').innerText.replace(/\\n+/g,' | ')"))
+pg.screenshot(path='/tmp/vila/ui/bencao.png')
+confirma(); pronto(); novos()
+print('Vesh ef', U('Vesh')['ef'], 'Zarek ef', U('Zarek')['ef'])

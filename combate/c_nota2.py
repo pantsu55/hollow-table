@@ -1,0 +1,6 @@
+exec(open('/tmp/vila/c_base.py').read())
+vez('Ilyra'); espera(900)
+escolhe('Ação','Magia','Truques'); espera(200)
+bb=ev("(function(){var b=document.querySelectorAll('#cmd .ci')[0].getBoundingClientRect();return [b.left+40,b.top+10]})()")
+pg.mouse.move(bb[0],bb[1]); espera(250); pg.screenshot(path='/tmp/vila/ui/nota_hover.png')
+print('nota:', ev("document.querySelector('#cmd .aj').className+' | '+document.querySelector('#cmd .aj').textContent"))

@@ -1,0 +1,12 @@
+exec(open('/tmp/vila/c_base.py').read())
+def pos(n,x,z): setu(n,'u.x=%d;u.z=%d;u.px=%d;u.pz=%d;u.py=G.H(%d,%d)'%(x,z,x,z,x,z))
+pos('Vesh',1,4)
+vez('Zarek'); espera(500)
+for rot in range(4):
+    v=ev("__G.forca(function(G){var u=G.U.filter(function(o){return o.name==='Vesh'})[0],V=G.V,p=u.spr.position.clone().project(V.cam),r=V.renderer.domElement.getBoundingClientRect();return [r.left+(p.x+1)/2*r.width,r.top+(1-p.y)/2*r.height]})")
+    pg.screenshot(path='/tmp/vila/ui/g_normal_%d.png'%rot, clip={'x':v[0]-90,'y':v[1]-130,'width':180,'height':160})
+    setu('Vesh','u.ef.escondido={cd:20,x:u.x,z:u.z}'); espera(700)
+    v=ev("__G.forca(function(G){var u=G.U.filter(function(o){return o.name==='Vesh'})[0],V=G.V,p=u.spr.position.clone().project(V.cam),r=V.renderer.domElement.getBoundingClientRect();return [r.left+(p.x+1)/2*r.width,r.top+(1-p.y)/2*r.height]})")
+    pg.screenshot(path='/tmp/vila/ui/g_fant_%d.png'%rot, clip={'x':v[0]-90,'y':v[1]-130,'width':180,'height':160})
+    setu('Vesh','delete u.ef.escondido'); espera(500)
+    ev("__G.rotate(1)"); espera(900)

@@ -1,0 +1,233 @@
+{
+"bola_fogo": {
+"w": 240,
+"h": 130,
+"n": 12,
+"fps": 14,
+"ax": 120,
+"ay": 79,
+"loop": false,
+"id": "fa57e691-1f1f-4b32-85d5-821a80cc5125",
+"cols": 4
+},
+"fogo_proj": {
+"w": 58,
+"h": 20,
+"n": 12,
+"fps": 12,
+"ax": 49,
+"ay": 10,
+"loop": true,
+"cols": 4
+},
+"fogo_hit": {
+"w": 51,
+"h": 48,
+"n": 12,
+"fps": 14,
+"ax": 27,
+"ay": 23,
+"loop": false,
+"cols": 4
+},
+"gelo_proj": {
+"w": 52,
+"h": 26,
+"n": 8,
+"fps": 12,
+"ax": 41,
+"ay": 13,
+"loop": true,
+"cols": 3
+},
+"gelo_hit": {
+"w": 58,
+"h": 75,
+"n": 10,
+"fps": 12,
+"ax": 30,
+"ay": 28,
+"loop": false,
+"cols": 4
+},
+"missil": {
+"w": 35,
+"h": 17,
+"n": 8,
+"fps": 12,
+"ax": 26,
+"ay": 8,
+"loop": true,
+"cols": 3
+},
+"luz_proj": {
+"w": 42,
+"h": 19,
+"n": 8,
+"fps": 12,
+"ax": 32,
+"ay": 9,
+"loop": true,
+"cols": 3
+},
+"arcano_hit": {
+"w": 32,
+"h": 36,
+"n": 12,
+"fps": 16,
+"ax": 16,
+"ay": 19,
+"loop": false,
+"cols": 4
+},
+"luz_hit": {
+"w": 40,
+"h": 44,
+"n": 12,
+"fps": 16,
+"ax": 20,
+"ay": 23,
+"loop": false,
+"cols": 4
+},
+"chama_sagrada": {
+"w": 42,
+"h": 70,
+"n": 14,
+"fps": 14,
+"ax": 21,
+"ay": 59,
+"loop": false,
+"cols": 4
+},
+"choque": {
+"w": 45,
+"h": 34,
+"n": 10,
+"fps": 18,
+"ax": 18,
+"ay": 14,
+"loop": false,
+"cols": 4
+},
+"cura": {
+"w": 36,
+"h": 60,
+"n": 14,
+"fps": 14,
+"ax": 18,
+"ay": 42,
+"loop": false,
+"cols": 4
+},
+"reforco": {
+"w": 46,
+"h": 76,
+"n": 14,
+"fps": 14,
+"ax": 23,
+"ay": 65,
+"loop": false,
+"cols": 4
+},
+"imobilizar": {
+"w": 42,
+"h": 38,
+"n": 22,
+"fps": 14,
+"ax": 21,
+"ay": 28,
+"loop": false,
+"cols": 5
+},
+"nevoa": {
+"w": 53,
+"h": 46,
+"n": 12,
+"fps": 12,
+"ax": 28,
+"ay": 26,
+"loop": false,
+"cols": 4
+},
+"sono": {
+"w": 139,
+"h": 113,
+"n": 12,
+"fps": 12,
+"ax": 74,
+"ay": 66,
+"loop": false,
+"cols": 4
+},
+"zzz": {
+"w": 29,
+"h": 37,
+"n": 24,
+"fps": 12,
+"ax": -3,
+"ay": 51,
+"loop": true,
+"cols": 5
+},
+"marca": {
+"w": 52,
+"h": 36,
+"n": 16,
+"fps": 8,
+"ax": 26,
+"ay": 18,
+"loop": true,
+"cols": 4
+},
+"expulsar": {
+"w": 368,
+"h": 146,
+"n": 14,
+"fps": 14,
+"ax": 184,
+"ay": 73,
+"loop": false,
+"cols": 4
+},
+"golpe": {
+"w": 30,
+"h": 28,
+"n": 6,
+"fps": 16,
+"ax": 14,
+"ay": 14,
+"loop": false,
+"cols": 3
+},
+"critico": {
+"w": 47,
+"h": 51,
+"n": 8,
+"fps": 16,
+"ax": 25,
+"ay": 22,
+"loop": false,
+"cols": 3
+},
+"runas": {
+"w": 39,
+"h": 23,
+"n": 24,
+"fps": 12,
+"ax": 19,
+"ay": 10,
+"loop": true,
+"cols": 5
+},
+"chama": {
+"w": 16,
+"h": 24,
+"n": 8,
+"fps": 12,
+"ax": 8,
+"ay": 19,
+"loop": true,
+"cols": 3
+}
+}
