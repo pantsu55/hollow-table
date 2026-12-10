@@ -267,6 +267,8 @@ function combatente(f, op) {
     ini: mods.des + (feat('alerta') ? 5 : 0) + (S.race === 'leporino' ? prof : 0) + meia, pp: 10 + per.percepcao + (feat('observador') ? 5 : 0),
     recursos: rec, bonus: bonus, caracts: carac, magiasOutras: outras, texto: ''
   });
+  if (c) fi.hd = c.hd;
+  if (temTr('Imunidade a Veneno')) fi.imuneCond = ['envenenado'];
   if (fem) fi.fem = 1; if (esp.length) fi.especialista = esp; if (livres.length) fi.livres = livres; if (acoesExtras.length) fi.acoesExtras = acoesExtras;
   if (resist.length) fi.resist = uniq(resist); if (temTr('Imunidade a Veneno')) fi.imune = ['veneno']; if (r && r.sz === 'P') fi.pequeno = 1;
   if (conj) { fi.conjurador = conj; fi.magias = uniq(magias); if (Object.keys(conjDe).length) fi.conjDe = conjDe }

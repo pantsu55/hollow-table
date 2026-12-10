@@ -5,14 +5,15 @@ import subprocess, sys
 TESTES = ['c_toque', 'c_bg3a', 'c_bg3b', 'c_bg3c', 'c_bg3d', 'c_fogo', 'c_fogopassa', 'c_bencao', 'c_final',
           'c_ui', 'c_ui2', 'c_giro', 'c_zoom', 'c_arvore', 'c_esc1', 'c_esc2', 'c_esc3', 'c_esc7', 'c_esc9',
           'c_batalha', 'c_esc_stress']
-TESTES += ['c_trocar', 'c_fichas', 'c_fichas_batalha', 'c_alcance']
+TESTES += ['c_trocar', 'c_fichas', 'c_fichas_batalha', 'c_alcance', 'c_condicoes', 'c_efeitos', 'c_areas', 'c_mesa']
 extra = [t for t in sys.argv[1:] if t not in TESTES]  # cenários novos da etapa (nomes sem .py)
 falhas = []
 # contas das fichas, sem navegador: os 5 heróis e todas as combinações de raça, classe, subclasse e nível
-p = subprocess.run(['node', '/tmp/vila/t_fichas.js'], capture_output=True, text=True)
-print(('OK      ' if p.returncode == 0 else 'FALHOU  ') + 't_fichas (node)')
-if p.returncode:
-    falhas.append('t_fichas'); print((p.stdout + p.stderr)[:1500])
+for nd in ('t_fichas', 't_blocos'):
+    p = subprocess.run(['node', '/tmp/vila/%s.js' % nd], capture_output=True, text=True)
+    print(('OK      ' if p.returncode == 0 else 'FALHOU  ') + nd + ' (node)')
+    if p.returncode:
+        falhas.append(nd); print((p.stdout + p.stderr)[:1500])
 for t in TESTES + extra:
     try:
         p = subprocess.run(['python3', '/tmp/vila/teste.py', '/tmp/vila/teste.html', '/tmp/vila/ui/b_%s.png' % t,

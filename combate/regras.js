@@ -72,7 +72,7 @@ var FICHAS = {
     atr: { for: 13, des: 6, con: 16, int: 3, sab: 6, car: 5 }, prof: 2, salv: ['sab'],
     per: { atletismo: 1, acrobacia: -2, furtividade: -2, percepcao: -2 },
     armas: [{ id: 'pancada', nome: 'Pancada', alcance: 5, ataque: 3, dano: '1d6+1', tipo: 'contundente', anim: 'corpo' }],
-    imune: ['veneno'], fortitude: 1, texto: 'Fortitude dos Mortos-Vivos; imune a veneno.'
+    imune: ['veneno'], imuneCond: ['envenenado'], fortitude: 1, texto: 'Fortitude dos Mortos-Vivos; imune a veneno.'
   },
   rask: {
     nome: 'Capitão Rask', classe: 'Capitão bandido · ND 2', time: 'b', pv: 65, ca: 15, desloc: 30, humanoide: 1,
@@ -101,14 +101,14 @@ var MAGIAS = {
   'patas-aranha': { nome: 'Patas de Aranha', en: 'Spider Climb', circ: 2, tempo: 'acao', alcance: 5, alvo: 'aliado', conc: 1, efeito: 'aranha' },
   'bola-fogo': { nome: 'Bola de Fogo', en: 'Fireball', circ: 3, tempo: 'acao', alcance: 150, alvo: 'ponto', raio: 20, salv: 'des', dano: '8d6', tipo: 'fogo', metade: 1, incendeia: 'area' },
   'voo': { nome: 'Voo', en: 'Fly', circ: 3, tempo: 'acao', alcance: 5, alvo: 'aliado', conc: 1, efeito: 'voo' },
-  'velocidade': { nome: 'Velocidade', en: 'Haste', circ: 3, tempo: 'acao', alcance: 30, alvo: 'aliado', conc: 1, efeito: 'velocidade' },
+  'velocidade': { rod: 10, nome: 'Velocidade', en: 'Haste', circ: 3, tempo: 'acao', alcance: 30, alvo: 'aliado', conc: 1, efeito: 'velocidade' },
   'chama-sagrada': { nome: 'Chama Sagrada', en: 'Sacred Flame', circ: 0, tempo: 'acao', alcance: 60, alvo: 'inimigo', salv: 'des', dano: '2d8', tipo: 'radiante' },
   'poupar': { nome: 'Poupar os Moribundos', en: 'Spare the Dying', circ: 0, tempo: 'acao', alcance: 5, alvo: 'aliado', efeito: 'estabilizar', soCaido: 1 },
-  'bencao': { nome: 'Bênção', en: 'Bless', circ: 1, tempo: 'acao', alcance: 30, alvo: 'aliados', max: 3, conc: 1, efeito: 'bencao' },
+  'bencao': { rod: 10, nome: 'Bênção', en: 'Bless', circ: 1, tempo: 'acao', alcance: 30, alvo: 'aliados', max: 3, conc: 1, efeito: 'bencao' },
   'curar': { nome: 'Curar Ferimentos', en: 'Cure Wounds', circ: 1, tempo: 'acao', alcance: 5, alvo: 'aliado', cura: '1d8' },
   'palavra': { nome: 'Palavra Curativa', en: 'Healing Word', circ: 1, tempo: 'bonus', alcance: 60, alvo: 'aliado', cura: '1d4' },
   'raio-guia': { nome: 'Raio Guia', en: 'Guiding Bolt', circ: 1, tempo: 'acao', alcance: 120, alvo: 'inimigo', ataque: 'dist', dano: '4d6', tipo: 'radiante', tiro: 'luz', guia: 1 },
-  'imobilizar': { nome: 'Imobilizar Pessoa', en: 'Hold Person', circ: 2, tempo: 'acao', alcance: 60, alvo: 'inimigo', salv: 'sab', conc: 1, efeito: 'paralisado', soHumanoide: 1 },
+  'imobilizar': { rod: 10, nome: 'Imobilizar Pessoa', en: 'Hold Person', circ: 2, tempo: 'acao', alcance: 60, alvo: 'inimigo', salv: 'sab', conc: 1, efeito: 'paralisado', soHumanoide: 1 },
   'palavra-massa': { nome: 'Palavra Curativa em Massa', en: 'Mass Healing Word', circ: 3, tempo: 'bonus', alcance: 60, alvo: 'aliados', max: 6, cura: '1d4' },
   'marca': { nome: 'Marca do Caçador', en: "Hunter's Mark", circ: 1, tempo: 'bonus', alcance: 90, alvo: 'inimigo', conc: 1, efeito: 'marca' }
 };
@@ -156,6 +156,8 @@ function caminhos(u, info, ocup, W, H) {
         var s1 = info(c.x + dx, c.z), s2 = info(c.x, c.z + dz), top = Math.max(ta.h, tb.h) + 1;
         if (s1.obstaculo || s2.obstaculo || s1.h > top || s2.h > top) continue;
       }
+      /* amedrontado: nenhum passo que chegue mais perto da fonte do medo */
+      if (u.medo && dist(nx, nz, u.medo.x, u.medo.z) < dist(c.x, c.z, u.medo.x, u.medo.z)) continue;
       /* criatura na casa: inimigo bloqueia; aliado deixa passar (não parar), e a casa dele
          conta como terreno difícil (Livro do Jogador 2014; não soma com outro terreno difícil) */
       var o = ocup(nx, nz), ot = o ? (o.time || o.team) : null; if (o && ot !== u.time) continue;
@@ -165,6 +167,7 @@ function caminhos(u, info, ocup, W, H) {
       else {
         if (tb.agua && !u.nada) base *= 2;
         else if (tb.dificil || aliado) base *= 2;
+        if (u.rasteja) base += diag ? (c.p ? 2 : 1) : 1;   /* caído: cada casa custa mais uma */
         var dh = tb.h - ta.h;
         if (dh > 1 + 1e-6) {
           if (!u.aranha && !u.ladra) extra = Math.ceil(dh * PE_NIVEL / PE_CASA - 1e-6);

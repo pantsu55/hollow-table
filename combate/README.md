@@ -37,6 +37,7 @@ Ela termina com `bateria ok` ou `bateria FALHOU: ...`. Com falha, nada é public
 
 - `casca.html`: a página (estilos, painéis, menu, opções); `montar_pagina.py` embute fontes, sprites, efeitos e scripts.
 - `dados5e.js`: catálogo e contas do criador do app, GERADO por `gera_dados.js` (não editar à mão); `fichas.js`: monta fichas e converte em combatente; `troca.js`: a tela Trocar personagem.
+- `blocos.js`: blocos de regra sem desenho (condições, vantagem, salvaguarda, dano por tipo, áreas, descanso); teste: `node t_blocos.js`.
 - `t_fichas.js`: teste das fichas sem navegador (`node t_fichas.js`); `herois_antes.json`: os números de referência dos 5 heróis.
 - `regras.js`: regras de D&D 5e (2014) e as fichas dos monstros; `jogo.js`: o jogo (turnos, menu, mapa, IA, câmera).
 - `original.html`: o motor do mapa (three.js r128); `folhas.js` + `sheets.json`: sprites; `fx/`: efeitos; `icones.js`: ícones.
@@ -67,6 +68,16 @@ Ela termina com `bateria ok` ou `bateria FALHOU: ...`. Com falha, nada é public
 - Magia nova em `R5.MAGIAS` com o `en` igual ao do criador passa a valer para todas as fichas sozinha (`FICHA5.AUTO`).
 - No jogo, leia a magia de alguém com `mgDe(u, id)` (dado do truque pelo nível, círculo do pacto do bruxo) e CD/ataque com `cjDe(u, id)` (truque da raça pode usar outro atributo); não use `MG[id]` nem `u.fi.conjurador` direto.
 - `trocaUnidade(u, cfg)` troca o herói no meio da batalha; o grupo fica em `localStorage` (`vila.grupo`). `u.slot` é o herói de exemplo da vaga; `u.F` é a miniatura.
+
+### Blocos de regra (B5, em blocos.js, e os aplicadores em jogo.js)
+Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condição na mão.
+- Condição ou efeito: `poeEf(u, chave, {fonte, conc, dur, salva, gat, resist, imune, vuln})` e `tiraEf(u, chave, mensagem)`. `dur: {n, u, quando}` acaba depois de n começos (`inicio`) ou fins (`fim`) de turno de `dur.u` (o fim do turno em curso não conta). `salva: {atr, cd, quando, nome}` refaz a salvaguarda a cada turno. `gat: {quando, dano|cura, tipo, salv, cd, metade, nome}` é dano ou cura a cada turno. `conc: true` liga à concentração de `fonte`.
+- As 15 condições estão em `B5.COND`, por propriedade (incap, parado, ataca, contra, falhaFD...). Pergunte pela propriedade (`B5.tem(u.ef, 'incap')`, `podeAgir(u)`, `ve(u, o)`), não pelo nome. A ficha imune usa `fi.imuneCond`. `dormindo` (magia Sono) vale como inconsciente.
+- Vantagem: `vantagemDe` junta motivos a favor e contra; um de cada se anulam, sejam quantos forem. Teste de atributo: `R5.d20(vantTeste(u))`. Salvaguarda: sempre `salvaguarda(u, atr, cd, título)`.
+- Dano: `dano(alvo, qtd, tipo, fonte, {partes: [{q, tipo}]})` já aplica imunidade, resistência, vulnerabilidade e PV temporários (`u.pvt`, `poePVT`).
+- Área: magia com `area: {forma, tam, larg, de}` (cone, linha, cubo, esfera, cilindro; pés) e `alvo: 'direcao'` (sai de quem usa) ou `'ponto'`; com `salv`, `dano`, `metade`, `cond: {k, n, quando, salva}` e `fx` ela já funciona inteira (prévia, aliados na área, cobertura). Exemplos em `c_areas.py`.
+- Concentração com prazo: `rod` na magia (rodadas). Recursos por descanso: `B5.VOLTA` e `descansa(u, 'curto'|'longo')`; dados de vida em `u.dv`.
+- Testes de regra: comece por `c_cond_base.py` (fila plana, `G(js)`, `confere`).
 
 ### Armadilhas conhecidas
 - A unidade usa `team`, e o caminho chama o lado de `time`. Misturar os dois já fez aliados bloquearem aliados.

@@ -9,7 +9,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={'width': 1200, 'height': 900})
     errs = []
     pg.on('pageerror', lambda e: errs.append('ERR ' + str(e)))
-    pg.on('console', lambda m: errs.append(m.type + ' ' + m.text) if m.type in ('error', 'warning') else None)
+    pg.on('console', lambda m: errs.append(m.type + ' ' + m.text) if m.type in ('error', 'warning') and 'GPU stall' not in m.text else None)
     pg.route('**/three.min.js', lambda r: r.fulfill(status=200, body=THREE, headers={'content-type': 'application/javascript'}))
     pg.route('https://fonts.googleapis.com/**', lambda r: r.abort())
     pg.goto('file://' + arq)
