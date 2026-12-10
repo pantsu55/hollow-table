@@ -1,0 +1,50 @@
+/* Teste do conversor (node t_fichas.js): os 5 heróis com os números de sempre, e todas as combinações válidas. */
+'use strict';
+var F = require('./fichas.js'), ANT = require('./herois_antes.json'), fs = 0, erros = [], n = 0;
+function eq(onde, a, b) { var x = JSON.stringify(a), y = JSON.stringify(b); n++; if (x !== y) erros.push(onde + ': ' + x + ' devia ser ' + y) }
+function ord(x) { return x && x.slice().sort() }
+Object.keys(ANT).forEach(function (k) {
+  var a = ANT[k], f = R5.FICHAS[k];
+  ['nome', 'classe', 'time', 'nivel', 'pv', 'ca', 'desloc', 'prof', 'ini', 'pp', 'fem', 'mascara', 'extra', 'resist', 'furtivo', 'esquivaSobrenatural', 'escaladaLadra', 'colosso', 'discipuloVida', 'conjurador', 'espacos', 'livres', 'acoesExtras', 'texto'].forEach(function (c) { eq(k + '.' + c, f[c], a[c]) });
+  R5.ATR.forEach(function (x) { eq(k + '.' + x, f.atr[x], a.atr[x]); eq(k + '.salv ' + x, f.salvBonus[x], a.salvBonus[x]) });
+  Object.keys(a.per).forEach(function (x) { eq(k + '.per ' + x, f.per[x], a.per[x]) });
+  ['salv', 'pericias', 'especialista', 'magias', 'bonus'].forEach(function (c) { eq(k + '.' + c, ord(f[c]) || [], ord(a[c]) || []) });
+  Object.keys(a.recursos).forEach(function (x) { eq(k + '.rec ' + x, f.recursos[x], a.recursos[x]) });
+  eq(k + '.n armas', f.armas.length, a.armas.length);
+  a.armas.forEach(function (w, i) { ['id', 'nome', 'alcance', 'distancia', 'ataque', 'dano', 'tipo', 'anim', 'sutil', 'tiro'].forEach(function (c) { eq(k + '.' + w.nome + '.' + c, f.armas[i][c], w[c]) }) });
+});
+var D = CRIADOR5.D, tot = 0;
+function confere(cfg) {
+  tot++; var q = JSON.stringify(cfg), S, f;
+  try { S = F.monta(cfg); var p = F.problemas(S); if (p.length) erros.push(q + ' incompleta: ' + p.join(' ')); f = F.cria(cfg) } catch (e) { erros.push(q + ' quebrou: ' + e.stack.split('\n').slice(0, 3).join(' ')); return null }
+  function num(nome, v, a, b) { if (!(typeof v === 'number' && v >= a && v <= b && v === Math.floor(v))) erros.push(q + ' ' + nome + ' = ' + v) }
+  num('pv', f.pv, 4, 80); num('ca', f.ca, 8, 21); num('desloc', f.desloc, 25, 60); num('ini', f.ini, -2, 15); num('pp', f.pp, 6, 25);
+  R5.ATR.forEach(function (a) { num(a, f.atr[a], 4, 20); num('salv ' + a, f.salvBonus[a], -3, 10) });
+  if (!f.armas.length) erros.push(q + ' sem ataque');
+  f.armas.forEach(function (w) { num('ataque ' + w.nome, w.ataque, -2, 12); if (!/^\d+(d\d+)?([+-]\d+)?$/.test(w.dano)) erros.push(q + ' dano ' + w.nome + ' ' + w.dano); if (!w.distancia && !w.alcance) erros.push(q + ' sem alcance ' + w.nome); if (!w.tipo) erros.push(q + ' sem tipo ' + w.nome); R5.rolar(w.dano) });
+  if (f.magias) f.magias.forEach(function (m) { if (!R5.MAGIAS[m]) erros.push(q + ' magia ' + m) });
+  if (/undefined|NaN|null/.test(JSON.stringify(f))) erros.push(q + ' campo vazio: ' + JSON.stringify(f).match(/.{30}(undefined|NaN|null).{20}/)[0]);
+  return f;
+}
+/* 13 classes, as 109 subclasses, níveis 1 a 5 */
+D.classes.forEach(function (c) { c.subs.forEach(function (s) { for (var l = 1; l <= 5; l++) confere({ cls: c.k, sub: s.k, race: 'humano', sr: 'padrao', lvl: l }) }) });
+/* toda raça e sub-raça com toda classe, nos níveis 1, 3 e 5 */
+D.races.forEach(function (r) { (r.subs.length ? r.subs : [{ k: '' }]).forEach(function (s) { D.classes.forEach(function (c) { [1, 3, 5].forEach(function (l) { confere({ cls: c.k, race: r.k, sr: s.k, lvl: l }) }) }) }) });
+/* todo talento no 4º nível */
+D.feats.forEach(function (t) { confere({ cls: 'guerreiro', race: 'humano', sr: 'variante', lvl: 5, asi: { 4: { t: 'feat', f: t[0] } } }) });
+/* contas conferidas à mão no livro */
+function caso(cfg, quer) { var f = confere(cfg); if (f) Object.keys(quer).forEach(function (k) { eq(JSON.stringify(cfg) + ' ' + k, k === 'arma' ? [f.armas[0].nome, f.armas[0].ataque, f.armas[0].dano] : f[k], quer[k]) }) }
+caso({ cls: 'barbaro', race: 'meioorc', lvl: 1 }, { pv: 14, ca: 13, desloc: 30, arma: ['Machado Grande', 5, '1d12+3'] });
+caso({ cls: 'barbaro', sub: 'berserker', race: 'meioorc', lvl: 5 }, { desloc: 40, extra: 2 });
+caso({ cls: 'paladino', race: 'anao', sr: 'montanha', lvl: 5 }, { ca: 19, desloc: 25, resist: ['veneno'], espacos: { 1: 4, 2: 2 }, extra: 2 });
+caso({ cls: 'bruxo', sub: 'corruptor', race: 'tiferino', sr: 'asmodeus', lvl: 5 }, { espacos: { 3: 2 }, pacto: 3 });
+caso({ cls: 'bruxo', sub: 'corruptor', race: 'tiferino', sr: 'asmodeus', lvl: 1 }, { espacos: { 1: 1 }, pacto: 1 });
+caso({ cls: 'monge', race: 'humano', sr: 'padrao', lvl: 5 }, { ca: 16, desloc: 40 });
+caso({ cls: 'mago', race: 'gnomo', sr: 'rochas', lvl: 3 }, { espacos: { 1: 4, 2: 2 } });
+caso({ cls: 'patrulheiro', race: 'humano', sr: 'padrao', lvl: 1 }, { espacos: undefined });
+caso({ cls: 'artifice', race: 'humano', sr: 'padrao', lvl: 5 }, { espacos: { 1: 4, 2: 2 } });
+caso({ cls: 'guerreiro', sub: 'eldritch', race: 'humano', sr: 'padrao', lvl: 5 }, { espacos: { 1: 3 } });
+caso({ cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 1 }, { pv: 12, arma: ['Espada Longa', 5, '1d8+3'] });
+console.log(tot + ' fichas, ' + n + ' contas conferidas');
+if (erros.length) { console.log('ERR ' + erros.length + ' problemas'); erros.slice(0, 40).forEach(function (e) { console.log('ERR ' + e) }); process.exit(1) }
+console.log('fichas ok');

@@ -1,0 +1,316 @@
+/* ======================================================================
+   Fichas no formato do app. Três passos, sem desenho:
+     monta(cfg)       raça, sub-raça, classe, subclasse e nível -> estado do criador (S), completo e válido
+     CRIADOR5.ficha   S -> ficha do app { name, sheet, items } (as contas são do próprio criador)
+     combatente(f)    ficha do app -> combatente (o formato de R5.FICHAS)
+   Dentro do app, depois, as fichas reais dos jogadores entram direto no combatente().
+   ====================================================================== */
+var FICHA5 = (function () {
+'use strict';
+if (typeof module !== 'undefined' && typeof CRIADOR5 === 'undefined') { global.CRIADOR5 = require('./dados5e.js'); global.R5 = require('./regras.js') }
+var C5 = CRIADOR5, K = C5.contas, D = C5.D, IX = C5.IX, NV_MAX = 5, CIRC_MAX = 3;
+function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i }) }
+function semEn(n) { return String(n || '').replace(/\s*\([^)]*\)\s*$/, '') }
+function mod(v) { return Math.floor((v - 10) / 2) }
+function pes(metros) { return Math.round(metros / 0.3) }
+function copia(o) { return JSON.parse(JSON.stringify(o)) }
+function titulo(n) { return n.split(' ').map(function (p) { return /^(de|da|do|das|dos)$/.test(p) ? p : p.charAt(0).toUpperCase() + p.slice(1) }).join(' ') }
+
+/* ------------------------------------------------- escolhas sensatas por classe
+   at: ordem dos atributos; bg: antecedente; sk: perícias preferidas; eq: qual opção de cada linha
+   do kit inicial; arma: arma no lugar de "uma arma à escolha"; vis: miniatura provisória */
+var GERAL_SK = ['percepcao', 'furtividade', 'atletismo', 'acrobacia', 'intuicao', 'investigacao', 'persuasao', 'sobrevivencia', 'arcanismo', 'intimidacao', 'enganacao', 'medicina', 'natureza', 'historia', 'religiao', 'prestidigitacao', 'adestrar', 'atuacao'];
+var CL = {
+  barbaro: { at: 'for con des sab car int', bg: 'forasteiro', eq: [0, 0, 0], arma: 'Machado grande', vis: 'zarek', f: 'Bárbara' },
+  bardo: { at: 'car des con sab int for', bg: 'artista', eq: [0, 1, 0, 0], arma: 'Rapieira', sk: ['persuasao', 'enganacao', 'percepcao'], vis: 'vesh', f: 'Barda' },
+  bruxo: { at: 'car con des sab int for', bg: 'charlatao', eq: [0, 1, 1, 0], arma: 'Adaga', sk: ['arcanismo', 'intimidacao', 'investigacao'], vis: 'ilyra', f: 'Bruxa' },
+  clerigo: { at: 'sab con for des car int', bg: 'acolito', eq: [0, 0, 0, 0, 0], arma: 'Maça', sk: ['medicina', 'persuasao'], vis: 'pip', f: 'Clériga' },
+  druida: { at: 'sab con des int for car', bg: 'eremita', eq: [0, 0, 0], arma: 'Cimitarra', sk: ['percepcao', 'natureza'], vis: 'senna', f: 'Druida' },
+  feiticeiro: { at: 'car con des sab int for', bg: 'nobre', eq: [0, 1, 0, 0], arma: 'Adaga', sk: ['arcanismo', 'intuicao'], vis: 'ilyra', f: 'Feiticeira' },
+  guerreiro: { at: 'for con des sab car int', bg: 'soldado', eq: [0, 0, 0, 0], arma: 'Espada longa', sk: ['percepcao', 'sobrevivencia'], vis: 'zarek', f: 'Guerreira' },
+  ladino: { at: 'des con int car sab for', bg: 'criminoso', eq: [0, 0, 0, 0], arma: 'Rapieira', sk: ['percepcao', 'acrobacia', 'investigacao', 'prestidigitacao'], vis: 'vesh', f: 'Ladina' },
+  mago: { at: 'int con des sab car for', bg: 'sabio', eq: [0, 1, 0, 0], arma: 'Bordão', sk: ['investigacao', 'intuicao'], vis: 'ilyra', f: 'Maga' },
+  monge: { at: 'des sab con for int car', bg: 'eremita', eq: [0, 0, 0], arma: 'Bordão', sk: ['acrobacia', 'furtividade'], vis: 'vesh', f: 'Monja' },
+  paladino: { at: 'for car con sab des int', bg: 'nobre', eq: [0, 0, 0, 0], arma: 'Espada longa', sk: ['atletismo', 'religiao'], vis: 'zarek', f: 'Paladina' },
+  patrulheiro: { at: 'des sab con for int car', bg: 'forasteiro', eq: [0, 0, 0, 0], arma: 'Espada curta', sk: ['percepcao', 'furtividade', 'natureza'], vis: 'senna', f: 'Patrulheira' },
+  artifice: { at: 'int con des sab for car', bg: 'artesao', eq: [0, 0, 1, 0], arma: 'Maça', sk: ['arcanismo', 'investigacao'], vis: 'pip', f: 'Artífice' }
+};
+/* ajustes de subclasse: atributos, kit e opções */
+var SUBCL = {
+  'guerreiro:arqueiro': { at: 'des con sab int for car', eq: [1, 0, 0, 0], arma: 'Rapieira', ch: { estg: ['arquearia'] } },
+  'guerreiro:eldritch': { at: 'for con int des sab car' },
+  'ladino:trapaceiro': { at: 'des int con car sab for' },
+  'bardo:espadas': { at: 'car des con sab int for' },
+  'clerigo:guerra': { at: 'sab for con des car int' }, 'clerigo:tempestade': { at: 'sab for con des car int' }
+};
+/* opções preferidas (só o que muda o combate; o resto pega a primeira que servir) */
+var PREF_CH = { estg: ['defesa', 'duelismo'], estp: ['defesa', 'duelismo'], estr: ['arquearia', 'defesa'], estb: ['duelismo'], cac3: ['colosso'], totem3: ['urso'], pacto: ['lamina'], inv: ['explosao-agonizante', 'explosao-repulsiva', 'armadura-sombras'],
+  manobra: ['ataque-derrubar', 'ataque-preciso', 'contra-ataque'], meta: ['acelerada', 'gemea'], infusao: ['defesa-aprimorada', 'arma-aprimorada', 'disparo-repetidor', 'arma-retornavel'], terra: ['floresta'], ancestral: ['vermelho'] };
+var TRUQUES = ['eldritch-blast', 'fire-bolt', 'sacred-flame', 'ray-of-frost', 'shocking-grasp', 'spare-the-dying', 'vicious-mockery', 'produce-flame', 'thorn-whip', 'shillelagh', 'toll-the-dead', 'chill-touch', 'guidance', 'mage-hand', 'minor-illusion', 'light', 'mending', 'prestidigitation'];
+var MAGIAS = ['magic-missile', 'bless', 'cure-wounds', 'healing-word', 'guiding-bolt', 'hunters-mark', 'sleep', 'fireball', 'mass-healing-word', 'haste', 'fly', 'scorching-ray', 'hold-person', 'misty-step', 'spider-climb', 'longstrider', 'expeditious-retreat',
+  'shield', 'mage-armor', 'hex', 'burning-hands', 'thunderwave', 'faerie-fire', 'entangle', 'dissonant-whispers', 'shield-of-faith', 'armor-of-agathys', 'hellish-rebuke', 'heroism', 'command', 'bane', 'goodberry', 'ensnaring-strike', 'divine-favor', 'wrathful-smite',
+  'spiritual-weapon', 'mirror-image', 'invisibility', 'web', 'shatter', 'moonbeam', 'spike-growth', 'pass-without-trace', 'aid', 'lesser-restoration', 'heat-metal', 'suggestion', 'blur', 'counterspell', 'lightning-bolt', 'spirit-guardians', 'hypnotic-pattern', 'dispel-magic', 'revivify', 'call-lightning', 'conjure-animals', 'bestow-curse', 'vampiric-touch', 'slow'];
+/* magias que o combate já sabe jogar: chave do criador -> id em R5.MAGIAS */
+var AUTO = {};
+Object.keys(R5.MAGIAS).forEach(function (id) { AUTO[R5.MAGIAS[id].en.toLowerCase().replace(/'/g, '').replace(/\s+/g, '-')] = id });
+
+/* completa(escolhidos, n, opcoes, preferidas): guarda o que vale e completa até n */
+function completa(tem, n, pode, pref) {
+  var out = uniq((tem || []).filter(function (k) { return pode.indexOf(k) >= 0 })).slice(0, n);
+  (pref || []).concat(pode).forEach(function (k) { if (out.length < n && pode.indexOf(k) >= 0 && out.indexOf(k) < 0) out.push(k) });
+  return out;
+}
+
+/* cfg: { cls, sub, race, sr, lvl, nome, vis } + o que o jogador mexeu: base, ra, asi, rfeat, sk, exp, ch, truques, magias.
+   Devolve o estado S do criador, sempre completo. */
+function monta(cfg) {
+  cfg = cfg || {};
+  var cls = IX.cls[cfg.cls] ? cfg.cls : 'guerreiro', c = IX.cls[cls], lvl = Math.max(1, Math.min(NV_MAX, cfg.lvl || 1));
+  var race = IX.race[cfg.race] ? cfg.race : 'humano', r = IX.race[race];
+  var sr = r.subs.filter(function (s) { return s.k === cfg.sr })[0] || r.subs[0];
+  var sub = lvl >= c.subLv ? (c.subs.filter(function (s) { return s.k === cfg.sub })[0] || c.subs[0]).k : '';
+  var P = Object.assign({}, CL[cls], SUBCL[cls + ':' + sub] || {}), ordem = P.at.split(' ');
+  var st = { cls: cls, sub: sub, race: race, sr: sr ? sr.k : '', lvl: lvl, m: cfg.m || 'pb', name: cfg.nome || 'Personagem', bg: IX.bg[cfg.bg] ? cfg.bg : P.bg, rspat: ordem.filter(function (a) { return a === 'int' || a === 'sab' || a === 'car' })[0], hpm: 'avg' };
+  if (cfg.itens) st.itens = cfg.itens.map(function (i) { return { n: i.n, q: i.q || 1 } });
+  if (st.m === 'man') st.base = copia(cfg.base);
+  else {
+    st.base = {}; ordem.forEach(function (a, i) { st.base[a] = [15, 14, 13, 12, 10, 8][i] });
+    if (cfg.base) { var gasto = 0, ok = true; K.AT.forEach(function (a) { var v = cfg.base[a[0]]; if (K.PB[v] == null) ok = false; else gasto += K.PB[v] }); if (ok && gasto <= 27) st.base = copia(cfg.base) }
+  }
+  return C5.com(st, function (S) {
+    /* raça: bônus livres e talento */
+    var fx = K.raceFixed(), livre = !r.flex, pos = ordem.filter(function (a) { return !livre || !(fx[a] > 0) });
+    var nra = K.raceSlots().length; S.ra = completa(cfg.ra, nra, pos, pos);
+    if (K.rget('feat')) S.rfeat = IX.feat[cfg.rfeat && cfg.rfeat.f] ? talento(cfg.rfeat, ordem) : { f: 'robusto', fa: '' };
+    /* aumento do 4º nível: o atributo principal; ímpar com outro ímpar vira +1/+1 */
+    K.asiLevels().forEach(function (l) {
+      var t = cfg.asi && cfg.asi[l];
+      if (t && t.t === 'feat' && IX.feat[t.f] && !(S.rfeat && S.rfeat.f === t.f)) { var x = talento(t, ordem); S.asi[l] = { t: 'feat', f: x.f, fa: x.fa }; return }
+      if (t && t.t === 'asi' && t.a) { S.asi[l] = { t: 'asi', a: t.a, b: t.b || t.a }; return }
+      var sc = K.scores(), p = ordem[0], q = ordem[1];
+      if (sc[p] >= 20) p = ordem[1];
+      if (sc[p] % 2 && sc[q] % 2 && p !== q) S.asi[l] = { t: 'asi', a: p, b: q };
+      else S.asi[l] = { t: 'asi', a: p, b: sc[p] >= 19 ? q : p };
+    });
+    /* opções de classe (estilo de luta, manobras, invocações...) */
+    var ch = {};
+    for (var vez = 0; vez < 2; vez++) K.choiceDefs().forEach(function (d) {
+      var pode = D.opts[d.li].o.filter(function (o) { return K.reqOk(o[3]) }).map(function (o) { return o[0] });
+      S.ch[d.li] = ch[d.li] = completa(cfg.ch && cfg.ch[d.li], d.n, pode, ((P.ch && P.ch[d.li]) || []).concat(PREF_CH[d.li] || []));
+    });
+    /* perícias, especialização, idiomas e ferramentas */
+    var pref = (P.sk || []).concat(GERAL_SK);
+    K.skSources().forEach(function (s) {
+      var feitas = K.skAll().set, tem = (cfg.sk && cfg.sk[s.id]) || [];
+      var pode = s.from.filter(function (k) { return !feitas[k] }); S.sk[s.id] = cfg.skExato ? tem : completa(tem, s.n, pode.length >= s.n ? pode : s.from, pref);
+    });
+    var tens = Object.keys(K.skAll().set); S.exp = completa(cfg.exp, K.expCount(), tens, ['furtividade', 'percepcao', 'persuasao', 'atletismo', 'acrobacia'].concat(pref));
+    var lf = K.langFixed(); S.lang = D.langs.map(function (l) { return l[0] }).filter(function (l) { return lf.indexOf(l) < 0 }).slice(0, K.langCount());
+    K.toolDefs().ch.forEach(function (x) { var usadas = Object.keys(S.tool).map(function (k) { return S.tool[k] }), ops = K.toolOpts(x.cats); S.tool[x.id] = ops.filter(function (t) { return usadas.indexOf(t) < 0 })[0] || ops[0] });
+    /* equipamento inicial: kit da classe; armadura pesada para quem pode e aguenta */
+    var pick = (P.eq || []).slice(), sc2 = K.scores(), pa = K.profArmor(), des = mod(sc2.des);
+    if (cls === 'clerigo') pick[1] = pa.indexOf('pesada') >= 0 && sc2.for >= 13 ? 2 : 0;
+    if (cls === 'patrulheiro') pick[0] = 11 + des >= 14 + Math.min(2, des) ? 1 : 0;
+    if (cls === 'artifice') pick[2] = 12 + des >= 14 + Math.min(2, des) ? 0 : 1;
+    S.eq.pick = pick; S.eq.w = {};
+    c.eq.forEach(function (linha, li) { var ai = linha.length === 1 ? 0 : (pick[li] || 0); (linha[ai] || []).forEach(function (tok, ii) {
+      var m = tok.match(/^(@\w+)(?:\*(\d+))?$/); if (!m) return; var ops = K.wpnCat(m[1]), n = +m[2] || 1;
+      for (var i = 0; i < n; i++) S.eq.w['c' + li + 'a' + ai + 'i' + ii + '_' + i] = ops.indexOf(P.arma) >= 0 ? P.arma : ops.indexOf('Maça') >= 0 && ordem[0] !== 'des' ? 'Maça' : ops[0];
+    }) });
+    /* magias */
+    var lista = K.spList(), mx = Math.min(CIRC_MAX, K.maxSpLvl()), cn = K.spCounts(), gratis = K.freeSpells().concat(K.raceSpells()).map(function (x) { return x[0] });
+    function truquesDe(li) { return D.spells.filter(function (x) { return x[2] === 0 && x[9].indexOf(li) >= 0 && gratis.indexOf(x[0]) < 0 }).map(function (x) { return x[0] }) }
+    if (cn) {
+      var pt = D.spells.filter(function (x) { return x[2] === 0 && lista[x[0]] && gratis.indexOf(x[0]) < 0 }).map(function (x) { return x[0] });
+      S.sp.c = completa(cfg.truques, cn.cant, pt, TRUQUES);
+      var esc = sub === 'eldritch' ? ['abj', 'evo'] : sub === 'trapaceiro' ? ['enc', 'ilu'] : null;
+      var pm = D.spells.filter(function (x) { return x[2] > 0 && x[2] <= mx && lista[x[0]] && gratis.indexOf(x[0]) < 0 });
+      S.sp.k = completa(cfg.magias, cn.n, pm.map(function (x) { return x[0] }), emRodizio(pm, mx, esc));
+    }
+    var rs = K.rget('spch'), ss = K.SUB() && K.SUB().spch;
+    if (rs) S.sp.rc = completa(null, rs[2], truquesDe(rs[1]).filter(function (k) { return S.sp.c.indexOf(k) < 0 }), TRUQUES);
+    if (ss) S.sp.sc = completa(null, ss[2], truquesDe(ss[1]).filter(function (k) { return S.sp.c.indexOf(k) < 0 && S.sp.rc.indexOf(k) < 0 }), TRUQUES);
+    var res = copia(S); res.vis = cfg.vis || P.vis; return res;
+  });
+}
+function talento(t, ordem) { var f = IX.feat[t.f], ops = f[4][0] === '*' ? K.AT.map(function (a) { return a[0] }) : f[4]; return { f: t.f, fa: ops.length ? (ops.indexOf(t.fa) >= 0 ? t.fa : ordem.filter(function (a) { return ops.indexOf(a) >= 0 })[0]) : '' } }
+/* a lista de preferência, um círculo de cada vez (do maior para o menor) */
+function emRodizio(pm, mx, escolas) {
+  var f = {}, out = [], c;
+  for (c = 1; c <= mx; c++) f[c] = pm.filter(function (x) { return x[2] === c }).sort(function (a, b) {
+    function nota(x) { var i = MAGIAS.indexOf(x[0]); return (escolas && escolas.indexOf(x[3]) < 0 ? 1000 : 0) + (i < 0 ? 500 : i) } return nota(a) - nota(b) }).map(function (x) { return x[0] });
+  for (var i = 0; i < pm.length; i++) for (c = mx; c >= 1; c--) if (f[c] && f[c].length) out.push(f[c].shift());
+  return out;
+}
+/* o que ainda falta na ficha, pelas regras do próprio criador (vazio = ficha válida) */
+function problemas(S) { return C5.com(S, function () { var L = []; K.stepsVisible().forEach(function (s) { if (S.m === 'man' && s[0] === 'at') return; K.stepIssues(s[0]).forEach(function (t) { L.push(t) }) }); return L }) }
+
+/* ------------------------------------------------------------ ficha do app -> combatente */
+var RES_RACA = { 'Resiliência Anã': ['veneno'], 'Resiliência dos Robustos': ['veneno'], 'Resistência Infernal': ['fogo'], 'Resistência Celestial': ['necrótico', 'radiante'], 'Resistência Necrótica': ['necrótico'], 'Guardiões das Profundezas': ['frio'], 'Resistência ao Fogo': ['fogo'], 'Resistência ao Ácido': ['ácido'], 'Natureza Imortal': ['veneno'] };
+function temProf(w, nomes) { var n = w[0].toLowerCase(); return nomes.some(function (p) { p = p.toLowerCase().trim(); return p === n || (p === 'simples' && w[1][0] === 's') || (p === 'marcial' && w[1][0] === 'm') || (p.indexOf('corpo a corpo de uma mão') >= 0 && w[1].slice(1) === 'c' && !/duas mãos/.test(w[7])) }) }
+
+/* um item de arma da mochila -> ataque */
+function ataqueDe(it, o) {
+  var d = it.data || {}, w = IX.w[d.src || it.name], prop = d.prop || '', corpo = w ? w[1][1] === 'c' : !/munição/.test(prop), m, alvoDist = null, dd = d.dmg;
+  if (!dd || !/^\d/.test(dd) || /especial, arremesso/.test(prop)) return null;   /* rede: sem dano; entra nas ações que faltam */
+  if ((m = prop.match(/munição \(([\d,]+)\/([\d,]+) m\)/)) || (!corpo && (m = prop.match(/arremesso \(([\d,]+)\/([\d,]+) m\)/)))) alvoDist = [pes(+m[1].replace(',', '.')), pes(+m[2].replace(',', '.'))];
+  var monge = o.monge && w && corpo && !/duas mãos|pesada/.test(prop) && (w[1][0] === 's' || w[0] === 'Espada curta');
+  var sutil = d.at === 'fin', at = sutil || monge ? (o.mods.des >= o.mods.for ? 'des' : 'for') : (d.at || 'for'), md = o.mods[at];
+  var duas = /duas mãos/.test(prop), mag = +d.b || 0;
+  if (!duas && d.v2 && !o.escudo && !o.estilos.duelismo && (!monge || +d.v2.split('d')[1] >= +o.monge.split('d')[1])) { dd = d.v2; duas = true }
+  if (monge && +dd.split('d')[1] < +o.monge.split('d')[1]) dd = o.monge;
+  var bd = md + mag + (o.estilos.duelismo && corpo && !duas ? 2 : 0), prof = !w || temProf(w, o.profs) ? o.prof : 0;
+  var a = { id: it.id || (w ? w[0] : it.name).toLowerCase(), nome: it.nome || titulo(it.name) };
+  if (alvoDist) a.distancia = alvoDist; else a.alcance = /(^|, )alcance/.test(prop) ? 10 : 5;
+  a.ataque = prof + md + mag + (alvoDist && o.estilos.arquearia ? 2 : 0);
+  a.dano = dd + (bd ? (bd > 0 ? '+' : '') + bd : ''); a.tipo = d.dt; a.anim = alvoDist ? 'tiro' : 'corpo';
+  if (alvoDist) a.tiro = 'flecha'; if (sutil) a.sutil = 1; if (/recarga/.test(prop)) a.recarga = 1; if (/pesada/.test(prop)) a.pesada = 1;
+  return a;
+}
+function media(a) { var e = R5.expr(a.dano), s = e.mod; e.termos.forEach(function (t) { s += t.n * (t.f + 1) / 2 }); return a.ataque * .6 + s }
+
+var FEMIN = { anão: 'anã', elfo: 'elfa', alto: 'alta', negro: 'negra', humano: 'humana', draconato: 'draconata', gnomo: 'gnoma', branco: 'branca', vermelho: 'vermelha', negra: 'negra', protetor: 'protetora', caído: 'caída', renascido: 'renascida', 'meio-elfo': 'meio-elfa' };
+function nomeRaca(sh, r, sr, fem) {
+  if (!r) return sh.race;
+  var a = semEn(r.n), b = sr && r.subs.length > 1 ? semEn(sr.n) : '', n = a, pura = a.toLowerCase().split(' ')[0];
+  if (b && r.k === 'draconato') n = a + ' ' + b.toLowerCase().replace(/^ancestral /, '');
+  else if (b && r.k === 'halfling') n = a + ' ' + b.toLowerCase().replace(/^halfling /, '');
+  else if (b && r.k !== 'humano' && r.k !== 'tiferino') n = b.toLowerCase().indexOf(pura) >= 0 || ['elfo', 'anao', 'gith'].indexOf(r.k) >= 0 ? b : a + ' ' + b.toLowerCase();
+  n = n.toLowerCase(); if (fem) n = n.split(' ').map(function (p) { return FEMIN[p] || p }).join(' ');
+  return n;
+}
+/* f: { name, sheet, items } do app; op: { fem, vis, time, fixo (campos que substituem os calculados) } */
+function combatente(f, op) {
+  op = op || {};
+  var sh = f.sheet, S = sh.cr || {}, c = IX.cls[S.cls] || null, sub = c && sh.level >= c.subLv ? c.subs.filter(function (s) { return s.k === S.sub })[0] : null;
+  var r = IX.race[S.race] || null, sr = r ? (r.subs.length === 1 ? r.subs[0] : r.subs.filter(function (s) { return s.k === S.sr })[0]) : null;
+  var nv = sh.level, prof = 2 + Math.floor((nv - 1) / 4), at = sh.at, mods = {}, cls = S.cls;
+  R5.ATR.forEach(function (a) { mods[a] = mod(at[a]) });
+  var feats = [].concat(S.rfeat && S.rfeat.f && r && ((sr && sr.feat) || r.feat) ? [S.rfeat.f] : [], c ? c.asi.filter(function (l) { return l <= nv && S.asi && S.asi[l] && S.asi[l].t === 'feat' }).map(function (l) { return S.asi[l].f }) : []);
+  function feat(k) { return feats.indexOf(k) >= 0 }
+  function opc(li, k) { return ((S.ch || {})[li] || []).indexOf(k) >= 0 }
+  function e(k, n) { return cls === k && nv >= (n || 1) }
+  function es(k, s, n) { return e(k, n) && sub && sub.k === s }
+  var estilos = {}; ['estg', 'estp', 'estr', 'estb'].forEach(function (li) { ((S.ch || {})[li] || []).forEach(function (k) { estilos[k] = 1 }) });
+  var tr = r ? r.tr.concat(sr ? sr.tr : []) : [], temTr = function (n) { return tr.some(function (t) { return t[0] === n }) };
+
+  /* perícias (meia proficiência do bardo: Pau para Toda Obra) */
+  var per = {}, pericias = [], esp = [], meia = e('bardo', 2) ? Math.floor(prof / 2) : 0;
+  K.SKL.forEach(function (s) { var g = sh.sk[s[0]] || 0; per[s[0]] = mods[s[2]] + (g ? g * prof : meia); if (g) pericias.push(s[0]); if (g === 2) esp.push(s[0]) });
+
+  /* ataques: cada arma da mochila, uma vez; a melhor primeiro */
+  var escudo = f.items.some(function (i) { return (i.data || {}).ct === 'escudo' }), profs = [].concat((c && c.wpn) || [], (sub && sub.wpn) || []);
+  [r && r.wpn, sr && sr.wpn].forEach(function (x) { if (x) profs = profs.concat(x.split(',')) }); if (temTr('Treinamento Marcial')) profs.push('marcial');
+  var artes = cls === 'monge' ? c.col[0][1][nv - 1] : null;
+  var o = { mods: mods, prof: prof, escudo: escudo, estilos: estilos, profs: profs, monge: artes }, vistos = {}, armas = [];
+  f.items.forEach(function (i) { if (i.kind !== 'arma' || vistos[i.name]) return; vistos[i.name] = 1; var a = ataqueDe(i, o); if (a) armas.push(a) });
+  if (artes) { var mm = Math.max(mods.des, mods.for); armas.push({ id: 'desarmado', nome: 'Golpe Desarmado', alcance: 5, ataque: prof + mm, dano: artes + (mm ? (mm > 0 ? '+' : '') + mm : ''), tipo: 'contundente', anim: 'corpo' }) }
+  else if (!armas.length) armas.push({ id: 'desarmado', nome: 'Golpe Desarmado', alcance: 5, ataque: prof + mods.for, dano: String(Math.max(0, 1 + mods.for)), tipo: 'contundente', anim: 'corpo' });
+  armas.sort(function (a, b) { return media(b) - media(a) });
+
+  /* magia: a da classe; truque da raça com outro atributo entra em conjDe */
+  var conj = null, pacto = 0, k5 = c ? C5.com(S, function () { return K.cast() }) : null;
+  function cj(a) { return { atr: a, cd: 8 + prof + mods[a], ataque: prof + mods[a] } }
+  if (k5) conj = cj(k5.at);
+  var espacos = {}; (sh.slots || []).forEach(function (x, i) { if (x.max) espacos[i + 1] = x.max });
+  if (k5 && k5.t === 'pact') pacto = +Object.keys(espacos)[0] || 0;
+  var conjDe = {}, magias = [], outras = [], grat = {}, rac = {}, atRac = sr && sr.spat || r && r.spat; if (atRac === 'esc') atRac = S.rspat;
+  if (c) C5.com(S, function () { K.freeSpells().forEach(function (x) { grat[x[0]] = 1 }); K.raceSpells().forEach(function (x) { if (x[0]) rac[x[0]] = 1 }) });
+  ((S.sp || {}).rc || []).forEach(function (x) { rac[x] = 1 });
+  var prep = null, conta = c && k5 && k5.m === 'book' ? C5.com(S, function () { return K.spCounts() }) : null;
+  if (conta) { var gk = (S.sp.k || []).slice(); prep = (S.sp.prep || gk.filter(function (x) { return AUTO[x] }).concat(gk.filter(function (x) { return !AUTO[x] }))).slice(0, conta.prep) }
+  (sh.spl || []).forEach(function (key) {
+    var x = IX.sp[key]; if (!x) return; var daRaca = rac[key] && !grat[key] && !((S.sp || {}).c || []).some(function (y) { return y === key }) && !((S.sp || {}).k || []).some(function (y) { return y === key });
+    var fora = prep && x[2] > 0 && !grat[key] && !daRaca && prep.indexOf(key) < 0;
+    /* magia de círculo dada pela raça tem uso próprio (sem espaço): fica para a etapa das raças */
+    if (AUTO[key] && !fora && !(daRaca && x[2] > 0)) { magias.push(AUTO[key]); if (daRaca && atRac && (!conj || conj.atr !== atRac)) conjDe[AUTO[key]] = cj(atRac) }
+    else outras.push({ k: key, nome: semEn(x[1]), en: (x[1].match(/\(([^)]*)\)\s*$/) || [])[1] || '', circ: x[2], texto: x[10], tempo: x[4], alcance: x[5], obs: fora ? 'no grimório, não preparada' : daRaca ? 'da raça' : '' });
+  });
+  if (!conj && magias.length && atRac) { conj = cj(atRac); conjDe = {} }
+
+  /* habilidades que o combate já sabe jogar; as outras aparecem na ficha, com os usos */
+  var rec = { pocao: 1 }, bonus = [], livres = [], acoesExtras = [], fi = {};
+  function col(nome) { var x = [].concat((c && c.col) || [], (sub && sub.col) || []).filter(function (y) { return y[0] === nome })[0]; return x ? parseInt(x[1][nv - 1], 10) || 0 : 0 }
+  if (e('guerreiro')) { rec.folego = 1; bonus.push('folego') }
+  if (e('guerreiro', 2)) { rec.surto = 1; livres.push('surto') }
+  if (['barbaro', 'guerreiro', 'monge', 'paladino', 'patrulheiro'].indexOf(cls) >= 0 && nv >= 5) fi.extra = 2;
+  if (e('ladino')) fi.furtivo = c.col[0][1][nv - 1];
+  if (e('ladino', 2)) bonus.push('astuta_disparada', 'astuta_desengajar', 'astuta_esconder');
+  if (e('ladino', 5)) fi.esquivaSobrenatural = 1;
+  if (es('ladino', 'ladrao', 3)) { fi.escaladaLadra = 1; bonus.push('pocao_bonus') }
+  if (e('clerigo', 2)) { rec.canalizar = 1; acoesExtras.push('expulsar') }
+  if (e('clerigo', 5)) fi.destroi = 0.5;
+  if (es('clerigo', 'vida')) fi.discipuloVida = 1;
+  if (es('patrulheiro', 'cacador', 3) && opc('cac3', 'colosso')) fi.colosso = '1d8';
+  if (e('barbaro')) rec.furia = col('Fúrias');
+  if (e('bardo')) rec.inspiracao = Math.max(1, mods.car);
+  if (e('monge', 2)) rec.ki = col('Ki');
+  if (e('feiticeiro', 2)) rec.feiticaria = col('Pontos de feitiçaria');
+  if (es('guerreiro', 'mestre', 3)) rec.superioridade = 4;
+  if (e('paladino')) rec.maos = 5 * nv;
+  if (e('paladino', 3)) rec.canalizar = 1;
+  if (e('druida', 2)) rec.selvagem = 2;
+  if (temTr('Máscara da Natureza')) fi.mascara = 1;
+  if (temTr('Fuga Ágil')) bonus.push('agil_desengajar', 'agil_esconder');
+  var resist = []; tr.forEach(function (t) { if (RES_RACA[t[0]]) resist = resist.concat(RES_RACA[t[0]]) }); if (temTr('Resistência a Dano') && sr && sr.dmg) resist.push(sr.dmg);
+
+  var fem = !!op.fem, nomeC = c ? (fem && CL[cls] ? CL[cls].f : semEn(c.n)) : sh.cls, nomeR = nomeRaca(sh, r, sr, fem);
+  var carac = [];
+  if (c) c.f.concat(sub ? sub.f : []).filter(function (x) { return x[0] <= nv }).sort(function (x, y) { return x[0] - y[0] }).forEach(function (x) { carac.push({ n: x[1], t: x[2], o: 'classe' }) });
+  Object.keys(S.ch || {}).forEach(function (li) { (S.ch[li] || []).forEach(function (k) { var x = C5.com(S, function () { return K.optGet(li, k) }); if (x) carac.push({ n: semEn(x[1]), t: x[2] || '', o: 'opção' }) }) });
+  tr.forEach(function (t) { carac.push({ n: t[0], t: t[1], o: 'raça' }) });
+  feats.forEach(function (k) { var x = IX.feat[k]; if (x) carac.push({ n: semEn(x[1]), t: x[5], o: 'talento' }) });
+
+  Object.assign(fi, {
+    nome: f.name, classe: nomeC + ' ' + nv + ' · ' + nomeR.toLowerCase(), subclasse: sub ? semEn(sub.n) : '', raca: nomeR, time: op.time || 'a', nivel: nv, pv: sh.hp.max, ca: sh.ac, desloc: pes(parseFloat(String(sh.speed).replace(',', '.'))),
+    atr: at, prof: prof, salv: R5.ATR.filter(function (a) { return sh.sv[a] }), per: per, pericias: pericias, armas: armas, humanoide: 1,
+    ini: mods.des + (feat('alerta') ? 5 : 0) + (S.race === 'leporino' ? prof : 0) + meia, pp: 10 + per.percepcao + (feat('observador') ? 5 : 0),
+    recursos: rec, bonus: bonus, caracts: carac, magiasOutras: outras, texto: ''
+  });
+  if (fem) fi.fem = 1; if (esp.length) fi.especialista = esp; if (livres.length) fi.livres = livres; if (acoesExtras.length) fi.acoesExtras = acoesExtras;
+  if (resist.length) fi.resist = uniq(resist); if (temTr('Imunidade a Veneno')) fi.imune = ['veneno']; if (r && r.sz === 'P') fi.pequeno = 1;
+  if (conj) { fi.conjurador = conj; fi.magias = uniq(magias); if (Object.keys(conjDe).length) fi.conjDe = conjDe }
+  if (Object.keys(espacos).length) fi.espacos = espacos; if (pacto) fi.pacto = pacto;
+  if (op.vis) fi.vis = op.vis;
+  if (op.armaduraArcana) fi.ca = Math.max(fi.ca, 13 + mods.des + (escudo ? 2 : 0));
+  if (op.fixo) Object.assign(fi, copia(op.fixo));
+  fi.salvBonus = {}; R5.ATR.forEach(function (a) { fi.salvBonus[a] = mods[a] + (sh.sv[a] ? prof : 0) });
+  return fi;
+}
+/* do cfg ao combatente, de uma vez */
+var VIS_FEM = { vesh: 1, ilyra: 1, senna: 1 };
+function cria(cfg) {
+  var S = monta(cfg), f = C5.ficha(S), vis = cfg.vis || S.vis;
+  f.sheet.cr = Object.assign(f.sheet.cr, {});
+  if (cfg.itens) f.items.forEach(function (it, i) { var x = cfg.itens[i]; if (x && x.nome) it.nome = x.nome; if (x && x.id) it.id = x.id });
+  return combatente(f, Object.assign({ vis: vis, fem: cfg.fem != null ? cfg.fem : VIS_FEM[vis] }, cfg.op || {}));
+}
+
+/* ------------------------------------------------------------ os 5 heróis de exemplo
+   Atributos prontos (m: 'man' = valores antes dos bônus da raça e do 4º nível). Raça de Vesh e de Pip, e subclasse
+   de Zarek e de Ilyra, são provisórias (skExato: perícias como já eram, sem completar): a pergunta "Heróis de exemplo" está em aberto no plano e nada disso aparece na tela. */
+var HEROIS = {
+  zarek: { nome: 'Zarek', cls: 'guerreiro', sub: 'mestre', race: 'tiferino', sr: 'asmodeus', lvl: 5, m: 'man', vis: 'zarek', bg: 'soldado', base: { for: 14, des: 12, con: 16, int: 10, sab: 12, car: 12 }, asi: { 4: { t: 'asi', a: 'for', b: 'for' } }, sk: { cls: ['percepcao', 'sobrevivencia'] }, ch: { estg: ['defesa'] },
+    itens: [{ n: 'Cota de malha' }, { n: 'Machado de batalha', id: 'machado' }],
+    op: { fixo: { classe: 'Guerreiro 5 · tiefling', texto: 'Ataque Extra; Retomar o Fôlego; Surto de Ação. Resistência a fogo.' } } },
+  vesh: { nome: 'Vesh', cls: 'ladino', sub: 'ladrao', race: 'humano', sr: 'padrao', lvl: 5, m: 'man', vis: 'vesh', bg: 'criminoso', base: { for: 9, des: 15, con: 13, int: 11, sab: 11, car: 13 }, asi: { 4: { t: 'asi', a: 'des', b: 'des' } }, skExato: 1, sk: { cls: ['acrobacia', 'atletismo', 'investigacao', 'percepcao', 'prestidigitacao'] }, exp: ['furtividade', 'prestidigitacao'],
+    itens: [{ n: 'Couro batido' }, { n: 'Rapieira', id: 'rapieira' }],
+    op: { fixo: { classe: 'Ladina 5 · ladra', texto: 'Ataque Furtivo 3d6; Ação Ardilosa; Esquiva Sobrenatural; Mãos Rápidas (poção como ação bônus); escalar não custa movimento extra.' } } },
+  ilyra: { nome: 'Ilyra', cls: 'mago', sub: 'evocacao', race: 'elfo', sr: 'alto', lvl: 5, m: 'man', vis: 'ilyra', bg: 'sabio', base: { for: 8, des: 12, con: 14, int: 15, sab: 12, car: 10 }, asi: { 4: { t: 'asi', a: 'int', b: 'int' } }, sk: { cls: ['intuicao', 'investigacao'] },
+    truques: ['fire-bolt', 'ray-of-frost', 'shocking-grasp', 'mage-hand'], magias: ['magic-missile', 'sleep', 'longstrider', 'expeditious-retreat', 'misty-step', 'scorching-ray', 'spider-climb', 'fireball', 'fly', 'haste', 'mage-armor', 'shield', 'counterspell', 'mirror-image'],
+    itens: [{ n: 'Bordão', nome: 'Cajado', id: 'cajado' }],
+    op: { armaduraArcana: 1, fixo: { classe: 'Maga 5 · alta elfa', texto: 'Armadura Arcana já conjurada (CA 15). CD 15, ataque mágico +7.',
+      magias: ['raio-fogo', 'raio-gelo', 'toque-chocante', 'misseis', 'sono', 'passos-longos', 'recuo', 'passo-nebuloso', 'raio-ardente', 'patas-aranha', 'bola-fogo', 'voo', 'velocidade'] } } },
+  senna: { nome: 'Senna', cls: 'patrulheiro', sub: 'cacador', race: 'elfo', sr: 'floresta', lvl: 5, m: 'man', vis: 'senna', bg: 'forasteiro', base: { for: 12, des: 14, con: 14, int: 10, sab: 13, car: 8 }, asi: { 4: { t: 'asi', a: 'des', b: 'des' } }, skExato: 1, sk: { cls: ['furtividade', 'natureza'] }, ch: { estr: ['arquearia'], cac3: ['colosso'] }, magias: ['hunters-mark', 'longstrider', 'cure-wounds'],
+    itens: [{ n: 'Couro batido' }, { n: 'Arco longo', id: 'arco' }],
+    op: { fixo: { classe: 'Patrulheira 5 · elfa da floresta', texto: 'Ataque Extra; Estilo Arquearia (+2 com arco, já somado); Matador de Colossos +1d8; Máscara da Natureza (pode se esconder ao lado de uma árvore, mesmo à vista).' } } },
+  pip: { nome: 'Pip', cls: 'clerigo', sub: 'vida', race: 'humano', sr: 'padrao', lvl: 5, m: 'man', vis: 'pip', bg: 'acolito', base: { for: 13, des: 9, con: 13, int: 9, sab: 15, car: 11 }, asi: { 4: { t: 'asi', a: 'sab', b: 'sab' } }, sk: { cls: ['medicina', 'persuasao'] }, truques: ['sacred-flame', 'spare-the-dying'], magias: ['healing-word', 'guiding-bolt', 'hold-person', 'mass-healing-word'],
+    itens: [{ n: 'Cota de malha' }, { n: 'Maça', id: 'maca' }],
+    op: { fixo: { classe: 'Clérigo 5 · domínio da Vida', texto: 'Discípulo da Vida (+2 + círculo nas curas); Canalizar Divindade: Expulsar Mortos-Vivos (destrói até ND 1/2).' } } }
+};
+function heroi(k) { var fi = cria(HEROIS[k]); fi.id = k; delete fi.caracts; delete fi.magiasOutras; return fi }
+Object.keys(HEROIS).forEach(function (k) { R5.FICHAS[k] = heroi(k) });
+
+return { monta: monta, cria: cria, combatente: combatente, problemas: problemas, heroi: heroi, HEROIS: HEROIS, CL: CL, AUTO: AUTO, VIS_FEM: VIS_FEM, NV_MAX: NV_MAX, semEn: semEn };
+})();
+if (typeof module !== 'undefined') module.exports = FICHA5;

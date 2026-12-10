@@ -15,6 +15,14 @@ python3 /tmp/vila/montar_pagina.py          # gera /tmp/vila/index.html (e teste
 python3 /tmp/vila/teste.py /tmp/vila/teste.html /tmp/vila/ui/x.png /tmp/vila/c_batalha.py
 ```
 
+Numa máquina nova falta o three.js para os testes (a prévia o carrega do CDN):
+
+```
+cd /tmp/vila && npm pack three@0.128.0 && tar xzf three-0.128.0.tgz && mkdir -p three-r128/build && cp package/build/three.min.js three-r128/build/
+```
+
+Se o Chromium mudar de versão, acerte o caminho em `teste.py` e `foto.py` (veja `ls /opt/pw-browsers`).
+
 `teste.py` usa Playwright com SwiftShader (tela 1200x900); `foto.py` aceita largura, altura e modo de toque.
 
 Antes de publicar ou marcar uma etapa como Feita, a bateria inteira tem que passar:
@@ -28,7 +36,9 @@ Ela termina com `bateria ok` ou `bateria FALHOU: ...`. Com falha, nada é public
 ## Arquivos
 
 - `casca.html`: a página (estilos, painéis, menu, opções); `montar_pagina.py` embute fontes, sprites, efeitos e scripts.
-- `regras.js`: regras de D&D 5e (2014) e as fichas de exemplo; `jogo.js`: o jogo (turnos, menu, mapa, IA, câmera).
+- `dados5e.js`: catálogo e contas do criador do app, GERADO por `gera_dados.js` (não editar à mão); `fichas.js`: monta fichas e converte em combatente; `troca.js`: a tela Trocar personagem.
+- `t_fichas.js`: teste das fichas sem navegador (`node t_fichas.js`); `herois_antes.json`: os números de referência dos 5 heróis.
+- `regras.js`: regras de D&D 5e (2014) e as fichas dos monstros; `jogo.js`: o jogo (turnos, menu, mapa, IA, câmera).
 - `original.html`: o motor do mapa (three.js r128); `folhas.js` + `sheets.json`: sprites; `fx/`: efeitos; `icones.js`: ícones.
 - `c_*.py`: cenários de teste.
 
@@ -51,10 +61,19 @@ Ela termina com `bateria ok` ou `bateria FALHOU: ...`. Com falha, nada é public
 - `FICHAS` (fichas de exemplo), `MG` (magias), `d20`, `rolar`, `dist`, `distPes3`, `adjacente`, `caminhos` (Dijkstra com diagonais 5-10-5, alturas, escalada, fogo e água; o ocupante de uma casa é lido por `o.time || o.team`) e `rota`.
 - Regras de D&D 5e de 2014, as mesmas do criador do app (`dnd5e-dados.js` no main).
 
+### fichas.js (FICHA5) e dados5e.js (CRIADOR5)
+- `FICHA5.monta(cfg)` → estado S do criador, completo (`cfg`: cls, sub, race, sr, lvl, nome, vis e o que o jogador mudou: base, ra, asi, rfeat, sk, exp, ch, truques, magias; `itens` troca o kit inicial). `CRIADOR5.ficha(S)` → ficha do app (`name`, `sheet`, `items`), pelo próprio código do criador. `FICHA5.combatente(f)` → o formato de `R5.FICHAS`; é por aqui que as fichas reais entram. `FICHA5.cria(cfg)` faz os três. `FICHA5.problemas(S)` usa a validação do criador (vazio = válida).
+- O combatente é calculado uma vez, em `combatente()`: habilidade nova liga um campo ali (`rec`, `bonus`, `extra`...) e o jogo lê de `u.fi`. O que ainda não é jogável fica em `fi.caracts` e `fi.magiasOutras` (só na ficha completa).
+- Magia nova em `R5.MAGIAS` com o `en` igual ao do criador passa a valer para todas as fichas sozinha (`FICHA5.AUTO`).
+- No jogo, leia a magia de alguém com `mgDe(u, id)` (dado do truque pelo nível, círculo do pacto do bruxo) e CD/ataque com `cjDe(u, id)` (truque da raça pode usar outro atributo); não use `MG[id]` nem `u.fi.conjurador` direto.
+- `trocaUnidade(u, cfg)` troca o herói no meio da batalha; o grupo fica em `localStorage` (`vila.grupo`). `u.slot` é o herói de exemplo da vaga; `u.F` é a miniatura.
+
 ### Armadilhas conhecidas
 - A unidade usa `team`, e o caminho chama o lado de `time`. Misturar os dois já fez aliados bloquearem aliados.
 - Esquecer `ocultoDe` vaza a posição de quem está escondido (marcas, prévias, caminhos, dicas).
 - O pontilhado de quem está escondido fica no shader do sprite (`pontilha`); não troque o material da unidade.
+- Nome de personagem entra no registro como HTML: sempre limpo por `nomeLimpo` (troca.js).
+- Arma corpo a corpo pode alcançar 3 m: para ameaça use `ameaca(o, casa, altura, alt)`, não `R5.adjacente`.
 - Toda tela nova tem que funcionar em 1200x900, 1180x820 (iPad) e 390x844 (celular), com mouse e com toque.
 
 ### Efeitos visuais (padrão)

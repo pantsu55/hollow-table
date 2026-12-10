@@ -1,6 +1,6 @@
 /* ======================================================================
    Regras de D&D 5e para o mapa tático (sem desenho, sem 3D): dados, fichas
-   de exemplo (nível 5 e SRD), magias, alcance, movimento pela grade.
+   dos monstros (SRD; as dos heróis vêm de fichas.js), magias, alcance, movimento pela grade.
    Grade: 1 casa = 1,5 m (5 pés); diagonal alternada 5-10-5 (variante do
    Livro do Mestre); 1 nível de altura = 0,75 m (2,5 pés).
    ====================================================================== */
@@ -59,57 +59,7 @@ function chance(bonus, alvo, vant, ataque) {
 var ATR = ['for', 'des', 'con', 'int', 'sab', 'car'];
 var NOME_ATR = { for: 'Força', des: 'Destreza', con: 'Constituição', int: 'Inteligência', sab: 'Sabedoria', car: 'Carisma' };
 var FICHAS = {
-  zarek: {
-    nome: 'Zarek', classe: 'Guerreiro 5 · tiefling', time: 'a', nivel: 5, pv: 49, ca: 17, desloc: 30,
-    atr: { for: 16, des: 12, con: 16, int: 11, sab: 12, car: 14 }, prof: 3, salv: ['for', 'con'],
-    per: { atletismo: 6, acrobacia: 1, furtividade: 1, percepcao: 4 },
-    pericias: ['atletismo', 'intimidacao', 'percepcao', 'sobrevivencia'],
-    armas: [{ id: 'machado', nome: 'Machado de Batalha', alcance: 5, ataque: 6, dano: '1d10+3', tipo: 'cortante', anim: 'corpo' }],
-    extra: 2, resist: ['fogo'], recursos: { folego: 1, surto: 1, pocao: 1 },
-    bonus: ['folego'], livres: ['surto'],
-    texto: 'Ataque Extra; Retomar o Fôlego; Surto de Ação. Resistência a fogo.'
-  },
-  vesh: {
-    nome: 'Vesh', classe: 'Ladina 5 · ladra', time: 'a', fem: 1, nivel: 5, pv: 38, ca: 16, desloc: 30,
-    atr: { for: 10, des: 18, con: 14, int: 12, sab: 12, car: 14 }, prof: 3, salv: ['des', 'int'],
-    per: { atletismo: 3, acrobacia: 7, furtividade: 10, percepcao: 4 },
-    pericias: ['acrobacia', 'atletismo', 'enganacao', 'furtividade', 'investigacao', 'percepcao', 'prestidigitacao'], especialista: ['furtividade', 'prestidigitacao'],
-    armas: [{ id: 'rapieira', nome: 'Rapieira', alcance: 5, ataque: 7, dano: '1d8+4', tipo: 'perfurante', anim: 'corpo', sutil: 1 }],
-    furtivo: '3d6', esquivaSobrenatural: 1, escaladaLadra: 1, recursos: { pocao: 1 },
-    bonus: ['astuta_disparada', 'astuta_desengajar', 'astuta_esconder', 'pocao_bonus'],
-    texto: 'Ataque Furtivo 3d6; Ação Ardilosa; Esquiva Sobrenatural; Mãos Rápidas (poção como ação bônus); escalar não custa movimento extra.'
-  },
-  ilyra: {
-    nome: 'Ilyra', classe: 'Maga 5 · alta elfa', time: 'a', fem: 1, nivel: 5, pv: 32, ca: 15, desloc: 30,
-    atr: { for: 8, des: 14, con: 14, int: 18, sab: 12, car: 10 }, prof: 3, salv: ['int', 'sab'],
-    per: { atletismo: -1, acrobacia: 2, furtividade: 2, percepcao: 4 },
-    pericias: ['arcanismo', 'historia', 'intuicao', 'investigacao', 'percepcao'],
-    armas: [{ id: 'cajado', nome: 'Cajado', alcance: 5, ataque: 2, dano: '1d8-1', tipo: 'contundente', anim: 'corpo' }],
-    conjurador: { atr: 'int', cd: 15, ataque: 7 }, espacos: { 1: 4, 2: 3, 3: 2 },
-    magias: ['raio-fogo', 'raio-gelo', 'toque-chocante', 'misseis', 'sono', 'passos-longos', 'recuo', 'passo-nebuloso', 'raio-ardente', 'patas-aranha', 'bola-fogo', 'voo', 'velocidade'],
-    recursos: { pocao: 1 }, texto: 'Armadura Arcana já conjurada (CA 15). CD 15, ataque mágico +7.'
-  },
-  senna: {
-    nome: 'Senna', classe: 'Patrulheira 5 · elfa da floresta', time: 'a', fem: 1, mascara: 1, nivel: 5, pv: 44, ca: 16, desloc: 35,
-    atr: { for: 12, des: 18, con: 14, int: 10, sab: 14, car: 8 }, prof: 3, salv: ['for', 'des'],
-    per: { atletismo: 4, acrobacia: 4, furtividade: 7, percepcao: 5 },
-    pericias: ['atletismo', 'furtividade', 'natureza', 'percepcao', 'sobrevivencia'],
-    armas: [{ id: 'arco', nome: 'Arco Longo', distancia: [150, 600], ataque: 9, dano: '1d8+4', tipo: 'perfurante', anim: 'tiro', tiro: 'flecha' }],
-    extra: 2, colosso: '1d8', conjurador: { atr: 'sab', cd: 13, ataque: 5 }, espacos: { 1: 4, 2: 2 },
-    magias: ['marca', 'passos-longos', 'curar'], recursos: { pocao: 1 },
-    texto: 'Ataque Extra; Estilo Arquearia (+2 com arco, já somado); Matador de Colossos +1d8; Máscara da Natureza (pode se esconder ao lado de uma árvore, mesmo à vista).'
-  },
-  pip: {
-    nome: 'Pip', classe: 'Clérigo 5 · domínio da Vida', time: 'a', nivel: 5, pv: 38, ca: 16, desloc: 30,
-    atr: { for: 14, des: 10, con: 14, int: 10, sab: 18, car: 12 }, prof: 3, salv: ['sab', 'car'],
-    per: { atletismo: 2, acrobacia: 0, furtividade: 0, percepcao: 4 },
-    pericias: ['intuicao', 'medicina', 'persuasao', 'religiao'],
-    armas: [{ id: 'maca', nome: 'Maça', alcance: 5, ataque: 5, dano: '1d6+2', tipo: 'contundente', anim: 'corpo' }],
-    conjurador: { atr: 'sab', cd: 15, ataque: 7 }, espacos: { 1: 4, 2: 3, 3: 2 }, discipuloVida: 1,
-    magias: ['chama-sagrada', 'poupar', 'bencao', 'curar', 'palavra', 'raio-guia', 'imobilizar', 'palavra-massa'],
-    recursos: { pocao: 1, canalizar: 1 }, acoesExtras: ['expulsar'],
-    texto: 'Discípulo da Vida (+2 + círculo nas curas); Canalizar Divindade: Expulsar Mortos-Vivos (destrói até ND 1/2).'
-  },
+  /* os heróis entram aqui pelo conversor (fichas.js) */
   goblin: {
     nome: 'Goblin', classe: 'Humanoide pequeno (goblinoide) · ND 1/4', time: 'b', pv: 7, ca: 15, desloc: 30, humanoide: 1,
     atr: { for: 8, des: 14, con: 10, int: 10, sab: 8, car: 8 }, prof: 2, salv: [],

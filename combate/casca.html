@@ -377,9 +377,50 @@ canvas.px{position:absolute;inset:0;width:100%;height:100%;display:block;image-r
 .fc .tx{margin:6px 0 0;font:15px/1.5 var(--serif);color:#d9d0bb}
 .fc .leg{display:flex;align-items:center;gap:6px;margin:10px 0 0;font:italic 13px/1 var(--serif);color:var(--mut)}
 .fc .leg .pf{display:inline-block;width:7px;height:7px;transform:rotate(45deg);margin-left:6px}
-@media (max-width:980px){.fc .grade{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fc .grade>:last-child{grid-column:1/-1}.fc .num{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.fc .lg{min-height:42px;padding:0 18px;border:0;cursor:pointer;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(201,169,97,.38);font:600 15px var(--serif);color:var(--perg)}
+.fc .lg:hover{box-shadow:inset 0 0 0 1px var(--ouro2)}
+.fc .lg.pri{background:rgba(201,169,97,.28);color:#fff4da;box-shadow:inset 0 0 0 1px var(--ouro)}
+.fc .lg:disabled{opacity:.45;cursor:default}
+.fc .cn .lg{margin-top:12px}
+/* trocar personagem */
+.tp .tpq{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tp .tpq button{position:relative;width:46px;height:46px;padding:0;border:0;cursor:pointer;background:rgba(8,9,14,.9);box-shadow:inset 0 0 0 1px rgba(201,169,97,.3);opacity:.62}
+.tp .tpq button[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 2px var(--ouro2)}
+.tp .tpq img{display:block;width:100%;height:100%;image-rendering:pixelated}
+.tp .tpc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px;margin:18px 0 0}
+.tp label,.tp .cp{display:block;min-width:0;font:700 9.5px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.tp select,.tp input{display:block;width:100%;min-height:42px;margin-top:6px;padding:0 10px;border:0;border-radius:0;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(201,169,97,.38);font:600 16px var(--serif);letter-spacing:0;text-transform:none;color:var(--perg)}
+.tp select:focus-visible,.tp input:focus-visible,.tp button:focus-visible{outline:2px solid var(--ouro2);outline-offset:1px}
+.tp select:disabled{opacity:.5}
+.tp option,.tp optgroup{background:#14161f;color:var(--perg)}
+.tp .nv{display:flex;margin-top:6px}
+.tp .nv button{flex:1;min-height:42px;border:0;cursor:pointer;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(201,169,97,.38);font:600 17px var(--serif);color:var(--mut)}
+.tp .nv button[aria-pressed=true]{background:rgba(201,169,97,.28);color:#fff4da}
+.tp .num{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tp .grade{grid-template-columns:minmax(0,290px) minmax(0,1fr) minmax(0,1fr)}
+.tp .atb{display:grid;grid-template-columns:1fr 34px 26px 34px 62px;align-items:center;gap:4px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.05);font:15px/1.2 var(--serif);color:#d9d0bb}
+.tp .atb button{width:34px;height:38px;padding:0;border:0;cursor:pointer;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(201,169,97,.38);font:600 18px/1 var(--serif);color:var(--ouro2)}
+.tp .atb button:disabled{opacity:.28;cursor:default}
+.tp .atb i{font:600 14px/1 var(--sans);text-align:center;color:var(--mut)}
+.tp .atb b{font:600 15px/1 var(--sans);text-align:right;color:#fff;font-variant-numeric:tabular-nums}
+.tp .atb b em{font-style:normal;color:var(--dn)}
+.tp .cx{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.tp .cx button{min-height:36px;padding:0 11px;border:0;cursor:pointer;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(201,169,97,.26);font:15px/1.15 var(--serif);color:var(--mut)}
+.tp .cx button[aria-pressed=true]{background:rgba(201,169,97,.28);color:#fff4da;box-shadow:inset 0 0 0 1px var(--ouro)}
+.tp .cx button.ld::after{content:" *";color:var(--dn)}
+.tp .cx .fx0{padding:9px 0;font:15px/1.15 var(--serif);color:#d9d0bb}
+.tp .bloco label+label,.tp .bloco label+.cp,.tp .atbs+label{margin-top:10px}
+.tp details{border-bottom:1px solid rgba(201,169,97,.2)}
+.tp summary{min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font:600 16px var(--serif);color:var(--perg)}
+.tp summary span{font:600 13px var(--sans);color:var(--mut)}
+.tp .av{margin:0 0 14px;font:600 14px/1.4 var(--sans);color:var(--dn)}
+.tp .rod{position:sticky;bottom:-28px;z-index:2;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:10px;margin:22px -28px -28px;padding:14px 28px;background:#0a0b11;border-top:1px solid rgba(201,169,97,.35)}
+.tp .rod .av{margin:0 auto 0 0}
+@media (pointer:coarse){.tp .cx button{min-height:42px}.tp .tpq button{width:50px;height:50px}}
+@media (max-width:980px){.tp .num{grid-template-columns:repeat(6,minmax(0,1fr))}.fc .grade,.tp .grade{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fc .grade>:last-child{grid-column:1/-1}.fc .num{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:640px){.fc{padding:18px 16px 22px}.fc .cab2{gap:14px;padding-right:44px}.fc .rtg{width:72px;height:72px}.fc h2{font-size:24px}.fc .cl2{font-size:15px}
- .fc .num{grid-template-columns:repeat(2,minmax(0,1fr))}.fc .grade{grid-template-columns:1fr}.fc .grade>:last-child{grid-column:auto}}
+ .fc .num{grid-template-columns:repeat(2,minmax(0,1fr))}.fc .grade{grid-template-columns:1fr}.fc .grade>:last-child{grid-column:auto}
+ .tp .tpc{grid-template-columns:1fr 1fr}.tp .tpc .todo{grid-column:1/-1}.tp .num{grid-template-columns:repeat(3,minmax(0,1fr))}.tp .rod{bottom:-22px;margin:20px -16px -22px;padding:12px 16px}.tp .rod .lg{flex:1 1 auto;padding:0 10px}.tp .rod .av{flex-basis:100%}}
 /* opções: escolher onde o menu fica */
 .opcoes .op.col{flex-direction:column;align-items:stretch;gap:8px}
 .opcoes .op.col .tp{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -488,12 +529,14 @@ canvas.px{position:absolute;inset:0;width:100%;height:100%;display:block;image-r
    <button data-p="esq-baixo" aria-label="Esquerda, embaixo" title="Esquerda, embaixo"><span class="tela"><i class="mn"></i></span></button>
    <button data-p="dir-meio" aria-label="Direita, no meio" title="Direita, no meio"><span class="tela"><i class="mn"></i></span></button>
   </div></div>
+  <button class="lg" id="bTroca">Trocar personagem</button>
   <button class="lg" id="bReset">Recomeçar a batalha</button>
   <details><summary>Como jogar</summary>
    <p>Na vez de cada personagem, a lista mostra cada arma, magia e recurso. O círculo verde gasta a ação, o triângulo laranja a ação bônus. Toque numa arma ou magia e depois no alvo; no Ataque Extra a arma continua escolhida para o próximo alvo.</p>
    <p>Para andar, toque no chão: no computador o caminho aparece ao passar o mouse e um clique anda; no iPad o primeiro toque mostra o caminho e o segundo confirma. Tocar num inimigo ataca com a arma principal, chegando perto se precisar. Laranja no caminho: teste para escalar ou fogo.</p>
    <p>Esconder só funciona fora da vista clara dos inimigos: atrás de uma casa, de caixotes ou de um barril; um tronco de árvore não basta (passe o mouse no Esconder, ou toque nele, para ver em roxo onde dá). Escondido, ninguém mira em você e o próximo ataque tem vantagem; atacar, conjurar, sofrer dano ou ficar à vista revela. Quem procura usa Procurar (Percepção). Monstro escondido some da tela; em Escondidos → Aparecem, o mestre o vê meio transparente.</p>
    <p>Aliados podem passar pela casa um do outro (custa uma casa a mais, como terreno difícil), mas não parar nela.</p>
+   <p>Trocar personagem (aqui nas opções ou na ficha completa) monta qualquer raça, classe e subclasse do 1º ao 5º nível no lugar de um herói.</p>
    <p>Toque na ficha de baixo para abrir a ficha completa. A última rolagem fica no canto de cima; tocar nela abre o registro.</p>
    <p>Câmera: arraste para deslocar o mapa; dois dedos giram (torcendo) e a pinça aproxima. No computador, o botão direito gira, a roda aproxima onde está o mouse, WASD ou setas movem, Q e E giram, C centraliza e Esc volta.</p>
   </details>
