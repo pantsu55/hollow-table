@@ -1,0 +1,25 @@
+"""Bateria de regressão do combate: roda todos os cenários e diz se pode publicar.
+Uso: python3 /tmp/vila/bateria.py   (monte antes com python3 /tmp/vila/montar_pagina.py)
+Termina com 'bateria ok' ou 'bateria FALHOU: ...'. Nada é publicado nem marcado Feita com falha."""
+import subprocess, sys
+TESTES = ['c_toque', 'c_bg3a', 'c_bg3b', 'c_bg3c', 'c_bg3d', 'c_fogo', 'c_fogopassa', 'c_bencao', 'c_final',
+          'c_ui', 'c_ui2', 'c_giro', 'c_zoom', 'c_arvore', 'c_esc1', 'c_esc2', 'c_esc3', 'c_esc7', 'c_esc9',
+          'c_batalha', 'c_esc_stress']
+extra = sys.argv[1:]  # cenários novos da etapa (nomes sem .py)
+falhas = []
+for t in TESTES + extra:
+    try:
+        p = subprocess.run(['python3', '/tmp/vila/teste.py', '/tmp/vila/teste.html', '/tmp/vila/ui/b_%s.png' % t,
+                            '/tmp/vila/%s.py' % t], capture_output=True, text=True, timeout=1200)
+        out, rc = p.stdout + p.stderr, p.returncode
+    except subprocess.TimeoutExpired:
+        out, rc = 'travou (tempo esgotado)', 1
+    ruins = [l for l in out.splitlines() if 'GPU stall' not in l and
+             (l.startswith('ERR ') or l.startswith('error ') or 'Traceback' in l or 'travou' in l)]
+    ok = not ruins and rc == 0
+    print(('OK      ' if ok else 'FALHOU  ') + t)
+    if not ok:
+        falhas.append(t)
+        for l in ruins[:6]: print('        ' + l[:200])
+print('bateria ok' if not falhas else 'bateria FALHOU: ' + ', '.join(falhas))
+sys.exit(1 if falhas else 0)

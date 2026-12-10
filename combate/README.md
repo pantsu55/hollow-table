@@ -17,9 +17,50 @@ python3 /tmp/vila/teste.py /tmp/vila/teste.html /tmp/vila/ui/x.png /tmp/vila/c_b
 
 `teste.py` usa Playwright com SwiftShader (tela 1200x900); `foto.py` aceita largura, altura e modo de toque.
 
+Antes de publicar ou marcar uma etapa como Feita, a bateria inteira tem que passar:
+
+```
+python3 /tmp/vila/bateria.py c_novo1 c_novo2     # os cenários novos da etapa entram como argumentos
+```
+
+Ela termina com `bateria ok` ou `bateria FALHOU: ...`. Com falha, nada é publicado nem marcado Feita.
+
 ## Arquivos
 
 - `casca.html`: a página (estilos, painéis, menu, opções); `montar_pagina.py` embute fontes, sprites, efeitos e scripts.
 - `regras.js`: regras de D&D 5e (2014) e as fichas de exemplo; `jogo.js`: o jogo (turnos, menu, mapa, IA, câmera).
 - `original.html`: o motor do mapa (three.js r128); `folhas.js` + `sheets.json`: sprites; `fx/`: efeitos; `icones.js`: ícones.
 - `c_*.py`: cenários de teste.
+
+## Guia técnico (leia antes de mexer)
+
+### jogo.js
+- Unidades em `U`. Cada uma tem `team` ('a' heróis, 'b' monstros), `fi` (ficha de regras.js), `hp`/`hpMax`, `x`/`z`, `mov` (casas que sobram), `acao`, `bonus`, `reacao`, `ataquesRest` (Ataque Extra em andamento), `acaoExtra` (Velocidade), `ef` (efeitos ativos: escondido, desengajou, esquivando, dormindo, paralisado, voo, aranha, lento, bencao...), `conc` (concentração), `rec` (recursos por descanso) e `alt` (altura do desenho, usada na linha de visão).
+- Turno: `inicioDeTurno(u)` → o jogador age pelo menu ou pelo mapa → `proximoTurno(u)`. Ação do jogador sempre por `acao(fn)` (marca busy, re-arma o Ataque Extra, redesenha); coisas com atraso por `agenda(fn, ms)`.
+- Gasto de recursos só pelos caminhos que já existem: `gastaAcao(u)`, `consomeAtaque(u)`, `u.bonus = false`, `u.reacao = false`, `gastaEspaco(u, magia)`.
+- Menu: `paginaPrincipal(u)` monta a lista com `item(rótulo, detalhe, ok, fn, dica, {sec, grupo, custo: 'a'|'b'|'r'|'l', realce})`; `desenhaMenu()` e `listaMenu()` desenham.
+- Mapa: clique livre em `livreDe(k)` e `executaLivre(a)`; modos de mira em `entraModo(m)`, `tocaNoModo`, `valido` e `previa`.
+- Combate: `atacar(u, alvo, arma, opt)`, `vantagemDe`, `bonusAtaque`, `ca(alvo)`, `dano(alvo, qtd, tipo, fonte, opt)`, `caiu(u)`. Magias: `conjurar(u, id, ...)`, `alvosValidos(u, m)`, `motivoMagia`.
+- Visão e esconder: `visaoP`, `linhaDeVisao`, `vistoPor`, `checaVisao`, `revela`. Ao listar alvos, caminhos e prévias, filtre com `ocultoDe(o, time)`; para desenhar, use `mostraU(u)`.
+- IA: `ia(u)` → `iaTurno` e `iaBonus`, que só usam o que sobrou do turno.
+- Efeitos: `fx(nome, ...)` toca uma folha de `fx/meta.json`; `flutua(u, texto, cor)` faz os números no estilo FFT; `fxStatus` mostra estados.
+- Câmera: `focoTurno`, `focus`, `segue`, `zoom`, `rotate`.
+- Ganchos de teste: `window.__G` (estado, menu, escolhe, toca, forca...), usados por `c_base.py`.
+
+### regras.js (R5)
+- `FICHAS` (fichas de exemplo), `MG` (magias), `d20`, `rolar`, `dist`, `distPes3`, `adjacente`, `caminhos` (Dijkstra com diagonais 5-10-5, alturas, escalada, fogo e água; o ocupante de uma casa é lido por `o.time || o.team`) e `rota`.
+- Regras de D&D 5e de 2014, as mesmas do criador do app (`dnd5e-dados.js` no main).
+
+### Armadilhas conhecidas
+- A unidade usa `team`, e o caminho chama o lado de `time`. Misturar os dois já fez aliados bloquearem aliados.
+- Esquecer `ocultoDe` vaza a posição de quem está escondido (marcas, prévias, caminhos, dicas).
+- O pontilhado de quem está escondido fica no shader do sprite (`pontilha`); não troque o material da unidade.
+- Toda tela nova tem que funcionar em 1200x900, 1180x820 (iPad) e 390x844 (celular), com mouse e com toque.
+
+### Efeitos visuais (padrão)
+- Primeiro reaproveite os 23 efeitos de `fx/`.
+- Efeito novo: folha animada em pixel art, feita quadro a quadro na bancada de efeitos do PixelLab (`vfx_workbench`, que não gasta créditos), no modo cuidadoso, e importada com `fx/add.py`.
+- Mesmo estilo dos atuais: pixels nítidos, sem degradê de transparência nem desfoque; 8 a 14 cores por efeito; núcleo claro com anéis e faíscas; golpes e projéteis entre 30 e 60 px; efeitos de área do tamanho da área no grid; 6 a 24 quadros, a 12 a 16 quadros por segundo.
+- Nunca uma imagem parada esticada e esmaecida por código: era assim nos efeitos antigos, que o Gabriel achou feios.
+- Antes de usar, monte uma folha com o efeito novo ao lado dos atuais e compare.
+- Sprites de criaturas gerados por IA (gastam créditos do PixelLab) só com o ok do Gabriel.
