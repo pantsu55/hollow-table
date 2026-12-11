@@ -91,6 +91,14 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - Cobertura: `cobertura(ox, oz, alt, alvo, excluídos, time)` (meia +2, três quartos +5, total) e `coberturaAtaque(u, alvo, arma)`; soma na CA e na salvaguarda de Destreza (magia com `ignoraCob` não conta; em área, conta a partir do centro).
 - Objetos: `usaPocao(u, bonus)`, `usaKit`, `socorros` (Medicina CD 10), `jogaOleo` (efeito `oleo`: +5 no próximo dano de fogo, em `dano`). Recursos `kit` e `oleo` vêm dos itens da ficha.
 
+### Reações (etapa 4)
+- Oito momentos chamam `reage(momento, contexto)`: `antes` (antes da jogada de ataque), `jogada` (depois da jogada, antes do resultado), `atingido`, `dano` (ao sofrer dano), `erra` (quando um inimigo erra), `conjura`, `move` (fase `sai`: sair do alcance; fase `chega`: chegar ao alcance) e `cai`. Os ganchos estão em `atacar`, `danoBase`, `conjurar` (e nos Mísseis Mágicos), `andar`, `disparaPreparados` e `caiDeAltura`.
+- Reação nova = uma entrada em `REACOES`: `{nome, mom, tem(u), pode(r, c), vale(r, c), diz(r, c), prev(r, c), usa(r, c), txt}`. `usa` muda o contexto: `c.neg`/`c.pos` (vantagem), `c.mod` e `c.mods` (total da jogada), `c.caTot`, `c.caMais` e `c.fimTxt` (CA), `c.metade` (dano pela metade, antes da resistência), `c.anula` (magia ou queda). Magia de reação: `magia: id` e `tempo: 'reacao'` em `R5.MAGIAS`; aparece no menu com o losango, sem ser escolhida.
+- Gasto: `reage` já tira a reação (`u.reacao = false`) e confere `reacaoLivre(u)`; uma por rodada. A ordem é a da iniciativa.
+- Ajuste por personagem: `ajusteDe(u, k)` → `perguntar` (padrão dos heróis), `sempre` (padrão dos monstros) ou `nunca`; muda na ficha completa (bloco Reações) e fica em `localStorage` (`vila.reacoes`). Perguntar só pergunta quando `vale` (a reação muda o resultado).
+- A pergunta (`perguntaReacao`, painel `#reage`) mostra o que aconteceu, o que a reação faria, Usar e Não usar (Enter e Esc também).
+- Testes: `__G.rapido()` também liga `reaTeste = 'sempre'` (toda pergunta vira Usar, como antes da etapa 4). Para testar a pergunta: `__G.reacoes(null)`, `__G.pergunta()` (texto ou null), `__G.responde(true|false)`, `__G.ajuste(nome, k, ajuste)`. Ataque que espera pergunta tem que rodar sem `await` no `evaluate` (veja `bg` em `c_reacoes.py`). `c_momentos.py` registra reações de mentira para conferir os oito momentos.
+
 ### Armadilhas conhecidas
 - A unidade usa `team`, e o caminho chama o lado de `time`. Misturar os dois já fez aliados bloquearem aliados.
 - Esquecer `ocultoDe` vaza a posição de quem está escondido (marcas, prévias, caminhos, dicas).
@@ -101,6 +109,8 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - No caminho, a própria unidade não conta como aliado na casa dela (senão voltar para a casa de saída custa o dobro).
 - Testes de atributo fora de `rolaTeste` não gastam a ajuda de Ajudar; movimento fora de `andar`/`moveForcado` não dispara as ações preparadas.
 - `poeEf` com `dur` sem `quando` vale até o começo do próximo turno de `dur.u`.
+- `page.evaluate` espera a promessa que a expressão devolve: para começar algo que vai parar numa pergunta de reação, termine a expressão com `;null`.
+- Não gaste a reação na mão (`u.reacao = false`) fora de `reage`: o ajuste Perguntar/Sempre/Nunca e a ordem da iniciativa ficam de fora.
 
 ### Efeitos visuais (padrão)
 - Primeiro reaproveite os 23 efeitos de `fx/`.

@@ -94,6 +94,7 @@ var MAGIAS = {
   'toque-chocante': { nome: 'Toque Chocante', en: 'Shocking Grasp', circ: 0, tempo: 'acao', alcance: 5, alvo: 'inimigo', ataque: 'corpo', dano: '2d8', tipo: 'elétrico', semReacao: 1, impacto: 'choque' },
   'misseis': { nome: 'Mísseis Mágicos', en: 'Magic Missile', circ: 1, tempo: 'acao', alcance: 120, alvo: 'inimigo', misseis: 3, dano: '1d4+1', tipo: 'energia', tiro: 'magia' },
   'sono': { nome: 'Sono', en: 'Sleep', circ: 1, tempo: 'acao', alcance: 90, alvo: 'ponto', raio: 20, sono: '5d8' },
+  'escudo': { nome: 'Escudo Arcano', en: 'Shield', circ: 1, tempo: 'reacao', alcance: 0, alvo: 'si', efeito: 'escudoArcano' },
   'passos-longos': { nome: 'Passos Longos', en: 'Longstrider', circ: 1, tempo: 'acao', alcance: 5, alvo: 'aliado', efeito: 'passos' },
   'recuo': { nome: 'Recuo Acelerado', en: 'Expeditious Retreat', circ: 1, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, efeito: 'recuo' },
   'passo-nebuloso': { nome: 'Passo Nebuloso', en: 'Misty Step', circ: 2, tempo: 'bonus', alcance: 30, alvo: 'casa', efeito: 'teleporte' },

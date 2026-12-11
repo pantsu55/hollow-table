@@ -315,7 +315,7 @@ var HEROIS = {
     truques: ['fire-bolt', 'ray-of-frost', 'shocking-grasp', 'mage-hand'], magias: ['magic-missile', 'sleep', 'longstrider', 'expeditious-retreat', 'misty-step', 'scorching-ray', 'spider-climb', 'fireball', 'fly', 'haste', 'mage-armor', 'shield', 'counterspell', 'mirror-image'],
     itens: [{ n: 'Bordão', nome: 'Cajado', id: 'cajado' }],
     op: { armaduraArcana: 1, fixo: { classe: 'Maga 5 · alta elfa', texto: 'Armadura Arcana já conjurada (CA 15). CD 15, ataque mágico +7.',
-      magias: ['raio-fogo', 'raio-gelo', 'toque-chocante', 'misseis', 'sono', 'passos-longos', 'recuo', 'passo-nebuloso', 'raio-ardente', 'patas-aranha', 'bola-fogo', 'voo', 'velocidade'] } } },
+      magias: ['raio-fogo', 'raio-gelo', 'toque-chocante', 'misseis', 'sono', 'escudo', 'passos-longos', 'recuo', 'passo-nebuloso', 'raio-ardente', 'patas-aranha', 'bola-fogo', 'voo', 'velocidade'] } } },
   senna: { nome: 'Senna', cls: 'patrulheiro', sub: 'cacador', race: 'elfo', sr: 'floresta', lvl: 5, m: 'man', vis: 'senna', bg: 'forasteiro', base: { for: 12, des: 14, con: 14, int: 10, sab: 13, car: 8 }, asi: { 4: { t: 'asi', a: 'des', b: 'des' } }, skExato: 1, sk: { cls: ['furtividade', 'natureza'] }, ch: { estr: ['arquearia'], cac3: ['colosso'] }, magias: ['hunters-mark', 'longstrider', 'cure-wounds'],
     itens: [{ n: 'Couro batido' }, { n: 'Arco longo', id: 'arco' }],
     op: { fixo: { classe: 'Patrulheira 5 · elfa da floresta', texto: 'Ataque Extra; Estilo Arquearia (+2 com arco, já somado); Matador de Colossos +1d8; Máscara da Natureza (pode se esconder ao lado de uma árvore, mesmo à vista).' } } },
