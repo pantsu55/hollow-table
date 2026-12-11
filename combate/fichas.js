@@ -234,7 +234,7 @@ function combatente(f, op) {
     var fora = prep && x[2] > 0 && !grat[key] && !daRaca && prep.indexOf(key) < 0;
     /* magia de círculo dada pela raça tem uso próprio (sem espaço): fica para a etapa das raças */
     if (AUTO[key] && !fora && !(daRaca && x[2] > 0)) { magias.push(AUTO[key]); if (daRaca && atRac && (!conj || conj.atr !== atRac)) conjDe[AUTO[key]] = cj(atRac) }
-    else outras.push({ k: key, nome: semEn(x[1]), en: (x[1].match(/\(([^)]*)\)\s*$/) || [])[1] || '', circ: x[2], texto: x[10], tempo: x[4], alcance: x[5], obs: fora ? 'no grimório, não preparada' : daRaca ? 'da raça' : '' });
+    else outras.push({ k: key, nome: semEn(x[1]), en: (x[1].match(/\(([^)]*)\)\s*$/) || [])[1] || '', circ: x[2], texto: x[10], tempo: x[4], alcance: x[5], conc: x[8] === 'C', obs: fora ? 'no grimório, não preparada' : daRaca ? 'da raça' : '' });
   });
   if (!conj && magias.length && atRac) { conj = cj(atRac); conjDe = {} }
 
@@ -323,7 +323,9 @@ var HEROIS = {
     itens: [{ n: 'Cota de malha' }, { n: 'Maça', id: 'maca' }],
     op: { fixo: { classe: 'Clérigo 5 · domínio da Vida', texto: 'Discípulo da Vida (+2 + círculo nas curas); Canalizar Divindade: Expulsar Mortos-Vivos (destrói até ND 1/2).' } } }
 };
-function heroi(k) { var fi = cria(HEROIS[k]); fi.id = k; delete fi.caracts; delete fi.magiasOutras; return fi }
+/* herói de exemplo: as características ficam no texto fixo; as outras magias entram no modo guiado (sem repetir as do menu) */
+function heroi(k) { var fi = cria(HEROIS[k]), ja = (fi.magias || []).map(function (id) { return R5.MAGIAS[id].en.toLowerCase() }); fi.id = k; delete fi.caracts;
+  fi.magiasOutras = (fi.magiasOutras || []).filter(function (m) { return ja.indexOf(String(m.en).toLowerCase()) < 0 }); if (!fi.magiasOutras.length) delete fi.magiasOutras; return fi }
 Object.keys(HEROIS).forEach(function (k) { R5.FICHAS[k] = heroi(k) });
 
 return { monta: monta, cria: cria, combatente: combatente, problemas: problemas, heroi: heroi, HEROIS: HEROIS, CL: CL, AUTO: AUTO, VIS_FEM: VIS_FEM, NV_MAX: NV_MAX, semEn: semEn };
