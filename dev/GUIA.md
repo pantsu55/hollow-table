@@ -10,7 +10,8 @@ Nada daqui vai ao ar sem o Gabriel aprovar.
   `git fetch && git checkout app && git merge origin/main && git push`. Conflito: não force; descreva no Andamento.
 - Cada etapa num ramo próprio, `app-a1`, `app-a2`…, criado a partir do `app`. Se a etapa depende de outra que ainda
   não foi publicada (coluna "Depende de" na tabela), crie a partir do ramo dela e diga isso no Andamento.
-- Nunca commit nem push no `main` fora da publicação aprovada (abaixo).
+- Rodada automática nunca faz commit, merge ou push no `main`, nem aplica migração no banco: a publicação é feita na
+  conversa do projeto, com o Gabriel (abaixo).
 
 ## Mapa do código
 
@@ -74,16 +75,16 @@ Nada daqui vai ao ar sem o Gabriel aprovar.
   mensagens falsas, nunca fora de `localhost`.
 - O que não dá para testar daqui (Supabase, TV de verdade, iPad, Spotify): escreva no resumo o que o Gabriel confere.
 
-## Publicação (só com aprovação)
+## Publicação (só com aprovação, na conversa do projeto)
 
 1. A rodada termina a etapa no ramo dela, marca **Pronta para aprovar** e escreve no Andamento o que mudou e o que testar.
-2. O Gabriel aprova mudando a Situação para **Aprovada** no plano, ou dizendo na conversa do projeto. Nenhuma rodada
-   marca Aprovada sozinha.
-3. Na rodada seguinte, antes de tudo: merge do ramo da etapa no `main`; `APP_VER` +0.00.01 e o mesmo número no
+   Aqui a rodada para: ela não publica nada.
+2. O Gabriel aprova na conversa do projeto (ou marca **Aprovada** no plano e avisa lá). Nenhuma rodada marca Aprovada.
+3. Na conversa do projeto, com o ok dele: merge do ramo da etapa no `main`; `APP_VER` +0.00.01 e o mesmo número no
    `tactics.js?v=` do `jogar.html`; `?v=` de `mapa.js`/`canal.js` se mudaram; migrações da etapa aplicadas no
    Supabase; `python3 dev/fumaca.py .` ok; push no `main`. Depois: merge do `main` no `app`, Situação **Publicada**,
    uma linha no Andamento com a versão.
-4. Etapa que depende de outra não publicada só sai junto com ela, e as duas precisam estar Aprovadas.
+4. Etapa que depende de outra não publicada só sai junto com ela, e as duas precisam estar aprovadas.
 
 ## Referências do Atlas VTT (só ideias)
 
