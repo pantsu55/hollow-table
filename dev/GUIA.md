@@ -86,6 +86,20 @@ Nada daqui vai ao ar sem o Gabriel aprovar.
    uma linha no Andamento com a versão.
 4. Etapa que depende de outra não publicada só sai junto com ela, e as duas precisam estar aprovadas.
 
+## Músicas (etapa A10)
+
+- A rodada baixa as faixas sozinha; o Gabriel não envia nada à mão. Só funciona depois que ele liberar
+  `www.scottbuckley.com.au`, `scottbuckley.com.au` e `vindsvept.se` no acesso à rede do claude.ai. Se ainda estiverem
+  bloqueados, faça o resto da A10 (listas, transição, climas, TV) com arquivos de teste e avise no Andamento.
+- **Scott Buckley** (licença CC BY 4.0): cada faixa tem uma página em `https://www.scottbuckley.com.au/library/<nome>/`
+  com link direto para o MP3 (`/library/wp-content/uploads/…`). Crédito pedido:
+  `'<Título>' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au`.
+- **Vindsvept** (licença CC BY 4.0; crédito `<Título> by Vindsvept – released under CC-BY 4.0`): só algumas faixas têm
+  MP3 direto em `vindsvept.se`. O resto está no Bandcamp, que não dá para baixar sozinho; essas seguem pelo Spotify e
+  pelo YouTube, como hoje.
+- Escolha uma seleção por clima (taverna, viagem, combate, mistério, terror), não a biblioteca inteira, e guarde onde o
+  app toque pelo Web Audio sem bloqueio (mesma origem do app ou o Storage do Supabase), em MP3 ou AAC.
+
 ## Referências do Atlas VTT (só ideias)
 
 As melhorias vieram do Atlas VTT (plugin do Obsidian). O código dele é AGPL-3.0: **não copie código nem arquivos**,
