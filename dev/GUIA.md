@@ -1,0 +1,106 @@
+# Guia do app para as rodadas (ramo `app`)
+
+Este ramo guarda as **melhorias do app** do plano "Combate tático — plano até o nível 5", aba **Melhorias do app**
+(Claude Docs: https://claude.ai/artifact/Fv1yYkvF1Gh1ti7GYfG5U2). O app no ar é o ramo `main` (GitHub Pages).
+Nada daqui vai ao ar sem o Gabriel aprovar.
+
+## Ramos
+
+- `app`: o `main` mais esta pasta `dev/` (guia e testes). Ao começar uma rodada do app:
+  `git fetch && git checkout app && git merge origin/main && git push`. Conflito: não force; descreva no Andamento.
+- Cada etapa num ramo próprio, `app-a1`, `app-a2`…, criado a partir do `app`. Se a etapa depende de outra que ainda
+  não foi publicada (coluna "Depende de" na tabela), crie a partir do ramo dela e diga isso no Andamento.
+- Nunca commit nem push no `main` fora da publicação aprovada (abaixo).
+
+## Mapa do código
+
+- `index.html` (app do Mestre: Preparar, Mesa, Jogo). Um script só, dentro de `(function () { … })()`; seções marcadas
+  com `/* ---------- nome ---------- */`.
+  - Aventura e cena: `blankScene` (campos da cena: notes, tracks, combos, cues, images, countdown, foes, fear, vol),
+    `sceneFrom`/`sceneSnap`, `save`/`saveLocal` (localStorage e depois a nuvem por `sbDirty`).
+    Campo novo na cena: inclua em `blankScene`, `sceneFrom` e `sceneSnap`, com valor padrão para cenas antigas.
+  - Biblioteca (`LIBR`): `libAdd`, `libDecode`, créditos em `cred` (Tabletop Audio, Freesound). Arquivos vão para o
+    Supabase Storage; a lista vai junto com os dados do Mestre.
+  - Som: `ensure()` monta o grafo (`ctx`, `master`, `ambBus`, `fxBus`); sons sintetizados da aventura de exemplo
+    (`buildRain`, `buildWind`…); `playFx`, `startAmb`/`stopAmb`/`toggleAmb`; `normGain` (nivelamento atual, por RMS);
+    `setTalking` (botão Falando: abaixa ambientes e o Spotify); `stopAll` (chamado ao trocar de cena);
+    `fadeSec` (Transição dos ambientes, em Configurações).
+  - Combos (`S.combos`): ligam e desligam vários sons de uma vez. Sons dentro das notas: `[[Nome]]` (`CUE_RE`,
+    `cueRef`, `notesHtml`). O texto das notas passa por `rich()` (parágrafos, listas com "- ", **negrito**, *itálico*).
+  - TV: `tvUp`, `tvSound`, `tvSend`; `tvGive`/`tvTake` passam os ambientes de um aparelho para o outro sem parar a cena.
+  - Rolagens do Mestre: `rollX(txt)` entende `2d6+3`, `d20`, `4d6kh3`; `foeRoll`; histórico da mesa (tabela `rolls`).
+  - Medo (`fearOn`) e contagem (`S.countdown`) no rodapé (`renderDock`). Spotify (PKCE + Web API) e links do YouTube.
+- `tv.html` (tela da mesa). Toca efeitos pelo Web Audio (plano B por `<audio>`) e ambientes por streaming em pedaços,
+  com nivelamento próprio igual ao do Mestre. Recebe do Mestre as mensagens `amb`, `fx`, `stop`, `talk`, `lvl`, `vol`,
+  `show`, `view`, `mv`, `party`, `sptok`, `sync`, `test`, `tv`, `who`, `bye`, `mpk`, `mpt`. Exige login.
+- `canal.js`: canal ao vivo Mestre ↔ TV (Supabase Realtime, broadcast).
+- `jogar.html` (app do jogador): abas Ficha, Mochila, Memória, Jogo, Anotações e Dados (o Mestre vê Fichas e Mochilas).
+  As rolagens vão para a tabela `rolls`; o Mestre as recebe como aviso e em Rolagens.
+- `mapa.js`: mapa da mesa (grade, miniaturas, objetos, régua, névoa e combate com iniciativa). Usado pelo Mestre e pelos
+  jogadores. O combate fica em `fight` (`on`, `phase`, `list`, `turn`, `round`); `fightSnd` toca o som de início.
+- `sons/`: sons gravados do mapa (créditos em `sons/CREDITOS.txt`).
+- `supabase/migrations`: SQL das tabelas (campaigns, docs, pdocs, items, maps, map_objs, combats, rolls, shows,
+  presence, members…), todas com RLS.
+
+## Armadilhas conhecidas
+
+- **Som em dois lugares.** Tudo que mexe em som precisa funcionar no aparelho do Mestre e na TV (com "Som na TV" ligado):
+  mesmo volume, mesmas transições, mesmo eco. Mensagem nova para a TV: a TV antiga ignora tipo que não conhece.
+- **iPad.** Ambientes longos tocam direto do arquivo, sem decodificar tudo na memória (decodificar trava o iPad). Medir o
+  volume de arquivo grande: no envio pelo PC, ou só um trecho. Áudio só começa depois de um toque.
+- **Spotify não passa pelo Web Audio**: não ganha eco nem transição; o Falando abaixa pelo volume da API, e o iPad às
+  vezes recusa.
+- **`[[Nome]]` já é botão de som** nas notas. Sintaxe nova precisa ser diferente.
+- **Cache.** Mudou `mapa.js` ou `canal.js`: suba o `?v=` deles em `index.html`, `tv.html` e `jogar.html`.
+- **Versão** (`APP_VER` em `index.html` e `tactics.js?v=` em `jogar.html`) só muda na publicação. Nunca 1.00.
+- **Banco de produção.** Os dados do Gabriel e dos jogadores estão no Supabase de verdade. Migração só aditiva (tabela ou
+  coluna nova), com RLS, escrita em `supabase/migrations` no ramo da etapa e aplicada só na publicação aprovada.
+  Nunca apague dados. Nunca use a chave service_role nem a senha do banco.
+- **O que já existe continua igual.** Tudo novo começa desligado ou opcional; o jeito atual de usar não muda sem o ok do
+  Gabriel. Nada de redesenhar telas: reaproveite as classes e componentes que já existem (tema escuro arcano).
+- Na Mesa do iPad (1180 px), nomes longos de efeito espremem a duração ("Porta rangendo 1,8 s" corta). Se mexer
+  nesses cartões, conserte.
+
+## Testes
+
+- Daqui não se alcança o Supabase nem sites de fora (só GitHub e pacotes). O app do Mestre abre no **modo local**:
+  "Continuar sem entrar" → "Continuar em Os Sinos de Sinoeira" → Mesa. A aventura de exemplo tem sons sintetizados.
+  `dev/local.py` faz isso (`servidor`, `abrir_mesa`).
+- Sempre: `python3 dev/fumaca.py .` tem que terminar com **fumaça ok** (Mesa, TV e jogador nos tamanhos de uso).
+- Cada item novo ganha um cenário `dev/t_<nome>.py` (modelo: `dev/t_exemplo.py`) que exercita o item e falha quando
+  algo dá errado. Confira as fotos em 1200×900, 1180×820 e 390×844, e a TV em 1920×1080.
+- Para testar por dentro, exponha o necessário em `window.__HT` (Mestre) ou `window.__TV` (TV) **só** quando a página
+  abre em `127.0.0.1`/`localhost` com `?teste=1`. A TV exige login: o gancho de teste pode pular o login e receber
+  mensagens falsas, nunca fora de `localhost`.
+- O que não dá para testar daqui (Supabase, TV de verdade, iPad, Spotify): escreva no resumo o que o Gabriel confere.
+
+## Publicação (só com aprovação)
+
+1. A rodada termina a etapa no ramo dela, marca **Pronta para aprovar** e escreve no Andamento o que mudou e o que testar.
+2. O Gabriel aprova mudando a Situação para **Aprovada** no plano, ou dizendo na conversa do projeto. Nenhuma rodada
+   marca Aprovada sozinha.
+3. Na rodada seguinte, antes de tudo: merge do ramo da etapa no `main`; `APP_VER` +0.00.01 e o mesmo número no
+   `tactics.js?v=` do `jogar.html`; `?v=` de `mapa.js`/`canal.js` se mudaram; migrações da etapa aplicadas no
+   Supabase; `python3 dev/fumaca.py .` ok; push no `main`. Depois: merge do `main` no `app`, Situação **Publicada**,
+   uma linha no Andamento com a versão.
+4. Etapa que depende de outra não publicada só sai junto com ela, e as duas precisam estar Aprovadas.
+
+## Referências do Atlas VTT (só ideias)
+
+As melhorias vieram do Atlas VTT (plugin do Obsidian). O código dele é AGPL-3.0: **não copie código nem arquivos**,
+escreva do jeito do Hollow Table. Documentação: https://atlas-vtt.dev/docs. O que vale saber:
+
+- **Clima (mood)**: mistura salva com nome, cor, música e até oito ambientes, cada um com volume e eco. Ao trocar, o que
+  os dois climas têm em comum continua sem corte; transição de 4 s entre faixas de música. "Parar tudo" vira
+  "Trazer de volta". Clima pode tocar ao abrir a cena ou ao começar o combate; no fim da luta volta o som de antes;
+  clima tocado à mão vale até a próxima cena ou luta.
+- **Eco**: espaços Sala, Salão, Caverna e Catedral, gerados por código (ruído com decaimento, sem arquivo). Referência
+  de cauda (RT60): 0,7 s, 2,1 s, 3 s e 4,5 s; a cauda escurece ao morrer. O eco só existe enquanto algum som usa.
+- **Volume igualado**: altura percebida medida pela norma ITU-R BS.1770 (LUFS), alvo perto de −20 LUFS sem deixar o pico
+  passar de −1 dB, com ajuste fino por som.
+- **Clima visual**: chuva, neve, brasas, tempestade de areia, nuvens e névoa; vento com direção e força; densidade; salvo
+  na cena; aparece para os jogadores.
+- **Tabelas aleatórias**: primeira coluna com os números (d6, d20, d100, faixas como 1–2 ou 01–05, 00 = 100) ou coluna de
+  peso; célula que aponta para outra tabela rola ela também; geradores com partes travadas; item sorteado aparece para
+  os jogadores ou vai para o inventário de um deles.
+- **Missões**: Oculta, Conhecida, Ativa, Concluída, Falhou; principal ou secundária; os jogadores veem as não ocultas.
