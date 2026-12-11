@@ -151,9 +151,10 @@ function temProf(w, nomes) { var n = w[0].toLowerCase(); return nomes.some(funct
 
 /* um item de arma da mochila -> ataque */
 function ataqueDe(it, o) {
-  var d = it.data || {}, w = IX.w[d.src || it.name], prop = d.prop || '', corpo = w ? w[1][1] === 'c' : !/munição/.test(prop), m, alvoDist = null, dd = d.dmg;
+  var d = it.data || {}, w = IX.w[d.src || it.name], prop = d.prop || '', corpo = w ? w[1][1] === 'c' : !/munição/.test(prop), m, alvoDist = null, dd = d.dmg, arr = null;
   if (!dd || !/^\d/.test(dd) || /especial, arremesso/.test(prop)) return null;   /* rede: sem dano; entra nas ações que faltam */
   if ((m = prop.match(/munição \(([\d,]+)\/([\d,]+) m\)/)) || (!corpo && (m = prop.match(/arremesso \(([\d,]+)\/([\d,]+) m\)/)))) alvoDist = [pes(+m[1].replace(',', '.')), pes(+m[2].replace(',', '.'))];
+  else if ((m = prop.match(/arremesso \(([\d,]+)\/([\d,]+) m\)/))) arr = [pes(+m[1].replace(',', '.')), pes(+m[2].replace(',', '.'))];   /* arma corpo a corpo que também se arremessa */
   var monge = o.monge && w && corpo && !/duas mãos|pesada/.test(prop) && (w[1][0] === 's' || w[0] === 'Espada curta');
   var sutil = d.at === 'fin', at = sutil || monge ? (o.mods.des >= o.mods.for ? 'des' : 'for') : (d.at || 'for'), md = o.mods[at];
   var duas = /duas mãos/.test(prop), mag = +d.b || 0;
@@ -165,6 +166,12 @@ function ataqueDe(it, o) {
   a.ataque = prof + md + mag + (alvoDist && o.estilos.arquearia ? 2 : 0);
   a.dano = dd + (bd ? (bd > 0 ? '+' : '') + bd : ''); a.tipo = d.dt; a.anim = alvoDist ? 'tiro' : 'corpo';
   if (alvoDist) a.tiro = 'flecha'; if (sutil) a.sutil = 1; if (/recarga/.test(prop)) a.recarga = 1; if (/pesada/.test(prop)) a.pesada = 1;
+  if (arr) a.arremesso = arr;
+  if (arr || (alvoDist && /arremesso/.test(prop))) a.consome = 1;     /* arremessada, vai para o chão */
+  if (corpo && /(^|, )leve(,|$)/.test(prop)) a.leve = 1;
+  a.qtd = o.qtd[it.name] || 1;
+  /* dano da outra mão (ação bônus): sem o modificador de atributo, a não ser negativo ou com o estilo Duas Armas */
+  var off = mag + (o.estilos['duas-armas'] || md < 0 ? md : 0); a.danoOff = dd + (off ? (off > 0 ? '+' : '') + off : '');
   return a;
 }
 function media(a) { var e = R5.expr(a.dano), s = e.mod; e.termos.forEach(function (t) { s += t.n * (t.f + 1) / 2 }); return a.ataque * .6 + s }
@@ -202,11 +209,14 @@ function combatente(f, op) {
   var escudo = f.items.some(function (i) { return (i.data || {}).ct === 'escudo' }), profs = [].concat((c && c.wpn) || [], (sub && sub.wpn) || []);
   [r && r.wpn, sr && sr.wpn].forEach(function (x) { if (x) profs = profs.concat(x.split(',')) }); if (temTr('Treinamento Marcial')) profs.push('marcial');
   var artes = cls === 'monge' ? c.col[0][1][nv - 1] : null;
-  var o = { mods: mods, prof: prof, escudo: escudo, estilos: estilos, profs: profs, monge: artes }, vistos = {}, armas = [];
+  var qtd = {}; f.items.forEach(function (i) { if (i.kind === 'arma') qtd[i.name] = (qtd[i.name] || 0) + (i.qty || 1) });
+  var o = { mods: mods, prof: prof, escudo: escudo, estilos: estilos, profs: profs, monge: artes, qtd: qtd }, vistos = {}, armas = [];
   f.items.forEach(function (i) { if (i.kind !== 'arma' || vistos[i.name]) return; vistos[i.name] = 1; var a = ataqueDe(i, o); if (a) armas.push(a) });
-  if (artes) { var mm = Math.max(mods.des, mods.for); armas.push({ id: 'desarmado', nome: 'Golpe Desarmado', alcance: 5, ataque: prof + mm, dano: artes + (mm ? (mm > 0 ? '+' : '') + mm : ''), tipo: 'contundente', anim: 'corpo' }) }
-  else if (!armas.length) armas.push({ id: 'desarmado', nome: 'Golpe Desarmado', alcance: 5, ataque: prof + mods.for, dano: String(Math.max(0, 1 + mods.for)), tipo: 'contundente', anim: 'corpo' });
+  if (artes) { var mm = Math.max(mods.des, mods.for); armas.push({ id: 'desarmado', nome: 'Ataque desarmado', alcance: 5, ataque: prof + mm, dano: artes + (mm ? (mm > 0 ? '+' : '') + mm : ''), tipo: 'contundente', anim: 'corpo' }) }
+  else if (!armas.length) armas.push({ id: 'desarmado', nome: 'Ataque desarmado', alcance: 5, ataque: prof + mods.for, dano: String(Math.max(0, 1 + mods.for)), tipo: 'contundente', anim: 'corpo' });
   armas.sort(function (a, b) { return media(b) - media(a) });
+  /* ataque desarmado (todo mundo): 1 + Força de dano contundente, com proficiência; o do monge usa as Artes Marciais */
+  var desarmado = armas.filter(function (a) { return a.id === 'desarmado' })[0] || { id: 'desarmado', nome: 'Ataque desarmado', alcance: 5, ataque: prof + mods.for, dano: String(Math.max(0, 1 + mods.for)), tipo: 'contundente', anim: 'corpo' };
 
   /* magia: a da classe; truque da raça com outro atributo entra em conjDe */
   var conj = null, pacto = 0, k5 = c ? C5.com(S, function () { return K.cast() }) : null;
@@ -251,6 +261,8 @@ function combatente(f, op) {
   if (e('paladino', 3)) rec.canalizar = 1;
   if (e('druida', 2)) rec.selvagem = 2;
   if (temTr('Máscara da Natureza')) fi.mascara = 1;
+  /* objetos de usar em combate, da mochila */
+  f.items.forEach(function (i) { if (/^Kit de curandeiro/.test(i.name)) rec.kit = (rec.kit || 0) + (i.qty || 0); if (/^Óleo \(frasco\)/.test(i.name)) rec.oleo = (rec.oleo || 0) + (i.qty || 0) });
   if (temTr('Fuga Ágil')) bonus.push('agil_desengajar', 'agil_esconder');
   var resist = []; tr.forEach(function (t) { if (RES_RACA[t[0]]) resist = resist.concat(RES_RACA[t[0]]) }); if (temTr('Resistência a Dano') && sr && sr.dmg) resist.push(sr.dmg);
 
@@ -268,6 +280,7 @@ function combatente(f, op) {
     recursos: rec, bonus: bonus, caracts: carac, magiasOutras: outras, texto: ''
   });
   if (c) fi.hd = c.hd;
+  fi.tam = r && r.sz === 'P' ? 'P' : 'M'; fi.desarmado = desarmado; if (escudo) fi.escudo = 1; if (estilos['duas-armas']) fi.estiloDuas = 1;
   if (temTr('Imunidade a Veneno')) fi.imuneCond = ['envenenado'];
   if (fem) fi.fem = 1; if (esp.length) fi.especialista = esp; if (livres.length) fi.livres = livres; if (acoesExtras.length) fi.acoesExtras = acoesExtras;
   if (resist.length) fi.resist = uniq(resist); if (temTr('Imunidade a Veneno')) fi.imune = ['veneno']; if (r && r.sz === 'P') fi.pequeno = 1;

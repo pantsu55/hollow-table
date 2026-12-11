@@ -42,6 +42,27 @@ var u = heroi({ nivel: 5, recursos: { ki: 5, furia: 3, pocao: 1 } }); B.descansa
 B.descansa(u, 'longo'); eq('longo', [u.rec.furia, u.rec.pocao, u.slots[1], u.slots[2], u.dv], [3, 0, 4, 3, 2]);
 u = heroi({ nivel: 5, pacto: 3, recursos: { inspiracao: 4 } }); B.descansa(u, 'curto'); eq('pacto e Fonte de Inspiração', [u.slots[1], u.rec.inspiracao], [4, 4]);
 u = heroi({ nivel: 4, recursos: { inspiracao: 4 } }); B.descansa(u, 'curto'); eq('inspiração antes do 5º', u.rec.inspiracao, 0);
+/* tamanho, cobertura, disputa, salto */
+eq('tamanhos', [B.tamN({ tam: 'P' }), B.tamN({}), B.tamN({ tam: 'G' })], [1, 2, 3]);
+eq('cobertura', [1, 5 / 9, 4 / 9, 3 / 9, 2 / 9, 1 / 9, 0].map(function (f) { return B.cobertura(f).b }), [0, 0, 2, 2, 5, 5, 99]);
+eq('criatura no caminho', [B.cobertura(1, true).b, B.cobertura(1 / 9, true).b], [2, 5]);
+eq('disputa', [B.disputa(12, 11), B.disputa(11, 11), B.disputa(10, 11)], [true, false, false]);
+eq('salto', [B.salto(16, true), B.salto(16, false), B.salto(9, false)], [16, 8, 4]);
+/* salto no caminho: uma fila de 9 casas com um rio de 2 (casas 4 e 5), margens de altura 1 e 2 */
+var R5 = require('./regras.js');
+function rio(forca, x0, mov, hs) {
+  hs = hs || [1, 1, 1, 1, -.6, -.6, 2, 2, 2]; var fim = hs.length - 3, inf = function (x, z) { return { h: hs[x], andar: hs[x] > 0, agua: hs[x] < 0, dificil: false, obstaculo: false, fogo: false } };
+  var c = R5.caminhos({ x: x0, z: 0, time: 'a', mov: mov || 6, salto: forca }, inf, function () { return null }, hs.length, 1)[fim + ',0'];
+  return c ? [c.custo, c.testes, R5.rota(c).filter(function (p) { return p.passo.salto }).map(function (p) { return p.passo.salto.pes })] : null;
+}
+eq('salta o rio com corrida', rio(16, 1), [5, 0, [10]]);
+eq('corrida vale indo e voltando', rio(16, 3, 5), [5, 0, [10]]);
+eq('sem corrida nem nado', rio(16, 3, 4), null);
+eq('Força 9 nada e escala', rio(9, 1, 9), [9, 1, []]);
+var corrego = [1, 1, 1, -.6, 2, 2, 2];
+eq('córrego parado', rio(16, 2, 2, corrego), [2, 0, [5]]);
+eq('Força 9 parada não pula 1,5 m', rio(9, 2, 3, corrego), null);
+eq('Força 10 parada pula 1,5 m', rio(10, 2, 3, corrego), [2, 0, [5]]);
 console.log(n + ' contas conferidas');
 if (erros.length) { erros.forEach(function (e) { console.log('ERR ' + e) }); process.exit(1) }
 console.log('blocos ok');

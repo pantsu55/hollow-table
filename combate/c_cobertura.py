@@ -1,0 +1,23 @@
+# Cobertura: meia (+2 na CA e na salvaguarda de Destreza), três quartos (+5), criatura no caminho (meia);
+# total não deixa mirar; Chama Sagrada ignora; em área, conta a partir do centro
+exec(open('/tmp/vila/c_acao_base.py').read())
+so('Zarek','Senna','Pip','Ilyra','Goblin'); pv('Goblin',200)
+def cob(a=3,b=5): return G("var c=G.coberturaAtaque(G.U[%d],G.U[%d],G.U[%d].fi.armas[0]);return [c.b,c.n]"%(a,b,a))
+def L(): return ev('window.__LOG')
+vez('Senna'); poe('Zarek',12,12); poe('Pip',13,11); poe('Ilyra',12,13); poe('Senna',6,5); poe('Goblin',2,5); G("G.menu()")
+confere('barril: meia', cob(), [2,'meia'])
+confere('chance com cobertura', G("return G.chanceTxt(G.U[3],G.U[5],G.U[3].fi.armas[0])").endswith(' · cobertura +2'), True)
+d20(10); escolhe('Arco Longo'); toca(2,5); pronto(); novos()
+confere('registro', any('contra CA 17, com cobertura meia' in l for l in L()), True)
+tela('cobertura1')
+poe('Senna',12,6); poe('Goblin',7,4); confere('árvore: três quartos', cob(), [5,'três quartos'])
+poe('Senna',2,7); poe('Zarek',4,7); poe('Goblin',6,7); confere('criatura no caminho', (cob(), G("return G.cobertura(G.U[3].x,G.U[3].z,G.U[3].alt,G.U[5],[G.U[3]],'a').por.name")), ([2,'meia'],'Zarek'))
+poe('Zarek',12,12); confere('sem ninguém no caminho', cob(), [0,''])
+poe('Senna',6,2); poe('Goblin',0,2); confere('total: não dá para mirar', G("return G.alvosValidos(G.U[3],{tipo:'arma',arma:G.U[3].fi.armas[0]}).indexOf(G.U[5])"), -1)
+# Chama Sagrada ignora a cobertura (Pip, CD 15; goblin Destreza +2 com 12 no dado: falha)
+vez('Pip'); poe('Pip',6,5); poe('Goblin',2,5); G("G.menu()"); d20(12); escolhe('Chama Sagrada'); toca(2,5); pronto(); novos()
+confere('sem cobertura na Chama Sagrada', any('salvaguarda de Destreza: 12+2 = 14 contra CD 15' in l for l in L()), True)
+# Bola de Fogo do outro lado do barril: o goblin soma a cobertura na salvaguarda de Destreza
+vez('Ilyra'); poe('Ilyra',12,11); poe('Senna',13,12); poe('Pip',13,11); cb=G("return G.cobertura(5,5,.9,G.U[5],[],'a').b"); print('   cobertura a partir do centro:', cb)
+d20(5); Ga("await G.conjurar(G.U[2],'bola-fogo',null,[5,5])"); novos()
+confere('cobertura na salvaguarda', any(('salvaguarda de Destreza: 5+2 +%d (cobertura)'%cb) in l for l in L()), True)

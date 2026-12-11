@@ -61,7 +61,7 @@ var NOME_ATR = { for: 'Força', des: 'Destreza', con: 'Constituição', int: 'In
 var FICHAS = {
   /* os heróis entram aqui pelo conversor (fichas.js) */
   goblin: {
-    nome: 'Goblin', classe: 'Humanoide pequeno (goblinoide) · ND 1/4', time: 'b', pv: 7, ca: 15, desloc: 30, humanoide: 1,
+    nome: 'Goblin', classe: 'Humanoide pequeno (goblinoide) · ND 1/4', time: 'b', tam: 'P', pv: 7, ca: 15, desloc: 30, humanoide: 1,
     atr: { for: 8, des: 14, con: 10, int: 10, sab: 8, car: 8 }, prof: 2, salv: [],
     per: { atletismo: -1, acrobacia: 2, furtividade: 6, percepcao: -1 },
     armas: [{ id: 'cimitarra', nome: 'Cimitarra', alcance: 5, ataque: 4, dano: '1d6+2', tipo: 'cortante', anim: 'corpo' }],
@@ -102,7 +102,7 @@ var MAGIAS = {
   'bola-fogo': { nome: 'Bola de Fogo', en: 'Fireball', circ: 3, tempo: 'acao', alcance: 150, alvo: 'ponto', raio: 20, salv: 'des', dano: '8d6', tipo: 'fogo', metade: 1, incendeia: 'area' },
   'voo': { nome: 'Voo', en: 'Fly', circ: 3, tempo: 'acao', alcance: 5, alvo: 'aliado', conc: 1, efeito: 'voo' },
   'velocidade': { rod: 10, nome: 'Velocidade', en: 'Haste', circ: 3, tempo: 'acao', alcance: 30, alvo: 'aliado', conc: 1, efeito: 'velocidade' },
-  'chama-sagrada': { nome: 'Chama Sagrada', en: 'Sacred Flame', circ: 0, tempo: 'acao', alcance: 60, alvo: 'inimigo', salv: 'des', dano: '2d8', tipo: 'radiante' },
+  'chama-sagrada': { ignoraCob: 1, nome: 'Chama Sagrada', en: 'Sacred Flame', circ: 0, tempo: 'acao', alcance: 60, alvo: 'inimigo', salv: 'des', dano: '2d8', tipo: 'radiante' },
   'poupar': { nome: 'Poupar os Moribundos', en: 'Spare the Dying', circ: 0, tempo: 'acao', alcance: 5, alvo: 'aliado', efeito: 'estabilizar', soCaido: 1 },
   'bencao': { rod: 10, nome: 'Bênção', en: 'Bless', circ: 1, tempo: 'acao', alcance: 30, alvo: 'aliados', max: 3, conc: 1, efeito: 'bencao' },
   'curar': { nome: 'Curar Ferimentos', en: 'Cure Wounds', circ: 1, tempo: 'acao', alcance: 5, alvo: 'aliado', cura: '1d8' },
@@ -135,16 +135,16 @@ function cdEscalada(niv) { return Math.min(20, 10 + 2 * Math.max(0, Math.ceil(ni
 function caminhos(u, info, ocup, W, H) {
   var best = {}, out = {}, fila = [];
   /* um rótulo por número de testes e de casas em chamas: não perde casas */
-  function chave(x, z, p, t, f) { return x + ',' + z + ',' + p + ',' + Math.min(t, 4) + ',' + Math.min(f || 0, 3) }
+  function chave(x, z, p, t, f, r) { return x + ',' + z + ',' + p + ',' + Math.min(t, 4) + ',' + Math.min(f || 0, 3) + ',' + (r || 0) }
   /* prefere menos testes, depois menos fogo (dá a volta se couber no deslocamento), depois o mais curto */
   /* no empate, menos diagonais: o caminho reto (inclusive por dentro de um aliado) ganha do desvio */
   function melhor(a, b) { return a.testes !== b.testes ? a.testes < b.testes : a.fogo !== b.fogo ? a.fogo < b.fogo : a.custo !== b.custo ? a.custo < b.custo : a.diag < b.diag }
-  var ini = { x: u.x, z: u.z, p: 0, custo: 0, testes: 0, fogo: 0, queda: 0, diag: 0, ant: null, passo: null };
+  var ini = { x: u.x, z: u.z, p: 0, custo: 0, testes: 0, fogo: 0, queda: 0, diag: 0, run: 0, ant: null, passo: null };
   best[chave(u.x, u.z, 0, 0, 0)] = ini; fila.push(ini);
   while (fila.length) {
     var mi = 0; for (var i = 1; i < fila.length; i++) if (melhor(fila[i], fila[mi])) mi = i;
     var c = fila.splice(mi, 1)[0];
-    if (best[chave(c.x, c.z, c.p, c.testes, c.fogo)] !== c) continue;
+    if (best[chave(c.x, c.z, c.p, c.testes, c.fogo, c.run)] !== c) continue;
     var k2 = c.x + ',' + c.z; if (!out[k2] || melhor(c, out[k2])) out[k2] = c;
     var ta = info(c.x, c.z);
     for (var dx = -1; dx <= 1; dx++) for (var dz = -1; dz <= 1; dz++) {
@@ -176,9 +176,42 @@ function caminhos(u, info, ocup, W, H) {
       }
       var custo = c.custo + base + extra; if (custo > u.mov) continue;
       var fogo = tb.fogo && !u.voa ? 1 : 0;   /* casa em chamas: dá para passar, mas queima (1d10) */
-      var n = { x: nx, z: nz, p: np, custo: custo, testes: c.testes + (teste ? 1 : 0), fogo: c.fogo + fogo, queda: c.queda + queda, diag: c.diag + (diag ? 1 : 0), ant: c, passo: { teste: teste, queda: queda, fogo: fogo, custo: base + extra, aliado: aliado } };
-      var kk = chave(nx, nz, np, n.testes, n.fogo), b = best[kk];
+      /* corrida para o salto: casas andadas a pé logo antes (nadar, escalar e rastejar zeram) */
+      var run = tb.agua || ta.agua || teste || u.rasteja || u.voa ? 0 : Math.min(2, c.run + (diag && c.p ? 2 : 1));
+      var n = { x: nx, z: nz, p: np, custo: custo, testes: c.testes + (teste ? 1 : 0), fogo: c.fogo + fogo, queda: c.queda + queda, diag: c.diag + (diag ? 1 : 0), run: run, ant: c, passo: { teste: teste, queda: queda, fogo: fogo, custo: base + extra, aliado: aliado } };
+      var kk = chave(nx, nz, np, n.testes, n.fogo, n.run), b = best[kk];
       if (!b || n.custo < b.custo || (n.custo === b.custo && n.diag < b.diag)) { best[kk] = n; fila.push(n) }
+    }
+    /* salto em distância (Livro do Jogador): por cima de água ou de um vão mais baixo, até a Força em pés
+       com 3 m de corrida logo antes, metade parado; cada pé do salto custa um pé de deslocamento.
+       Cai em terreno difícil: Acrobacia CD 10 ou fica caído. u.salto = valor de Força. */
+    if (u.salto && !u.voa && !u.rasteja && !u.semSalto && !ta.agua) {
+      var alc = c.run >= 2 ? u.salto : Math.floor(u.salto / 2);
+      for (var sx = -1; sx <= 1; sx++) for (var sz = -1; sz <= 1; sz++) {
+        if (!sx && !sz) continue;
+        var dg = sx && sz;
+        for (var k = 1; ; k++) {
+          var vao = (dg ? k + Math.floor(k / 2) : k) * PE_CASA;   /* largura pulada, em pés */
+          if (vao > alc) break;
+          var gx = c.x + sx * k, gz = c.z + sz * k, lx = gx + sx, lz = gz + sz;
+          if (lx < 0 || lz < 0 || lx >= W || lz >= H) break;
+          var tg = info(gx, gz), og = ocup(gx, gz);
+          if ((tg.obstaculo && !tg.agua) || !(tg.agua || tg.h <= ta.h - 1 + 1e-6)) break;   /* só por cima de um vão */
+          if (og && (og.time || og.team) !== u.time) break;                                 /* não pula inimigo */
+          if (dg) { var q1 = info(gx - sx, gz), q2 = info(gx, gz - sz), q3 = info(lx - sx, lz), q4 = info(lx, lz - sz), tp = ta.h + 1;
+            if ([q1, q2, q3, q4].some(function (q) { return (q.obstaculo && !q.agua) || q.h > tp })) break }
+          var tl = info(lx, lz);
+          if (tl.obstaculo || tl.agua || !tl.andar || ocup(lx, lz)) continue;
+          if (tl.h > ta.h + 1 + 1e-6 || tl.h < ta.h - 3 - 1e-6) continue;                   /* sem subir parede nem cair */
+          var cs = 0, pp = c.p; for (var q = 0; q <= k; q++) { cs += dg ? (pp ? 2 : 1) : 1; if (dg) pp = 1 - pp }
+          var custoS = c.custo + cs; if (custoS > u.mov) break;
+          var tst = tl.dificil ? { per: 'acrobacia', cd: 10, pouso: 1 } : null, fg = tl.fogo ? 1 : 0;
+          var ns = { x: lx, z: lz, p: pp, custo: custoS, testes: c.testes + (tst ? 1 : 0), fogo: c.fogo + fg, queda: c.queda, diag: c.diag + (dg ? k + 1 : 0), run: 0, ant: c,
+            passo: { teste: tst, queda: 0, fogo: fg, custo: cs, salto: { pes: vao, corrida: c.run >= 2, casas: k + 1 } } };
+          var ks = chave(lx, lz, pp, ns.testes, ns.fogo, 0), bs = best[ks];
+          if (!bs || ns.custo < bs.custo || (ns.custo === bs.custo && ns.diag < bs.diag)) { best[ks] = ns; fila.push(ns) }
+        }
+      }
     }
   }
   delete out[u.x + ',' + u.z];

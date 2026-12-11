@@ -41,7 +41,7 @@ Ela termina com `bateria ok` ou `bateria FALHOU: ...`. Com falha, nada é public
 - `t_fichas.js`: teste das fichas sem navegador (`node t_fichas.js`); `herois_antes.json`: os números de referência dos 5 heróis.
 - `regras.js`: regras de D&D 5e (2014) e as fichas dos monstros; `jogo.js`: o jogo (turnos, menu, mapa, IA, câmera).
 - `original.html`: o motor do mapa (three.js r128); `folhas.js` + `sheets.json`: sprites; `fx/`: efeitos; `icones.js`: ícones.
-- `c_*.py`: cenários de teste.
+- `c_*.py`: cenários de teste (`c_acao_base.py` e `c_cond_base.py` são as bases).
 
 ## Guia técnico (leia antes de mexer)
 
@@ -77,7 +77,19 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - Dano: `dano(alvo, qtd, tipo, fonte, {partes: [{q, tipo}]})` já aplica imunidade, resistência, vulnerabilidade e PV temporários (`u.pvt`, `poePVT`).
 - Área: magia com `area: {forma, tam, larg, de}` (cone, linha, cubo, esfera, cilindro; pés) e `alvo: 'direcao'` (sai de quem usa) ou `'ponto'`; com `salv`, `dano`, `metade`, `cond: {k, n, quando, salva}` e `fx` ela já funciona inteira (prévia, aliados na área, cobertura). Exemplos em `c_areas.py`.
 - Concentração com prazo: `rod` na magia (rodadas). Recursos por descanso: `B5.VOLTA` e `descansa(u, 'curto'|'longo')`; dados de vida em `u.dv`.
-- Testes de regra: comece por `c_cond_base.py` (fila plana, `G(js)`, `confere`).
+- Testes de regra: comece por `c_cond_base.py` (fila plana, `G(js)`, `confere`) ou por `c_acao_base.py` (mapa inteiro, `so(...)` tira da batalha quem não participa, `d20(15, [3, 17])` escolhe os próximos d20, `item(rótulo)` lê o item do menu).
+
+### Ações (etapa 3)
+- Disputa de perícias: `disputa(a, perícia, b, [perícias de b], título)`; quem age precisa passar do outro (empate: fica como estava) e o alvo usa a melhor perícia da lista. A chance vem de `prevDisputa`. Testes de atributo sempre por `rolaTeste(u)` (consome a ajuda de Ajudar) e bônus de perícia por `perDe(u, k)`.
+- Agarrar, Empurrar e Derrubar substituem um ataque (`consomeAtaque`): alvo a 1,5 m e no máximo um tamanho maior (`fi.tam`, `B5.tamN`). O agarrão é o efeito `agarrado` com `fonte`; `checaAgarres()` o desfaz quando quem agarra fica incapacitado ou o agarrado sai do alcance (chame depois de qualquer teleporte ou movimento forçado). Quem arrasta anda com metade do deslocamento (`arrastaLento`) e não salta.
+- Empurrão: `destinoEmpurrao(u, t)` diz para onde (ou por que não: parede, obstáculo, quina, alguém atrás, beira do mapa) e `moveForcado(t, x, z)` move sem ataque de oportunidade, com fogo, queda (`caiDeAltura`: 1d6 a cada 3 m e caído) e ações preparadas.
+- Mira genérica: `entraModo({tipo: 'alvo', nome, alvos, msg, prevDe(t), faz(t)})` serve para qualquer ação com alvo (agarrar, empurrar, ajudar, poção, kit, óleo).
+- Ajudar: efeitos `distraido` (no inimigo; vale para o 1º ataque de um aliado) e `ajudado` (no aliado; próximo teste), até o próximo turno de quem ajudou.
+- Preparar: efeito `preparado` (`{tipo: 'arma', arma}` ou `{tipo: 'magia', id}`); `preparadosAntes(o)` antes de cada passo e `disparaPreparados(o, antes)` depois (andar, arrastar, empurrar, teleporte). A magia preparada já gastou o espaço e segura a concentração (`efeito: 'preparada'`); ao soltar, `conjurar(..., {preparada: true})`.
+- Salto em distância: no caminho (`R5.caminhos` com `salto` = Força); `run` conta as casas andadas antes (2 = corrida de 3 m). Só por cima de água ou de vão mais baixo; pouso em terreno difícil pede Acrobacia CD 10.
+- Armas: `a.leve`, `a.arremesso` ([normal, longo]), `a.consome` e `a.qtd` vêm de `fichas.js`. Quantas sobram: `u.qtd[id]` (`temArma`); arremessada vira `arremessada(a)` e cai em `CHAO` (`soltaArremesso`, `pega`, `chaoPerto`). Duas armas: `u.atacouLeve` e `outraMao(u)`; o dano da outra mão é `a.danoOff`. Desarmado: `desarmadoDe(u)`.
+- Cobertura: `cobertura(ox, oz, alt, alvo, excluídos, time)` (meia +2, três quartos +5, total) e `coberturaAtaque(u, alvo, arma)`; soma na CA e na salvaguarda de Destreza (magia com `ignoraCob` não conta; em área, conta a partir do centro).
+- Objetos: `usaPocao(u, bonus)`, `usaKit`, `socorros` (Medicina CD 10), `jogaOleo` (efeito `oleo`: +5 no próximo dano de fogo, em `dano`). Recursos `kit` e `oleo` vêm dos itens da ficha.
 
 ### Armadilhas conhecidas
 - A unidade usa `team`, e o caminho chama o lado de `time`. Misturar os dois já fez aliados bloquearem aliados.
@@ -86,6 +98,9 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - Nome de personagem entra no registro como HTML: sempre limpo por `nomeLimpo` (troca.js).
 - Arma corpo a corpo pode alcançar 3 m: para ameaça use `ameaca(o, casa, altura, alt)`, não `R5.adjacente`.
 - Toda tela nova tem que funcionar em 1200x900, 1180x820 (iPad) e 390x844 (celular), com mouse e com toque.
+- No caminho, a própria unidade não conta como aliado na casa dela (senão voltar para a casa de saída custa o dobro).
+- Testes de atributo fora de `rolaTeste` não gastam a ajuda de Ajudar; movimento fora de `andar`/`moveForcado` não dispara as ações preparadas.
+- `poeEf` com `dur` sem `quando` vale até o começo do próximo turno de `dur.u`.
 
 ### Efeitos visuais (padrão)
 - Primeiro reaproveite os 23 efeitos de `fx/`.

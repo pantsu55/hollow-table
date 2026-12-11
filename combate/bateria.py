@@ -6,6 +6,8 @@ TESTES = ['c_toque', 'c_bg3a', 'c_bg3b', 'c_bg3c', 'c_bg3d', 'c_fogo', 'c_fogopa
           'c_ui', 'c_ui2', 'c_giro', 'c_zoom', 'c_arvore', 'c_esc1', 'c_esc2', 'c_esc3', 'c_esc7', 'c_esc9',
           'c_batalha', 'c_esc_stress']
 TESTES += ['c_trocar', 'c_fichas', 'c_fichas_batalha', 'c_alcance', 'c_condicoes', 'c_efeitos', 'c_areas', 'c_mesa']
+TESTES += ['c_agarrar', 'c_empurrar', 'c_saltar', 'c_ajudar', 'c_preparar', 'c_duasarmas', 'c_arremesso', 'c_desarmado',
+           'c_objeto', 'c_cobertura', 'c_queda']
 extra = [t for t in sys.argv[1:] if t not in TESTES]  # cenários novos da etapa (nomes sem .py)
 falhas = []
 # contas das fichas, sem navegador: os 5 heróis e todas as combinações de raça, classe, subclasse e nível

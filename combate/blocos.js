@@ -109,6 +109,16 @@ function descansa(u, tipo) {
   if (longo) { u.dv = Math.min(u.fi.nivel, u.dv + Math.max(1, Math.floor(u.fi.nivel / 2))) }
   return ganhou;
 }
-return { COND: COND, LISTA: LISTA, cond: cond, tem: tem, exaustao: exaustao, junta: junta, ataque: ataque, salva: salva, testes: testes, desloc: desloc, dano: dano, area: area, nomeArea: nomeArea, volta: volta, descansa: descansa };
+/* tamanhos: miúdo 0, pequeno 1, médio 2, grande 3, enorme 4, imenso 5 (fi.tam: MI, P, M, G, E, I) */
+var TAM = { MI: 0, P: 1, M: 2, G: 3, E: 4, I: 5 };
+function tamN(fi) { return fi && TAM[fi.tam] != null ? TAM[fi.tam] : 2 }
+/* cobertura pela fração do corpo à vista (0 a 1): meia (+2) se o obstáculo tapa metade, três quartos (+5) se tapa
+   três quartos, total se nada aparece. Uma criatura no caminho dá meia. Só vale a maior. */
+function cobertura(f, criatura) { if (f <= 0) return { b: 99, n: 'total' }; var b = f <= 2 / 9 + 1e-6 ? 5 : f <= 4 / 9 + 1e-6 || criatura ? 2 : 0; return { b: b, n: b === 5 ? 'três quartos' : b === 2 ? 'meia' : '' } }
+/* disputa: quem age precisa passar do outro; empate deixa como estava */
+function disputa(a, b) { return a > b }
+/* salto em distância, em pés: a Força com 3 m de corrida antes, metade parado */
+function salto(forca, corrida) { return corrida ? forca : Math.floor(forca / 2) }
+return { TAM: TAM, tamN: tamN, cobertura: cobertura, disputa: disputa, salto: salto, COND: COND, LISTA: LISTA, cond: cond, tem: tem, exaustao: exaustao, junta: junta, ataque: ataque, salva: salva, testes: testes, desloc: desloc, dano: dano, area: area, nomeArea: nomeArea, volta: volta, descansa: descansa };
 })();
 if (typeof module !== 'undefined') module.exports = B5;
