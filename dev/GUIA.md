@@ -88,8 +88,8 @@ Nada daqui vai ao ar sem o Gabriel aprovar.
 
 ## Músicas (etapa A10)
 
-- A rodada baixa as faixas sozinha; o Gabriel não envia nada à mão. Só funciona depois que ele liberar
-  `www.scottbuckley.com.au`, `scottbuckley.com.au` e `vindsvept.se` no acesso à rede do claude.ai. Se ainda estiverem
+- A rodada baixa as faixas sozinha; o Gabriel não envia nada à mão. Ele liberou `www.scottbuckley.com.au`,
+  `scottbuckley.com.au` e `vindsvept.se` nos Sites permitidos do claude.ai em 11/12/2026. Se mesmo assim vierem
   bloqueados, faça o resto da A10 (listas, transição, climas, TV) com arquivos de teste e avise no Andamento.
 - **Scott Buckley** (licença CC BY 4.0): cada faixa tem uma página em `https://www.scottbuckley.com.au/library/<nome>/`
   com link direto para o MP3 (`/library/wp-content/uploads/…`). Crédito pedido:
