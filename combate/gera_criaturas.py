@@ -60,7 +60,7 @@ TXT_TRACO = {'matilha': 'Táticas de Matilha: vantagem no ataque se um aliado ca
  'frenesi': 'Frenesi de Sangue: vantagem no ataque corpo a corpo contra quem não está com os PV cheios.'}
 
 # ações que o motor ainda não sabe fazer: a criatura fica de fora até a regra entrar
-ACOES_FALTA = {'Ink Cloud (Recharges after a Short or Long Rest)': 'Nuvem de Tinta'}
+ACOES_FALTA = {'Ink Cloud (Recharges after a Short or Long Rest)': 'Nuvem de Tinta (precisa da etapa 5c)'}
 def num(s): return int(s)
 
 def teia(a):
@@ -172,7 +172,6 @@ for x in SRD:
         elif n.startswith('Saving Throw: '): salv.append(ATR[{'STR': 'Strength', 'DEX': 'Dexterity', 'CON': 'Constitution', 'INT': 'Intelligence', 'WIS': 'Wisdom', 'CHA': 'Charisma'}[n[14:]]])
     sp = {kk: int(re.match(r'\d+', v).group()) for kk, v in x['speed'].items() if re.match(r'\d+', str(v))}
     faltam, tracos, texto = [], [], []
-    if 'burrow' in sp: faltam.append('escavar (deslocamento de escavação)')
     for s in x.get('special_abilities') or []:
         n = s['name']
         if n in TRACOS:
@@ -244,6 +243,7 @@ for x in SRD:
     if sp.get('fly'): fi['voo'] = sp['fly']
     if sp.get('swim'): fi['nado'] = sp['swim']
     if sp.get('climb'): fi['escalada'] = sp['climb']
+    if sp.get('burrow'): fi['escava'] = sp['burrow']
     if x['type'] == 'beast': fi['fera'] = 1
     if x['type'] == 'undead': fi['mortoVivo'] = 1
     if mult: fi['multi'] = mult; fi['extra'] = len(mult)
@@ -270,10 +270,11 @@ for x in SRD:
     if mult:
         nm = [next(w['nome'] for w in armas if w['id'] == i).lower() for i in mult]
         pre.append('Ataques Múltiplos: ' + (', '.join(nm[:-1]) + ' e ' + nm[-1] if len(nm) > 1 else nm[0]) + '.')
-    dl = [m_(sp.get('walk', 0))] + [nome_sp + ' ' + m_(sp[kk]) for kk, nome_sp in (('fly', 'voo'), ('swim', 'natação'), ('climb', 'escalada')) if sp.get(kk)]
+    dl = [m_(sp.get('walk', 0))] + [nome_sp + ' ' + m_(sp[kk]) for kk, nome_sp in (('fly', 'voo'), ('swim', 'natação'), ('climb', 'escalada'), ('burrow', 'escavação')) if sp.get(kk)]
     pre.append('Deslocamento: ' + ', '.join(dl) + '.')
     SEN = {'darkvision': 'visão no escuro', 'blindsight': 'percepção às cegas', 'tremorsense': 'sentido sísmico', 'truesight': 'visão verdadeira'}
     if sent: pre.append('Sentidos: ' + ', '.join(SEN.get(kk, kk) + ' ' + m_(v) for kk, v in sent.items()) + ' (valem com a luz da etapa 5c).')
+    if sp.get('burrow'): texto_extra.append('Escavar: cava em terra ou grama (não em calçamento, pedra, madeira ou água); debaixo da terra some do mapa, não é alvo e não faz nem sofre ataque de oportunidade; para atacar, sai numa casa livre.')
     texto = pre + texto + texto_extra
     fi['texto'] = ' '.join(t for t in texto if t)
     if faltam: fi['faltam'] = faltam

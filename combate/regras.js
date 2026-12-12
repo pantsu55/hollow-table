@@ -153,6 +153,10 @@ function caminhos(u, info, ocup, W, H) {
       var nx = c.x + dx, nz = c.z + dz; if (nx < 0 || nz < 0 || nx >= W || nz >= H) continue;
       var tb = info(nx, nz); if (tb.obstaculo || (!tb.andar && !tb.agua && !u.voa)) continue;
       var diag = dx && dz;
+      /* debaixo da terra (escavar): só por terra e grama, sem subir, cair, queimar nem esbarrar em ninguém */
+      if (u.cava) { if (!tb.terra || tb.agua) continue; var cb = diag ? (c.p ? 2 : 1) : 1, cc = c.custo + cb; if (cc > u.mov || (u.lim && cc > u.lim.terra)) continue;
+        var nc = { x: nx, z: nz, p: diag ? 1 - c.p : c.p, custo: cc, testes: 0, fogo: 0, queda: 0, diag: c.diag + (diag ? 1 : 0), run: 0, ant: c, passo: { teste: null, queda: 0, fogo: 0, custo: cb, aliado: false, cava: 1 } };
+        var kc = chave(nx, nz, nc.p, 0, 0, 0), bc = best[kc]; if (!bc || cc < bc.custo) { best[kc] = nc; fila.push(nc) } continue }
       if (diag) {   /* não corta canto: as duas casas do lado precisam deixar passar */
         var s1 = info(c.x + dx, c.z), s2 = info(c.x, c.z + dz), top = Math.max(ta.h, tb.h) + 1;
         if (s1.obstaculo || s2.obstaculo || s1.h > top || s2.h > top) continue;
@@ -188,7 +192,7 @@ function caminhos(u, info, ocup, W, H) {
     /* salto em distância (Livro do Jogador): por cima de água ou de um vão mais baixo, até a Força em pés
        com 3 m de corrida logo antes, metade parado; cada pé do salto custa um pé de deslocamento.
        Cai em terreno difícil: Acrobacia CD 10 ou fica caído. u.salto = valor de Força. */
-    if (u.salto && !u.voa && !u.rasteja && !u.semSalto && !ta.agua) {
+    if (u.salto && !u.voa && !u.rasteja && !u.semSalto && !u.cava && !ta.agua) {
       var alc = c.run >= 2 ? u.salto : (u.saltoParado != null ? u.saltoParado : Math.floor(u.salto / 2));   /* Salto Parado do sapo: o mesmo com ou sem corrida */
       for (var sx = -1; sx <= 1; sx++) for (var sz = -1; sz <= 1; sz++) {
         if (!sx && !sz) continue;
