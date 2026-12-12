@@ -187,7 +187,7 @@ function caminhos(u, info, ocup, W, H) {
        com 3 m de corrida logo antes, metade parado; cada pé do salto custa um pé de deslocamento.
        Cai em terreno difícil: Acrobacia CD 10 ou fica caído. u.salto = valor de Força. */
     if (u.salto && !u.voa && !u.rasteja && !u.semSalto && !ta.agua) {
-      var alc = c.run >= 2 ? u.salto : Math.floor(u.salto / 2);
+      var alc = c.run >= 2 ? u.salto : (u.saltoParado != null ? u.saltoParado : Math.floor(u.salto / 2));   /* Salto Parado do sapo: o mesmo com ou sem corrida */
       for (var sx = -1; sx <= 1; sx++) for (var sz = -1; sz <= 1; sz++) {
         if (!sx && !sz) continue;
         var dg = sx && sz;

@@ -24,7 +24,7 @@ for _k, _v in _fx.items():
 folhas += '\n/* efeitos do PixelLab (VFX): folha, quadros, fps e âncora de cada um */\nvar FX=' + json.dumps(_fx, separators=(',', ':')) + ';\n'
 folhas += '\n' + open('/tmp/vila/icones.js').read()
 pag = (cab + '\n' + L[66] + '\n<script>\n' + folhas + '\n</script>\n<script>\n' + open('/tmp/vila/regras.js').read() + '\n</script>\n' +
-       ''.join('<script>\n' + open('/tmp/vila/' + f).read().replace('</script', '<\\/script') + '\n</script>\n' for f in ('blocos.js', 'dados5e.js', 'fichas.js', 'troca.js')) + motor +
+       ''.join('<script>\n' + open('/tmp/vila/' + f).read().replace('</script', '<\\/script') + '\n</script>\n' for f in ('blocos.js', 'criaturas.js', 'dados5e.js', 'fichas.js', 'troca.js')) + motor +
        '\n<script>\n' + open('/tmp/vila/jogo.js').read() + '\n</script>\n')
 # cabeçalho padrão (doctype, UTF-8 e ajuste de tela do iPad e do celular): index.html e teste.html saem iguais,
 # para a prévia publicada ser exatamente a página que a bateria testa

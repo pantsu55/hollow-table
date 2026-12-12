@@ -36,6 +36,7 @@ Ela termina com `bateria ok` ou `bateria FALHOU: ...`. Com falha, nada é public
 ## Arquivos
 
 - `casca.html`: a página (estilos, painéis, menu, opções); `montar_pagina.py` embute fontes, sprites, efeitos e scripts.
+- `criaturas.js`: fichas das criaturas do SRD 5.1, GERADO por `gera_criaturas.py` a partir de `srd/monstros_srd.json` (não editar à mão; veja `srd/LEIA.md`).
 - `dados5e.js`: catálogo e contas do criador do app, GERADO por `gera_dados.js` (não editar à mão); `fichas.js`: monta fichas e converte em combatente; `troca.js`: a tela Trocar personagem.
 - `blocos.js`: blocos de regra sem desenho (condições, vantagem, salvaguarda, dano por tipo, áreas, descanso); teste: `node t_blocos.js`.
 - `t_fichas.js`: teste das fichas sem navegador (`node t_fichas.js`); `herois_antes.json`: os números de referência dos 5 heróis.
@@ -99,6 +100,14 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - Magia de área preparada (`areaPreparada`): depois de Usar, `escolhePontoReacao` deixa escolher o ponto (ou a direção) no mapa mesmo com o jogo ocupado (`pontoR` recebe os toques antes do `busy`), começando no inimigo que chegou e avisando quando a área pega aliados; Não soltar devolve a reação e guarda a magia. Nos testes, `reaTeste = 'sempre'` solta no inimigo que chegou; `__G.pontoR()` diz se a escolha está aberta.
 - A pergunta (`perguntaReacao`, painel `#reage`) mostra o que aconteceu, o que a reação faria, Usar e Não usar (Enter e Esc também).
 - Testes: `__G.rapido()` também liga `reaTeste = 'sempre'` (toda pergunta vira Usar, como antes da etapa 4). Para testar a pergunta: `__G.reacoes(null)`, `__G.pergunta()` (texto ou null), `__G.responde(true|false)`, `__G.ajuste(nome, k, ajuste)`. Ataque que espera pergunta tem que rodar sem `await` no `evaluate` (veja `bg` em `c_reacoes.py`). `c_momentos.py` registra reações de mentira para conferir os oito momentos.
+
+### Criaturas (etapa 5)
+- `gera_criaturas.py` traduz o recorte do SRD (feras até ND 1 e o esqueleto) para `R5.CRIATURAS`: atributos, perícias, PV, CA, deslocamentos (`voo`, `nado`, `escalada`, saltos), sentidos (texto até a etapa 5c), resistências, ataques e os efeitos do golpe (`veneno`, `derruba`, `agarra` com `contido`/`umSo`, `dano2`, `soCaido`), `multi` (Ataques Múltiplos) e `tracos`. O que o texto traz e o motor não sabe vai para `faltam`: essa criatura não entra no combate (sem soluções provisórias). Regra nova: implemente no motor, tire do `TRACOS_FALTA`/`ACOES_FALTA` e rode o gerador.
+- Traços no motor: `temTraco(u, k)`: `matilha` e `frenesi` (em `vantagemDe`), `agucado` (`procurar` com vantagem e `ppDe(o)` = passiva +5 contra quem se esconde), `firme` (vantagem na salvaguarda contra cair), `rasante` (sem ataque de oportunidade voando), `escala` e `escalada` (sobe sem teste), saltos (`saltoFixo`, `saltoCorrida`, `saltoParado` no caminho).
+- Efeitos do golpe: `efeitosDoGolpe(u, alvo, arma)`, chamado por `atacar` depois do dano. Agarrão de criatura: `agarrado` com `cd` e `arma`; `escapar` usa a CD; o `impedido` que vem do agarrão (`agarrao: 1`) sai junto.
+- Ataques Múltiplos: `consomeAtaque` guarda em `u.multiRest` o que falta da combinação (mordida e garras); `temArma` bloqueia as outras armas até acabar.
+- Entrar no combate: `poeCriatura(k, x, z, time)` (unidade nova, marcador, iniciativa sem tirar a vez de quem age). Opções → Pôr criatura abre a lista (`abreCriaturas`) e a casa no mapa (`escolheCasaCriatura`, pelos toques de `pontoR`). Criatura (`u.criatura`) morre a 0 PV, mesmo do lado dos heróis.
+- Marcador provisório: `folhaMarcador(fi)` desenha a folha em pixel (disco do tamanho da criatura com as iniciais) e `fatiaFolha` (folhas.js) recorta como as folhas de verdade. Sai quando os sprites do PixelLab forem aprovados.
 
 ### Armadilhas conhecidas
 - A unidade usa `team`, e o caminho chama o lado de `time`. Misturar os dois já fez aliados bloquearem aliados.

@@ -219,6 +219,11 @@ canvas.px{position:absolute;inset:0;width:100%;height:100%;display:block;image-r
 .reage .ms{font:15px/1.3 var(--serif);color:#e6dcc4}
 .reage .pv b{color:#d6c8ff;font-weight:700}
 .reage .ci.ok{color:#fff6de;background:linear-gradient(180deg,rgba(185,163,240,.5),rgba(185,163,240,.2));box-shadow:inset 0 0 0 1px #cbb8ff}
+.fc .cri .pcr{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:2px 4px}
+.fc .cri .pcr:hover:not(:disabled),.fc .cri .pcr:focus-visible{background:rgba(201,169,97,.14);outline:none}
+.fc .cri .pcr:disabled{cursor:default;opacity:.45}
+.fc .cx.lado{margin:4px 0 18px}
+.fc .grade.cri{display:block;columns:3 240px;column-gap:28px}.fc .cri .bloco{break-inside:avoid;margin:0 0 22px}
 @keyframes reageV{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 
 /* ---------- rolagens ---------- */
@@ -540,6 +545,7 @@ canvas.px{position:absolute;inset:0;width:100%;height:100%;display:block;image-r
    <button data-p="esq-baixo" aria-label="Esquerda, embaixo" title="Esquerda, embaixo"><span class="tela"><i class="mn"></i></span></button>
    <button data-p="dir-meio" aria-label="Direita, no meio" title="Direita, no meio"><span class="tela"><i class="mn"></i></span></button>
   </div></div>
+  <button class="lg" id="bCriatura">Pôr criatura</button>
   <button class="lg" id="bTroca">Trocar personagem</button>
   <button class="lg" id="bReset">Recomeçar a batalha</button>
   <details><summary>Como jogar</summary>
