@@ -28,7 +28,7 @@ NOMES = {'Ape': ('Macaco', 'M'), 'Axe Beak': ('Bico-de-Machado', 'M'), 'Baboon':
  'Wolf': ('Lobo', 'M'), 'Skeleton': ('Esqueleto', 'M')}
 ACOES = {'Bite': 'Mordida', 'Claws': 'Garras', 'Claw': 'Garra', 'Beak': 'Bico', 'Hooves': 'Cascos', 'Talons': 'Garras',
  'Ram': 'Marrada', 'Tusk': 'Presa', 'Sting': 'Ferrão', 'Fist': 'Soco', 'Rock': 'Pedra', 'Tentacles': 'Tentáculos',
- 'Constrict': 'Constrição', 'Shortsword': 'Espada Curta', 'Shortbow': 'Arco Curto'}
+ 'Constrict': 'Constrição', 'Shortsword': 'Espada Curta', 'Shortbow': 'Arco Curto', 'Blood Drain': 'Drenar Sangue'}
 TIPOS = {'piercing': 'perfurante', 'slashing': 'cortante', 'bludgeoning': 'contundente', 'poison': 'veneno', 'fire': 'fogo',
  'cold': 'frio', 'acid': 'ácido', 'lightning': 'elétrico', 'thunder': 'trovejante', 'necrotic': 'necrótico',
  'radiant': 'radiante', 'psychic': 'psíquico', 'force': 'energia'}
@@ -45,11 +45,14 @@ TRACOS = {'Pack Tactics': 'matilha', 'Keen Smell': 'agucado', 'Keen Hearing and 
  'Sure-Footed': 'firme', 'Spider Climb': 'escala', 'Variant: Spider Climb': 'escala', 'Flyby': 'rasante',
  'Blood Frenzy': 'frenesi', 'Standing Leap': 'salto_parado', 'Running Leap': 'salto_corrida',
  'Water Breathing': None, 'Amphibious': None, 'Hold Breath': None, 'Variant: Hold Breath': None, 'Underwater Camouflage': None,
- 'Beast of Burden': None, 'Mimicry': None, 'Web Walker': None}
+ 'Beast of Burden': None, 'Mimicry': None, 'Web Walker': None, 'Web Sense': None}
+# traços que só valem com teia no chão (a magia Teia, etapa 8, cria a teia no mapa e lê fi.tracosTexto): ficam no texto
+TXT_SO = {'Web Walker': 'Andar na Teia: ignora as restrições de movimento causadas por teias.',
+ 'Web Sense': 'Sentir pela Teia: em contato com uma teia, sabe onde está qualquer criatura em contato com a mesma teia.'}
 # o que o motor ainda não sabe: a criatura fica de fora até a regra entrar
 TRACOS_FALTA = {'Charge': 'Investida', 'Pounce': 'Bote', 'Trampling Charge': 'Investida Atropelante', 'Rampage': 'Fúria Sanguinária',
  'Relentless (Recharges after a Short or Long Rest)': 'Implacável', 'Echolocation': 'Ecolocalização (precisa da etapa 5c)',
- 'Web Sense': 'Sentir pela Teia', 'Illumination': 'Iluminação (precisa da etapa 5c)'}
+ 'Illumination': 'Iluminação (precisa da etapa 5c)'}
 TXT_TRACO = {'matilha': 'Táticas de Matilha: vantagem no ataque se um aliado capaz de agir está a 1,5 m do alvo.',
  'agucado': 'Sentidos aguçados: vantagem em Percepção (Procurar) e +5 na Percepção passiva contra quem se esconde.',
  'firme': 'Pés Firmes: vantagem nas salvaguardas de Força e Destreza contra ser derrubado.',
@@ -57,12 +60,22 @@ TXT_TRACO = {'matilha': 'Táticas de Matilha: vantagem no ataque se um aliado ca
  'frenesi': 'Frenesi de Sangue: vantagem no ataque corpo a corpo contra quem não está com os PV cheios.'}
 
 # ações que o motor ainda não sabe fazer: a criatura fica de fora até a regra entrar
-ACOES_FALTA = {'Swallow': 'Engolir', 'Ink Cloud (Recharges after a Short or Long Rest)': 'Nuvem de Tinta', 'Web (Recharge 5-6)': 'Teia',
- 'Blood Drain': 'Drenar Sangue'}
+ACOES_FALTA = {'Swallow': 'Engolir', 'Ink Cloud (Recharges after a Short or Long Rest)': 'Nuvem de Tinta'}
 def num(s): return int(s)
+
+def teia(a):
+    d = a['desc']
+    m = re.match(r'Web \(Recharge (\d)-6\)', a['name'])
+    t = re.search(r'Ranged Weapon Attack: \+(\d+) to hit, range (\d+)/(\d+) ft\., one creature\. Hit: The target is restrained by webbing\. As an action, the restrained target can make a DC (\d+) Strength check, bursting the webbing on a success\. The webbing can also be attacked and destroyed \(AC (\d+); hp (\d+); vulnerability to ([a-z]+) damage; immunity to ([a-z]+), ([a-z]+), and ([a-z]+) damage\)\.', d)
+    if not (m and t): return None, 'Teia não reconhecida'
+    g = t.groups()
+    return {'id': 'teia', 'nome': 'Teia', 'ataque': num(g[0]), 'distancia': [num(g[1]), num(g[2])], 'anim': 'tiro', 'tiro': 'teia', 'semDano': 1, 'soCriatura': 1,
+            'dano': '0', 'tipo': 'teia', 'volta': num(m.group(1)),
+            'teia': {'cd': num(g[3]), 'ca': num(g[4]), 'pv': num(g[5]), 'vuln': [TIPOS[g[6]]], 'imune': [TIPOS[g[7]], TIPOS[g[8]], TIPOS[g[9]]]}}, None
 
 def ataque(a, nome_cr):
     d = a['desc']
+    if a['name'].startswith('Web ('): return teia(a)
     m = re.search(r'(?:(Melee|Ranged|Melee or Ranged) )?Weapon Attack: \+(\d+) to hit, (?:reach (\d+) ft\.)?(?:,? ?(?:or )?range (\d+)/(\d+) ft\.)?, (one [a-z ]+)\.', d)
     if not m: return None, 'ataque não reconhecido: ' + a['name']
     tipo_at, bonus, reach, r1, r2, alvo = m.groups()
@@ -97,14 +110,19 @@ def ataque(a, nome_cr):
     if 'If the poison damage reduces the target to 0 hit points' in resto:
         if 'stable but poisoned for 1 hour' in resto and 'paralyzed while poisoned in this way' in resto: w['veneno']['paralisa'] = 1
         else: falta = 'veneno especial: ' + a['name']
-    if 'contract a disease' in resto: falta = 'doença'
+    dz = re.search(r'DC (\d+) Constitution saving throw or contract a disease\. Until the disease is cured, the target can\'t regain hit points except by magical means, and the target\'s hit point maximum decreases by (\d+) \((\d+d\d+)\) every 24 hours', resto)
+    if dz: w['doenca'] = {'cd': num(dz.group(1)), 'max': dz.group(3)}
+    elif 'contract a disease' in resto: falta = 'doença'
+    gr = re.search(r'attaches to the target\. While attached, the \w+ doesn\'t attack\. Instead, at the start of each of the \w+\'s turns, the target loses \d+ \((\d+d\d+(?: \+ \d+)?)\) hit points due to blood loss\..*?drains (\d+) hit points', resto, re.S)
+    if gr: w['gruda'] = {'perde': gr.group(1).replace(' ', ''), 'max': num(gr.group(2))}
+    elif 'attaches' in resto: falta = 'Drenar Sangue não reconhecido'
     if 'swallow' in resto.lower(): falta = 'engolir'
     if 'can\'t bite another target' in resto or 'can\'t constrict another target' in resto or "can't use its tentacles on another target" in resto:
         w['agarra']['umSo'] = 1
     if 'each of which can grapple only one target' in resto: w['agarra']['duas'] = 1
     # texto que sobrou e não foi entendido
     sobra = re.sub(r'\s+', ' ', resto).strip(' .')
-    conhecido = ['grappled', 'knocked prone', 'saving throw', 'restrained', 'can\'t bite', 'can\'t constrict', 'tentacles on another', 'each of which', 'If the target is a creature', 'poison damage reduces']
+    conhecido = ['grappled', 'knocked prone', 'saving throw', 'restrained', 'can\'t bite', 'can\'t constrict', 'tentacles on another', 'each of which', 'If the target is a creature', 'poison damage reduces', 'contract a disease', 'attaches to the target']
     if sobra and not any(k in sobra for k in conhecido) and not falta: falta = 'efeito não reconhecido: ' + a['name'] + ' (' + sobra[:60] + ')'
     return w, falta
 
@@ -132,6 +150,8 @@ def nd_txt(c):
     c = float(c)
     return {0.125: '1/8', 0.25: '1/4', 0.5: '1/2'}.get(c, str(int(c)))
 
+def m_txt(pes): return (str(round(pes * .3, 1)).replace('.', ',').replace(',0', '')) + ' m'
+
 def chave(nome): return re.sub(r'[^a-z0-9]+', '_', nome.lower().replace('(', '').replace(')', '')).strip('_')
 
 OUT = {}
@@ -158,9 +178,10 @@ for x in SRD:
         n = s['name']
         if n in TRACOS:
             if TRACOS[n]: tracos.append(TRACOS[n]); texto.append(TXT_TRACO.get(TRACOS[n], ''))
+            elif n in TXT_SO: texto.append(TXT_SO[n])
             continue
         if n in ('Standing Leap', 'Running Leap'): continue
-        if n in ('Charge', 'Pounce', 'Trampling Charge') or n.startswith('Relentless'): continue   # lidos depois dos ataques
+        if n in ('Charge', 'Pounce', 'Trampling Charge', 'Rampage') or n.startswith('Relentless'): continue   # lidos depois dos ataques
         faltam.append(TRACOS_FALTA.get(n, n))
     armas, armas_en, mult, extras, texto_extra = [], {}, None, {}, []
     for a in x.get('actions') or []:
@@ -171,6 +192,9 @@ for x in SRD:
         if w:
             if w['id'] in [z['id'] for z in armas]: w['id'] += '2'
             armas.append(w); armas_en[a['name'].lower()] = w['id']
+            if w.get('teia'): t_ = w['teia']; texto_extra.append('Teia (recarga ' + str(w['volta']) + '–6): ataque à distância (' + m_txt(w['distancia'][0]) + '/' + m_txt(w['distancia'][1]) + '); quem é atingido fica impedido pela teia. Como ação, o preso rompe a teia com um teste de Força CD ' + str(t_['cd']) + '; a teia também pode ser atacada (CA ' + str(t_['ca']) + ', ' + str(t_['pv']) + ' PV, vulnerável a fogo, imune a contundente, veneno e psíquico).')
+            if w.get('gruda'): texto_extra.append('Drenar Sangue: ao acertar, gruda no alvo e não ataca mais; no começo de cada turno dela, o alvo perde ' + w['gruda']['perde'] + ' PV. Solta sozinha (gastando 1,5 m) depois de drenar ' + str(w['gruda']['max']) + ' PV ou se o alvo morrer; qualquer criatura, inclusive o alvo, pode arrancá-la com uma ação.')
+            if w.get('doenca'): texto_extra.append('Doença: quem é mordido faz salvaguarda de Constituição CD ' + str(w['doenca']['cd']) + ' ou fica doente: até ser curado, só recupera PV por magia, e o máximo de PV cai ' + w['doenca']['max'] + ' a cada 24 horas (chegando a 0, morre).')
         elif not f: faltam.append(a['name'])
     # Investida, Bote e Investida Atropelante: andar 6 m em linha reta na direção do alvo e acertar com a arma certa
     for s_ in x.get('special_abilities') or []:
@@ -192,6 +216,12 @@ for x in SRD:
                 w1 = next(w for w in armas if w['id'] == fi_b['arma']); w2 = next(w for w in armas if w['id'] == fi_b['bonus'])
                 texto_extra.append(nm_ + ': andando ' + str(round(fi_b['pes'] * .3)) + ' m em linha reta até o alvo e acertando com ' + w1['nome'].lower() + ', salvaguarda de Força CD ' + str(fi_b['cd']) + ' ou cai; caído, ' + w2['nome'].lower() + ' como ação bônus.')
             else: faltam.append(TRACOS_FALTA[n])
+        if n == 'Rampage':
+            m4 = re.search(r'reduces a creature to 0 hit points with a melee attack on its turn, the \w+ can take a bonus action to move up to half its speed and make an? (\w+) attack', d)
+            if m4 and armas_en.get(m4.group(1)):
+                extras['furia'] = {'arma': armas_en[m4.group(1)]}; w4 = next(w for w in armas if w['id'] == extras['furia']['arma'])
+                texto_extra.append('Fúria Sanguinária: quando deixa uma criatura com 0 PV com um ataque corpo a corpo no próprio turno, pode, como ação bônus, andar até metade do deslocamento e atacar com ' + w4['nome'].lower() + '.')
+            else: faltam.append('Fúria Sanguinária')
         if n.startswith('Relentless'):
             m3 = re.search(r'takes (\d+) damage or less that would reduce it to 0 hit points, it is reduced to 1 hit point instead', d)
             if m3: extras['implacavel'] = int(m3.group(1)); texto_extra.append('Implacável (uma vez por descanso): se ' + str(m3.group(1)) + ' de dano ou menos o deixariam com 0 PV, fica com 1.')
