@@ -26,7 +26,10 @@ folhas += '\n' + open('/tmp/vila/icones.js').read()
 pag = (cab + '\n' + L[66] + '\n<script>\n' + folhas + '\n</script>\n<script>\n' + open('/tmp/vila/regras.js').read() + '\n</script>\n' +
        ''.join('<script>\n' + open('/tmp/vila/' + f).read().replace('</script', '<\\/script') + '\n</script>\n' for f in ('blocos.js', 'dados5e.js', 'fichas.js', 'troca.js')) + motor +
        '\n<script>\n' + open('/tmp/vila/jogo.js').read() + '\n</script>\n')
-open('/tmp/vila/index.html', 'w').write(pag)
+# cabeçalho padrão (doctype, UTF-8 e ajuste de tela do iPad e do celular): index.html e teste.html saem iguais,
+# para a prévia publicada ser exatamente a página que a bateria testa
 orig = open('/tmp/vila/original.html').read()
-open('/tmp/vila/teste.html', 'w').write(orig[:orig.index('<body>') + 6] + '\n' + pag + '\n</body></html>')
+pag = orig[:orig.index('<body>') + 6] + '\n' + pag + '\n</body></html>'
+open('/tmp/vila/index.html', 'w').write(pag)
+open('/tmp/vila/teste.html', 'w').write(pag)
 print(len(pag) // 1024, 'KB')

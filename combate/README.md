@@ -11,7 +11,7 @@ Os scripts esperam as fontes em `/tmp/vila`:
 
 ```
 mkdir -p /tmp/vila && cp -r combate/. /tmp/vila/
-python3 /tmp/vila/montar_pagina.py          # gera /tmp/vila/index.html (e teste.html)
+python3 /tmp/vila/montar_pagina.py          # gera /tmp/vila/index.html e teste.html, idênticos (com doctype, UTF-8 e viewport)
 python3 /tmp/vila/teste.py /tmp/vila/teste.html /tmp/vila/ui/x.png /tmp/vila/c_batalha.py
 ```
 
