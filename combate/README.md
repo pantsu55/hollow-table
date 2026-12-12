@@ -99,14 +99,6 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - A pergunta (`perguntaReacao`, painel `#reage`) mostra o que aconteceu, o que a reação faria, Usar e Não usar (Enter e Esc também).
 - Testes: `__G.rapido()` também liga `reaTeste = 'sempre'` (toda pergunta vira Usar, como antes da etapa 4). Para testar a pergunta: `__G.reacoes(null)`, `__G.pergunta()` (texto ou null), `__G.responde(true|false)`, `__G.ajuste(nome, k, ajuste)`. Ataque que espera pergunta tem que rodar sem `await` no `evaluate` (veja `bg` em `c_reacoes.py`). `c_momentos.py` registra reações de mentira para conferir os oito momentos.
 
-### Modo guiado (etapa 4)
-- Magia de `fi.magiasOutras` (menos as não preparadas e as que já estão no menu) e habilidade de `fi.caracts` com custo no texto ("Ação:", "Ação bônus:", "Reação") viram itens guiados: `guiadosDe(u)` → `itemGuiado(u, g)`; as magias entram no círculo delas, as habilidades em "Habilidades guiadas". `CAR_AUTO` lista as habilidades que já têm item próprio.
-- `leGuia(texto, nível, círculo)` lê dados (truque cresce no 5º nível), tipo de dano, salvaguarda (e se é "para metade"), ataque mágico, cura e condições citadas. `cdGuia` usa "CD 8 + atributo" do texto ou a CD de conjuração.
-- Usar: `usaGuiado` → alvo no mapa (`entraModo` tipo `alvo`) → `gastaGuiado` (ação, bônus, espaço; magia da raça não gasta espaço) → `resolveGuiado`: ataque por `atacar` (`semDano`), salvaguarda, dados, e o painel `escolhaPainel` com Aplicar, Metade, Curar, Pôr condição e Nada; a sugestão (pelo resultado) vem marcada e é a do Enter.
-- Os heróis de exemplo guardam `magiasOutras` (as que não estão no menu); as características deles continuam no texto fixo.
-- Falta: área no grid, concentração das magias guiadas (`conc` já vem da ficha) e as reações guiadas (hoje aparecem sem poder usar).
-- Testes: `__G.botoes()` (botões do painel, `*` = sugerido), `__G.clicaPainel(rótulo)`, `__G.responde(true)` escolhe o sugerido.
-
 ### Armadilhas conhecidas
 - A unidade usa `team`, e o caminho chama o lado de `time`. Misturar os dois já fez aliados bloquearem aliados.
 - Esquecer `ocultoDe` vaza a posição de quem está escondido (marcas, prévias, caminhos, dicas).
@@ -117,7 +109,6 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - No caminho, a própria unidade não conta como aliado na casa dela (senão voltar para a casa de saída custa o dobro).
 - Testes de atributo fora de `rolaTeste` não gastam a ajuda de Ajudar; movimento fora de `andar`/`moveForcado` não dispara as ações preparadas.
 - `poeEf` com `dur` sem `quando` vale até o começo do próximo turno de `dur.u`.
-- Nos cenários, não use `b` como variável: é o navegador em `teste.py`.
 - `page.evaluate` espera a promessa que a expressão devolve: para começar algo que vai parar numa pergunta de reação, termine a expressão com `;null`.
 - Não gaste a reação na mão (`u.reacao = false`) fora de `reage`: o ajuste Perguntar/Sempre/Nunca e a ordem da iniciativa ficam de fora.
 

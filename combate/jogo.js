@@ -738,85 +738,18 @@ async function reage(mom,c){var usou=[],L=[],ord=ORDEM.length?ORDEM:U;
  return usou}
 /* a pergunta, como no Baldur's Gate 3: o que aconteceu, o que a reação faria, Usar ou Não usar */
 var reageEl=$('#reage'),reageFim=null;
-function perguntaReacao(r,k,c){var R=REACOES[k];
- return escolhaPainel('<i class="cu r"></i>Reação de '+r.name+' · '+MOMENTOS[R.mom],R.diz(r,c),'<b>'+R.nome+':</b> '+R.prev(r,c),[ic('ok')+'Usar',ic('x')+'Não usar'],0).then(function(i){if(i!==0)log('<b>'+r.name+'</b> não usa '+R.nome+'.');return i===0})}
-/* painel de decisão (reação, modo guiado): botões; Enter escolhe o sugerido, Esc o último */
-function escolhaPainel(tt,ms,pv,rots,sug){return new Promise(function(res){
- var pedeEra=!$('#pede').hidden;$('#pede').hidden=true;dica.hidden=true;reageEl.classList.toggle('muitos',rots.length>2);
- reageEl.innerHTML='<div class="tx"><div class="tt">'+tt+'</div><div class="ms">'+ms+'</div><div class="pv">'+pv+'</div></div>'+
-  '<div class="bt">'+rots.map(function(r,i){return '<button class="ci'+(i===sug?' ok':'')+'" data-r="'+i+'">'+r+'</button>'}).join('')+'</div>';
+function perguntaReacao(r,k,c){var R=REACOES[k];return new Promise(function(res){
+ var pedeEra=!$('#pede').hidden;$('#pede').hidden=true;dica.hidden=true;
+ reageEl.innerHTML='<div class="tx"><div class="tt"><i class="cu r"></i>Reação de '+r.name+' · '+MOMENTOS[R.mom]+'</div><div class="ms">'+R.diz(r,c)+'</div><div class="pv"><b>'+R.nome+':</b> '+R.prev(r,c)+'</div></div>'+
+  '<div class="bt"><button class="ci ok" data-r="sim">'+ic('ok')+'Usar</button><button class="ci" data-r="nao">'+ic('x')+'Não usar</button></div>';
  reageEl.hidden=false;arranjo();
- function fim(i){if(!reageFim)return;reageFim=null;reageEl.hidden=true;reageEl.innerHTML='';if(pedeEra&&modo)$('#pede').hidden=false;arranjo();res(i)}
- reageFim=function(x){fim(x===true?sug:x===false?rots.length-1:x)};
- [].forEach.call(reageEl.querySelectorAll('[data-r]'),function(b){b.onclick=function(){fim(+b.dataset.r)}});
- try{reageEl.querySelector('.ci.ok').focus({preventScroll:true})}catch(x){}
+ function fim(sim){if(!reageFim)return;reageFim=null;reageEl.hidden=true;reageEl.innerHTML='';if(pedeEra&&modo)$('#pede').hidden=false;arranjo();
+  if(!sim)log('<b>'+r.name+'</b> não usa '+R.nome+'.');res(sim)}
+ reageFim=fim;
+ reageEl.querySelector('[data-r=sim]').onclick=function(){fim(true)};
+ reageEl.querySelector('[data-r=nao]').onclick=function(){fim(false)};
+ try{reageEl.querySelector('[data-r=sim]').focus({preventScroll:true})}catch(x){}
 })}
-/* ======================================================= modo guiado (etapa 4)
-   Magia ou habilidade que ainda não é automática aparece no menu com o custo e o texto. Ao usar, pede o alvo,
-   gasta o que o texto manda (ação, bônus, espaço), rola o ataque ou a salvaguarda e os dados do texto, e o mestre
-   escolhe com um toque o que aplicar: dano, metade, cura, uma condição ou nada. Tudo passa por atacar,
-   salvaguarda, dano, cura e poeEf. Ainda falta: área no grid, concentração e as reações guiadas. */
-var ATR_TXT={'Força':'for','Destreza':'des','Constituição':'con','Inteligência':'int','Sabedoria':'sab','Carisma':'car'};
-var TIPOS_DANO=['fogo','frio','elétrico','trovejante','ácido','veneno','necrótico','radiante','psíquico','energia','perfuração','cortante','contundente'];
-/* habilidades da ficha que já têm item próprio no menu */
-var CAR_AUTO=['Retomar o Fôlego','Ação Ardilosa','Mãos Rápidas','Esquiva Sobrenatural','Fuga Ágil','Canalizar Divindade: Expulsar Mortos-Vivos','Surto de Ação','Ataque Extra'];
-function custoDe(t){t=String(t||'').toLowerCase().trim();if(/^(1 )?ação bônus|^bônus/.test(t))return 'b';if(/^(1 )?ação\b/.test(t))return 'a';if(/^(1 )?reação/.test(t))return 'r';return null}
-function pesDe(al){al=String(al||'');if(/^pessoal/i.test(al))return 0;if(/^toque/i.test(al))return 5;var m=al.match(/([\d,]+)\s*m\b/);return m?Math.round(parseFloat(m[1].replace(',','.'))/1.5)*5:0}
-/* lê o texto: dados (truque cresce no 5º nível), tipo de dano, salvaguarda, ataque mágico, cura e condições citadas */
-function leGuia(txt,nv,circ){var t=String(txt||''),r={conds:[]},m=t.match(/(\d+)d(\d+)(\s*\+\s*\d+)?/);
- if(m){var n=+m[1];if(circ===0&&/aumenta nos níveis 5/.test(t))n*=nv>=17?4:nv>=11?3:nv>=5?2:1;r.dados=n+'d'+m[2]+(m[3]?m[3].replace(/\s/g,''):'');
-  var dep=t.slice(m.index+m[0].length,m.index+m[0].length+30);TIPOS_DANO.some(function(tp){if(dep.indexOf(tp)>=0||(tp==='energia'&&/de força/.test(dep))){r.tipo=tp;return true}})}
- var s=t.match(/(Força|Destreza|Constituição|Inteligência|Sabedoria|Carisma) para (metade|evitar|resistir)|salvaguarda de (Força|Destreza|Constituição|Inteligência|Sabedoria|Carisma)|\((Força|Destreza|Constituição|Inteligência|Sabedoria|Carisma)\)|^(Força|Destreza|Constituição|Inteligência|Sabedoria|Carisma) ou /);
- if(s){r.salv=ATR_TXT[s[1]||s[3]||s[4]||s[5]];r.metade=/para metade/.test(t)}
- if(/ataque mágico|ataque com magia/i.test(t))r.ataque=/corpo a corpo/i.test(t)?'corpo':'dist';
- if(r.dados&&!r.tipo&&/\bcura|recupera/i.test(t))r.cura=true;
- var tl=t.toLowerCase();B5.LISTA.forEach(function(k){var c=B5.COND[k];if(k!=='exaustao'&&(tl.indexOf(c.n.toLowerCase())>=0||tl.indexOf(c.f.toLowerCase())>=0))r.conds.push(k)});
- return r}
-function cdGuia(u,g){var t=String(g.texto),m=t.match(/CD 8 \+ (Força|Destreza|Constituição|Inteligência|Sabedoria|Carisma)/);if(m)return 8+u.fi.prof+R5.mod(u.fi.atr[ATR_TXT[m[1]]]);
- if(u.fi.conjurador)return u.fi.conjurador.cd;return 8+u.fi.prof+Math.max(R5.mod(u.fi.atr.for),R5.mod(u.fi.atr.des))}
-function atkGuia(u){return u.fi.conjurador?u.fi.conjurador.ataque:u.fi.prof+Math.max(R5.mod(u.fi.atr.for),R5.mod(u.fi.atr.des))}
-/* os itens guiados de quem age: magias (por círculo) e habilidades com custo */
-function guiadosDe(u){var L=[],nomes=(u.fi.magias||[]).map(function(id){return MG[id].en.toLowerCase()});
- (u.fi.magiasOutras||[]).forEach(function(m){if(/não preparada/.test(m.obs||'')||nomes.indexOf(String(m.en).toLowerCase())>=0)return;
-  var al=pesDe(m.alcance),ar=!al&&!/^toque/i.test(m.alcance)&&String(m.texto).match(/(\d+(?:,\d+)?) m\b/);if(ar)al=pesDe(ar[1]+' m');
-  L.push({tipo:'magia',k:m.k,nome:m.nome,en:m.en,circ:m.circ,custo:custoDe(m.tempo),tempo:m.tempo,alcance:al,pessoal:!!ar,alcTxt:m.alcance,texto:m.texto,raca:m.obs==='da raça',conc:!!m.conc,guia:leGuia(m.texto,u.fi.nivel||1,m.circ)})});
- (u.fi.caracts||[]).forEach(function(c){var cu=custoDe(c.t);if(!cu||CAR_AUTO.indexOf(c.n)>=0)return;
-  var al=c.t.match(/a (\d+(?:,\d+)?) m\b/);L.push({tipo:'hab',k:c.n,nome:c.n,circ:-1,custo:cu,alcance:al?pesDe(al[1]+' m'):5,texto:c.t,guia:leGuia(c.t,u.fi.nivel||1,-1)})});
- return L}
-function motivoGuiado(u,g){if(!podeAgir(u))return 'Sem poder agir agora.';
- if(g.custo==='r')return 'Reação: no modo guiado ainda não dispara sozinha; o mestre aplica pela Mesa do mestre quando acontecer.';
- if(!g.custo)return 'Leva '+String(g.tempo||'mais de uma ação').toLowerCase()+': fora do combate.';
- if(g.tipo==='magia'&&g.circ>0&&!g.raca&&!(u.slots[u.fi.pacto||g.circ]>0))return 'Sem espaços de '+(u.fi.pacto||g.circ)+'º círculo.';
- if(g.custo==='b'){if(!u.bonus)return 'A ação bônus já foi usada.';if(g.tipo==='magia'&&u.magiaAcao)return 'Já conjurou uma magia de círculo com a ação: magia de ação bônus não dá mais neste turno.'}
- else{if(!(u.acao||u.acaoExtra))return 'A ação já foi usada.';if(g.tipo==='magia'&&u.magiaBonus&&g.circ>0)return 'Depois de uma magia de ação bônus, só truques neste turno.'}
- if(g.alcance>0&&!alvosGuiado(u,g).length)return 'Ninguém ao alcance ('+(g.alcance>5?R5.m(g.alcance):'toque')+').';return ''}
-function alvosGuiado(u,g){return U.filter(function(o){return !o.morto&&!ocultoDe(o,u.team)&&(o===u||(R5.distPes3(u,o,altura(u),altura(o))<=Math.max(5,g.alcance)&&(g.alcance<=5||linhaDeVisao(u,o))))})}
-function itemGuiado(u,g){var mo=motivoGuiado(u,g);
- return item(g.nome,'guiada · '+(g.pessoal?'pessoal ('+R5.m(g.alcance)+')':g.alcance>5?R5.m(g.alcance):g.alcance?'toque':'pessoal'),!mo,function(){usaGuiado(u,g)},mo||('Modo guiado: '+g.texto+(g.conc?' (Concentração: o mestre acompanha.)':'')),{custo:g.custo||'l',guiada:1})}
-/* usar: pessoal vai direto; com alcance, escolhe o alvo no mapa */
-function usaGuiado(u,g){if(g.alcance===0&&!g.guia.dados&&!g.guia.salv&&!g.guia.ataque){var c=gastaGuiado(u,g);acao(function(){return resolveGuiado(u,g,u,c)});return}
- entraModo({tipo:'alvo',nome:g.nome,alvos:alvosGuiado(u,g),msg:'Escolha o alvo de '+g.nome+' (modo guiado).',prevDe:function(t){return g.texto},faz:function(t){var c=gastaGuiado(u,g);acao(function(){return resolveGuiado(u,g,t,c)})}})}
-function gastaGuiado(u,g){if(g.custo==='b')u.bonus=false;else if(u.acao)u.acao=false;else u.acaoExtra=false;
- var c=0;if(g.tipo==='magia'){if(g.circ>0&&!g.raca){c=u.fi.pacto||g.circ;u.slots[c]--}if(g.custo==='b')u.magiaBonus=true;else if(g.circ>0)u.magiaAcao=true}return c}
-async function resolveGuiado(u,g,t,c){var gd=g.guia,nm=g.nome+(g.en?' ('+g.en+')':'');
- if(g.tipo==='magia'&&escondido(u)&&!gd.ataque)revela(u,'<b>'+u.name+'</b> fala as palavras da magia e se revela.');
- log('<b>'+u.name+'</b> '+(g.tipo==='magia'?'conjura':'usa')+' <b>'+nm+'</b>'+(c?' ('+c+'º círculo)':g.tipo==='magia'&&g.circ===0?' (truque)':'')+(t!==u?' em '+t.name:'')+' — modo guiado: '+g.texto);
- if(t!==u)olhar(u,t);await gesto(u);
- var acertou=null,passou=null,cd=cdGuia(u,g);
- if(gd.ataque&&t!==u){var r=await atacar(u,t,{nome:g.nome,dano:'0',tipo:gd.tipo||'',magia:1,atk:atkGuia(u),magiaDist:gd.ataque==='dist',semDano:1,distancia:gd.ataque==='dist'?[g.alcance,g.alcance]:null},{titulo:u.name+' · '+g.nome+' (guiada)'});acertou=r.acerto}
- if(gd.salv&&t!==u&&acertou!==false)passou=await salvaguarda(t,gd.salv,cd,t.name+': salvaguarda de '+R5.NOME_ATR[gd.salv]+' contra '+g.nome);
- var q=0;if(gd.dados&&acertou!==false){var rr=R5.rolar(gd.dados);q=rr.total;await mostra({titulo:g.nome+(t!==u?' → '+t.name:''),linhas:[{rot:gd.cura?'Cura':'Dano',chips:rr.faces.map(function(fc){return {v:fc.v,f:fc.f}}),resto:' = '+q+(gd.tipo?' '+gd.tipo:''),fim:q,cls:gd.cura?'ok':'dn'}]})}
- /* o mestre decide o que vale: a sugestão (pelo resultado) vem primeiro */
- var B=[],sug=-1;
- if(gd.dados&&!gd.cura&&acertou!==false){B.push({rot:'Aplicar '+q+(gd.tipo?' de '+gd.tipo:' de dano'),fn:function(){return dano(t,q,gd.tipo||'mágico',u)}});if(passou!==true)sug=0;
-  if(gd.salv){B.push({rot:'Metade ('+Math.floor(q/2)+')',fn:function(){return dano(t,Math.floor(q/2),gd.tipo||'mágico',u)}});if(passou===true&&gd.metade)sug=1}}
- if(gd.cura&&q>0){B.push({rot:'Curar '+q,fn:function(){cura(t,q,u);log(t.name+' recupera '+q+' PV.')}});sug=0}
- gd.conds.forEach(function(k){B.push({rot:'Pôr '+(fem(t)?B5.COND[k].f:B5.COND[k].n),fn:function(){poeEf(t,k,{fonte:u})}});if(sug<0&&passou===false)sug=B.length-1});
- B.push({rot:'Nada',fn:null});if(sug<0)sug=B.length-1;
- var res=acertou===false?'O ataque errou.':passou===true?t.name+' passou na salvaguarda (CD '+cd+').':passou===false?t.name+' falhou na salvaguarda (CD '+cd+').':'';
- var i=await escolhaPainel('Modo guiado · '+g.nome,(res?res+' ':'')+'O que aplicar?',g.texto+(g.conc?' Concentração: o mestre acompanha.':''),B.map(function(b){return b.rot}),sug);
- if(B[i].fn){log('O mestre aplica: '+B[i].rot.toLowerCase()+(t!==u?' em '+t.name:'')+'.');await B[i].fn()}else log('O mestre não aplica nada de '+g.nome+'.');
- painel(t);painel(u);orderBar()}
 document.addEventListener('keydown',function(e){if(!reageFim)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();reageFim(false)}else if(e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();reageFim(true)}},true);
 function agenda(fn,ms){busy=true;agendados++;desenhaMenu();setTimeout(function(){agendados--;Promise.resolve().then(fn).catch(function(e){console.error(e);log('Erro: '+e.message)})},ms||0)}
 function rolaIniciativa(){
@@ -1146,14 +1079,12 @@ function paginaPrincipal(u){
  if(u.ef.recuo&&u.ef.recuo.fonte===u)L.push(item('Disparada (Recuo)','Recuo Acelerado',u.bonus,function(){u.bonus=false;u.mov+=casas(u);log('<b>'+u.name+'</b> dispara (Recuo Acelerado).');menu()},u.bonus?'Dobra o deslocamento, como ação bônus.':'A ação bônus já foi usada neste turno.',{sec:sec,custo:'b'}));
  if(b.indexOf('pocao_bonus')>=0&&u.rec.pocao>0)L.push(item('Poção (Mãos Rápidas)','2d4+2',u.bonus&&alvosPocao(u).length>0,function(){usaPocao(u,true)},!u.bonus?'A ação bônus já foi usada neste turno.':alvosPocao(u).length?'Bebe a poção, ou dá a um aliado a 1,5 m, como ação bônus.':'Ninguém ferido: '+u.name+' ou um aliado a 1,5 m.',{sec:sec,custo:'b'}));
  /* magias, por círculo */
- var GD=guiadosDe(u);[0,1,2,3,4,5].forEach(function(c){var ids=(u.fi.magias||[]).filter(function(id){return MG[id].circ===c}),gs=GD.filter(function(g){return g.tipo==='magia'&&g.circ===c});if(!ids.length&&!gs.length)return;
+ if(u.fi.magias)[0,1,2,3,4,5].forEach(function(c){var ids=u.fi.magias.filter(function(id){return MG[id].circ===c});if(!ids.length)return;
   var s=c?c+'º círculo':'Truques',px=c?'<span class="esp">'+slotsPips(u,u.fi.pacto||c)+'</span>':'';
   ids.sort(function(a,b){return (MG[a].tempo==='bonus')-(MG[b].tempo==='bonus')});
   ids.forEach(function(id){var mg=MG[id];
    if(mg.tempo==='reacao'){var rk=Object.keys(REACOES).filter(function(k){return REACOES[k].magia===id})[0];L.push(item(mg.nome,'reação · '+(rk?NOME_AJ[ajusteDe(u,rk)]:''),false,null,'Só como reação: '+(rk?textoReacao(u,rk).replace(/^Magia de \d+º círculo: /,'')+' Ajuste na ficha (toque no card): '+NOME_AJ[ajusteDe(u,rk)]+'.':''),{sec:s,secX:px,custo:'r',magia:id,reac:1}));return}
-   L.push(item(mg.nome,(mg.alcance>5?R5.m(mg.alcance):mg.alcance?'toque':'pessoal'),podeMagia(u,mg),function(){escolheMagia(u,id)},dicaMagia(u,mg),{sec:s,secX:px,custo:mg.tempo==='bonus'?'b':'a',magia:id}))});
-  gs.forEach(function(g){var it=itemGuiado(u,g);it.sec=s;it.secX=px;L.push(it)})});
- GD.filter(function(g){return g.tipo==='hab'}).forEach(function(g){var it=itemGuiado(u,g);it.sec='Habilidades guiadas';L.push(it)});
+   L.push(item(mg.nome,(mg.alcance>5?R5.m(mg.alcance):mg.alcance?'toque':'pessoal'),podeMagia(u,mg),function(){escolheMagia(u,id)},dicaMagia(u,mg),{sec:s,secX:px,custo:mg.tempo==='bonus'?'b':'a',magia:id}))})});
  /* alguém do outro lado se escondeu: Procurar fica à mostra */
  var semA='A ação já foi usada neste turno.';
  if(inimigos(u).some(function(o){return ocultoDe(o,u.team)}))L.push(item('Procurar','Percepção '+R5.sinal(u.fi.per.percepcao||0),acaoOk,function(){gastaAcao(u);acao(function(){return procurar(u)})},acaoOk?'Sabedoria (Percepção) contra a Furtividade de quem estiver escondido a até 18 m. Quem for achado deixa de estar escondido.':semA,{sec:'Inimigo escondido',custo:'a'}));
@@ -1606,7 +1537,7 @@ function fichaCompleta(u){var f=u.fi,mon=u.team==='b',pct=Math.max(0,u.hp)/u.hpM
   [0,1,2,3,4,5].forEach(function(c){var ids=f.magias.filter(function(id){return MG[id].circ===c});if(!ids.length)return;
    c3+='<div class="mgc"><div class="mgh"><span>'+(c?c+'º círculo':'Truques')+'</span>'+(c?'<span class="esp">'+slotsPips(u,f.pacto||c)+'</span>':'')+'</div><ul class="lis mg">'+ids.map(function(id){var mg=mgDe(u,id);return '<li><span class="n"><b class="nm">'+mg.nome+' <span class="en">'+mg.en+'</span></b><span class="mt">'+metaMagia(mg)+'</span></span></li>'}).join('')+'</ul></div>'});
   c3+='</div>'}
- if(f.magiasOutras&&f.magiasOutras.length)c3+='<div class="bloco"><h3>Outras magias</h3><p class="tx">No menu em modo guiado: o jogo rola e o mestre escolhe o que aplicar (as não preparadas ficam de fora).</p><ul class="lis mg">'+f.magiasOutras.slice().sort(function(a,b){return a.circ-b.circ}).map(function(m){return '<li><span class="n"><b class="nm">'+m.nome+' <span class="en">'+m.en+'</span></b><span class="mt">'+(m.circ?m.circ+'º círculo':'truque')+' · '+m.tempo+' · '+m.alcance+(m.obs?' · '+m.obs:'')+'</span><span class="mt">'+m.texto+'</span></span></li>'}).join('')+'</ul></div>';
+ if(f.magiasOutras&&f.magiasOutras.length)c3+='<div class="bloco"><h3>Outras magias</h3><p class="tx">Ainda não estão no menu do combate.</p><ul class="lis mg">'+f.magiasOutras.slice().sort(function(a,b){return a.circ-b.circ}).map(function(m){return '<li><span class="n"><b class="nm">'+m.nome+' <span class="en">'+m.en+'</span></b><span class="mt">'+(m.circ?m.circ+'º círculo':'truque')+' · '+m.tempo+' · '+m.alcance+(m.obs?' · '+m.obs:'')+'</span><span class="mt">'+m.texto+'</span></span></li>'}).join('')+'</ul></div>';
  var cars=String(f.texto||'').split(/;\s*|\.\s+/).map(function(s){return s.replace(/\.$/,'').trim()}).filter(Boolean);
  if(cars.length)c3+='<div class="bloco"><h3>Características</h3><ul class="lis car">'+cars.map(function(s){return '<li><span class="n">'+s+'</span></li>'}).join('')+'</ul></div>';
  if(f.caracts&&f.caracts.length)c3+='<div class="bloco"><h3>Características</h3><ul class="lis mg">'+f.caracts.map(function(x){return '<li><span class="n"><b class="nm">'+x.n+'</b><span class="mt">'+x.t+'</span></span></li>'}).join('')+'</ul></div>';
@@ -1736,8 +1667,8 @@ rolaIniciativa();orderBar();
 window.__G={U:U,R5:R5,estado:function(){return {ativo:ativo&&ativo.name,busy:busy,modo:modo&&modo.tipo,rodada:rodada}},menu:function(){return pilha.length?pilha[pilha.length-1].L.map(function(i){return i.rot+(i.ok?'':' (x)')}):[]},
  item:function(rot){var p=pilha[pilha.length-1];var it=p&&p.L.filter(function(i){return i.rot===rot})[0];return it?[it.ok,it.dir,it.dica]:null},
  escolhe:function(rot){var p=pilha[pilha.length-1];var it=p&&p.L.filter(function(i){return i.rot===rot})[0];if(it&&it.ok){it.fn();return true}if(!it&&['Ação','Atacar','Atacar de novo','Magia','Ação bônus','Ação extra','Truques','1º círculo','2º círculo','3º círculo','Mover','◂ Voltar'].indexOf(rot)>=0)return true;return false},
- toca:function(x,z){var o=occ(x,z);tap0({u:o,t:[x,z]})},caminhos:function(){return caminho},rapido:function(){rapido=true;reaTeste='sempre'},reacoes:function(m){reaTeste=m},pergunta:function(){return reageFim?reageEl.textContent:null},responde:function(sim){if(!reageFim)return false;var bs=reageEl.querySelectorAll('[data-r]');(sim?reageEl.querySelector('.ci.ok')||bs[0]:bs[bs.length-1]).click();return true},botoes:function(){return reageFim?[].map.call(reageEl.querySelectorAll('[data-r]'),function(b){return (b.classList.contains('ok')?'*':'')+b.textContent}):null},clicaPainel:function(rot){var b=[].filter.call(reageEl.querySelectorAll('[data-r]'),function(b){return b.textContent===rot})[0];if(b)b.click();return !!b},ajuste:function(nome,k,a){var u=U.filter(function(o){return o.name===nome})[0];if(a)mudaAjuste(u,k,a);return ajusteDe(u,k)},auto:function(v){auto=v},
- forca:function(f){return f({U:U,ativo:ativo,vistoPor:vistoPor,visaoP:visaoP,linhaDeVisao:linhaDeVisao,mostraU:mostraU,esconder:esconder,procurar:procurar,checaVisao:checaVisao,caminhosDe:caminhosDe,ia:ia,realcaEsconderijos:realcaEsconderijos,verOcultos:function(v){verOcultos=v},abreFicha:abreFicha,menuModo:function(m){menuModo=m;aplicaModo();if(ativo){focoTurno(ativo);desenhaMenu()}},occ:occ,menu:menu,painel:painel,orderBar:orderBar,H:H,info:info,M:M,V:V,dano:dano,FOGO:FOGO,QUEIMADO:QUEIMADO,trocaUnidade:trocaUnidade,mgDe:mgDe,disputa:disputa,agarrar:agarrar,escapar:escapar,empurrar:empurrar,destinoEmpurrao:destinoEmpurrao,cobertura:cobertura,coberturaAtaque:coberturaAtaque,arrastando:arrastando,checaAgarres:checaAgarres,prepara:prepara,ajudar:ajudar,CHAO:function(){return CHAO},desarmadoDe:desarmadoDe,ataqueAgora:ataqueAgora,armaPadrao:armaPadrao,entraModo:entraModo,pocao:pocao,usaPocao:usaPocao,caiDeAltura:caiDeAltura,socorros:socorros,jogaOleo:jogaOleo,outraMao:outraMao,chanceTxt:chanceTxt,perDe:perDe,acende:acende,poeEf:poeEf,tiraEf:tiraEf,poePVT:poePVT,cura:cura,casas:casas,deslocPes:deslocPes,vantagemDe:vantagemDe,salvaguarda:salvaguarda,atacar:atacar,podeAgir:podeAgir,conjurar:conjurar,celulas:celulas,descansa:descansa,alvosValidos:alvosValidos,vantTeste:vantTeste,andar:andar,iniciaConc:iniciaConc,gatilhos:gatilhos,vistoPor:vistoPor,acende:acende,rodadaFogo:rodadaFogo,FXT:FXT,fx:fx,voo:voo,peito:peito,pilha:pilha,modo:function(){return modo},textoDestino:textoDestino,chaoTxt:chaoTxt,passosTxt:passosTxt,consomeAtaque:consomeAtaque,moveForcado:moveForcado,FOGO_:function(){return FOGO},paginaPreparar:paginaPreparar,alvosAjuda:alvosAjuda,soltaArremesso:soltaArremesso,iaTurno:iaTurno,estabiliza:estabiliza,chaoPerto:chaoPerto,pega:pega,temArma:temArma,reage:reage,REACOES:REACOES,reacoesDe:reacoesDe,guiadosDe:guiadosDe,leGuia:leGuia,ca:ca,ajusteDe:ajusteDe,mudaAjuste:mudaAjuste})},
+ toca:function(x,z){var o=occ(x,z);tap0({u:o,t:[x,z]})},caminhos:function(){return caminho},rapido:function(){rapido=true;reaTeste='sempre'},reacoes:function(m){reaTeste=m},pergunta:function(){return reageFim?reageEl.textContent:null},responde:function(sim){if(!reageFim)return false;reageEl.querySelector('[data-r='+(sim?'sim':'nao')+']').click();return true},ajuste:function(nome,k,a){var u=U.filter(function(o){return o.name===nome})[0];if(a)mudaAjuste(u,k,a);return ajusteDe(u,k)},auto:function(v){auto=v},
+ forca:function(f){return f({U:U,ativo:ativo,vistoPor:vistoPor,visaoP:visaoP,linhaDeVisao:linhaDeVisao,mostraU:mostraU,esconder:esconder,procurar:procurar,checaVisao:checaVisao,caminhosDe:caminhosDe,ia:ia,realcaEsconderijos:realcaEsconderijos,verOcultos:function(v){verOcultos=v},abreFicha:abreFicha,menuModo:function(m){menuModo=m;aplicaModo();if(ativo){focoTurno(ativo);desenhaMenu()}},occ:occ,menu:menu,painel:painel,orderBar:orderBar,H:H,info:info,M:M,V:V,dano:dano,FOGO:FOGO,QUEIMADO:QUEIMADO,trocaUnidade:trocaUnidade,mgDe:mgDe,disputa:disputa,agarrar:agarrar,escapar:escapar,empurrar:empurrar,destinoEmpurrao:destinoEmpurrao,cobertura:cobertura,coberturaAtaque:coberturaAtaque,arrastando:arrastando,checaAgarres:checaAgarres,prepara:prepara,ajudar:ajudar,CHAO:function(){return CHAO},desarmadoDe:desarmadoDe,ataqueAgora:ataqueAgora,armaPadrao:armaPadrao,entraModo:entraModo,pocao:pocao,usaPocao:usaPocao,caiDeAltura:caiDeAltura,socorros:socorros,jogaOleo:jogaOleo,outraMao:outraMao,chanceTxt:chanceTxt,perDe:perDe,acende:acende,poeEf:poeEf,tiraEf:tiraEf,poePVT:poePVT,cura:cura,casas:casas,deslocPes:deslocPes,vantagemDe:vantagemDe,salvaguarda:salvaguarda,atacar:atacar,podeAgir:podeAgir,conjurar:conjurar,celulas:celulas,descansa:descansa,alvosValidos:alvosValidos,vantTeste:vantTeste,andar:andar,iniciaConc:iniciaConc,gatilhos:gatilhos,vistoPor:vistoPor,acende:acende,rodadaFogo:rodadaFogo,FXT:FXT,fx:fx,voo:voo,peito:peito,pilha:pilha,modo:function(){return modo},textoDestino:textoDestino,chaoTxt:chaoTxt,passosTxt:passosTxt,consomeAtaque:consomeAtaque,moveForcado:moveForcado,FOGO_:function(){return FOGO},paginaPreparar:paginaPreparar,alvosAjuda:alvosAjuda,soltaArremesso:soltaArremesso,iaTurno:iaTurno,estabiliza:estabiliza,chaoPerto:chaoPerto,pega:pega,temArma:temArma,reage:reage,REACOES:REACOES,reacoesDe:reacoesDe,ca:ca,ajusteDe:ajusteDe,mudaAjuste:mudaAjuste})},
  vez:function(nome){var u=U.filter(function(o){return o.name===nome})[0];if(!u)return false;ativo=null;turnoI=ORDEM.indexOf(u)-1;if(turnoI<0)turnoI=ORDEM.length-1;busy=true;proximoTurno();return true},foco:focus,rotate:rotate,zoom:zoom,target:target,pan:pan};
 function tap0(k){if(busy)return;if(modo){tocaNoModo(k);return}var a=livreDe(k);if(a){executaLivre(a);return}var t=k.u;if(t){sel=t;painel(t)}}
 }
