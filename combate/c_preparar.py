@@ -21,7 +21,7 @@ d20(15,3,15); escolhe('Empurrar'); toca(7,7); pronto(); novos()
 confere('empurrão dispara o preparado', ((U('Goblin')['x'],U('Goblin')['z']), U('Goblin')['hp']<hp0, 'preparado' in ef('Zarek')), ((6,7),True,False))
 # 4) magia preparada (Toque Chocante): conjura agora, concentração, dispara quando o goblin chega a 1,5 m
 vez('Ilyra'); poe('Ilyra',5,10); poe('Goblin',8,10); G("G.menu()"); escolhe('Preparar')
-m=ev('__G.menu()'); confere('magias que dá para preparar', [x for x in m if x in ('Raio de Fogo','Raio de Gelo','Toque Chocante','Mísseis Mágicos','Raio Ardente','Sono','Bola de Fogo','Voo')], ['Raio de Fogo','Raio de Gelo','Toque Chocante','Mísseis Mágicos','Raio Ardente'])
+m=ev('__G.menu()'); confere('magias que dá para preparar', [x for x in m if x in ('Raio de Fogo','Raio de Gelo','Toque Chocante','Mísseis Mágicos','Raio Ardente','Sono','Bola de Fogo','Voo')], ['Raio de Fogo','Raio de Gelo','Toque Chocante','Mísseis Mágicos','Sono','Raio Ardente','Bola de Fogo'])
 escolhe('Toque Chocante'); confere('segura a magia', (U('Ilyra')['conc'], 'preparado' in ef('Ilyra')), ('toque-chocante',True))
 vez('Goblin'); hp0=U('Goblin')['hp']; d20(15); escolhe('Mover'); toca(6,10); pronto(); novos()
 confere('soltou o Toque Chocante', (U('Goblin')['hp']<hp0, U('Ilyra')['conc'], 'preparado' in ef('Ilyra')), (True,None,False))
