@@ -405,6 +405,7 @@ async function danoBase(alvo,qtd,tipo,fonte,opt){
  /* PV temporários gastam primeiro; a concentração é testada pelo dano inteiro */
  var sofrido=qtd;if(alvo.pvt>0){var abs=Math.min(alvo.pvt,qtd);alvo.pvt-=abs;qtd-=abs;log(alvo.name+' perde '+abs+' PV temporários'+(alvo.pvt?' (restam '+alvo.pvt+')':'')+'.')}
  var antes=alvo.hp;alvo.hp=Math.max(0,alvo.hp-qtd);flutua(alvo,'-'+sofrido);
+ if(alvo.hp<=0&&alvo.fi.implacavel&&sofrido<=alvo.fi.implacavel&&!alvo.implacavelUsado){alvo.implacavelUsado=true;alvo.hp=1;flutua(alvo,'implacável','#ffb070');log('<b>'+alvo.name+'</b> é implacável: fica com 1 PV.','ko')}
  if(alvo.hp<=0&&alvo.fi.fortitude&&tipo!=='radiante'&&!opt.crit){
   var ok=await salvaguarda(alvo,'con',5+qtd,alvo.name+': Fortitude dos Mortos-Vivos');
   if(ok){alvo.hp=1;flutua(alvo,'resiste!','#c9e07a')}
@@ -539,6 +540,9 @@ async function atacar(u,alvo,arma,opt){
  if(arma.semDano){await mostra({titulo:titulo,linhas:linhas});log('<b>'+u.name+'</b> ('+arma.nome+(opt.outraMao?', outra mão':'')+') acerta '+alvo.name+' ('+r.dados.join('/')+R5.sinal(bonus)+(bn?' +'+bn.total:'')+' = '+tot+' contra CA '+caTot+cobTxt+').');if(opt.aoAcertar)opt.aoAcertar();return {acerto:true}}
  /* dano: arma + extras */
  var partes=[{nome:arma.nome,e:opt.outraMao?(arma.danoOff||arma.dano):arma.dano,tipo:arma.tipo}];if(arma.dano2)partes.push({nome:arma.tipo2,e:arma.dano2,tipo:arma.tipo2});
+ var bArm=arma.base||arma,inv=u.fi.investida,bot=u.fi.bote,carga=null;
+ if(inv&&bArm.id===inv.arma&&investiu(u,alvo,inv.pes)){u.reta.usada=true;carga={cd:inv.cd,nome:'Investida'};partes.push({nome:'Investida',e:inv.dano,tipo:inv.tipo});log('<b>'+u.name+'</b> faz uma Investida: '+R5.m(R5.dist(u.reta.ini.x,u.reta.ini.z,u.x,u.z)*5)+' em linha reta até '+alvo.name+'.')}
+ else if(bot&&bArm.id===bot.arma&&investiu(u,alvo,bot.pes)){u.reta.usada=true;carga={cd:bot.cd,nome:bot.nome,bonus:bot.bonus};log('<b>'+u.name+'</b> usa '+bot.nome+': '+R5.m(R5.dist(u.reta.ini.x,u.reta.ini.z,u.x,u.z)*5)+' em linha reta até '+alvo.name+'.')}
  if(!arma.magia&&alvo.ef.marca&&alvo.ef.marca.fonte===u)partes.push({nome:'Marca do Caçador',e:'1d6',tipo:arma.tipo});
  if(u.fi.colosso&&!u.colossoUsado&&!arma.magia&&alvo.hp<alvo.hpMax){u.colossoUsado=true;partes.push({nome:'Matador de Colossos',e:u.fi.colosso,tipo:arma.tipo})}
  if(u.fi.furtivo&&!u.furtivoUsado&&!arma.magia&&(arma.sutil||arma.distancia)&&va.v>=0&&(va.v>0||aliados(u).some(function(o){return o!==u&&consciente(o)&&R5.adjacente(o,alvo,altura(o),altura(alvo))}))){u.furtivoUsado=true;partes.push({nome:'Ataque Furtivo',e:u.fi.furtivo,tipo:arma.tipo})}
@@ -552,9 +556,22 @@ async function atacar(u,alvo,arma,opt){
  fx(arma.magia?(arma.impacto||IMPACTO[arma.tiro]||'arcano_hit'):(crit?'critico':'golpe'),peito(alvo));if(arma.magia&&crit)fx('critico',peito(alvo));
  await dano(alvo,tot2,arma.tipo,u,{partes:somaTipos(partes),ataque:true,crit:crit,oculto:oculto,metade:cH.metade});
  await efeitosDoGolpe(u,alvo,arma.base||arma);
+ if(carga)await fimDaCarga(u,alvo,carga);
  return {acerto:true,dano:tot2,crit:crit};
 }
 
+/* Investida, Bote e Investida Atropelante (etapa 5): andar pelo menos 6 m em linha reta na direção do alvo e, no mesmo
+   turno, acertar com a arma da regra. u.reta guarda o trecho reto mais recente do movimento deste turno. */
+function marcaReta(u,de,p){var d=[Math.sign(p.x-de.x),Math.sign(p.z-de.z)],r=u.reta;
+ if(r&&!r.usada&&r.d[0]===d[0]&&r.d[1]===d[1]&&r.fim.x===de.x&&r.fim.z===de.z)r.fim={x:p.x,z:p.z};else u.reta={d:d,ini:{x:de.x,z:de.z},fim:{x:p.x,z:p.z}}}
+function investiu(u,alvo,pes){var r=u.reta;if(!r||r.usada||u!==ativo||r.fim.x!==u.x||r.fim.z!==u.z)return false;
+ return R5.dist(r.ini.x,r.ini.z,r.fim.x,r.fim.z)*5>=pes&&(R5.dist(r.ini.x,r.ini.z,alvo.x,alvo.z)-R5.dist(r.fim.x,r.fim.z,alvo.x,alvo.z))*5>=pes}
+/* depois do golpe da carga: salvaguarda de Força ou cai; no Bote, caído, ganha o ataque bônus */
+async function fimDaCarga(u,t,c){if(t.morto||t.hp<=0)return;
+ if(!t.ef.caido){var ok=await salvaguarda(t,'for',c.cd,t.name+': salvaguarda de Força contra '+(c.nome==='Investida'?'a ':'o ')+c.nome,temTraco(t,'firme')?{pos:['Pés Firmes']}:null);if(!ok)poeEf(t,'caido',{})}
+ if(c.bonus&&t.ef.caido&&u.bonus){var a=u.fi.armas.filter(function(w){return w.id===c.bonus})[0];if(a){u.boteBonus={alvo:t,arma:a,nome:c.nome};log(t.name+' está caíd'+oa(t)+': '+u.name+' pode atacar com '+a.nome.toLowerCase()+' como ação bônus ('+c.nome+').');menu()}}}
+function boteDisponivel(u){var b=u.boteBonus;return !!(b&&u.bonus&&podeAgir(u)&&!b.alvo.morto&&b.alvo.hp>0&&b.alvo.ef.caido&&alcanca(u,b.alvo,b.arma))}
+async function usaBote(u){var b=u.boteBonus;u.bonus=false;u.boteBonus=null;await atacar(u,b.alvo,b.arma,{titulo:u.name+' · '+b.arma.nome+' ('+b.nome+')'})}
 /* efeitos do golpe das criaturas (etapa 5), na ordem do bloco de estatísticas: veneno (Constituição, metade ou nada),
    derrubar (Força; Pés Firmes dá vantagem) e agarrar (com CD de fuga; às vezes também impedido enquanto durar) */
 async function efeitosDoGolpe(u,t,a){if(!a||t.morto)return;
@@ -888,7 +905,7 @@ async function inicioDeTurno(u){
  U.forEach(function(o){for(var k in o.ef){var e=o.ef[k];if(e&&e.ate&&e.ate.u===u&&e.ate.quando==='inicio')delete o.ef[k]}});
  if(u.conc&&u.conc.rodadas&&--u.conc.rodadas<=0)fimConc(u,'chega ao fim da concentração');soltaAgarrados();contaDur(u,'inicio');
  delete u.ef.esquiva;delete u.ef.semReacao;delete u.ef.desengajou;
- u.mov=casas(u);u.acao=true;u.bonus=true;u.reacao=true;u.ataquesRest=0;u.furtivoUsado=false;u.colossoUsado=false;u.magiaBonus=false;u.magiaAcao=false;u.acaoExtra=!!u.ef.velocidade;u.atacouLeve=null;u.interacao=true;
+ u.mov=casas(u);u.acao=true;u.bonus=true;u.reacao=true;u.ataquesRest=0;u.reta=null;u.boteBonus=null;u.furtivoUsado=false;u.colossoUsado=false;u.magiaBonus=false;u.magiaAcao=false;u.acaoExtra=!!u.ef.velocidade;u.atacouLeve=null;u.interacao=true;
  checaVisao();if(mostraU(u)>0)focoTurno(u);alvoFixo=null;mostraAlvo(null);orderBar();painel(u);banner('Vez de '+u.name,u.team==='a'?'ally':'foe');menuApos=performance.now()+650;
  desenhaMenu();
  if(u.hp<=0&&u.team==='a'&&!u.morto){await espera(700);await salvaContraMorte(u);if(u.hp<=0||u.morto){agenda(function(){return proximoTurno(u)},700);return}}
@@ -940,7 +957,7 @@ async function andar(u,no){
   var arr=arrastando(u).filter(function(o){return !R5.adjacente({x:p.x,z:p.z},o,H(p.x,p.z),altura(o))}),preA=arr.map(preparadosAntes),sl=p.passo.salto;
   if(sl)log('<b>'+u.name+'</b> salta '+R5.m(sl.pes)+(sl.corrida?' (com corrida).':' (sem corrida).'));
   await Promise.all([passo(u,p.x,p.z,sl)].concat(arr.map(function(o){return passo(o,de.x,de.z,null,true)})));
-  u.mov=Math.max(0,u.mov-p.passo.custo);
+  u.mov=Math.max(0,u.mov-p.passo.custo);marcaReta(u,de,p);
   if(FOGO[chave(p.x,p.z)]&&!u.ef.voo){await queimaNoFogo(u,'passa por cima');if(u.hp<=0||u.morto)break}
   for(var j=0;j<arr.length;j++){var ao=arr[j];if(FOGO[chave(ao.x,ao.z)]&&!ao.ef.voo&&!ao.morto)await queimaNoFogo(ao,'é arrastad'+oa(ao)+' por cima')}
   checaVisao();checaAgarres();
@@ -1099,6 +1116,7 @@ async function iaTurno(u){
 /* Fuga Ágil do goblin: colado num inimigo, desengaja e recua para longe (de preferência fora
    da vista); solto, vai para um esconderijo ao alcance e se esconde */
 async function iaBonus(u){
+ if(boteDisponivel(u)){await usaBote(u);if(fora(u))return}
  if(!u.bonus||fora(u)||escondido(u))return;var b=u.fi.bonus||[],des=b.indexOf('agil_desengajar')>=0||b.indexOf('astuta_desengajar')>=0,esc=b.indexOf('agil_esconder')>=0||b.indexOf('astuta_esconder')>=0;
  if(!des&&!esc)return;
  var adj=inimigos(u).filter(function(o){return podeAgir(o)&&!ocultoDe(o,u.team)&&R5.adjacente(o,u,altura(o),altura(u))});
@@ -1194,6 +1212,7 @@ function paginaPrincipal(u){
  if(u.conc&&u.conc.efeito==='marca'&&u.conc.alvos.every(function(a){return a.morto||a.hp<=0})){var am=alvosValidos(u,{tipo:'magia',id:'marca'}).length;L.push(item('Mover a Marca','sem gastar espaço',u.bonus&&am>0,function(){entraModo({tipo:'magia',id:'marca',moverMarca:true})},!u.bonus?'A ação bônus já foi usada neste turno.':am?'O alvo marcado caiu: a marca passa para outro inimigo.':'Nenhum inimigo ao alcance ('+R5.m(MG.marca.alcance)+').',{sec:sec,custo:'b',magia:'marca'}))}
  if(u.ef.recuo&&u.ef.recuo.fonte===u)L.push(item('Disparada (Recuo)','Recuo Acelerado',u.bonus,function(){u.bonus=false;u.mov+=casas(u);log('<b>'+u.name+'</b> dispara (Recuo Acelerado).');menu()},u.bonus?'Dobra o deslocamento, como ação bônus.':'A ação bônus já foi usada neste turno.',{sec:sec,custo:'b'}));
  if(b.indexOf('pocao_bonus')>=0&&u.rec.pocao>0)L.push(item('Poção (Mãos Rápidas)','2d4+2',u.bonus&&alvosPocao(u).length>0,function(){usaPocao(u,true)},!u.bonus?'A ação bônus já foi usada neste turno.':alvosPocao(u).length?'Bebe a poção, ou dá a um aliado a 1,5 m, como ação bônus.':'Ninguém ferido: '+u.name+' ou um aliado a 1,5 m.',{sec:sec,custo:'b'}));
+ if(boteDisponivel(u)){var bb=u.boteBonus;L.push(item(bb.arma.nome+' ('+bb.nome+')',R5.sinal(bb.arma.ataque)+' · '+bb.arma.dano,true,function(){acao(function(){return usaBote(u)})},'Ação bônus: '+bb.nome+' — '+bb.arma.nome.toLowerCase()+' em '+bb.alvo.name+', que está caíd'+oa(bb.alvo)+'.',{sec:'Ação bônus',custo:'b',arma:bb.arma}))}
  /* magias, por círculo */
  if(u.fi.magias)[0,1,2,3,4,5].forEach(function(c){var ids=u.fi.magias.filter(function(id){return MG[id].circ===c});if(!ids.length)return;
   var s=c?c+'º círculo':'Truques',px=c?'<span class="esp">'+slotsPips(u,u.fi.pacto||c)+'</span>':'';
@@ -1674,7 +1693,7 @@ function mesaMestre(u){if(u.morto)return '';var x=B5.exaustao(u.ef),h='<details 
  h+='</div><p class="cp">Exaustão</p><div class="nv">'+[0,1,2,3,4,5,6].map(function(n){return '<button type="button" data-m="exa" data-k="'+n+'" aria-pressed="'+(n===x)+'">'+n+'</button>'}).join('')+'</div>';
  if(u.team==='a'&&u.fi.hd)h+='<p class="cp">Descanso</p><div class="cx"><button type="button" data-m="desc" data-k="curto">Descanso curto</button><button type="button" data-m="desc" data-k="longo">Descanso longo</button><button type="button" data-m="dv"'+(u.dv>0&&u.hp>0&&u.hp<u.hpMax?'':' disabled')+'>Gastar dado de vida (d'+u.fi.hd+R5.sinal(R5.mod(u.fi.atr.con))+') · '+u.dv+' de '+u.fi.nivel+'</button></div>';
  return h+'</details>'}
-function descansa(u,tipo){var g=B5.descansa(u,tipo),nomes2=g.map(function(k){return k==='espacos'?'espaços de magia':NOME_REC[k]||k});
+function descansa(u,tipo){u.implacavelUsado=false;var g=B5.descansa(u,tipo),nomes2=g.map(function(k){return k==='espacos'?'espaços de magia':NOME_REC[k]||k});
  if(tipo==='longo'){if(u.ef.exaustao){var nv=B5.exaustao(u.ef)-1;if(nv)u.ef.exaustao.nv=nv;else delete u.ef.exaustao}recalcPV(u);u.pvt=0;if(u.hp>0)u.hp=u.hpMax}
  log('<b>'+u.name+'</b> faz um descanso '+tipo+(nomes2.length?': volta '+nomes2.join(', '):'')+(tipo==='longo'?(nomes2.length?' e':': voltam')+' os PV':'')+'.');painel(u);orderBar()}
 function usaMesa(u,d){if(busy){return}

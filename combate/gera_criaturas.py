@@ -160,8 +160,9 @@ for x in SRD:
             if TRACOS[n]: tracos.append(TRACOS[n]); texto.append(TXT_TRACO.get(TRACOS[n], ''))
             continue
         if n in ('Standing Leap', 'Running Leap'): continue
+        if n in ('Charge', 'Pounce', 'Trampling Charge') or n.startswith('Relentless'): continue   # lidos depois dos ataques
         faltam.append(TRACOS_FALTA.get(n, n))
-    armas, armas_en, mult = [], {}, None
+    armas, armas_en, mult, extras, texto_extra = [], {}, None, {}, []
     for a in x.get('actions') or []:
         if a['name'] == 'Multiattack': continue
         if a['name'] in ACOES_FALTA: faltam.append(ACOES_FALTA[a['name']]); continue
@@ -171,6 +172,30 @@ for x in SRD:
             if w['id'] in [z['id'] for z in armas]: w['id'] += '2'
             armas.append(w); armas_en[a['name'].lower()] = w['id']
         elif not f: faltam.append(a['name'])
+    # Investida, Bote e Investida Atropelante: andar 6 m em linha reta na direção do alvo e acertar com a arma certa
+    for s_ in x.get('special_abilities') or []:
+        n, d = s_['name'], s_['desc']
+        m = re.search(r'moves at least (\d+) ft\. straight toward a (?:target|creature) and then hits it with an? (\w+) attack on the same turn, the target takes an extra \d+ \((\d+d\d+)\)(?: (\w+))? damage\. If the target is a creature, it must succeed on a DC (\d+) Strength saving throw or be knocked prone\.', d)
+        if n == 'Charge':
+            ar = armas_en.get(m.group(2)) if m else None
+            if ar:
+                w0 = next(w for w in armas if w['id'] == ar)
+                fi_inv = {'arma': ar, 'pes': int(m.group(1)), 'dano': m.group(3), 'tipo': TIPOS.get(m.group(4), w0['tipo']) if m.group(4) else w0['tipo'], 'cd': int(m.group(5))}
+                extras['investida'] = fi_inv
+                texto_extra.append('Investida: andando ' + str(round(fi_inv['pes'] * .3)) + ' m em linha reta até o alvo e acertando com ' + w0['nome'].lower() + ', +' + fi_inv['dano'] + ' de dano e salvaguarda de Força CD ' + str(fi_inv['cd']) + ' ou cai.')
+            else: faltam.append('Investida')
+        if n in ('Pounce', 'Trampling Charge'):
+            m2 = re.search(r'moves at least (\d+) ft\. straight toward a creature and then hits it with an? (\w+) attack on the same turn, that target must succeed on a DC (\d+) Strength saving throw or be knocked prone\. If the target is prone, the \w+ can make (?:one (\w+) attack|another attack with its (\w+)) against it as a bonus action\.', d)
+            if m2 and armas_en.get(m2.group(2)) and armas_en.get(m2.group(4) or m2.group(5)):
+                fi_b = {'arma': armas_en[m2.group(2)], 'pes': int(m2.group(1)), 'cd': int(m2.group(3)), 'bonus': armas_en[m2.group(4) or m2.group(5)]}
+                extras['bote'] = fi_b; nm_ = 'Bote' if n == 'Pounce' else 'Investida Atropelante'; fi_b['nome'] = nm_
+                w1 = next(w for w in armas if w['id'] == fi_b['arma']); w2 = next(w for w in armas if w['id'] == fi_b['bonus'])
+                texto_extra.append(nm_ + ': andando ' + str(round(fi_b['pes'] * .3)) + ' m em linha reta até o alvo e acertando com ' + w1['nome'].lower() + ', salvaguarda de Força CD ' + str(fi_b['cd']) + ' ou cai; caído, ' + w2['nome'].lower() + ' como ação bônus.')
+            else: faltam.append(TRACOS_FALTA[n])
+        if n.startswith('Relentless'):
+            m3 = re.search(r'takes (\d+) damage or less that would reduce it to 0 hit points, it is reduced to 1 hit point instead', d)
+            if m3: extras['implacavel'] = int(m3.group(1)); texto_extra.append('Implacável (uma vez por descanso): se ' + str(m3.group(1)) + ' de dano ou menos o deixariam com 0 PV, fica com 1.')
+            else: faltam.append('Implacável')
     for a in x.get('actions') or []:
         if a['name'] == 'Multiattack':
             mult = multi(a, armas_en)
@@ -184,6 +209,7 @@ for x in SRD:
     if x['type'] == 'beast': fi['fera'] = 1
     if x['type'] == 'undead': fi['mortoVivo'] = 1
     if mult: fi['multi'] = mult; fi['extra'] = len(mult)
+    fi.update(extras)
     if tracos: fi['tracos'] = sorted(set(tracos))
     sent = {kk: int(re.match(r'\d+', v).group()) for kk, v in x['senses'].items() if kk != 'passive_perception'}
     if sent: fi['sentidos'] = sent
@@ -210,7 +236,7 @@ for x in SRD:
     pre.append('Deslocamento: ' + ', '.join(dl) + '.')
     SEN = {'darkvision': 'visão no escuro', 'blindsight': 'percepção às cegas', 'tremorsense': 'sentido sísmico', 'truesight': 'visão verdadeira'}
     if sent: pre.append('Sentidos: ' + ', '.join(SEN.get(kk, kk) + ' ' + m_(v) for kk, v in sent.items()) + ' (valem com a luz da etapa 5c).')
-    texto = pre + texto
+    texto = pre + texto + texto_extra
     fi['texto'] = ' '.join(t for t in texto if t)
     if faltam: fi['faltam'] = faltam
     OUT[k] = fi
