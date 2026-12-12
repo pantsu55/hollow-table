@@ -176,6 +176,8 @@ function caminhos(u, info, ocup, W, H) {
         } else if (dh < -3 - 1e-6) queda = Math.floor(-dh * PE_NIVEL / 10 + 1e-6);
       }
       var custo = c.custo + base + extra; if (custo > u.mov) continue;
+      /* dois deslocamentos (a pé e nadando): na água vale o limite do nado, fora dela o da caminhada */
+      if (u.lim && !u.voa && custo > (tb.agua ? u.lim.agua : u.lim.terra)) continue;
       var fogo = tb.fogo && !u.voa ? 1 : 0;   /* casa em chamas: dá para passar, mas queima (1d10) */
       /* corrida para o salto: casas andadas a pé logo antes (nadar, escalar e rastejar zeram) */
       var run = tb.agua || ta.agua || teste || u.rasteja || u.voa ? 0 : Math.min(2, c.run + (diag && c.p ? 2 : 1));
@@ -206,6 +208,7 @@ function caminhos(u, info, ocup, W, H) {
           if (tl.h > ta.h + 1 + 1e-6 || tl.h < ta.h - 3 - 1e-6) continue;                   /* sem subir parede nem cair */
           var cs = 0, pp = c.p; for (var q = 0; q <= k; q++) { cs += dg ? (pp ? 2 : 1) : 1; if (dg) pp = 1 - pp }
           var custoS = c.custo + cs; if (custoS > u.mov) break;
+          if (u.lim && custoS > u.lim.terra) break;
           var tst = tl.dificil ? { per: 'acrobacia', cd: 10, pouso: 1 } : null, fg = tl.fogo ? 1 : 0;
           var ns = { x: lx, z: lz, p: pp, custo: custoS, testes: c.testes + (tst ? 1 : 0), fogo: c.fogo + fg, queda: c.queda, diag: c.diag + (dg ? k + 1 : 0), run: 0, ant: c,
             passo: { teste: tst, queda: 0, fogo: fg, custo: cs, salto: { pes: vao, corrida: c.run >= 2, casas: k + 1 } } };

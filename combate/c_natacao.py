@@ -1,0 +1,33 @@
+# dois deslocamentos (a pé e nadando): trocar de um para o outro desconta o que já andou (etapa 5)
+exec(open('/tmp/vila/c_acao_base.py').read())
+def cria(k,x,z,t='b'): return ev("__G.poeCriatura(%s,%d,%d,%s)"%(json.dumps(k),x,z,json.dumps(t)))
+def Uk(n): return "G.U.filter(function(o){return o.name===%s})[0]"%json.dumps(n)
+so('Zarek','Goblin'); pv('Zarek',300); poe('Goblin',2,2)
+# uma casa de água com terra ao lado e uma casa de terra longe de água
+agua=G("for(var x=1;x<G.V.COLS-1;x++)for(var z=1;z<G.V.ROWS-1;z++){var t=G.M[x][z];if(!t.water||G.occ(x,z))continue;var w=0;for(var dx=-1;dx<=1;dx++)for(var dz=-1;dz<=1;dz++)if(G.M[x+dx][z+dz].water)w++;if(w>=4)return [x,z]}return null")
+terra=G("var a=%s;for(var x=1;x<G.V.COLS-1;x++)for(var z=1;z<G.V.ROWS-1;z++){var t=G.M[x][z];if(t.walk&&!t.water&&!t.tree&&!t.barrel&&!G.occ(x,z)&&Math.max(Math.abs(x-a[0]),Math.abs(z-a[1]))===1)return [x,z]}return null"%json.dumps(agua))
+print('    água', agua, 'terra ao lado', terra)
+confere('piranha não fica em terra', cria('cr_quipper',terra[0],terra[1]), None)
+pi=cria('cr_quipper',agua[0],agua[1]); vez(pi)
+cs=G("var u=%s,c=G.caminhosDe(u),L=[];for(var k in c){var p=k.split(',');if(c[k].custo)L.push(G.M[+p[0]][+p[1]].water?1:0)}return [L.length,L.indexOf(0)]"%Uk(pi))
+confere('piranha só nada (anda 0)', (cs[0]>0, cs[1]), (True, -1))
+G("var u=%s;u.hp=0;u.morto=true;u.spr.visible=false;u.sh.visible=false"%Uk(pi))
+# sapo-boi gigante: 6 m a pé (4 casas), 12 m nadando (8 casas)
+sb=cria('cr_giant_toad',terra[0],terra[1]); vez(sb)
+def limites(n):
+    return G("var u=%s,c=G.caminhosDe(u),mt=0,ma=0;for(var k in c){var p=k.split(','),q=c[k].custo;if(G.M[+p[0]][+p[1]].water)ma=Math.max(ma,q);else mt=Math.max(mt,q)}return [u.mov,mt,ma]"%Uk(n))
+l=limites(sb); print('    mov, maior custo em terra, maior custo na água:', l)
+confere('a pé até 4 casas, nadando até 8', (l[0], l[1]<=4, l[2]>4 and l[2]<=8), (8, True, True))
+confere('ficha: deslocamento de 12 m (o maior)', G("return G.deslocPes(%s)"%Uk(sb)), 40)
+# anda 2 casas a pé: sobram 2 a pé e 6 nadando
+G("var u=%s;u.mov-=2"%Uk(sb)); l=limites(sb)
+confere('depois de 2 casas: até 2 a pé e 6 nadando', (l[1]<=2, l[2]<=6 and l[2]>2), (True, True))
+# Disparada: os dois deslocamentos dobram
+G("var u=%s;u.mov=8;u.acao=true;G.menu()"%Uk(sb)); escolhe('Disparada'); l=limites(sb)
+confere('com Disparada: até 8 a pé e 16 nadando', (l[0], l[1]<=8, l[2]>8), (16, True, True))
+# anda de verdade: entra na água e nada
+G("var u=%s;u.mov=8;u.disparadas=0;G.menu()"%Uk(sb))
+alvo=G("var u=%s,c=G.caminhosDe(u),b=null;for(var k in c){var p=k.split(',');if(G.M[+p[0]][+p[1]].water&&c[k].custo>4&&(!b||c[k].custo>b[2]))b=[+p[0],+p[1],c[k].custo]}return b"%Uk(sb))
+print('    nada até', alvo); toca(alvo[0],alvo[1]); pronto()
+confere('chegou nadando além do deslocamento a pé', (U(sb)['x'],U(sb)['z']), (alvo[0],alvo[1]))
+tela('natacao')

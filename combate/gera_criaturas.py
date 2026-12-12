@@ -60,7 +60,7 @@ TXT_TRACO = {'matilha': 'Táticas de Matilha: vantagem no ataque se um aliado ca
  'frenesi': 'Frenesi de Sangue: vantagem no ataque corpo a corpo contra quem não está com os PV cheios.'}
 
 # ações que o motor ainda não sabe fazer: a criatura fica de fora até a regra entrar
-ACOES_FALTA = {'Swallow': 'Engolir', 'Ink Cloud (Recharges after a Short or Long Rest)': 'Nuvem de Tinta'}
+ACOES_FALTA = {'Ink Cloud (Recharges after a Short or Long Rest)': 'Nuvem de Tinta'}
 def num(s): return int(s)
 
 def teia(a):
@@ -173,7 +173,6 @@ for x in SRD:
     sp = {kk: int(re.match(r'\d+', v).group()) for kk, v in x['speed'].items() if re.match(r'\d+', str(v))}
     faltam, tracos, texto = [], [], []
     if 'burrow' in sp: faltam.append('escavar (deslocamento de escavação)')
-    if sp.get('swim', 0) > max(sp.get('walk', 0), sp.get('fly', 0)): faltam.append('nadar mais rápido do que anda (trocar de deslocamento na água)')
     for s in x.get('special_abilities') or []:
         n = s['name']
         if n in TRACOS:
@@ -186,6 +185,7 @@ for x in SRD:
     armas, armas_en, mult, extras, texto_extra = [], {}, None, {}, []
     for a in x.get('actions') or []:
         if a['name'] == 'Multiattack': continue
+        if a['name'] == 'Swallow': continue   # lido depois dos ataques
         if a['name'] in ACOES_FALTA: faltam.append(ACOES_FALTA[a['name']]); continue
         w, f = ataque(a, nome)
         if f: faltam.append(f)
@@ -226,6 +226,14 @@ for x in SRD:
             m3 = re.search(r'takes (\d+) damage or less that would reduce it to 0 hit points, it is reduced to 1 hit point instead', d)
             if m3: extras['implacavel'] = int(m3.group(1)); texto_extra.append('Implacável (uma vez por descanso): se ' + str(m3.group(1)) + ' de dano ou menos o deixariam com 0 PV, fica com 1.')
             else: faltam.append('Implacável')
+    # Engolir (sapos): mordida contra quem ela agarra, até um tamanho; engolido fica cego e impedido, com cobertura total, e sofre ácido no começo do turno dela
+    for a in x.get('actions') or []:
+        if a['name'] != 'Swallow': continue
+        m5 = re.search(r'makes one (\w+) attack against a (Small|Medium) or smaller target it is grappling\. If the attack hits, the target is swallowed, and the grapple ends\. The swallowed target is blinded and restrained, it has total cover against attacks and other effects outside the \w+, and it takes \d+ \((\d+d\d+)\) ([a-z]+) damage at the start of each of the \w+\'s turns\. The \w+ can have only one target swallowed at a time\.\s*If the \w+ dies, a swallowed creature is no longer restrained by it and can escape from the corpse using 5 (?:ft\.|feet) of movement, exiting prone\.', a['desc'])
+        if m5 and armas_en.get(m5.group(1)):
+            extras['engolir'] = {'arma': armas_en[m5.group(1)], 'tam': TAM[m5.group(2)][0], 'dano': m5.group(3), 'tipo': TIPOS[m5.group(4)]}
+            texto_extra.append('Engolir (ação): mordida em quem está agarrado por ela e é ' + ('pequeno' if m5.group(2) == 'Small' else 'médio') + ' ou menor; acertando, engole: o engolido fica cego e impedido, com cobertura total contra o que vem de fora, e sofre ' + m5.group(3) + ' de ácido no começo de cada turno dela. Uma criatura engolida por vez; se ela morrer, quem foi engolido sai do corpo gastando 1,5 m e fica caído.')
+        else: faltam.append('Engolir')
     for a in x.get('actions') or []:
         if a['name'] == 'Multiattack':
             mult = multi(a, armas_en)
