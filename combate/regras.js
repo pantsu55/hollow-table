@@ -78,7 +78,7 @@ var FICHAS = {
     nome: 'Capitão Rask', classe: 'Capitão bandido · ND 2', time: 'b', pv: 65, ca: 15, desloc: 30, humanoide: 1,
     atr: { for: 15, des: 16, con: 14, int: 14, sab: 11, car: 14 }, prof: 2, salv: ['for', 'des', 'sab'],
     per: { atletismo: 4, acrobacia: 3, furtividade: 3, percepcao: 0 },
-    armas: [{ id: 'besta', nome: 'Besta Leve', distancia: [80, 320], ataque: 5, dano: '1d8+3', tipo: 'perfurante', anim: 'tiro', tiro: 'flecha' },
+    armas: [{ id: 'besta', nome: 'Besta Leve', distancia: [80, 320], ataque: 5, dano: '1d8+3', tipo: 'perfurante', anim: 'tiro', tiro: 'flecha', duasMaos: 1 },
             { id: 'cimitarra', nome: 'Cimitarra', alcance: 5, ataque: 5, dano: '1d6+3', tipo: 'cortante', anim: 'tiro' }],
     extra: 2, aparar: 1, texto: 'Ataques Múltiplos (2); Aparar: +2 de CA contra um ataque corpo a corpo (reação).'
   }

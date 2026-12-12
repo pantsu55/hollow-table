@@ -172,6 +172,10 @@ function ataqueDe(it, o) {
   a.qtd = o.qtd[it.name] || 1;
   /* dano da outra mão (ação bônus): sem o modificador de atributo, a não ser negativo ou com o estilo Duas Armas */
   var off = mag + (o.estilos['duas-armas'] || md < 0 ? md : 0); a.danoOff = dd + (off ? (off > 0 ? '+' : '') + off : '');
+  /* mãos: arma de duas mãos precisa das duas livres; a versátil guarda o dano com uma mão e com as duas (o jogo escolhe pelo que há na outra mão) */
+  function fmt(b) { return b ? (b > 0 ? '+' : '') + b : '' }
+  if (/duas mãos/.test(prop)) a.duasMaos = 1;
+  else if (d.v2 && !monge) { a.versatil = 1; a.danoUma = d.dmg + fmt(md + mag + (o.estilos.duelismo && corpo ? 2 : 0)); a.danoDuas = d.v2 + fmt(md + mag) }
   return a;
 }
 function media(a) { var e = R5.expr(a.dano), s = e.mod; e.termos.forEach(function (t) { s += t.n * (t.f + 1) / 2 }); return a.ataque * .6 + s }
@@ -214,7 +218,8 @@ function combatente(f, op) {
   f.items.forEach(function (i) { if (i.kind !== 'arma' || vistos[i.name]) return; vistos[i.name] = 1; var a = ataqueDe(i, o); if (a) armas.push(a) });
   if (artes) { var mm = Math.max(mods.des, mods.for); armas.push({ id: 'desarmado', nome: 'Ataque desarmado', alcance: 5, ataque: prof + mm, dano: artes + (mm ? (mm > 0 ? '+' : '') + mm : ''), tipo: 'contundente', anim: 'corpo' }) }
   else if (!armas.length) armas.push({ id: 'desarmado', nome: 'Ataque desarmado', alcance: 5, ataque: prof + mods.for, dano: String(Math.max(0, 1 + mods.for)), tipo: 'contundente', anim: 'corpo' });
-  armas.sort(function (a, b) { return media(b) - media(a) });
+  /* a melhor arma primeiro; com escudo, as de duas mãos (que não dá para usar com ele) vão para o fim */
+  armas.sort(function (a, b) { return (escudo && a.duasMaos ? 1 : 0) - (escudo && b.duasMaos ? 1 : 0) || media(b) - media(a) });
   /* ataque desarmado (todo mundo): 1 + Força de dano contundente, com proficiência; o do monge usa as Artes Marciais */
   var desarmado = armas.filter(function (a) { return a.id === 'desarmado' })[0] || { id: 'desarmado', nome: 'Ataque desarmado', alcance: 5, ataque: prof + mods.for, dano: String(Math.max(0, 1 + mods.for)), tipo: 'contundente', anim: 'corpo' };
 

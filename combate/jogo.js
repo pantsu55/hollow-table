@@ -511,7 +511,7 @@ function ameaca(o,p,h,alt){var a=o.fi.armas.filter(function(a){return !a.distanc
 function bonusAtaque(u,arma){return arma.magia?(arma.atk!=null?arma.atk:u.fi.conjurador.ataque):arma.ataque}
 function somaTipos(ps){var o={},L=[];ps.forEach(function(p){if(!o[p.tipo]){o[p.tipo]={tipo:p.tipo,q:0};L.push(o[p.tipo])}o[p.tipo].q+=p.q});return L}
 async function atacar(u,alvo,arma,opt){
- opt=opt||{};olhar(u,alvo);olhar(alvo,u);var ehDist=!!(arma.distancia||arma.magiaDist);
+ opt=opt||{};if(!arma.magia&&!opt.outraMao)arma=porMaos(u,arma);olhar(u,alvo);olhar(alvo,u);var ehDist=!!(arma.distancia||arma.magiaDist);
  var va=vantagemDe(u,alvo,arma,ehDist),bonus=bonusAtaque(u,arma),cob=coberturaAtaque(u,alvo,arma),caTot=ca(alvo)+cob.b,cobTxt=cob.b?', com cobertura '+cob.n:'',aparou=false,oculto=escondido(u);
  if(oculto)revela(u,'<b>'+u.name+'</b> sai do esconderijo para atacar (com vantagem).');
  /* reação antes da jogada: pode dar vantagem ou desvantagem (Labareda Protetora, Proteção) */
@@ -571,7 +571,18 @@ async function efeitosDoGolpe(u,t,a){if(!a||t.morto)return;
    escapar), ajudar, preparar e usar um objeto. Tudo passa por atacar, salvaguarda, dano e poeEf. */
 var CHAO=[],ARR=new Map();   /* CHAO: armas arremessadas no chão {x, z, arma, dono} */
 function iniciaQtd(u){u.qtd={};u.fi.armas.forEach(function(a){if(a.consome)u.qtd[a.id]=a.qtd||1})}
-function temArma(u,a){var b=a.base||a;if(u.ataquesRest>0&&u.multiRest&&u.multiRest.indexOf(b.id)<0)return false;return !b.consome||((u.qtd||{})[b.id]||0)>0}
+/* mãos (regra de 2014): o escudo e cada criatura agarrada ocupam uma mão. Arma de duas mãos só ataca com as duas
+   livres; a versátil usa o dado de uma mão quando a outra está ocupada; arma de uma mão precisa de uma livre; ataque
+   desarmado não precisa de mão. As criaturas (feras) atacam com o corpo e não entram nessa conta. */
+function agarradosPor(u){return U.filter(function(o){return !o.morto&&o.ef.agarrado&&o.ef.agarrado.fonte===u})}
+function maosLivres(u){return u.criatura?2:2-(u.fi.escudo?1:0)-agarradosPor(u).length}
+function maosPede(a){var b=a.base||a;return b.id==='desarmado'?0:b.duasMaos?2:1}
+function maosOk(u,a){return u.criatura||maosLivres(u)>=maosPede(a)}
+function ocupaMao(u){var L=[];if(u.fi.escudo)L.push('o escudo');agarradosPor(u).forEach(function(o){L.push(o.name)});return L}
+function motivoMaos(u,a){var L=ocupaMao(u);return 'Precisa '+(maosPede(a)>1?'das duas mãos livres':'de uma mão livre')+': '+(L.length?'segurando '+L.join(' e '):'mãos ocupadas')+'.'}
+/* versátil com a outra mão ocupada: o mesmo ataque, com o dado de uma mão */
+function porMaos(u,a){var b=a.base||a;if(!b.versatil||u.criatura||maosLivres(u)>=2||a.dano===b.danoUma)return a;if(!a._uma)a._uma=Object.assign({},a,{dano:b.danoUma,umaMao:1});return a._uma}
+function temArma(u,a){var b=a.base||a;if(!maosOk(u,a))return false;if(u.ataquesRest>0&&u.multiRest&&u.multiRest.indexOf(b.id)<0)return false;return !b.consome||((u.qtd||{})[b.id]||0)>0}
 /* a arma corpo a corpo arremessada vira ataque à distância, com o mesmo modificador */
 function arremessada(a){if(!a||!a.arremesso)return null;var v=ARR.get(a);if(!v){v=Object.assign({},a,{distancia:a.arremesso,arremessada:1,tiro:'flecha',base:a});ARR.set(a,v)}return v}
 /* como u acerta o daqui, sem andar: corpo a corpo, à distância ou arremessando (null se não dá) */
@@ -583,7 +594,7 @@ function pega(u,c){CHAO.splice(CHAO.indexOf(c),1);u.qtd[c.arma.id]=(u.qtd[c.arma
 /* ataque desarmado: 1 + Força de dano contundente, com proficiência (o do monge vem da ficha) */
 function desarmadoDe(u){if(u.fi.desarmado)return u.fi.desarmado;var m=R5.mod(u.fi.atr.for);return u._desarm||(u._desarm={id:'desarmado',nome:'Ataque desarmado',alcance:5,ataque:u.fi.prof+m,dano:String(Math.max(0,1+m)),tipo:'contundente',anim:'corpo'})}
 /* duas armas: depois de atacar com arma leve corpo a corpo na ação de Atacar, a ação bônus ataca com outra arma leve */
-function outraMao(u){var a0=u.atacouLeve;if(!a0||!u.bonus||u.fi.escudo||!podeAgir(u))return [];
+function outraMao(u){var a0=u.atacouLeve;if(!a0||!u.bonus||maosLivres(u)<2||!podeAgir(u))return [];
  return u.fi.armas.filter(function(a){return a.leve&&temArma(u,a)&&(a!==a0||(a.qtd||1)>=2)})}
 /* cobertura: meia (+2 na CA e na salvaguarda de Destreza) se tapa metade do corpo, três quartos (+5); criatura no caminho dá meia */
 function entre(ax,az,ay,o,t,ty){var bx=t.x+.5,bz=t.z+.5,cx=o.x+.5,cz=o.z+.5,dx=bx-ax,dz=bz-az,L2=dx*dx+dz*dz;if(L2<1e-6)return false;var q=((cx-ax)*dx+(cz-az)*dz)/L2;if(q<=.08||q>=.92)return false;
@@ -1150,17 +1161,17 @@ function atacaCom(u,alvo,pa,opt){var a=pa.arma,b=a.base||a;opt=opt||{};
   if(pa.caminho){await andar(u,pa.caminho);if(u.hp<=0||u.morto||alvo.morto||!alcanca(u,alvo,a))return}
   if(opt.outraMao)u.bonus=false;else{consomeAtaque(u,a);if(b.leve&&!u.atacouLeve)u.atacouLeve=b;rearma={tipo:'arma',arma:b}}
   await atacar(u,alvo,a,{outraMao:opt.outraMao})})}
-function chanceTxt(u,o,a){var va=vantagemDe(u,o,a,!!a.distancia),cb=coberturaAtaque(u,o,a),p=R5.chance(a.ataque+(u.ef.bencao?2.5:0),ca(o)+cb.b,va.v,true);return Math.round(p*100)+'% · '+a.dano+(va.v?(va.v>0?' · vantagem':' · desvantagem'):'')+(cb.b?' · cobertura +'+cb.b:'')}
+function chanceTxt(u,o,a){a=porMaos(u,a);var va=vantagemDe(u,o,a,!!a.distancia),cb=coberturaAtaque(u,o,a),p=R5.chance(a.ataque+(u.ef.bencao?2.5:0),ca(o)+cb.b,va.v,true);return Math.round(p*100)+'% · '+a.dano+(va.v?(va.v>0?' · vantagem':' · desvantagem'):'')+(cb.b?' · cobertura +'+cb.b:'')}
 function paginaPrincipal(u){
  var L=[],monstro=u.team==='b',b=u.fi.bonus||[],n=u.fi.extra||1,acaoOk=u.acao||u.acaoExtra,sec;
  /* ataques: um item por arma; no Ataque Extra o contador mostra quantos faltam */
  var semA0='A ação já foi usada neste turno.';
  u.fi.armas.forEach(function(a){
-  var pode=podeAtacar(u),tem=temArma(u,a),alc=a.distancia||a.arremesso,perto=tem&&alvosValidos(u,{tipo:'arma',arma:a}).length,longe=tem&&!perto&&!a.distancia&&inimigos(u).some(function(o){return o.hp>0&&!ocultoDe(o,u.team)&&aproxima(u,o,a)}),semVis=tem&&!perto&&alc&&inimigos(u).some(function(o){return o.hp>0&&!ocultoDe(o,u.team)&&R5.distPes3(u,o,altura(u),altura(o))<=alc[1]&&!linhaDeVisao(u,o)});
+  var pode=podeAtacar(u),semMaos=!maosOk(u,a),tem=temArma(u,a),alc=a.distancia||a.arremesso,perto=tem&&alvosValidos(u,{tipo:'arma',arma:a}).length,longe=tem&&!perto&&!a.distancia&&inimigos(u).some(function(o){return o.hp>0&&!ocultoDe(o,u.team)&&aproxima(u,o,a)}),semVis=tem&&!perto&&alc&&inimigos(u).some(function(o){return o.hp>0&&!ocultoDe(o,u.team)&&R5.distPes3(u,o,altura(u),altura(o))<=alc[1]&&!linhaDeVisao(u,o)});
   var cont=n>1&&!(a.recarga&&!(u.ataquesRest>0))&&(u.ataquesRest>0||u.acao)?(u.ataquesRest>0?u.ataquesRest:n)+'/'+n:'';
-  var motivo=!pode?semA0:!tem?'Já foi arremessada: pegue de volta do chão.':(perto||longe)?'':semVis?'Sem linha de visão: os inimigos ao alcance estão atrás de cobertura.':'Nenhum inimigo ao alcance ('+(a.distancia?R5.m(a.distancia[1])+', com desvantagem depois de '+R5.m(a.distancia[0]):R5.m(a.alcance)+(a.arremesso?'; arremessando, '+R5.m(a.arremesso[1]):''))+').';
-  L.push(item(a.nome,R5.sinal(a.ataque)+' · '+a.dano+(a.consome?' · ×'+(u.qtd[a.id]||0):''),pode&&!!(perto||longe),function(){entraModo({tipo:'arma',arma:a})},
-   motivo||(R5.sinal(a.ataque)+' para acertar, '+a.dano+' '+a.tipo+(a.distancia?'; alcance '+R5.m(a.distancia[0])+' (até '+R5.m(a.distancia[1])+' com desvantagem)':'')+(a.arremesso?'; arremessa a '+R5.m(a.arremesso[0])+' (até '+R5.m(a.arremesso[1])+' com desvantagem), e ela fica no chão':'')+'.'+(longe?' Toque num inimigo e '+u.name+' chega perto para atacar.':'')),
+  var motivo=!pode?semA0:semMaos?motivoMaos(u,a):!tem?'Já foi arremessada: pegue de volta do chão.':(perto||longe)?'':semVis?'Sem linha de visão: os inimigos ao alcance estão atrás de cobertura.':'Nenhum inimigo ao alcance ('+(a.distancia?R5.m(a.distancia[1])+', com desvantagem depois de '+R5.m(a.distancia[0]):R5.m(a.alcance)+(a.arremesso?'; arremessando, '+R5.m(a.arremesso[1]):''))+').';
+  var am=porMaos(u,a);L.push(item(a.nome,R5.sinal(a.ataque)+' · '+am.dano+(am.umaMao?' (uma mão)':'')+(a.consome?' · ×'+(u.qtd[a.id]||0):''),pode&&!!(perto||longe),function(){entraModo({tipo:'arma',arma:a})},
+   motivo||(R5.sinal(a.ataque)+' para acertar, '+am.dano+' '+a.tipo+(am.umaMao?' (versátil com uma mão: a outra está ocupada)':'')+(a.distancia?'; alcance '+R5.m(a.distancia[0])+' (até '+R5.m(a.distancia[1])+' com desvantagem)':'')+(a.arremesso?'; arremessa a '+R5.m(a.arremesso[0])+' (até '+R5.m(a.arremesso[1])+' com desvantagem), e ela fica no chão':'')+'.'+(longe?' Toque num inimigo e '+u.name+' chega perto para atacar.':'')),
    {sec:'Ataques',custo:'a',cont:cont,arma:a}))});
  /* duas armas: o ataque da outra mão, como ação bônus */
  outraMao(u).forEach(function(a){var pt=alvosValidos(u,{tipo:'arma',arma:a}).length||inimigos(u).some(function(o){return o.hp>0&&!ocultoDe(o,u.team)&&aproxima(u,o,a)});
@@ -1202,7 +1213,7 @@ function paginaPrincipal(u){
  var podeAt=podeAtacar(u),semAt=podeAt?'':'Sem ataque sobrando neste turno.';
  /* ataques especiais: substituem um dos ataques da ação de Atacar */
  var ag=inimigos(u).filter(function(o){return podeManobra(u,o)&&!(o.ef.agarrado&&o.ef.agarrado.fonte===u)});
- L.push(item('Agarrar','Atletismo '+R5.sinal(perDe(u,'atletismo')),podeAt&&ag.length>0,function(){entraModo({tipo:'alvo',nome:'Agarrar',alvos:ag,msg:'Escolha quem agarrar (a 1,5 m).',prevDe:function(t){return prevDisputa(u,t,'atletismo',['atletismo','acrobacia'])},faz:function(t){consomeAtaque(u);acao(function(){return agarrar(u,t)})}})},semAt||(ag.length?'Substitui um ataque: Atletismo contra o Atletismo ou a Acrobacia do alvo (a 1,5 m, até um tamanho maior). Agarrado, ele não sai do lugar, e '+u.name+' o arrasta com metade do deslocamento.':'Ninguém a 1,5 m para agarrar.'),{sec:sec,grupo:'mais',custo:'a',ic:'punho'}));
+ var semMao=maosLivres(u)<1?motivoMaos(u,{id:'agarrar'}):'';L.push(item('Agarrar','Atletismo '+R5.sinal(perDe(u,'atletismo')),podeAt&&ag.length>0&&!semMao,function(){entraModo({tipo:'alvo',nome:'Agarrar',alvos:ag,msg:'Escolha quem agarrar (a 1,5 m).',prevDe:function(t){return prevDisputa(u,t,'atletismo',['atletismo','acrobacia'])},faz:function(t){consomeAtaque(u);acao(function(){return agarrar(u,t)})}})},semAt||semMao||(ag.length?'Substitui um ataque: Atletismo contra o Atletismo ou a Acrobacia do alvo (a 1,5 m, até um tamanho maior). Agarrado, ele não sai do lugar, e '+u.name+' o arrasta com metade do deslocamento.':'Ninguém a 1,5 m para agarrar.'),{sec:sec,grupo:'mais',custo:'a',ic:'punho'}));
  var emp=inimigos(u).filter(function(o){return podeManobra(u,o)&&!destinoEmpurrao(u,o).erro});
  L.push(item('Empurrar','1,5 m',podeAt&&emp.length>0,function(){entraModo({tipo:'alvo',nome:'Empurrar',alvos:emp,msg:'Escolha quem empurrar 1,5 m para longe.',prevDe:function(t){return prevDisputa(u,t,'atletismo',['atletismo','acrobacia'])+' · '+textoDestino(destinoEmpurrao(u,t))},faz:function(t){consomeAtaque(u);acao(function(){return empurrar(u,t,false)})}})},semAt||(emp.length?'Substitui um ataque: Atletismo contra o Atletismo ou a Acrobacia do alvo; vencendo, empurra 1,5 m (do telhado, para o rio, para o fogo).':'Ninguém a 1,5 m que dê para empurrar (parede, obstáculo ou alguém atrás).'),{sec:sec,grupo:'mais',custo:'a',ic:'recua'}));
  var der=inimigos(u).filter(function(o){return podeManobra(u,o)&&!o.ef.caido});
@@ -1635,7 +1646,7 @@ function fichaCompleta(u){var f=u.fi,mon=u.team==='b'||!!u.criatura,pct=Math.max
  var c2='<div class="bloco"><h3>Perícias</h3>'+(pers.length?'<ul class="lis">'+pers.map(function(p){var g=grauPer(f,p[0],p[2]);return '<li><i class="pf'+(g===2?' esp':g?' on':'')+'" title="'+(g===2?'especialista':g?'proficiente':'')+'"></i><span class="n">'+p[1]+' <span class="a">'+AB_ATR[p[2]]+'</span></span><b>'+R5.sinal(bonusPer(f,p[0],p[2]))+'</b></li>'}).join('')+'</ul>':'<p class="tx">Nenhuma perícia acima do atributo.</p>')+
   (mon?'':'<p class="leg"><i class="pf on"></i> proficiente <i class="pf esp"></i> especialista</p>')+'</div>';
  /* coluna 3: ataques, magias, características, recursos */
- var c3='<div class="bloco"><h3>Ataques</h3><ul class="lis arm">'+f.armas.concat(f.armas.indexOf(desarmadoDe(u))<0?[desarmadoDe(u)]:[]).map(function(a){return '<li><span class="n"><b class="nm">'+a.nome+'</b><span class="mt">'+(a.distancia?'à distância · '+R5.m(a.distancia[0])+' / '+R5.m(a.distancia[1]):'corpo a corpo · '+R5.m(a.alcance))+(a.sutil?' · acuidade':'')+(a.leve?' · leve':'')+(a.arremesso?' · arremesso '+R5.m(a.arremesso[0])+' / '+R5.m(a.arremesso[1]):'')+(a.consome&&u.qtd?' · '+(u.qtd[a.id]||0)+' de '+(a.qtd||1):'')+'</span></span><b>'+R5.sinal(a.ataque)+'</b><span class="dn">'+a.dano+' '+a.tipo+'</span></li>'}).join('')+'</ul>'+
+ var c3='<div class="bloco"><h3>Ataques</h3><ul class="lis arm">'+f.armas.concat(f.armas.indexOf(desarmadoDe(u))<0?[desarmadoDe(u)]:[]).map(function(a){return '<li><span class="n"><b class="nm">'+a.nome+'</b><span class="mt">'+(a.distancia?'à distância · '+R5.m(a.distancia[0])+' / '+R5.m(a.distancia[1]):'corpo a corpo · '+R5.m(a.alcance))+(a.sutil?' · acuidade':'')+(a.leve?' · leve':'')+(a.duasMaos?' · duas mãos':'')+(a.versatil?' · versátil ('+a.danoUma+' com uma mão)':'')+(a.arremesso?' · arremesso '+R5.m(a.arremesso[0])+' / '+R5.m(a.arremesso[1]):'')+(a.consome&&u.qtd?' · '+(u.qtd[a.id]||0)+' de '+(a.qtd||1):'')+'</span></span><b>'+R5.sinal(a.ataque)+'</b><span class="dn">'+a.dano+' '+a.tipo+'</span></li>'}).join('')+'</ul>'+
   (f.extra>1?'<p class="tx">Ataca '+f.extra+' vezes com a ação de Atacar.</p>':'')+'</div>';
  if(f.magias&&f.conjurador){var cj=f.conjurador;
   c3+='<div class="bloco"><h3>Magias</h3><p class="tx">'+R5.NOME_ATR[cj.atr]+' · CD '+cj.cd+' · ataque mágico '+R5.sinal(cj.ataque)+'</p>';
