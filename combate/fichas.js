@@ -312,21 +312,21 @@ function cria(cfg) {
    de Zarek e de Ilyra, são provisórias (skExato: perícias como já eram, sem completar): a pergunta "Heróis de exemplo" está em aberto no plano e nada disso aparece na tela. */
 var HEROIS = {
   zarek: { nome: 'Zarek', cls: 'guerreiro', sub: 'mestre', race: 'tiferino', sr: 'asmodeus', lvl: 5, m: 'man', vis: 'zarek', bg: 'soldado', base: { for: 14, des: 12, con: 16, int: 10, sab: 12, car: 12 }, asi: { 4: { t: 'asi', a: 'for', b: 'for' } }, sk: { cls: ['percepcao', 'sobrevivencia'] }, ch: { estg: ['defesa'] },
-    itens: [{ n: 'Cota de malha' }, { n: 'Machado de batalha', id: 'machado' }],
+    itens: [{ n: 'Cota de malha' }, { n: 'Machado de batalha', id: 'machado' }, { n: 'Tocha', q: 10 }],
     op: { fixo: { classe: 'Guerreiro 5 · tiefling', texto: 'Ataque Extra; Retomar o Fôlego; Surto de Ação. Resistência a fogo.' } } },
   vesh: { nome: 'Vesh', cls: 'ladino', sub: 'ladrao', race: 'humano', sr: 'padrao', lvl: 5, m: 'man', vis: 'vesh', bg: 'criminoso', base: { for: 9, des: 15, con: 13, int: 11, sab: 11, car: 13 }, asi: { 4: { t: 'asi', a: 'des', b: 'des' } }, skExato: 1, sk: { cls: ['acrobacia', 'atletismo', 'investigacao', 'percepcao', 'prestidigitacao'] }, exp: ['furtividade', 'prestidigitacao'],
-    itens: [{ n: 'Couro batido' }, { n: 'Rapieira', id: 'rapieira' }],
+    itens: [{ n: 'Couro batido' }, { n: 'Rapieira', id: 'rapieira' }, { n: 'Tocha', q: 10 }],
     op: { fixo: { classe: 'Ladina 5 · ladra', texto: 'Ataque Furtivo 3d6; Ação Ardilosa; Esquiva Sobrenatural; Mãos Rápidas (poção como ação bônus); escalar não custa movimento extra.' } } },
   ilyra: { nome: 'Ilyra', cls: 'mago', sub: 'evocacao', race: 'elfo', sr: 'alto', lvl: 5, m: 'man', vis: 'ilyra', bg: 'sabio', base: { for: 8, des: 12, con: 14, int: 15, sab: 12, car: 10 }, asi: { 4: { t: 'asi', a: 'int', b: 'int' } }, sk: { cls: ['intuicao', 'investigacao'] },
     truques: ['fire-bolt', 'ray-of-frost', 'shocking-grasp', 'mage-hand'], magias: ['magic-missile', 'sleep', 'longstrider', 'expeditious-retreat', 'misty-step', 'scorching-ray', 'spider-climb', 'fireball', 'fly', 'haste', 'mage-armor', 'shield', 'counterspell', 'mirror-image'],
-    itens: [{ n: 'Bordão', nome: 'Cajado', id: 'cajado' }],
+    itens: [{ n: 'Bordão', nome: 'Cajado', id: 'cajado' }, { n: 'Tocha', q: 10 }],
     op: { armaduraArcana: 1, fixo: { classe: 'Maga 5 · alta elfa', texto: 'Armadura Arcana já conjurada (CA 15). CD 15, ataque mágico +7.',
       magias: ['raio-fogo', 'raio-gelo', 'toque-chocante', 'misseis', 'sono', 'escudo', 'passos-longos', 'recuo', 'passo-nebuloso', 'raio-ardente', 'patas-aranha', 'bola-fogo', 'voo', 'velocidade'] } } },
   senna: { nome: 'Senna', cls: 'patrulheiro', sub: 'cacador', race: 'elfo', sr: 'floresta', lvl: 5, m: 'man', vis: 'senna', bg: 'forasteiro', base: { for: 12, des: 14, con: 14, int: 10, sab: 13, car: 8 }, asi: { 4: { t: 'asi', a: 'des', b: 'des' } }, skExato: 1, sk: { cls: ['furtividade', 'natureza'] }, ch: { estr: ['arquearia'], cac3: ['colosso'] }, magias: ['hunters-mark', 'longstrider', 'cure-wounds'],
-    itens: [{ n: 'Couro batido' }, { n: 'Arco longo', id: 'arco' }],
+    itens: [{ n: 'Couro batido' }, { n: 'Arco longo', id: 'arco' }, { n: 'Tocha', q: 10 }],
     op: { fixo: { classe: 'Patrulheira 5 · elfa da floresta', texto: 'Ataque Extra; Estilo Arquearia (+2 com arco, já somado); Matador de Colossos +1d8; Máscara da Natureza (pode se esconder ao lado de uma árvore, mesmo à vista).' } } },
   pip: { nome: 'Pip', cls: 'clerigo', sub: 'vida', race: 'humano', sr: 'padrao', lvl: 5, m: 'man', vis: 'pip', bg: 'acolito', base: { for: 13, des: 9, con: 13, int: 9, sab: 15, car: 11 }, asi: { 4: { t: 'asi', a: 'sab', b: 'sab' } }, sk: { cls: ['medicina', 'persuasao'] }, truques: ['sacred-flame', 'spare-the-dying'], magias: ['healing-word', 'guiding-bolt', 'hold-person', 'mass-healing-word'],
-    itens: [{ n: 'Cota de malha' }, { n: 'Maça', id: 'maca' }],
+    itens: [{ n: 'Cota de malha' }, { n: 'Maça', id: 'maca' }, { n: 'Tocha', q: 10 }],
     op: { fixo: { classe: 'Clérigo 5 · domínio da Vida', texto: 'Discípulo da Vida (+2 + círculo nas curas); Canalizar Divindade: Expulsar Mortos-Vivos (destrói até ND 1/2).' } } }
 };
 function heroi(k) { var fi = cria(HEROIS[k]); fi.id = k; delete fi.caracts; delete fi.magiasOutras; return fi }

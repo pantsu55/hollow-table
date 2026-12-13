@@ -145,6 +145,13 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - Nuvem de Tinta (polvos, `fi.tinta.raio`, recurso `tinta` por descanso): `soltaTinta` põe uma nuvem em `NUVENS` (10 rodadas). `naNuvem(x, z)` só vale nas casas de água dentro do raio; ali `luzPara` dá 0 (densamente obscurecido: a visão no escuro não ajuda) e `enxergaLuz` também falha quando a linha entre os dois cruza a nuvem (`cruzaNuvem`). Depois, `u.tintaDash` dá a Disparada como ação bônus. No desenho, as casas da nuvem ficam quase pretas na textura da luz.
 - Ganchos: `__G.luz(v)`, `__G.nivelLuz`, `__G.luzPara`, `__G.ve`, `__G.luzChao`; em `forca`: `acendeLuz`, `largaLuz`, `pegaLuz`, `maosLivres`, `poeMagiaLuz`, `LUZ_CHAO`.
 
+### Truques (etapa 6)
+- Os dados em `R5.MAGIAS` ficam no 5º nível; `mgDe` tira um dado de `dano` e `danoFerido` antes do 5º e dá `raios` à Rajada Mística (`raiosNivel`: 1 ou 2).
+- Mira de vários alvos (`nAlvosMagia`): `repete` (um alvo por raio, pode repetir; dispara quando completa) ou `alvos` + `perto` (até N alvos a até `perto` pés um do outro; confirma antes, se quiser). `disparaVarios` chama `conjurar(u, id, primeiro, null, {alvos})`; no ataque, um raio por alvo da lista.
+- Salvaguarda com `fxS` (efeito e tinta) vai para `truqueSalva`: uma rolagem de dano para todos, `danoFerido` (Badalar dos Mortos), `falha` (`zombado`, `enregelado`, `lasca`), `infesta` (Infestação: d4 de direção, `moveForcado`) e `atrai` (Atração Elétrica: puxa e só fere se terminar a 1,5 m). `alvo: 'aoRedor'` (Estrondo, Explosão de Espadas, Palavra Radiante com `soInimigos`) conjura direto e vai para `truqueAoRedor` (todos a 1,5 m, menos quem conjura).
+- Depois do acerto, `efeitosTruque`: `semCura` (Toque Arrepiante: `cura` não funciona; morto-vivo fica `arrepiado` contra quem conjurou) e `puxa` (Chicote de Espinhos, `puxaPara`/`destinoPuxao`, até Grande).
+- `zombado` vale no próximo ataque (some em `atacar`), `enregelado` só no próximo ataque com arma, `lasca` tira 1d4 da próxima salvaguarda (em `salvaguarda`).
+
 ### Armadilhas conhecidas
 - A unidade usa `team`, e o caminho chama o lado de `time`. Misturar os dois já fez aliados bloquearem aliados.
 - Esquecer `ocultoDe` vaza a posição de quem está escondido (marcas, prévias, caminhos, dicas).

@@ -376,14 +376,15 @@
   },
   "discipuloVida": 1,
   "magias": [
-   "chama-sagrada",
-   "poupar",
+   "badalar",
    "bencao",
+   "chama-sagrada",
    "curar",
-   "palavra",
-   "raio-guia",
    "imobilizar",
-   "palavra-massa"
+   "palavra",
+   "palavra-massa",
+   "poupar",
+   "raio-guia"
   ],
   "recursos": {
    "pocao": 1,
