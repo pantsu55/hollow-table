@@ -42,6 +42,7 @@ Ela termina com `bateria ok` ou `bateria FALHOU: ...`. Com falha, nada é public
 - `t_fichas.js`: teste das fichas sem navegador (`node t_fichas.js`); `herois_antes.json`: os números de referência dos 5 heróis.
 - `regras.js`: regras de D&D 5e (2014) e as fichas dos monstros; `jogo.js`: o jogo (turnos, menu, mapa, IA, câmera).
 - `original.html`: o motor do mapa (three.js r128); `folhas.js` + `sheets.json`: sprites; `fx/`: efeitos; `icones.js`: ícones.
+- `pecas/`, `pecas.py`, `miniatura.js`: peças do editor de miniatura do app e o montador dos bonecos (etapa 5b).
 - `c_*.py`: cenários de teste (`c_acao_base.py` e `c_cond_base.py` são as bases).
 
 ## Guia técnico (leia antes de mexer)
@@ -125,6 +126,14 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - Quem está fora tem `u.fora`: `mostraU` dá 0 e `occ` não vê. `fechaPrep()` tira essas unidades de `U` (e da cena), renumera `u.i` e chama `comecaBatalha()` (iniciativa e primeiro turno).
 - A formação fica em `localStorage` (`vila.prep`: `fora` e `pos` por vaga) e volta no Recomeçar; posição que não cabe mais vai para a primeira casa livre da área.
 - Nos testes, `teste.py` e `foto.py` põem `window.__semPrep = true` (a batalha começa direto, como antes), menos nos cenários `c_formacao*` (não `c_prep*`: esse prefixo já é do Preparar). Ganchos: `__G.estado().prep`, `__G.prep()` (escolhido, na batalha com a casa, fora, tamanho da área) e `__G.prepToca(x, z, nome)`.
+
+### Bonecos montados com as peças do app (etapa 5b)
+- `pecas/` é uma cópia de `sprites/tactics` do main (camadas PNG e `manifest.json` do editor de miniatura). Para atualizar: `git checkout origin/main -- sprites/tactics` numa cópia de trabalho do main e copiar a pasta para `combate/pecas/` (os arquivos são iguais aos do app, então o git não guarda nada a mais).
+- `pecas.py` (chamado por `montar_pagina.py`) gera `pecas.js` (`PECAS`): só os quadros que o combate usa (Idle, Walk, Cast, Attack, Hurt, KO, Shoot; DL e UL), numa tira por camada, mais `tinge`, `cores` e `clarao`. Fica em cerca de 1,7 MB.
+- `miniatura.js` (`MINI5`) monta o boneco igual ao `tactics.js` do app: as constantes (SETS, PELES, CABELOS, TECIDOS, RACAS, PENTS, ROUPAS, CHAPEUS, ROSTO, DEF) são copiadas de lá e têm que ficar iguais; `layersFor`, a troca de cores e o fechamento de furos também. Conferido quadro a quadro contra `tools/sprites/montar.py` do main (84 quadros de 7 combinações, nenhum pixel diferente).
+- `MINI5.folha(c, comMagia)` devolve a folha no formato de `folhas.js` (ataque com arco ou besta usa os 8 quadros do tiro; a linha de conjurar só para quem tem magia), guardada por combinação. `MINI5.padrao(cfg, fi)`: a raça escolhe as peças e a pele sugerida, a classe a roupa e a cabeça, a arma é a primeira da ficha (`armaDe`); `cfg.mini` guarda o que foi mudado no bloco Miniatura do Trocar personagem (`set`, `pele`, `cabelo`, `pent`, `roupa`, `tecido`, `cab`).
+- No jogo, `folhaDe(slot, cfg, fi)`: herói de exemplo usa a folha dele (`sheets.json`); herói trocado usa o boneco montado. O corpo da vaga vem de `CORPO` em `troca.js`, e o feminino das classes segue o corpo (`fichas.js`).
+- As peças carregam antes da batalha (`MINI5.carrega`, depois de `carregarFolhas`).
 
 ### Armadilhas conhecidas
 - A unidade usa `team`, e o caminho chama o lado de `time`. Misturar os dois já fez aliados bloquearem aliados.

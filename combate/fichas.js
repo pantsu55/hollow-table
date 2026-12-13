@@ -303,7 +303,7 @@ function cria(cfg) {
   var S = monta(cfg), f = C5.ficha(S), vis = cfg.vis || S.vis;
   f.sheet.cr = Object.assign(f.sheet.cr, {});
   if (cfg.itens) f.items.forEach(function (it, i) { var x = cfg.itens[i]; if (x && x.nome) it.nome = x.nome; if (x && x.id) it.id = x.id });
-  return combatente(f, Object.assign({ vis: vis, fem: cfg.fem != null ? cfg.fem : VIS_FEM[vis] }, cfg.op || {}));
+  return combatente(f, Object.assign({ vis: vis, fem: cfg.fem != null ? cfg.fem : cfg.mini && cfg.mini.set ? (cfg.mini.set === 'guerreira' ? 1 : 0) : VIS_FEM[vis] }, cfg.op || {}));
 }
 
 /* ------------------------------------------------------------ os 5 heróis de exemplo

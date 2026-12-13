@@ -2,7 +2,9 @@
    O jogo chama TROCA5(ctx) uma vez e depois troca.abre(unidade). Toda conta vem de FICHA5 e do criador do app. */
 var TROCA5 = function (ctx) {
 'use strict';
-var C5 = CRIADOR5, K = C5.contas, D = C5.D, IX = C5.IX, MIN = ['zarek', 'vesh', 'ilyra', 'senna', 'pip'];
+var C5 = CRIADOR5, K = C5.contas, D = C5.D, IX = C5.IX, MO = MINI5.opts;
+/* corpo do boneco de cada vaga (o do herói de exemplo), até alguém mudar no bloco Miniatura */
+var CORPO = { zarek: 'guerreiro', vesh: 'guerreira', ilyra: 'guerreira', senna: 'guerreira', pip: 'guerreiro' };
 var u = null, cfg = null, S = null, fi = null, abertos = {}, aviso = '';
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
 function n1(n) { return esc(FICHA5.semEn(n)) }
@@ -13,8 +15,19 @@ function opt(v, rot, sel) { return '<option value="' + esc(v) + '"' + (sel ? ' s
 function nomeLimpo(s) { return String(s || '').replace(/[<>&"`\\]/g, '').replace(/\s+/g, ' ').slice(0, 24) }
 
 function cfgDe(x) {
-  if (ctx.grupo[x.slot]) return copia(ctx.grupo[x.slot]);
-  var h = FICHA5.HEROIS[x.slot]; return { nome: h.nome, cls: h.cls, sub: h.sub, race: h.race, sr: h.sr, lvl: h.lvl, vis: h.vis };
+  var h = FICHA5.HEROIS[x.slot], c = ctx.grupo[x.slot] ? copia(ctx.grupo[x.slot]) : { nome: h.nome, cls: h.cls, sub: h.sub, race: h.race, sr: h.sr, lvl: h.lvl, vis: h.vis };
+  if (!c.mini || !c.mini.set) c.mini = Object.assign({ set: CORPO[x.slot] || 'guerreira' }, c.mini || {});
+  return c;
+}
+/* bloco Miniatura: as escolhas do editor de miniatura do app; a arma vem da ficha */
+var NOME_ARMA = { nenhuma: 'sem arma', espada: 'Espada', machado: 'Machado', maca: 'Maça', cajado: 'Cajado', arco: 'Arco', besta: 'Besta', pistola: 'Pistola' };
+function miniatura() {
+  var m = MINI5.padrao(cfg, fi), cab = m.elmo ? 'elmo' : m.chapeu;
+  function sel(k, L, v, rot) { return '<label>' + rot + '<select data-t="mini" data-k="' + k + '">' + L.map(function (x) { return opt(x[0], esc(x[1]), x[0] === v) }).join('') + '</select></label>' }
+  return '<div class="cp todo mn">Miniatura · peças do editor do app · arma da ficha: ' + esc(NOME_ARMA[m.arma] || m.arma) + (fi.armas && fi.armas[0] && m.arma !== 'nenhuma' ? ' (' + esc(fi.armas[0].nome) + ')' : '') + '</div>' +
+    sel('set', MO.sets, m.set, 'Corpo') + sel('pele', MO.peles, m.pele, 'Pele') + sel('cabelo', MO.cabelos, m.cabelo, 'Cabelo') +
+    sel('pent', MO.pents[m.set], m.pent, 'Penteado') + sel('roupa', MO.roupas[m.set], m.roupa, 'Roupa') + sel('tecido', MO.tecidos, m.tecido, 'Cor da roupa') +
+    sel('cab', [['', 'Nada'], ['elmo', 'Elmo']].concat(MO.chapeus), cab, 'Cabeça');
 }
 function calcula() { S = FICHA5.monta(cfg); fi = FICHA5.cria(cfg) }
 
@@ -92,14 +105,14 @@ function pinta(foco) {
   try { calcula() } catch (e) { console.error(e); aviso = 'Não consegui montar essa combinação.' }
   var c = IX.cls[S.cls], r = IX.race[S.race], semSub = S.lvl < c.subLv, falta = FICHA5.problemas(S);
   var h = '<button type="button" class="ic fx" data-t="x" aria-label="Fechar" title="Fechar (Esc)">' + ctx.ic('x') + '</button>';
-  h += '<div class="cab2"><div class="rtg"><img src="' + ctx.retrato(S.vis) + '" alt=""></div><div class="cn"><h2>Trocar personagem</h2><p class="cl2">No lugar de ' + esc(u.name) + '</p><div class="tpq">' + ctx.heroisU().map(function (x) { return '<button type="button" data-t="u" data-v="' + x.i + '" aria-pressed="' + (x === u) + '" aria-label="' + esc(x.name) + '" title="' + esc(x.name) + '"><img src="' + x.busto + '" alt=""></button>' }).join('') + '</div></div></div>';
+  h += '<div class="cab2"><div class="rtg"><img src="' + ctx.retratoMini(cfg, fi) + '" alt=""></div><div class="cn"><h2>Trocar personagem</h2><p class="cl2">No lugar de ' + esc(u.name) + '</p><div class="tpq">' + ctx.heroisU().map(function (x) { return '<button type="button" data-t="u" data-v="' + x.i + '" aria-pressed="' + (x === u) + '" aria-label="' + esc(x.name) + '" title="' + esc(x.name) + '"><img src="' + x.busto + '" alt=""></button>' }).join('') + '</div></div></div>';
   h += '<div class="tpc"><label class="todo">Nome<input data-t="nome" data-k="" maxlength="24" autocomplete="off" value="' + esc(cfg.nome) + '"></label>' +
     '<label>Raça<select data-t="race" data-k="">' + D.races.slice().sort(function (a, b) { return a.n.localeCompare(b.n) }).map(function (x) { return opt(x.k, n1(x.n), x.k === S.race) }).join('') + '</select></label>' +
     '<label>Sub-raça<select data-t="sr" data-k=""' + (r.subs.length < 2 ? ' disabled' : '') + '>' + (r.subs.length < 2 ? opt('', '—', 1) : r.subs.map(function (x) { return opt(x.k, n1(x.n), x.k === S.sr) }).join('')) + '</select></label>' +
     '<label>Classe<select data-t="cls" data-k="">' + D.classes.slice().sort(function (a, b) { return a.n.localeCompare(b.n) }).map(function (x) { return opt(x.k, n1(x.n), x.k === S.cls) }).join('') + '</select></label>' +
     '<label>' + (semSub ? 'Subclasse (do ' + c.subLv + 'º nível)' : 'Subclasse') + '<select data-t="sub" data-k=""' + (semSub ? ' disabled' : '') + '>' + c.subs.map(function (x) { return opt(x.k, n1(x.n), x.k === (S.sub || cfg.sub)) }).join('') + '</select></label>' +
     '<div class="cp">Nível<div class="nv">' + [1, 2, 3, 4, 5].map(function (l) { return '<button type="button" data-t="lvl" data-v="' + l + '" aria-pressed="' + (S.lvl === l) + '">' + l + '</button>' }).join('') + '</div></div>' +
-    '<div class="cp todo">Miniatura provisória<div class="tpq">' + MIN.map(function (v) { return '<button type="button" data-t="vis" data-v="' + v + '" aria-pressed="' + (S.vis === v) + '" aria-label="Miniatura como ' + FICHA5.HEROIS[v].nome + '"><img src="' + ctx.retrato(v) + '" alt=""></button>' }).join('') + '</div></div></div>';
+    miniatura() + '</div>';
   h += '<div class="num">' + [['CA', fi.ca], ['PV', fi.pv], ['Desloc.', R5.m(fi.desloc)], ['Iniciativa', sn(fi.ini)], ['Proficiência', sn(fi.prof)], ['Percepção passiva', fi.pp]].map(function (x) { return '<div><small>' + x[0] + '</small><b>' + x[1] + '</b></div>' }).join('') + '</div>';
   h += '<div class="grade"><div>' + atributos() + '</div><div>' + pericias() + '</div><div><div class="bloco"><h3>Ataques</h3><ul class="lis arm">' + fi.armas.map(function (a) { return '<li><span class="n"><b class="nm">' + a.nome + '</b></span><b>' + sn(a.ataque) + '</b><span class="dn">' + a.dano + ' ' + a.tipo + '</span></li>' }).join('') + '</ul></div>' + magias() + '</div></div>';
   var oc = ctx.ocupado();
@@ -114,12 +127,12 @@ function poe(tem, k, n) { if (tem.indexOf(k) >= 0) return tem; return [k].concat
 function muda(d, v) {
   var k = d.k;
   if (d.t === 'nome') { cfg.nome = nomeLimpo(v) }
-  else if (d.t === 'race') { cfg.race = v; apaga('sr', 'ra', 'rfeat', 'sk', 'exp') }
+  else if (d.t === 'race') { cfg.race = v; apaga('sr', 'ra', 'rfeat', 'sk', 'exp'); if (cfg.mini) delete cfg.mini.pele }
   else if (d.t === 'sr') { cfg.sr = v; apaga('ra', 'rfeat', 'sk', 'exp') }
-  else if (d.t === 'cls') { cfg.cls = v; apaga('sub', 'base', 'ra', 'asi', 'rfeat', 'sk', 'exp', 'ch', 'truques', 'magias', 'vis', 'bg') }
+  else if (d.t === 'cls') { cfg.cls = v; apaga('sub', 'base', 'ra', 'asi', 'rfeat', 'sk', 'exp', 'ch', 'truques', 'magias', 'vis', 'bg'); if (cfg.mini) { delete cfg.mini.roupa; delete cfg.mini.cab } }
+  else if (d.t === 'mini') { cfg.mini = Object.assign({}, cfg.mini); cfg.mini[k] = v; if (k === 'set') { delete cfg.mini.pent; delete cfg.mini.roupa } }
   else if (d.t === 'sub') { cfg.sub = v; apaga('ch', 'sk', 'exp', 'truques', 'magias') }
   else if (d.t === 'lvl') cfg.lvl = +v;
-  else if (d.t === 'vis') cfg.vis = v;
   else if (d.t === 'at') { var b = copia(S.base); b[k] += +v; cfg.base = b }
   else if (d.t === 'ra') { cfg.ra = S.ra.slice(); cfg.ra[+k] = v }
   else if (d.t === 'tal' || d.t === 'fa') {

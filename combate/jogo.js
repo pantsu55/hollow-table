@@ -5,7 +5,7 @@ var T=THREE,$=function(s){return document.querySelector(s)},stage=V.stage,M=V.M,
 function H(x,z){return V.centerH(M[x][z])}
 function tex(cvs){var t=new T.CanvasTexture(cvs);t.magFilter=t.minFilter=T.NearestFilter;t.generateMipmaps=false;t.encoding=T.sRGBEncoding;return t}
 function espera(ms){return new Promise(function(r){setTimeout(r,ms)})}
-carregarFolhas(iniciar);
+carregarFolhas(function(){MINI5.carrega(iniciar)});   /* folhas prontas e as peças do editor de miniatura (etapa 5b) */
 function iniciar(){
 fxCarrega(function(){});   /* efeitos do PixelLab: carregam em paralelo; até lá não aparecem */
 var F5=R5.FICHAS,MG=R5.MAGIAS;
@@ -20,12 +20,14 @@ var shadowTex=(function(){var c=document.createElement('canvas');c.width=16;c.he
 /* o grupo trocado em "Trocar personagem" fica guardado neste navegador (chave = herói de exemplo) */
 var GRUPO={};try{GRUPO=JSON.parse(localStorage.getItem('vila.grupo')||'{}')||{}}catch(x){}
 function guardaGrupo(){try{localStorage.setItem('vila.grupo',JSON.stringify(GRUPO))}catch(x){}}
+/* a folha de um herói: o de exemplo usa a dele; o trocado é montado com as peças do editor (MINI5), com a arma da ficha */
+function folhaDe(slot,cfg,fi){if(cfg)return MINI5.folha(MINI5.padrao(cfg,fi),(fi.magias||[]).length>0);return FOLHAS[slot]||FOLHAS[fi.vis]}
 function fichaDoGrupo(k){if(!GRUPO[k])return null;try{return FICHA5.cria(GRUPO[k])}catch(x){delete GRUPO[k];return null}}
 /* veste a unidade com a miniatura: as texturas de cada quadro */
 function vesteSprite(u){if(u.tx)for(var a in u.tx)for(var b in u.tx[a])u.tx[a][b].forEach(function(x){x.dispose()});
  u.tx={};ANIMS.forEach(function(an){if(!u.F.q[an])return;u.tx[an]={};['DL','DR','UL','UR'].forEach(function(dd){u.tx[an][dd]=u.F.q[an][dd].map(tex)})})}
 var U=DEF.map(function(d,i){
- var troca=fichaDoGrupo(d.id),fi=troca||F5[d.id],u={id:d.id,fi:fi,slot:d.id,F:FOLHAS[fi.vis]||FOLHAS[d.id],name:d.n||fi.nome,cls:fi.classe,team:fi.time,x:d.x,z:d.z,f:d.f,i:i,
+ var troca=fichaDoGrupo(d.id),fi=troca||F5[d.id],u={id:d.id,fi:fi,slot:d.id,F:troca?folhaDe(d.id,GRUPO[d.id],fi):FOLHAS[d.id]||FOLHAS[fi.vis],name:d.n||fi.nome,cls:fi.classe,team:fi.time,x:d.x,z:d.z,f:d.f,i:i,
   hp:fi.pv,hpMax:fi.pv,ef:{},rec:JSON.parse(JSON.stringify(fi.recursos||{})),slots:JSON.parse(JSON.stringify(fi.espacos||{})),slotsMax:fi.espacos||{},
   mortes:{s:0,f:0},pvt:0,dv:fi.nivel||0,turnoNum:0,reacao:true,anim:'idle',t0:0,cur:{an:'idle',d:'DL',k:0},phase:i*137};
  vesteSprite(u);
@@ -1856,13 +1858,13 @@ function trocaUnidade(u,cfg){
  if(cfg)GRUPO[u.slot]=cfg;else delete GRUPO[u.slot];guardaGrupo();
  limpaEfeitosDe(u);U.forEach(function(o){if(o.conc){var tinha=o.conc.alvos.length;o.conc.alvos=o.conc.alvos.filter(function(a){return a!==u});if(tinha&&!o.conc.alvos.length)o.conc=null}});
  if(u.morto&&occ(u.x,u.z)){var livre=null;for(var x=0;x<V.COLS;x++)for(var z=0;z<V.ROWS;z++){var q=info(x,z);if(!q.andar||q.obstaculo||occ(x,z))continue;var d=R5.dist(u.x,u.z,x,z)+Math.abs(q.h-altura(u));if(!livre||d<livre[2])livre=[x,z,d]}if(livre){u.x=livre[0];u.z=livre[1]}}
- u.fi=fi;u.name=fi.nome;u.cls=fi.classe;u.F=FOLHAS[fi.vis]||FOLHAS[u.slot];vesteSprite(u);u.alt=medeAlt(u.F);u.px=u.x;u.pz=u.z;u.py=H(u.x,u.z);u.busto=retrato(u,24,2);u.rosto=retrato(u,18,1);u.por=u.busto;
+ u.fi=fi;u.name=fi.nome;u.cls=fi.classe;u.F=folhaDe(u.slot,cfg,fi);vesteSprite(u);u.alt=medeAlt(u.F);u.px=u.x;u.pz=u.z;u.py=H(u.x,u.z);u.busto=retrato(u,24,2);u.rosto=retrato(u,18,1);u.por=u.busto;
  u.hp=u.hpMax=fi.pv;u.pvt=0;u.dv=fi.nivel;u.ef={};u.conc=null;u.morto=false;u.estavel=false;u.mortes={s:0,f:0};u.rec=JSON.parse(JSON.stringify(fi.recursos||{}));u.slots=JSON.parse(JSON.stringify(fi.espacos||{}));u.slotsMax=fi.espacos||{};
  u.reacao=true;tocar(u,'idle');u.mat.map=u.tx.idle.DL[0];iniciaQtd(u);CHAO=CHAO.filter(function(c){return c.dono!==u});cacheCam={k:'',c:null};visV++;
  if(u===ativo){modo=null;livrePend=null;rearma=null;limpaMarcas();u.mov=casas(u);u.acao=true;u.bonus=true;u.ataquesRest=0;u.acaoExtra=false;u.furtivoUsado=false;u.colossoUsado=false;u.magiaBonus=false;u.magiaAcao=false}
  log('<b>'+u.name+'</b> ('+u.cls+') entra'+(era!==u.name?' no lugar de '+era:' na batalha')+'.');
  orderBar();if(ativo){painel(ativo);menu()}checaVisao();if(prep){painel(u);prepPinta()}return true}
-var troca=TROCA5({U:U,heroisU:function(){return U.filter(function(o){return o.team==='a'})},grupo:GRUPO,ocupado:function(){return busy},troca:trocaUnidade,FOLHAS:FOLHAS,retrato:function(vis){return retrato({F:FOLHAS[vis]},24,2)},fundo:fundoF,painel:fichaC,fecha:fechaFicha,ic:ic,
+var troca=TROCA5({U:U,heroisU:function(){return U.filter(function(o){return o.team==='a'})},grupo:GRUPO,ocupado:function(){return busy},troca:trocaUnidade,FOLHAS:FOLHAS,retrato:function(vis){return retrato({F:FOLHAS[vis]},24,2)},retratoMini:function(cfg,fi){return retrato({F:folhaDe(null,cfg,fi)},24,2)},fundo:fundoF,painel:fichaC,fecha:fechaFicha,ic:ic,
  abre:function(){fichaDe=null;abreOpc(false);fundoF.hidden=false;dica.hidden=true}});
 $('#bTroca').onclick=function(){troca.abre(prep&&prep.sel?prep.sel:ativo&&ativo.team==='a'?ativo:U[0])};
 $('#bCriatura').onclick=function(){fechaPop();abreCriaturas()};
