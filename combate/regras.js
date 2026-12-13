@@ -65,14 +65,14 @@ var FICHAS = {
     atr: { for: 8, des: 14, con: 10, int: 10, sab: 8, car: 8 }, prof: 2, salv: [],
     per: { atletismo: -1, acrobacia: 2, furtividade: 6, percepcao: -1 },
     armas: [{ id: 'cimitarra', nome: 'Cimitarra', alcance: 5, ataque: 4, dano: '1d6+2', tipo: 'cortante', anim: 'corpo' }],
-    bonus: ['agil_desengajar', 'agil_esconder'], texto: 'Fuga Ágil: desengajar ou esconder como ação bônus.'
+    bonus: ['agil_desengajar', 'agil_esconder'], escuro: 60, texto: 'Fuga Ágil: desengajar ou esconder como ação bônus. Visão no escuro 18 m.'
   },
   zumbi: {
     nome: 'Zumbi', classe: 'Morto-vivo médio · ND 1/4', time: 'b', pv: 22, ca: 8, desloc: 20, mortoVivo: 1, nd: 0.25,
     atr: { for: 13, des: 6, con: 16, int: 3, sab: 6, car: 5 }, prof: 2, salv: ['sab'],
     per: { atletismo: 1, acrobacia: -2, furtividade: -2, percepcao: -2 },
     armas: [{ id: 'pancada', nome: 'Pancada', alcance: 5, ataque: 3, dano: '1d6+1', tipo: 'contundente', anim: 'corpo' }],
-    imune: ['veneno'], imuneCond: ['envenenado'], fortitude: 1, texto: 'Fortitude dos Mortos-Vivos; imune a veneno.'
+    imune: ['veneno'], imuneCond: ['envenenado'], fortitude: 1, escuro: 60, texto: 'Fortitude dos Mortos-Vivos; imune a veneno. Visão no escuro 18 m.'
   },
   rask: {
     nome: 'Capitão Rask', classe: 'Capitão bandido · ND 2', time: 'b', pv: 65, ca: 15, desloc: 30, humanoide: 1,
@@ -104,6 +104,7 @@ var MAGIAS = {
   'voo': { nome: 'Voo', en: 'Fly', circ: 3, tempo: 'acao', alcance: 5, alvo: 'aliado', conc: 1, efeito: 'voo' },
   'velocidade': { rod: 10, nome: 'Velocidade', en: 'Haste', circ: 3, tempo: 'acao', alcance: 30, alvo: 'aliado', conc: 1, efeito: 'velocidade' },
   'chama-sagrada': { ignoraCob: 1, nome: 'Chama Sagrada', en: 'Sacred Flame', circ: 0, tempo: 'acao', alcance: 60, alvo: 'inimigo', salv: 'des', dano: '2d8', tipo: 'radiante' },
+  'luz': { nome: 'Luz', en: 'Light', circ: 0, tempo: 'acao', alcance: 5, alvo: 'aliado', efeito: 'luz' },
   'poupar': { nome: 'Poupar os Moribundos', en: 'Spare the Dying', circ: 0, tempo: 'acao', alcance: 5, alvo: 'aliado', efeito: 'estabilizar', soCaido: 1 },
   'bencao': { rod: 10, nome: 'Bênção', en: 'Bless', circ: 1, tempo: 'acao', alcance: 30, alvo: 'aliados', max: 3, conc: 1, efeito: 'bencao' },
   'curar': { nome: 'Curar Ferimentos', en: 'Cure Wounds', circ: 1, tempo: 'acao', alcance: 5, alvo: 'aliado', cura: '1d8' },

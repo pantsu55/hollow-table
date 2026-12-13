@@ -325,6 +325,12 @@ canvas.px{position:absolute;inset:0;width:100%;height:100%;display:block;image-r
 .tg{display:flex;padding:0;border:0;background:none;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(201,169,97,.38)}
 .tg span{display:block;padding:0 12px;line-height:36px;font:600 14.5px var(--serif);letter-spacing:.02em;text-transform:none;color:var(--mut)}
 .tg[aria-pressed=false] span:first-child,.tg[aria-pressed=true] span:last-child{background:rgba(201,169,97,.28);color:#fff4da}
+/* escolha de três (luz da batalha, etapa 5c): o mesmo desenho do .tg */
+.tg.seg{cursor:default}.tg.seg button{display:block;padding:0 11px;line-height:36px;border:0;background:none;cursor:pointer;font:600 14.5px var(--serif);color:var(--mut)}
+.tg.seg button[aria-pressed=true]{background:rgba(201,169,97,.28);color:#fff4da}.tg.seg button:focus-visible{outline:2px solid var(--ouro2);outline-offset:-2px}
+.jogo.luz-penumbra{background:radial-gradient(120% 70% at 50% 108%,rgba(160,110,110,.35),transparent 62%),linear-gradient(180deg,#0a0d18 0%,#171d33 45%,#2c2f4a 75%,#44404f 100%)}
+canvas.clima{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}   /* tempo (etapa 5c) */
+.jogo.luz-noite{background:linear-gradient(180deg,#04050a 0%,#080b16 50%,#10142a 100%)}
 .opcoes .lg{min-height:44px;border:0;cursor:pointer;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(201,169,97,.38);font:600 15px var(--serif);color:var(--perg)}
 .opcoes .lg:hover{box-shadow:inset 0 0 0 1px var(--ouro2)}
 .opcoes details{border-top:1px solid rgba(201,169,97,.2);padding-top:10px}
@@ -545,6 +551,8 @@ canvas.px{position:absolute;inset:0;width:100%;height:100%;display:block;image-r
   <div class="op">Dados<button class="tg" id="bRap" aria-pressed="false"><span>Normal</span><span>Rápido</span></button></div>
   <div class="op">Monstros<button class="tg" id="bAuto" aria-pressed="false"><span>Mestre</span><span>Sozinhos</span></button></div>
   <div class="op">Escondidos<button class="tg" id="bVer" aria-pressed="false" title="Monstros escondidos: somem da tela, ou aparecem meio transparentes para o mestre"><span>Somem</span><span>Aparecem</span></button></div>
+  <div class="op">Luz<div class="tg seg" id="luzSel" role="group" aria-label="Luz da batalha"><button data-l="dia" aria-pressed="true">Dia</button><button data-l="penumbra" aria-pressed="false">Penumbra</button><button data-l="noite" aria-pressed="false">Noite</button></div></div>
+  <div class="op">Tempo<div class="tg seg" id="tempoSel" role="group" aria-label="Tempo da batalha"><button data-t="limpo" aria-pressed="true">Limpo</button><button data-t="chuva" aria-pressed="false">Chuva</button><button data-t="neve" aria-pressed="false">Neve</button><button data-t="nevoa" aria-pressed="false">Névoa</button></div></div>
   <div class="op col"><div class="tp">Menu de comandos<span class="posn" id="posn"></span></div><div class="posi" id="posi">
    <button data-p="lado" aria-label="Ao lado do personagem" title="Ao lado do personagem"><span class="tela"><i class="pj"></i><i class="mn"></i></span></button>
    <button data-p="esq-cima" aria-label="Esquerda, em cima" title="Esquerda, em cima"><span class="tela"><i class="mn"></i></span></button>

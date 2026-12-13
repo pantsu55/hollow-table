@@ -47,6 +47,12 @@ p=P(); confere('Zarek, Vesh e Senna', sorted(n[0] for n in p['na']), ['Senna','V
 ev("__G.prepToca(10,7,'Goblin')"); espera(100); confere('monstro não é escolhido', P()['sel'], 'Senna')
 # guardar a formação
 g=ev("JSON.parse(localStorage.getItem('vila.prep'))"); confere('formação guardada', sorted(g['fora']), ['ilyra','pip'])
+# luz da batalha na preparação (etapa 5c): dia, penumbra, noite e de volta
+confere('Luz: Dia', botao('Luz: Dia'), True); confere('virou penumbra', ev('__G.luz()'), 'penumbra')
+botao('Luz: Penumbra'); confere('virou noite', ev('__G.luz()'), 'noite')
+confere('opções acompanham', ev("document.querySelector('#luzSel [aria-pressed=true]').textContent"), 'Noite')
+pg.screenshot(path='/tmp/vila/ui/prep_noite.png')
+botao('Luz: Noite'); confere('voltou ao dia', ev('__G.luz()'), 'dia')
 pg.screenshot(path='/tmp/vila/ui/prep_a.png')
 # começar
 confere('Começar a batalha', botao('Começar a batalha'), True); espera(2500)

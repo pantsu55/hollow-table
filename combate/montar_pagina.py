@@ -26,6 +26,12 @@ for _k, _v in _fx.items():
     _v.pop('id', None)
 folhas += '\n/* efeitos do PixelLab (VFX): folha, quadros, fps e âncora de cada um */\nvar FX=' + json.dumps(_fx, separators=(',', ':')) + ';\n'
 folhas += '\n' + open('/tmp/vila/icones.js').read()
+# tempo (etapa 5c): chuva forte, neve e névoa, ladrilhos de 96x96 feitos na bancada de efeitos do PixelLab (clima/meta.json)
+_cl = json.load(open('/tmp/vila/clima/meta.json'))
+for _k, _v in _cl.items():
+    _v['src'] = 'data:image/png;base64,' + b64('/tmp/vila/clima/%s.png' % _k)
+    _v.pop('efeito', None)
+folhas += '\nvar CLIMA=' + json.dumps(_cl, separators=(',', ':')) + ';\n'
 pag = (cab + '\n' + L[66] + '\n<script>\n' + folhas + '\n</script>\n<script>\n' + open('/tmp/vila/regras.js').read() + '\n</script>\n' +
        ''.join('<script>\n' + open('/tmp/vila/' + f).read().replace('</script', '<\\/script') + '\n</script>\n' for f in ('pecas.js', 'miniatura.js', 'blocos.js', 'criaturas.js', 'dados5e.js', 'fichas.js', 'troca.js')) + motor +
        '\n<script>\n' + open('/tmp/vila/jogo.js').read() + '\n</script>\n')

@@ -45,22 +45,24 @@ TRACOS = {'Pack Tactics': 'matilha', 'Keen Smell': 'agucado', 'Keen Hearing and 
  'Sure-Footed': 'firme', 'Spider Climb': 'escala', 'Variant: Spider Climb': 'escala', 'Flyby': 'rasante',
  'Blood Frenzy': 'frenesi', 'Standing Leap': 'salto_parado', 'Running Leap': 'salto_corrida',
  'Water Breathing': None, 'Amphibious': None, 'Hold Breath': None, 'Variant: Hold Breath': None, 'Underwater Camouflage': None,
- 'Beast of Burden': None, 'Mimicry': None, 'Web Walker': None, 'Web Sense': None}
+ 'Beast of Burden': None, 'Mimicry': None, 'Web Walker': None, 'Web Sense': None,
+ 'Echolocation': 'ecolocal', 'Illumination': 'ilumina'}
 # traços que só valem com teia no chão (a magia Teia, etapa 8, cria a teia no mapa e lê fi.tracosTexto): ficam no texto
 TXT_SO = {'Web Walker': 'Andar na Teia: ignora as restrições de movimento causadas por teias.',
  'Web Sense': 'Sentir pela Teia: em contato com uma teia, sabe onde está qualquer criatura em contato com a mesma teia.'}
 # o que o motor ainda não sabe: a criatura fica de fora até a regra entrar
 TRACOS_FALTA = {'Charge': 'Investida', 'Pounce': 'Bote', 'Trampling Charge': 'Investida Atropelante', 'Rampage': 'Fúria Sanguinária',
- 'Relentless (Recharges after a Short or Long Rest)': 'Implacável', 'Echolocation': 'Ecolocalização (precisa da etapa 5c)',
- 'Illumination': 'Iluminação (precisa da etapa 5c)'}
+ 'Relentless (Recharges after a Short or Long Rest)': 'Implacável'}
 TXT_TRACO = {'matilha': 'Táticas de Matilha: vantagem no ataque se um aliado capaz de agir está a 1,5 m do alvo.',
  'agucado': 'Sentidos aguçados: vantagem em Percepção (Procurar) e +5 na Percepção passiva contra quem se esconde.',
  'firme': 'Pés Firmes: vantagem nas salvaguardas de Força e Destreza contra ser derrubado.',
  'escala': 'Patas de Aranha: escala paredes sem teste.', 'rasante': 'Voo Rasante: voando, sair do alcance de um inimigo não provoca ataque de oportunidade.',
- 'frenesi': 'Frenesi de Sangue: vantagem no ataque corpo a corpo contra quem não está com os PV cheios.'}
+ 'frenesi': 'Frenesi de Sangue: vantagem no ataque corpo a corpo contra quem não está com os PV cheios.',
+ 'ecolocal': 'Ecolocalização: a percepção às cegas não funciona enquanto estiver surdo.',
+ 'ilumina': 'Iluminação: emite luz plena num raio de 3 m e penumbra por mais 3 m.'}
 
 # ações que o motor ainda não sabe fazer: a criatura fica de fora até a regra entrar
-ACOES_FALTA = {'Ink Cloud (Recharges after a Short or Long Rest)': 'Nuvem de Tinta (precisa da etapa 5c)'}
+ACOES_FALTA = {}
 def num(s): return int(s)
 
 def teia(a):
@@ -185,6 +187,11 @@ for x in SRD:
     for a in x.get('actions') or []:
         if a['name'] == 'Multiattack': continue
         if a['name'] == 'Swallow': continue   # lido depois dos ataques
+        if a['name'].startswith('Ink Cloud'):   # Nuvem de Tinta (etapa 5c): escuridão densa em volta, debaixo d'água; depois, Disparada como ação bônus
+            mt = re.search(r'A (\d+)-foot-radius cloud of ink', a['desc'])
+            extras['tinta'] = {'raio': int(mt.group(1))}
+            texto_extra.append('Nuvem de Tinta (uma vez por descanso): debaixo d\'água, como ação, solta uma nuvem de tinta de ' + m_txt(extras['tinta']['raio']) + ' de raio em volta; a área fica densamente obscurecida (ninguém enxerga dentro nem através dela, nem com visão no escuro) por 1 minuto. Depois, pode usar Disparada como ação bônus.')
+            continue
         if a['name'] in ACOES_FALTA: faltam.append(ACOES_FALTA[a['name']]); continue
         w, f = ataque(a, nome)
         if f: faltam.append(f)
@@ -273,7 +280,7 @@ for x in SRD:
     dl = [m_(sp.get('walk', 0))] + [nome_sp + ' ' + m_(sp[kk]) for kk, nome_sp in (('fly', 'voo'), ('swim', 'natação'), ('climb', 'escalada'), ('burrow', 'escavação')) if sp.get(kk)]
     pre.append('Deslocamento: ' + ', '.join(dl) + '.')
     SEN = {'darkvision': 'visão no escuro', 'blindsight': 'percepção às cegas', 'tremorsense': 'sentido sísmico', 'truesight': 'visão verdadeira'}
-    if sent: pre.append('Sentidos: ' + ', '.join(SEN.get(kk, kk) + ' ' + m_(v) for kk, v in sent.items()) + ' (valem com a luz da etapa 5c).')
+    if sent: pre.append('Sentidos: ' + ', '.join(SEN.get(kk, kk) + ' ' + m_(v) for kk, v in sent.items()) + '.')
     if sp.get('burrow'): texto_extra.append('Escavar: cava em terra ou grama (não em calçamento, pedra, madeira ou água); debaixo da terra some do mapa, não é alvo e não faz nem sofre ataque de oportunidade; para atacar, sai numa casa livre.')
     texto = pre + texto + texto_extra
     fi['texto'] = ' '.join(t for t in texto if t)

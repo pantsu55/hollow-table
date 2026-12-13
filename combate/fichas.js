@@ -266,8 +266,9 @@ function combatente(f, op) {
   if (e('paladino', 3)) rec.canalizar = 1;
   if (e('druida', 2)) rec.selvagem = 2;
   if (temTr('Máscara da Natureza')) fi.mascara = 1;
+  var dvm = (sr && sr.dv) || (r && r.dv) || 0; if (dvm) fi.escuro = Math.round(dvm / 0.3);   /* visão no escuro em pés (etapa 5c): 18 m = 60 pés */
   /* objetos de usar em combate, da mochila */
-  f.items.forEach(function (i) { if (/^Kit de curandeiro/.test(i.name)) rec.kit = (rec.kit || 0) + (i.qty || 0); if (/^Óleo \(frasco\)/.test(i.name)) rec.oleo = (rec.oleo || 0) + (i.qty || 0) });
+  f.items.forEach(function (i) { if (/^Kit de curandeiro/.test(i.name)) rec.kit = (rec.kit || 0) + (i.qty || 0); if (/^Óleo \(frasco\)/.test(i.name)) rec.oleo = (rec.oleo || 0) + (i.qty || 0); if (/^Tocha/.test(i.name)) rec.tocha = (rec.tocha || 0) + (i.qty || 0); if (/^Lanterna/.test(i.name)) rec.lanterna = 1; if (/^Vela/.test(i.name)) rec.vela = (rec.vela || 0) + (i.qty || 0) });
   if (temTr('Fuga Ágil')) bonus.push('agil_desengajar', 'agil_esconder');
   var resist = []; tr.forEach(function (t) { if (RES_RACA[t[0]]) resist = resist.concat(RES_RACA[t[0]]) }); if (temTr('Resistência a Dano') && sr && sr.dmg) resist.push(sr.dmg);
 

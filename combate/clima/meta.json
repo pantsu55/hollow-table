@@ -1,0 +1,3 @@
+{"chuva": {"w": 96, "h": 96, "n": 12, "fps": 12, "cols": 4, "efeito": "02b25121-79df-4e04-a3d3-fa001d41a929"},
+ "neve": {"w": 96, "h": 96, "n": 24, "fps": 12, "cols": 5, "efeito": "719ebea2-bec1-4a09-95ec-848da41a5893"},
+ "nevoa": {"w": 96, "h": 96, "n": 32, "fps": 8, "cols": 6, "efeito": "dcda2363-147a-498f-9220-7f153a239cbe"}}
