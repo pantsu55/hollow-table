@@ -1,4 +1,4 @@
-import sys, json
+import sys, os, json
 from playwright.sync_api import sync_playwright
 # uso: python3 foto.py pagina.html saida.png LARGURA ALTURA [acoes.py] [toque]
 arq, out, W, Hh = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
@@ -15,6 +15,9 @@ with sync_playwright() as p:
     pg.on('console', lambda m: errs.append(m.type + ' ' + m.text) if m.type in ('error', 'warning') and 'GPU stall' not in m.text else None)
     pg.route('**/three.min.js', lambda r: r.fulfill(status=200, body=THREE, headers={'content-type': 'application/javascript'}))
     pg.route('https://fonts.googleapis.com/**', lambda r: r.abort())
+    # a tela de preparação (etapa 5b) só aparece nos cenários c_formacao*; nos outros a batalha começa direto
+    if not os.path.basename(acoes).startswith('c_formacao'):
+        pg.add_init_script('window.__semPrep = true')
     pg.goto('file://' + arq)
     pg.wait_for_timeout(2500)
     if acoes:

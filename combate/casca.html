@@ -185,6 +185,12 @@ canvas.px{position:absolute;inset:0;width:100%;height:100%;display:block;image-r
 .cmd .ci.mais{display:flex;min-height:36px;font:700 10px/1 var(--sans);letter-spacing:.17em;text-transform:uppercase;color:var(--mut);margin-top:4px}
 .cmd .ci.mais svg{width:13px;height:13px;margin-left:auto;color:var(--mut)}
 .cmd .pe{border-top:1px solid rgba(201,169,97,.2);padding:3px 0 5px}
+/* preparação (etapa 5b): a lista dos heróis usa o mesmo menu, com o busto no lugar do ícone */
+.jogo.prep .rodada{display:none}
+.cmd .ci.hr{grid-template-columns:24px minmax(0,1fr) auto}
+.cmd .ci.hr img{grid-column:1;grid-row:1/span 2;width:24px;height:24px;image-rendering:pixelated;box-shadow:inset 0 0 0 1px rgba(201,169,97,.35)}
+.cmd .ci.fora>span{color:var(--mut)}
+.cmd .ci.fora img{opacity:.55}
 .cmd .aj{position:absolute;left:0;right:0;bottom:calc(100% + 6px);margin:0;padding:8px 13px 9px;font:italic 14px/1.35 var(--serif);color:#cfc6b0;
  background:rgba(7,8,13,.92);box-shadow:inset 0 0 0 1px rgba(201,169,97,.2);pointer-events:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .cmd.m-esq-cima .aj,.cmd.notabaixo .aj{bottom:auto;top:calc(100% + 6px)}

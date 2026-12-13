@@ -119,6 +119,13 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - Escavar (`fi.escava`, texugos): Cavar (`cava`, 1,5 m do deslocamento de escavação) só em terra ou grama (`terraCava`, também em `info().terra`). Debaixo da terra, `u.subterraneo` entra em `dentro()` (não é alvo, nem área, nem ataque de oportunidade; não ataca) e o caminho (`cava` em `R5.caminhos`) só passa por terra e grama, com o limite do deslocamento de escavação (`limitesNado`). `saiTerra` gasta 1,5 m e sai na casa de cima ou, ocupada, numa livre ao lado (`casaSaiTerra`).
 - Marcador provisório: `folhaMarcador(fi)` desenha a folha em pixel (disco do tamanho da criatura com as iniciais) e `fatiaFolha` (folhas.js) recorta como as folhas de verdade. Sai quando os sprites do PixelLab forem aprovados.
 
+### Preparação (etapa 5b)
+- Antes da iniciativa, `abrePrep()` abre a formação (como no FFT): o menu (`#cmd`, fixo à esquerda ou à direita) lista os heróis (`prepHerois()`: time 'a', sem criaturas) em Na batalha e Fora da batalha, com Tirar/Pôr na batalha, Trocar personagem e Começar a batalha. No mapa, a área azul é `prepZona(x, z)` (5x5 em volta de `PREP_C`, sem água, árvore nem barril); o escolhido fica em verde, com a seta.
+- Os toques no mapa vão para `prepToca` pelo `pontoR`: herói escolhe; casa azul muda o escolhido de lugar (com outro herói lá, os dois trocam; quem estava fora entra). Pôr criatura durante a preparação usa o `pontoR` e devolve para a preparação no fim; a criatura só entra na iniciativa ao começar (`poeCriatura` não mexe em `ORDEM` com `prep`).
+- Quem está fora tem `u.fora`: `mostraU` dá 0 e `occ` não vê. `fechaPrep()` tira essas unidades de `U` (e da cena), renumera `u.i` e chama `comecaBatalha()` (iniciativa e primeiro turno).
+- A formação fica em `localStorage` (`vila.prep`: `fora` e `pos` por vaga) e volta no Recomeçar; posição que não cabe mais vai para a primeira casa livre da área.
+- Nos testes, `teste.py` e `foto.py` põem `window.__semPrep = true` (a batalha começa direto, como antes), menos nos cenários `c_formacao*` (não `c_prep*`: esse prefixo já é do Preparar). Ganchos: `__G.estado().prep`, `__G.prep()` (escolhido, na batalha com a casa, fora, tamanho da área) e `__G.prepToca(x, z, nome)`.
+
 ### Armadilhas conhecidas
 - A unidade usa `team`, e o caminho chama o lado de `time`. Misturar os dois já fez aliados bloquearem aliados.
 - Esquecer `ocultoDe` vaza a posição de quem está escondido (marcas, prévias, caminhos, dicas).
@@ -129,6 +136,7 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - No caminho, a própria unidade não conta como aliado na casa dela (senão voltar para a casa de saída custa o dobro).
 - Testes de atributo fora de `rolaTeste` não gastam a ajuda de Ajudar; movimento fora de `andar`/`moveForcado` não dispara as ações preparadas.
 - `poeEf` com `dur` sem `quando` vale até o começo do próximo turno de `dur.u`.
+- Cenário novo que precisa da tela de preparação tem que se chamar `c_formacao*.py`; nos outros a batalha começa direto.
 - `page.evaluate` espera a promessa que a expressão devolve: para começar algo que vai parar numa pergunta de reação, termine a expressão com `;null`.
 - Não gaste a reação na mão (`u.reacao = false`) fora de `reage`: o ajuste Perguntar/Sempre/Nunca e a ordem da iniciativa ficam de fora.
 
