@@ -450,6 +450,9 @@ async function danoBase(alvo,qtd,tipo,fonte,opt){
  /* metade do dano (Esquiva Sobrenatural) vem antes da resistência; a metade é do total, repartida entre os tipos */
  if(opt.metade){var tq=pts.reduce(function(s2,p){return s2+Math.max(0,p.q)},0),fica=Math.floor(tq/2);pts=pts.map(function(p){return {q:Math.floor(Math.max(0,p.q)/2),tipo:p.tipo,impar:Math.max(0,p.q)%2}});
   var falta=fica-pts.reduce(function(s2,p){return s2+p.q},0);pts.forEach(function(p){if(falta>0&&p.impar){p.q++;falta--}});log(alvo.name+': o dano de '+tq+' cai pela metade ('+fica+').')}
+ /* antes do dano (Absorver Elementos: a resistência já vale contra ele) */
+ if(alvo.hp>0&&pts.some(function(p){return p.q>0&&ELEM[p.tipo]}))await reage('sofre',{alvo:alvo,fonte:fonte||null,partes:pts});
+ if(alvo.morto)return;
  pts.forEach(function(p){if(p.q<=0)return;var a=B5.dano(p.q,p.tipo,alvo.fi,alvo.ef);soma+=a.q;if(a.r!=='imune')todas=false;
   if(a.r==='imune')log(alvo.name+' é imune a '+p.tipo+'.');if(/resiste/.test(a.r))log(alvo.name+' resiste a '+p.tipo+': metade.');if(/vulneravel/.test(a.r))log(alvo.name+' é vulnerável a '+p.tipo+': dobro.')});
  if(qtd>0&&todas){flutua(alvo,'imune','#c9c6e8');return}
@@ -498,7 +501,9 @@ function nomeEf(u,k){var g={distraido:'distraíd',ajudado:'ajudad',preparado:'pr
 function efMal(k){return !!(EF_MAL[k]||(B5.COND[k]&&B5.COND[k].mal))}
 function rodEf(u,k){var e=u.ef[k];return e&&e.dur&&e.dur.n?' · '+e.dur.n+(e.dur.n>1?' rodadas':' rodada'):''}
 /* o que cada efeito faz (pedido do Gabriel): aparece ao passar o mouse na etiqueta e na ficha completa (bloco Efeitos agora) */
-var TIT_EF={doente:'Só recupera PV por magia; o máximo de PV cai a cada 24 horas até a doença ser curada.',
+var TIT_EF={absorver:function(u){return 'Resistência a '+u.ef.absorver.tipo+' até o começo do próximo turno (Absorver Elementos).'},
+ absorverGolpe:function(u){var e=u.ef.absorverGolpe;return 'No próximo turno, o primeiro acerto corpo a corpo causa +'+e.dano+' de '+e.tipo+' (Absorver Elementos).'},
+ doente:'Só recupera PV por magia; o máximo de PV cai a cada 24 horas até a doença ser curada.',
  heroismo:function(u){return 'Imune a amedrontado e ganha '+u.ef.heroismo.pvt+' PV temporários no começo de cada turno (concentração de quem conjurou, até 1 minuto).'},
  proxGolpe:function(u){var p=u.ef.proxGolpe;return p.nome+': o próximo acerto com arma '+(p.arma==='corpo'?'corpo a corpo ':p.arma==='dist'?'à distância ':'')+PROX_TXT[p.efeito](p)+' (concentração).'},
  queimando:function(u){var e=u.ef.queimando;return 'No começo de cada turno, '+e.gat.dano+' de fogo e salvaguarda de Constituição para apagar. Uma ação (dele ou de quem está a 1,5 m) apaga.'},
@@ -665,6 +670,7 @@ async function atacar(u,alvo,arma,opt){
  if(alvo.ef.bruxaria&&alvo.ef.bruxaria.fonte===u)partes.push({nome:'Bruxaria',e:'1d6',tipo:'necrótico'});
  var pgA=proxGolpeVale(u,arma,ehDist);if(pgA&&pgA.dano)partes.push({nome:pgA.nome,e:pgA.dano,tipo:pgA.tipo});
  if(zefA)partes.push({nome:'Golpe do Zéfiro',e:'1d8',tipo:'energia'});
+ var abG=u.ef.absorverGolpe;if(abG&&ativo===u&&u.turnoNum===abG.turno&&!ehDist){delete u.ef.absorverGolpe;partes.push({nome:'Absorver Elementos',e:abG.dano,tipo:abG.tipo})}
  if(u.fi.colosso&&!u.colossoUsado&&!arma.magia&&alvo.hp<alvo.hpMax){u.colossoUsado=true;partes.push({nome:'Matador de Colossos',e:u.fi.colosso,tipo:arma.tipo})}
  if(u.fi.furtivo&&!u.furtivoUsado&&!arma.magia&&(arma.sutil||arma.distancia)&&va.v>=0&&(va.v>0||aliados(u).some(function(o){return o!==u&&consciente(o)&&R5.adjacente(o,alvo,altura(o),altura(alvo))}))){u.furtivoUsado=true;partes.push({nome:'Ataque Furtivo',e:u.fi.furtivo,tipo:arma.tipo})}
  if(opt.extras)opt.extras.forEach(function(p){partes.push(p)});
@@ -947,7 +953,7 @@ var ORDEM=[],turnoI=-1,rodada=0,ativo=null,prep=null,sel=null,busy=false,modo=nu
    faz (usa, que altera o contexto: CA, metade do dano, desvantagem, magia anulada...). Cada personagem tem um ajuste
    por reação: Perguntar (padrão dos heróis), Sempre (padrão dos monstros) ou Nunca. Perguntar só pergunta quando a
    reação muda o resultado (o Escudo Arcano só aparece se o ataque passaria a errar). */
-var MOMENTOS={antes:'Antes da jogada de ataque',jogada:'Depois da jogada, antes do resultado',atingido:'Ao ser atingido',dano:'Ao sofrer dano',erra:'Quando um inimigo erra',conjura:'Quando alguém conjura',move:'Quando alguém se move',cai:'Ao cair'};
+var MOMENTOS={antes:'Antes da jogada de ataque',jogada:'Depois da jogada, antes do resultado',atingido:'Ao ser atingido',dano:'Ao sofrer dano',erra:'Quando um inimigo erra',conjura:'Quando alguém conjura',move:'Quando alguém se move',cai:'Ao cair',sofre:'Antes de sofrer o dano'};
 var AJUSTES=['perguntar','sempre','nunca'],NOME_AJ={perguntar:'Perguntar',sempre:'Sempre',nunca:'Nunca'};
 var AJ_REA={};try{AJ_REA=JSON.parse(localStorage.getItem('vila.reacoes')||'{}')||{}}catch(x){}
 function ajusteDe(u,k){var a=AJ_REA[u.name]&&AJ_REA[u.name][k];return AJUSTES.indexOf(a)>=0?a:(u.team==='a'?'perguntar':'sempre')}
@@ -1003,7 +1009,44 @@ var REACOES={
    poeEf(r,'escudoArcano',{fonte:r,dur:{n:1,u:r,quando:'inicio'}},true);if(!c.misseis){c.caTot+=5;c.caMais.push('Escudo Arcano +5');c.fimTxt='bloqueado'}
    fx('reforco',pes(r),{tinta:TINTA.escudo});fx('arcano_hit',peito(r));flutua(r,'Escudo Arcano','#b9d4ff');
    log('<b>'+r.name+'</b> conjura <b>Escudo Arcano (Shield)</b> como reação ('+e+'º círculo): +5 de CA até o próximo turno.')}}
+,
+ /* etapa 7: as magias de reação de 1º círculo */
+ absorver:{nome:'Absorver Elementos',magia:'absorver-elementos',mom:'sofre',tem:function(u){return temMagia(u,'absorver-elementos')},
+  txt:'Magia de 1º círculo, ao sofrer dano de ácido, frio, fogo, elétrico ou trovejante: resistência a esse tipo até o próximo turno (já contra este dano) e, no próximo turno, o primeiro acerto corpo a corpo causa +1d6 dele.',
+  pode:function(r,c){return c.alvo===r&&temEspaco(r,'absorver-elementos')&&!!absorvivel(c)},
+  diz:function(r,c){var p=absorvivel(c);return (c.fonte?'<b>'+c.fonte.name+'</b> causa ':'')+p.q+' de '+p.tipo+' em '+r.name+'.'},
+  prev:function(r,c){var p=absorvivel(c),mg=mgDe(r,'absorver-elementos');return 'Resistência a '+p.tipo+': este dano cai para '+Math.floor(p.q/2)+'; no próximo turno, o primeiro acerto corpo a corpo causa +'+mg.golpe+' de '+p.tipo+'. '+txtEspaco(r,'absorver-elementos')},
+  usa:function(r,c){var p=absorvivel(c),mg=mgDe(r,'absorver-elementos'),e=espacoDe(r,'absorver-elementos');r.slots[e]--;if(escondido(r))revela(r,'<b>'+r.name+'</b> conjura e se revela.');
+   poeEf(r,'absorver',{fonte:r,tipo:p.tipo,resist:[p.tipo],dur:{n:1,u:r,quando:'inicio'}},true);
+   r.ef.absorverGolpe={tipo:p.tipo,dano:mg.golpe,turno:r.turnoNum+1,ate:{u:r,quando:'fim',turno:r.turnoNum}};
+   fx('reforco',pes(r),{tinta:TINTA_EL[p.tipo]||'#b9d4ff'});flutua(r,'absorve '+p.tipo,TINTA_EL[p.tipo]||'#b9d4ff');
+   log('<b>'+r.name+'</b> conjura <b>Absorver Elementos (Absorb Elements)</b> como reação ('+e+'º círculo): resistência a '+p.tipo+' até o próximo turno, e o primeiro acerto corpo a corpo dele'+(fem(r)?'a':'')+' no próximo turno causa +'+mg.golpe+' de '+p.tipo+'.')}},
+ quedaSuave:{nome:'Queda Suave',magia:'queda-suave',mom:'cai',tem:function(u){return temMagia(u,'queda-suave')},
+  txt:'Magia de 1º círculo, quando um aliado a até 18 m (ou quem conjura) cai: a queda fica lenta, sem dano e sem cair no chão.',
+  pode:function(r,c){var o=c.quem;return o.team===r.team&&!o.morto&&temEspaco(r,'queda-suave')&&(o===r||ve(r,o)&&R5.distPes3(r,o,altura(r),altura(o))<=60)},
+  vale:function(r,c){return c.q>0},
+  diz:function(r,c){return '<b>'+c.quem.name+'</b> vai cair de '+R5.m(c.dh*R5.PE_NIVEL)+' ('+c.q+'d6 de dano e fica caíd'+oa(c.quem)+').'},
+  prev:function(r,c){return c.quem.name+' desce devagar, sem dano e de pé. '+txtEspaco(r,'queda-suave')},
+  usa:function(r,c){var e=espacoDe(r,'queda-suave');r.slots[e]--;if(escondido(r))revela(r,'<b>'+r.name+'</b> conjura e se revela.');c.anula=true;
+   fx('reforco',pes(c.quem),{tinta:'#e8f4ff'});flutua(c.quem,'Queda Suave','#e8f4ff');
+   log('<b>'+r.name+'</b> conjura <b>Queda Suave (Feather Fall)</b> como reação ('+e+'º círculo): '+c.quem.name+' desce '+R5.m(c.dh*R5.PE_NIVEL)+' devagar, sem dano e de pé.')}},
+ repreensao:{nome:'Repreensão Infernal',magia:'repreensao-infernal',mom:'dano',tem:function(u){return temMagia(u,'repreensao-infernal')},
+  txt:'Magia de 1º círculo, ao sofrer dano de alguém que vê a até 18 m: chamas envolvem quem causou o dano (2d10 de fogo; Destreza para metade).',
+  pode:function(r,c){var o=c.fonte;return c.alvo===r&&!!o&&o!==r&&!o.morto&&o.hp>0&&!dentro(o)&&temEspaco(r,'repreensao-infernal')&&ve(r,o)&&R5.distPes3(r,o,altura(r),altura(o))<=60},
+  diz:function(r,c){return '<b>'+c.fonte.name+'</b> causa '+c.qtd+' de dano em '+r.name+'.'},
+  prev:function(r,c){var mg=mgDe(r,'repreensao-infernal');return c.fonte.name+' faz salvaguarda de Destreza (CD '+cjDe(r,'repreensao-infernal').cd+'): '+mg.dano+' de fogo, metade se passar. '+txtEspaco(r,'repreensao-infernal')},
+  usa:async function(r,c){var o=c.fonte,mg=mgDe(r,'repreensao-infernal'),e=espacoDe(r,'repreensao-infernal');r.slots[e]--;if(escondido(r))revela(r,'<b>'+r.name+'</b> conjura e se revela.');
+   olhar(r,o);log('<b>'+r.name+'</b> conjura <b>Repreensão Infernal (Hellish Rebuke)</b> como reação ('+e+'º círculo) em '+o.name+'.');
+   await gesto(r);fx('chama',pes(o));fx('fogo_hit',peito(o));await espera(380);
+   var ok=await salvaguarda(o,'des',cjDe(r,'repreensao-infernal').cd,o.name+': Repreensão Infernal'),rr=R5.rolar(mg.dano),q=ok?Math.floor(rr.total/2):rr.total;
+   await mostra({titulo:'Repreensão Infernal → '+o.name,linhas:[{rot:'Dano',chips:rr.faces.map(function(fc){return {v:fc.v,f:fc.f}}),resto:' = '+rr.total+' fogo'+(ok?' (passou: metade, '+q+')':''),fim:q,cls:'dn'}]});
+   log(o.name+(ok?' passa na salvaguarda e sofre metade':' sofre')+': '+rr.texto+' = '+rr.total+(ok?' → '+q:'')+' de fogo.');
+   if(q>0)await dano(o,q,'fogo',r)}}
 };
+/* tipo que Absorver Elementos pega: o maior dano de ácido, frio, fogo, elétrico ou trovejante */
+var ELEM={'ácido':1,frio:1,fogo:1,'elétrico':1,trovejante:1},TINTA_EL={'ácido':'#b6f07a',frio:'#a8dcff',fogo:'#ffb070','elétrico':'#fff08a',trovejante:'#c8c0ff'};
+function absorvivel(c){var m=null;(c.partes||[]).forEach(function(p){if(p.q>0&&ELEM[p.tipo]&&(!m||p.q>m.q))m=p});return m}
+function txtEspaco(r,id){var e=espacoDe(r,id),s=r.slots[e]-1;return 'Gasta um espaço de '+e+'º círculo ('+(s?'sobra'+(s>1?'m ':' ')+s:'não sobra nenhum')+').'}
 /* chama as reações de um momento, na ordem da iniciativa; devolve as que foram usadas */
 async function reage(mom,c){var usou=[],L=[],ord=ORDEM.length?ORDEM:U;
  ord.forEach(function(r){reacoesDe(r).forEach(function(k){if(REACOES[k].mom===mom)L.push([r,k])})});
@@ -1011,21 +1054,27 @@ async function reage(mom,c){var usou=[],L=[],ord=ORDEM.length?ORDEM:U;
   if(!reacaoLivre(r)||!R.pode(r,c)||(R.vale&&!R.vale(r,c)))continue;
   var aj=ajusteDe(r,k);if(aj==='nunca')continue;
   var sim=aj==='sempre'||reaTeste==='sempre'||(reaTeste!=='nunca'&&await perguntaReacao(r,k,c));
-  if(!sim||!reacaoLivre(r)||!R.pode(r,c))continue;
-  r.reacao=false;orderBar();if(r===sel||r===ativo)painel(r);await R.usa(r,c);usou.push(k);
+  var ceA=r.circEsc;if(R.magia&&typeof sim==='number')r.circEsc={id:R.magia,c:sim};
+  if(!sim||!reacaoLivre(r)||!R.pode(r,c)){r.circEsc=ceA;continue}
+  r.reacao=false;orderBar();if(r===sel||r===ativo)painel(r);try{await R.usa(r,c)}finally{r.circEsc=ceA}usou.push(k);
  }
  return usou}
+/* magia de reação que melhora em círculo maior (Repreensão Infernal, Absorver Elementos): um botão por círculo; o primeiro (o menor) é o Usar */
+function botoesUsar(r,R){var cs=R.magia&&MAIS_CIRCULO[R.magia]?circulosPossiveis(r,R.magia):[];
+ if(cs.length<2)return '<button class="ci ok" data-r="sim">'+ic('ok')+'Usar</button>';
+ return cs.map(function(c,i){var g=ganhoCirculo(r,R.magia,c);return '<button class="ci'+(i?'':' ok')+'" '+(i?'data-c="'+c+'"':'data-r="sim"')+' title="'+(g||'o círculo da magia').replace(/"/g,'&quot;')+'">'+(i?'':ic('ok'))+'Usar no '+c+'º</button>'}).join('')}
 /* a pergunta, como no Baldur's Gate 3: o que aconteceu, o que a reação faria, Usar ou Não usar */
 var reageEl=$('#reage'),reageFim=null;
 function perguntaReacao(r,k,c){var R=REACOES[k];return new Promise(function(res){
  var pedeEra=!$('#pede').hidden;$('#pede').hidden=true;dica.hidden=true;
  reageEl.innerHTML='<div class="tx"><div class="tt"><i class="cu r"></i>Reação de '+r.name+' · '+MOMENTOS[R.mom]+'</div><div class="ms">'+R.diz(r,c)+'</div><div class="pv"><b>'+R.nome+':</b> '+R.prev(r,c)+'</div></div>'+
-  '<div class="bt"><button class="ci ok" data-r="sim">'+ic('ok')+'Usar</button><button class="ci" data-r="nao">'+ic('x')+'Não usar</button></div>';
- reageEl.hidden=false;arranjo();
+  '<div class="bt">'+botoesUsar(r,R)+'<button class="ci" data-r="nao">'+ic('x')+'Não usar</button></div>';
+ reageEl.classList.toggle('muitos',!!reageEl.querySelector('[data-c]'));reageEl.hidden=false;arranjo();
  function fim(sim){if(!reageFim)return;reageFim=null;reageEl.hidden=true;reageEl.innerHTML='';if(pedeEra&&modo)$('#pede').hidden=false;arranjo();
   if(!sim)log('<b>'+r.name+'</b> não usa '+R.nome+'.');res(sim)}
  reageFim=fim;
  reageEl.querySelector('[data-r=sim]').onclick=function(){fim(true)};
+ reageEl.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){fim(+b.dataset.c)}});
  reageEl.querySelector('[data-r=nao]').onclick=function(){fim(false)};
  try{reageEl.querySelector('[data-r=sim]').focus({preventScroll:true})}catch(x){}
 })}
@@ -1223,6 +1272,7 @@ var MAIS_CIRCULO={misseis:function(x,k){x.misseis+=k},sono:function(x,k){x.sono=
  perdicao:function(x,k){x.alvos+=k},'causar-medo':function(x,k){x.alvos+=k},enfeiticar:function(x,k){x.alvos+=k},heroismo:function(x,k){x.max+=k},
  'destruicao-lancinante':function(x,k){x.proxGolpe=Object.assign({},x.proxGolpe,{dano:(1+k)+'d6',dur:(1+k)+'d6'})},'golpe-enredante':function(x,k){x.proxGolpe=Object.assign({},x.proxGolpe,{dur:(1+k)+'d6'})},
  'saraivada-espinhos':function(x,k){x.proxGolpe=Object.assign({},x.proxGolpe,{area:Math.min(6,1+k)+'d10'})},
+ 'absorver-elementos':function(x,k){x.golpe=(1+k)+'d6'},'repreensao-infernal':function(x,k){x.dano=(2+k)+'d10'},
  'faca-gelo':function(x,k){x.explode=Object.assign({},x.explode,{dano:(2+k)+'d6'});x.danoExp=x.explode.dano}};
 /* círculos em que u pode conjurar a magia agora (espaços que sobram, do círculo dela para cima); na Magia de Pacto, só o do pacto */
 function circulosPossiveis(u,id){var m=MG[id];if(!m||!m.circ)return [];if(u.fi.pacto)return u.fi.pacto>=m.circ&&u.slots[u.fi.pacto]>0?[u.fi.pacto]:[];var r=[];for(var c=m.circ;c<=9;c++)if(u.slots[c]>0)r.push(c);return r}
@@ -1850,7 +1900,7 @@ function entraModo(m){
 function areaAlcance(u,alc){}
 /* magia só em si mesmo: o próprio item do menu já é a confirmação */
 /* espaço maior (decisão do Gabriel): o menu pergunta o círculo só quando há mais de um possível; com um só, usa esse */
-var ROT_CIRC={proxGolpe:'#',danoExp:'explosão #',dano:'dano #',cura:'cura #',misseis:'# dardos',sono:'# de PV de criaturas',max:'# alvos',alvos:'# alvos',raios:'# raios',pvt:'# PV temporários',frio:'# de frio no revide'};
+var ROT_CIRC={golpe:'golpe +#',proxGolpe:'#',danoExp:'explosão #',dano:'dano #',cura:'cura #',misseis:'# dardos',sono:'# de PV de criaturas',max:'# alvos',alvos:'# alvos',raios:'# raios',pvt:'# PV temporários',frio:'# de frio no revide'};
 function ganhoCirculo(u,id,c){var m=MG[id],ce=u.circEsc;u.circEsc={id:id,c:c};var x=mgDe(u,id);u.circEsc=ce;if(!MAIS_CIRCULO[id]||c<=m.circ)return '';
  return Object.keys(ROT_CIRC).filter(function(k){return x[k]!=null&&JSON.stringify(x[k])!==JSON.stringify(m[k])}).map(function(k){return ROT_CIRC[k].replace('#',k==='proxGolpe'?txtProx(x[k]):x[k])}).join(', ')}
 function txtProx(p){return [p.dano?'+'+p.dano+(p.tipo?' '+p.tipo:''):'',p.dur?p.dur+' por turno':'',p.area?p.area+' em volta':''].filter(Boolean).join(', ')}
@@ -2091,7 +2141,7 @@ function dicaNaCasa(tt){if(!tt||dica.hidden)return;var v=new T.Vector3(V.WX(tt[0
 /* retratos tirados do próprio sprite: busto 24x24 (fichas e faixa) e rosto 18x18 (faixa no celular) */
 function retrato(u,S,dy){var c=document.createElement('canvas');c.width=c.height=S;var cx=u.F.por[0]+11,cy=u.F.por[1]+11;c.getContext('2d').drawImage(u.F.q.idle.DL[0],cx-S/2,cy-S/2+dy,S,S,0,0,S,S);return c.toDataURL()}
 U.forEach(function(u){u.busto=retrato(u,24,2);u.rosto=retrato(u,18,1);u.por=u.busto});
-var NOMES_EF={proxGolpe:'golpe preparado',queimando:'em chamas',bruxaria:'Bruxaria',zefiro:'Golpe do Zéfiro',heroismo:'Heroísmo',perdicao:'Perdição',escudoFe:'Escudo da Fé',favorDivino:'Favor Divino',armaduraArcana:'Armadura Arcana',agathys:'Armadura de Agathys',trovejante:'trovejante',golpeCerteiro:'Golpe Certeiro',protecaoLaminas:'Proteção contra Lâminas',shillelagh:'Shillelagh',orientacao:'Orientação',resistencia:'Resistência',zombado:'zombado',enregelado:'enregelado',lasca:'Lasca Mental',semCura:'sem cura',arrepiado:'arrepiado',doente:'doente',escudoArcano:'Escudo Arcano',distraido:'distraído',ajudado:'ajudado',preparado:'preparado',oleo:'coberto de óleo',letargico:'letárgico',passos:'Passos Longos',recuo:'Recuo Acelerado',aranha:'Patas de Aranha',voo:'Voo',velocidade:'Velocidade',lento:'lento',semReacao:'sem reação',bencao:'Bênção',marca:'marcado',guia:'Raio Guia',paralisado:'paralisado',dormindo:'dormindo',expulso:'expulso',esquiva:'esquivando',desengajou:'desengajou',escondido:'escondido'};
+var NOMES_EF={absorver:'Absorver Elementos',absorverGolpe:'golpe elemental',proxGolpe:'golpe preparado',queimando:'em chamas',bruxaria:'Bruxaria',zefiro:'Golpe do Zéfiro',heroismo:'Heroísmo',perdicao:'Perdição',escudoFe:'Escudo da Fé',favorDivino:'Favor Divino',armaduraArcana:'Armadura Arcana',agathys:'Armadura de Agathys',trovejante:'trovejante',golpeCerteiro:'Golpe Certeiro',protecaoLaminas:'Proteção contra Lâminas',shillelagh:'Shillelagh',orientacao:'Orientação',resistencia:'Resistência',zombado:'zombado',enregelado:'enregelado',lasca:'Lasca Mental',semCura:'sem cura',arrepiado:'arrepiado',doente:'doente',escudoArcano:'Escudo Arcano',distraido:'distraído',ajudado:'ajudado',preparado:'preparado',oleo:'coberto de óleo',letargico:'letárgico',passos:'Passos Longos',recuo:'Recuo Acelerado',aranha:'Patas de Aranha',voo:'Voo',velocidade:'Velocidade',lento:'lento',semReacao:'sem reação',bencao:'Bênção',marca:'marcado',guia:'Raio Guia',paralisado:'paralisado',dormindo:'dormindo',expulso:'expulso',esquiva:'esquivando',desengajou:'desengajou',escondido:'escondido'};
 var EF_MAL={queimando:1,bruxaria:1,perdicao:1,trovejante:1,zombado:1,enregelado:1,lasca:1,semCura:1,arrepiado:1,doente:1,distraido:1,oleo:1,letargico:1,lento:1,semReacao:1,marca:1,paralisado:1,dormindo:1,expulso:1};
 function largura(p){return p<=0?'0':'calc('+(p*100).toFixed(1)+'% - 2px)'}
 function fichaHTML(u){

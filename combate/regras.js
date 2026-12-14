@@ -171,6 +171,9 @@ var MAGIAS = {
   'saraivada-espinhos': { rod: 10, nome: 'Saraivada de Espinhos', en: 'Hail of Thorns', circ: 1, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, proxGolpe: { arma: 'dist', efeito: 'espinhos', area: '1d10' } },
   'golpe-zefiro': { rod: 10, nome: 'Golpe do Zéfiro', en: 'Zephyr Strike', circ: 1, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, efeito: 'zefiro' },
   'bruxaria': { nome: 'Bruxaria', en: 'Hex', circ: 1, tempo: 'bonus', alcance: 90, alvo: 'inimigo', conc: 1, efeito: 'bruxaria' },
+  'absorver-elementos': { nome: 'Absorver Elementos', en: 'Absorb Elements', circ: 1, tempo: 'reacao', alcance: 0, alvo: 'si', efeito: 'absorver', golpe: '1d6' },
+  'queda-suave': { nome: 'Queda Suave', en: 'Feather Fall', circ: 1, tempo: 'reacao', alcance: 60, alvo: 'aliado', efeito: 'quedaSuave' },
+  'repreensao-infernal': { nome: 'Repreensão Infernal', en: 'Hellish Rebuke', circ: 1, tempo: 'reacao', alcance: 60, alvo: 'inimigo', salv: 'des', metade: 1, dano: '2d10', tipo: 'fogo', efeito: 'repreensao' },
   'faca-gelo': { nome: 'Faca de Gelo', en: 'Ice Knife', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '1d10', tipo: 'perfurante', tiro: 'gelo', impacto: 'gelo_hit', explode: { dano: '2d6', tipo: 'frio', salv: 'des' } }
 };
 Object.keys(MAGIAS).forEach(function (k) { MAGIAS[k].id = k });

@@ -59,21 +59,22 @@ var MAPAS = {
   },
   etapa7: {
     id: 'etapa7', nome: 'Etapa 7 · Magias de 1º círculo', cols: 12, rows: 10, luz: 'dia',
-    desc: 'Uma maga, um clérigo, um paladino e uma bruxa com as magias de 1º círculo que já entraram, contra goblins, um zumbi e um arqueiro. Tem água para empurrar alguém e caixotes para queimar.',
+    desc: 'Uma maga, um clérigo, um paladino e uma bruxa com as magias de 1º círculo que já entraram, contra goblins, um zumbi e um arqueiro. Tem água para empurrar alguém, caixotes para queimar e uma torre de 4,5 m, onde a Patrulheira começa.',
     monta: function (a) {
       a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
       a.area(9, 0, 11, 2, function () { return a.tile(-0.6, 'water', a.AGUA, { walk: false, water: true }) });   /* água: Onda Trovejante empurra para dentro */
       a.T_(7, 6, a.tile(2, 'crateTop', a.CAIXOTE)); a.T_(7, 7, a.tile(2, 'crateTop', a.CAIXOTE));                  /* caixotes: Mãos Flamejantes acende */
+      a.area(0, 8, 1, 9, function () { return a.tile(7, 'stoneTop', [{ to: 0, m: 'rock' }, { to: 2, m: 'dirt' }, { to: 99, m: 'towerWall' }], { tower: 1 }) });   /* torre de 4,5 m: descer pulando, Queda Suave */
     },
     def: [
-      { id: 'ilyra', n: 'Maga', x: 4, z: 4, f: [1, 0], fi: { magias: ['raio-fogo', 'misseis', 'sono', 'escudo', 'maos-flamejantes', 'onda-trovejante', 'raio-nauseante', 'orbe-cromatico', 'vitalidade-falsa', 'armadura-arcana', 'passo-nebuloso', 'bola-fogo', 'causar-medo', 'riso-historico', 'enfeiticar', 'faca-gelo'] } },
+      { id: 'ilyra', n: 'Maga', x: 4, z: 4, f: [1, 0], fi: { magias: ['raio-fogo', 'misseis', 'sono', 'escudo', 'maos-flamejantes', 'onda-trovejante', 'raio-nauseante', 'orbe-cromatico', 'vitalidade-falsa', 'armadura-arcana', 'passo-nebuloso', 'bola-fogo', 'absorver-elementos', 'queda-suave', 'causar-medo', 'riso-historico', 'enfeiticar', 'faca-gelo'] } },
       { id: 'pip', n: 'Clérigo', x: 3, z: 5, f: [1, 0], fi: { magias: ['chama-sagrada', 'bencao', 'perdicao', 'infligir', 'escudo-fe', 'curar', 'palavra', 'raio-guia'] } },
       { id: 'zarek', n: 'Paladino', x: 4, z: 6, f: [1, 0], cfg: { cls: 'paladino', sub: 'devocao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Paladino' },
         fi: { magias: ['favor-divino', 'escudo-fe', 'curar', 'heroismo', 'destruicao-lancinante', 'destruicao-trovejante', 'destruicao-colerica'] } },
       { id: 'vesh', n: 'Bruxa', x: 3, z: 3, f: [1, 0], cfg: { cls: 'bruxo', sub: 'corruptor', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Bruxa', fem: 1, itens: [{ n: 'Adaga', id: 'adaga' }, { n: 'Tocha', q: 10 }] },
-        fi: { magias: ['rajada-mistica', 'agathys', 'bracos-hadar', 'bruxaria'] } },   /* sem armadura: a Armadura Arcana da Maga vale nela */
-      { id: 'senna', n: 'Patrulheira', x: 2, z: 5, f: [1, 0], cfg: { cls: 'patrulheiro', sub: 'cacador', race: 'elfo', sr: 'floresta', lvl: 5, nome: 'Patrulheira', fem: 1 },
-        fi: { magias: ['marca', 'curar', 'golpe-enredante', 'saraivada-espinhos', 'golpe-zefiro'] } },
+        fi: { magias: ['rajada-mistica', 'agathys', 'bracos-hadar', 'bruxaria', 'repreensao-infernal'] } },   /* sem armadura: a Armadura Arcana da Maga vale nela */
+      { id: 'senna', n: 'Patrulheira', x: 1, z: 8, f: [1, 0], cfg: { cls: 'patrulheiro', sub: 'cacador', race: 'elfo', sr: 'floresta', lvl: 5, nome: 'Patrulheira', fem: 1 },
+        fi: { magias: ['marca', 'curar', 'golpe-enredante', 'saraivada-espinhos', 'golpe-zefiro', 'absorver-elementos'] } },
       { id: 'goblin', n: 'Goblin A', x: 6, z: 4, f: [0, 1] },
       { id: 'goblin', n: 'Goblin B', x: 6, z: 3, f: [0, 1] },
       { id: 'goblin', n: 'Goblin C', x: 8, z: 2, f: [0, 1] },
@@ -107,6 +108,10 @@ var MAPAS = {
       'Patrulheira: Golpe Enredante e atirar: Força ou o alvo fica preso nas vinhas (1d6 por turno; Soltar das vinhas, dele ou de quem está ao lado).',
       'Patrulheira: Saraivada de Espinhos e atirar nos goblins A e B: os espinhos pegam o alvo e quem está a 1,5 m.',
       'Patrulheira: Golpe do Zéfiro, andar para longe de um goblin ao lado (sem ataque de oportunidade) e atacar: vantagem, +1d8 de energia e +9 m.',
-      'Bruxa: Bruxaria num goblin (escolha o atributo) e Rajada Mística nele: +1d6 necrótico em cada raio que acerta; quando ele cair, Mover a Bruxaria aparece no 1º círculo (ação bônus; no turno em que a Bruxaria foi conjurada, a ação bônus já foi usada).']
+      'Bruxa: Bruxaria num goblin (escolha o atributo) e Rajada Mística nele: +1d6 necrótico em cada raio que acerta; quando ele cair, Mover a Bruxaria aparece no 1º círculo (ação bônus; no turno em que a Bruxaria foi conjurada, a ação bônus já foi usada).',
+      'Patrulheira: descer da torre andando para a grama (queda de 4,5 m): a Maga pergunta se usa Queda Suave (reação); usando, ela desce sem dano e de pé.',
+      'Bruxa: deixar um goblin acertá-la: ela pergunta se usa Repreensão Infernal (reação, no espaço do pacto: 4d10 de fogo, Destreza para metade).',
+      'Absorver Elementos: a Maga solta Mãos Flamejantes com a Patrulheira na área (depois de ela descer da torre); antes do dano, a Patrulheira pergunta se usa Absorver Elementos (resistência ao fogo: metade) e, no turno dela, o primeiro acerto corpo a corpo causa +1d6 de fogo.',
+      'Absorver Elementos e Repreensão Infernal com mais de um espaço livre: a pergunta mostra um botão por círculo (Usar no 1º, no 2º...).']
   }
 };
