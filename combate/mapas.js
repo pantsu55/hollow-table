@@ -67,7 +67,7 @@ var MAPAS = {
       a.area(0, 8, 1, 9, function () { return a.tile(7, 'stoneTop', [{ to: 0, m: 'rock' }, { to: 2, m: 'dirt' }, { to: 99, m: 'towerWall' }], { tower: 1 }) });   /* torre de 4,5 m: descer pulando, Queda Suave */
     },
     def: [
-      { id: 'ilyra', n: 'Maga', x: 4, z: 4, f: [1, 0], fi: { magias: ['raio-fogo', 'misseis', 'sono', 'escudo', 'maos-flamejantes', 'onda-trovejante', 'raio-nauseante', 'orbe-cromatico', 'vitalidade-falsa', 'armadura-arcana', 'passo-nebuloso', 'bola-fogo', 'absorver-elementos', 'queda-suave', 'sussurros', 'tremor-terra', 'acido-tasha', 'raio-caos', 'raio-bruxa', 'causar-medo', 'riso-historico', 'enfeiticar', 'faca-gelo'] } },
+      { id: 'ilyra', n: 'Maga', x: 4, z: 4, f: [1, 0], fi: { magias: ['raio-fogo', 'misseis', 'sono', 'escudo', 'maos-flamejantes', 'onda-trovejante', 'raio-nauseante', 'orbe-cromatico', 'vitalidade-falsa', 'armadura-arcana', 'passo-nebuloso', 'bola-fogo', 'absorver-elementos', 'queda-suave', 'sussurros', 'tremor-terra', 'acido-tasha', 'raio-caos', 'raio-bruxa', 'catapulta', 'causar-medo', 'riso-historico', 'enfeiticar', 'faca-gelo'] } },
       { id: 'pip', n: 'Clérigo', x: 3, z: 5, f: [1, 0], fi: { magias: ['chama-sagrada', 'bencao', 'perdicao', 'infligir', 'escudo-fe', 'curar', 'palavra', 'raio-guia'] } },
       { id: 'zarek', n: 'Paladino', x: 4, z: 6, f: [1, 0], cfg: { cls: 'paladino', sub: 'devocao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Paladino' },
         fi: { magias: ['favor-divino', 'escudo-fe', 'curar', 'heroismo', 'destruicao-lancinante', 'destruicao-trovejante', 'destruicao-colerica'] } },
@@ -80,6 +80,7 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin C', x: 8, z: 2, f: [0, 1] },
       { id: 'zumbi', n: 'Zumbi', x: 8, z: 6, f: [0, 1] },
       { id: 'goblin', n: 'Goblin arqueiro', x: 10, z: 8, f: [0, 1] }],
+    inicio: function (a) { a.pedra(5, 5); a.pedra(2, 2) },   /* pedras soltas: Catapulta e Mãos Mágicas */
     testes: [
       'Maga: Mãos Flamejantes nos goblins A e B (cone de 4,5 m, Destreza para metade).',
       'Maga: Mãos Flamejantes na direção dos caixotes: o que está na área pega fogo.',
@@ -117,6 +118,7 @@ var MAPAS = {
       'Maga: Tremor de Terra com goblins a até 3 m (Destreza): quem falha sofre 1d6 e cai; o chão em volta vira terreno difícil.',
       'Maga: Infusão Cáustica de Tasha numa linha de 9 m com dois goblins (Destreza): cobertos de ácido, 2d4 no começo de cada turno; Raspar o ácido gasta a ação (dele ou de quem está ao lado).',
       'Maga: Raio do Caos: 2d8 + 1d6, ela escolhe o tipo entre os dois d8; se os d8 empatarem, o raio salta para outro inimigo a até 9 m (novo ataque).',
-      'Maga: Raio de Bruxa num goblin a até 9 m; nos turnos seguintes, Manter o Raio de Bruxa (ação, 1d12 automático). Usar a ação em outra coisa, ou o goblin se afastar mais de 9 m, acaba a magia.']
+      'Maga: Raio de Bruxa num goblin a até 9 m; nos turnos seguintes, Manter o Raio de Bruxa (ação, 1d12 automático). Usar a ação em outra coisa, ou o goblin se afastar mais de 9 m, acaba a magia.',
+      'Maga: Catapulta na pedra solta ao lado dela (ou numa que o mestre puser em Opções → Pôr objeto): toque na pedra e depois num goblin no caminho; Destreza ou 3d8 contundente. A pedra para onde cai (ou aos pés de quem acertou).']
   }
 };

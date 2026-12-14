@@ -179,6 +179,7 @@ var MAGIAS = {
   'acido-tasha': { rod: 10, nome: 'Infusão Cáustica de Tasha', en: "Tasha's Caustic Brew", circ: 1, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'linha', tam: 30, larg: 5, de: 'si' }, salv: 'des', conc: 1, acido: '2d4', tipo: 'ácido', fx: 'fogo_hit', fxTinta: '#b8f060' },
   'raio-caos': { nome: 'Raio do Caos', en: 'Chaos Bolt', circ: 1, tempo: 'acao', alcance: 120, alvo: 'inimigo', ataque: 'dist', dano: '2d8', caos: '1d6', tipo: 'fogo', tiro: 'magia', impacto: 'arcano_hit' },
   'raio-bruxa': { rod: 10, nome: 'Raio de Bruxa', en: 'Witch Bolt', circ: 1, tempo: 'acao', alcance: 30, alvo: 'inimigo', ataque: 'dist', dano: '1d12', tipo: 'elétrico', conc: 1, tiro: 'magia', impacto: 'choque', raioBruxa: '1d12' },
+  'catapulta': { nome: 'Catapulta', en: 'Catapult', circ: 1, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'objeto', salv: 'des', dano: '3d8', tipo: 'contundente', voo: 90 },
   'faca-gelo': { nome: 'Faca de Gelo', en: 'Ice Knife', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '1d10', tipo: 'perfurante', tiro: 'gelo', impacto: 'gelo_hit', explode: { dano: '2d6', tipo: 'frio', salv: 'des' } }
 };
 Object.keys(MAGIAS).forEach(function (k) { MAGIAS[k].id = k });
