@@ -32,5 +32,5 @@ ev("__G.forca(function(G){G.trocaUnidade(G.U[0],%s)})"%json.dumps(cfg)); vez('Za
 ev("__G.forca(function(G){G.menu()})"); ev("window.__LOG.length=0")
 if escolhe('Glaive'): tocaU('Zumbi'); pronto()
 L=ev('window.__LOG'); print('   ', L); import re
-confere('dois dados (desvantagem)', any(re.search(r'\d+/\d+[+-]', l) for l in L), True)
+confere('dois dados (desvantagem)', any(re.search(r'd20 \d+ e \d+ → \d+ \(desvantagem', l) for l in L), True)   # o registro mostra os dois dados e qual ficou
 ev("try{localStorage.removeItem('vila.grupo')}catch(x){}")

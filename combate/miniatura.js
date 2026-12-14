@@ -181,6 +181,22 @@ function folha(cfg, comMagia) {
   fatiaFolha(f, cv);
   return (folhas[key] = f);
 }
+/* vulto da Ilusão Menor (pedido do Gabriel, 14/12/2026): o corpo sem roupa, cabelo nem arma, todo branco
+   (a sombra do desenho vira tons claros, para a forma continuar legível), nos quadros parados de frente */
+function vulto(set) {
+  const key = 'vulto/' + set; if (folhas[key]) return folhas[key];
+  const have = Object.keys((P.sets[set] || {}).camadas || {});
+  const L = ['corpo', 'corpo_fixo', 'corpo_frente', 'corpo_frente_fixo', 'mao'].filter(function (l) { return have.indexOf(l) >= 0; }).map(function (l) { return imgs[set + '/' + l]; });
+  const q = P.quadros.Idle.DL.map(function (pos) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = Fq; const g = cv.getContext('2d', { willReadFrequently: true });
+    L.forEach(function (im) { g.drawImage(im, pos * Fq, 0, Fq, Fq, 0, 0, Fq, Fq); });
+    fillHoles(g, Fq);
+    const id = g.getImageData(0, 0, Fq, Fq), d = id.data;
+    for (let p = 0; p < d.length; p += 4) { if (!d[p + 3]) continue; const l = (d[p] * 3 + d[p + 1] * 6 + d[p + 2]) / 10, v = Math.round(150 + l * 105 / 255); d[p] = v; d[p + 1] = v; d[p + 2] = Math.min(255, v + 6); d[p + 3] = 255; }
+    g.putImageData(id, 0, 0); return cv;
+  });
+  return (folhas[key] = { q: q, dur: P.dur.Idle.slice() });
+}
 /* visual padrão de uma ficha (decidido pelo Gabriel em 13/12/2026): a raça escolhe as peças e a pele
    sugerida do editor, a classe escolhe roupa e cabeça, a arma é a principal da ficha */
 const RACA_ED = { elfo: 'elfo', meioelfo: 'meio-elfo', meioorc: 'meio-orc', orc: 'orc', tiferino: 'tiefling' };
@@ -208,6 +224,6 @@ function padrao(cfg, fi) {
   return norm({ set: set, raca: raca, pele: m.pele || (r && r[3]) || 'clara', cabelo: m.cabelo || 'castanho', pent: m.pent || '',
     roupa: m.roupa != null ? m.roupa : roupaDe(cfg.cls, set), tecido: m.tecido || '', elmo: cab === 'elmo', chapeu: cab === 'elmo' ? '' : cab, arma: arma });
 }
-return { carrega: carrega, folha: folha, padrao: padrao, norm: norm, armaDe: armaDe,
+return { carrega: carrega, folha: folha, vulto: vulto, padrao: padrao, norm: norm, armaDe: armaDe,
   opts: { sets: SETS, peles: PELES, cabelos: CABELOS, tecidos: TECIDOS, pents: PENTS, roupas: ROUPAS, chapeus: CHAPEUS } };
 })();

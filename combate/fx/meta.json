@@ -249,5 +249,16 @@
 "ay": 11,
 "loop": true,
 "cols": 3
+},
+"estrondo": {
+"w": 110,
+"h": 50,
+"n": 12,
+"fps": 14,
+"ax": 55,
+"ay": 25,
+"loop": false,
+"cols": 4,
+"id": "569dc4de-23dc-4e74-983c-b35e84b5b6c5"
 }
 }

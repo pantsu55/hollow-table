@@ -164,6 +164,8 @@ function ataqueDe(it, o) {
   var a = { id: it.id || (w ? w[0] : it.name).toLowerCase(), nome: it.nome || titulo(it.name) };
   if (alvoDist) a.distancia = alvoDist; else a.alcance = /(^|, )alcance/.test(prop) ? 10 : 5;
   a.ataque = prof + md + mag + (alvoDist && o.estilos.arquearia ? 2 : 0);
+  /* as partes do bônus de ataque, para o registro mostrar cada uma */
+  a.atkP = [{ n: R5.NOME_ATR[at], v: md }, { n: 'proficiência', v: prof }, { n: 'arma mágica', v: mag }, { n: 'Arquearia', v: alvoDist && o.estilos.arquearia ? 2 : 0 }].filter(function (p) { return p.v });
   a.dano = dd + (bd ? (bd > 0 ? '+' : '') + bd : ''); a.tipo = d.dt; a.anim = alvoDist ? 'tiro' : 'corpo';
   if (alvoDist) a.tiro = 'flecha'; if (sutil) a.sutil = 1; if (/recarga/.test(prop)) a.recarga = 1; if (/pesada/.test(prop)) a.pesada = 1;
   if (arr) a.arremesso = arr;

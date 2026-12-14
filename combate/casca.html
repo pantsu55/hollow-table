@@ -195,6 +195,20 @@ canvas.px{position:absolute;inset:0;width:100%;height:100%;display:block;image-r
  background:rgba(7,8,13,.92);box-shadow:inset 0 0 0 1px rgba(201,169,97,.2);pointer-events:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .cmd.m-esq-cima .aj,.cmd.notabaixo .aj{bottom:auto;top:calc(100% + 6px)}
 .cmd .aj.pad{display:none}
+/* card da magia (pedido do Gabriel): ao lado do menu, ou em cima dele quando não cabe do lado */
+.cmd .mgc{position:absolute;top:0;left:calc(100% + 8px);width:292px;padding:11px 14px 12px;background:rgba(7,8,13,.94);box-shadow:inset 0 0 0 1px rgba(201,169,97,.35);pointer-events:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:14px/1.38 var(--serif);color:#cfc6b0}
+.cmd .mgc.esq{left:auto;right:calc(100% + 8px)}
+.cmd .mgc.cima{top:auto;left:0;right:0;width:auto;bottom:calc(100% + 6px)}
+.cmd .mgc.cima.baixo{bottom:auto;top:calc(100% + 6px)}
+.cmd .mgc .t{font:600 16.5px/1.2 var(--serif);color:#fff3da}
+.cmd .mgc .t i{font-size:13px;color:var(--mut)}
+.cmd .mgc .m{margin:5px 0 7px;font:700 9.5px/1.45 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.cmd .mgc p{margin:0}
+.cmd .mgc .cb{margin-top:7px;font:600 11.5px/1.4 var(--sans);color:var(--ouro2)}
+.cmd .mgc .dc{margin-top:7px;padding-top:7px;border-top:1px solid rgba(201,169,97,.18);font-style:italic}
+.cmd .mgc .dc.no{color:var(--no);font-style:normal}
+.cmd.com-card .aj{display:none}
+.cmd.com-card{z-index:5}   /* o card fica por cima do último dado (no celular, os dois disputam o alto da tela) */
 .cmd .aj.no{color:var(--no);font-style:normal}
 .cmd .rabo{display:none;position:absolute;left:0;top:var(--ry,40px);width:12px;height:12px;background:#11131b;border-left:1px solid rgba(201,169,97,.6);border-bottom:1px solid rgba(201,169,97,.6);transform:translate(-50%,-50%) rotate(45deg)}
 .cmd.m-lado .rabo{display:block}

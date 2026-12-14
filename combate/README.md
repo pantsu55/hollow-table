@@ -176,6 +176,14 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - Perdição: mira de até `alvos` inimigos sem distância entre eles (a mira de vários alvos sem `perto`); quem falha em Carisma ganha `ef.perdicao`, ligado à concentração. `bencaoD4(u)` junta Bênção e Perdição (`total` pode ser negativo; `perd` e `benc` separados); use `d4Chips`, `d4Rot` e `d4Log` para mostrar (o d4 da Perdição é lilás, `.dd.pd`).
 - Ficam para as próximas partes: Passos Longos com mais alvos no círculo maior, e as magias que faltam (veja o Andamento no plano).
 
+### Registro, card da magia e efeitos (pedidos do Gabriel, 14/12/2026)
+- Registro: cada rolagem mostra o d20 (com vantagem, os dois dados e qual ficou, e o motivo) e cada bônus separado. `txtD20(r, v, motivos)`, `txtPartes(partes)` e as partes: `partesAtaque(u, arma, bônus)` (usa `a.atkP` das armas das fichas: atributo, proficiência, arma mágica, Arquearia; sem ela, `decompoe` separa atributo, proficiência e o resto), `partesSalva`, `partesTeste`; `txtD4(bn)` mostra Bênção e Perdição; `txtTeste(u, r, perícia, bônus)` para os testes de `rolaTeste`, que agora guarda `vant`, `mo` (motivos), `d20` (o dado sem a Orientação) e `ori`. Teste novo de perícia: monte o texto com `txtTeste`.
+- Card da magia: passar o mouse num item de magia (ou estar mirando/confirmando uma) mostra `.mgc` ao lado do menu, ou em cima dele quando não cabe (celular): nome, círculo, tempo, alcance e duração e a descrição do catálogo do criador (`catMagia`, `CRIADOR5.IX.sp`), os números do combate (`metaMagia`) e a dica. `cardMagia(u, id, dica, ok)` e `cardDoModo()`.
+- Magia sem alvo (`alvo: 'si'` ou `'aoRedor'`) pede confirmação: `confirmaMagia` abre o modo `{tipo: 'confirma'}` (barra de baixo com Confirmar e Cancelar; tocar em quem conjura também confirma) e `confirmaFaz` conjura. Nos testes, `__G.rapido()` liga `semConfirma` (conjura direto, como antes); para testar a confirmação, `__G.semConfirma(false)`.
+- Efeitos: `TIT_EF` tem a descrição de cada efeito que não é condição (texto ou função de `u`); `descEf(u, k)` junta com as condições de `B5.COND`. Aparece no `title` da etiqueta e no bloco Efeitos agora da ficha completa (com a concentração).
+- Ilusão Menor, pessoa: o vulto branco é `MINI5.vulto('guerreiro')` (corpo, mãos, sem roupa, cabelo nem arma; os tons viram claros), com os quadros parados animados em `animaMagico`.
+- Estrondo: `mg.fxChao` toca um efeito no chão em volta de quem conjura (`fx/estrondo`, ondas feitas na bancada de efeitos do PixelLab, efeito 569dc4de no My effects).
+
 ### Mapas de teste (um por etapa)
 - Pedido do Gabriel (14/12/2026): cada etapa entrega um mapa de teste simples em `mapas.js`, com o nome da etapa ("Etapa 7 · Magias de 1º círculo"), e a lista do que testar (`testes`). Chão liso com as texturas do jogo, sem enfeites; só entra o que o teste pede (altura, água, fogo, um mago, um inimigo com tocha...).
 - Um mapa: `cols`, `rows`, `luz`, `tempo`, `desc`, `monta(api)` (o chão: `tile`, `T_`, `area`, `GRAMA`, `PEDRA`, `AGUA`, `CAIXOTE`, `TREES`, `BARRELS`), `def` (o elenco como o DEF da vila; `fi` troca campos da ficha, por exemplo `magias`), `inicio(api)` (`luz(nome, tipo)`, `tochaNoChao(x, z)`, `acende(x, z)`) e `testes`.
@@ -198,7 +206,7 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - Não gaste a reação na mão (`u.reacao = false`) fora de `reage`: o ajuste Perguntar/Sempre/Nunca e a ordem da iniciativa ficam de fora.
 
 ### Efeitos visuais (padrão)
-- Primeiro reaproveite os 25 efeitos de `fx/` (globo e mao_magica entraram na etapa 6).
+- Primeiro reaproveite os 26 efeitos de `fx/` (globo e mao_magica entraram na etapa 6; estrondo, as ondas do Estrondo, nos ajustes da etapa 7).
 - Efeito novo: folha animada em pixel art, feita quadro a quadro na bancada de efeitos do PixelLab (`vfx_workbench`, que não gasta créditos), no modo cuidadoso, e importada com `fx/add.py`.
 - Mesmo estilo dos atuais: pixels nítidos, sem degradê de transparência nem desfoque; 8 a 14 cores por efeito; núcleo claro com anéis e faíscas; golpes e projéteis entre 30 e 60 px; efeitos de área do tamanho da área no grid; 6 a 24 quadros, a 12 a 16 quadros por segundo.
 - Nunca uma imagem parada esticada e esmaecida por código: era assim nos efeitos antigos, que o Gabriel achou feios.

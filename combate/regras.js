@@ -114,7 +114,7 @@ var MAGIAS = {
   'enregelar': { nome: 'Enregelar', en: 'Frostbite', circ: 0, tempo: 'acao', alcance: 60, alvo: 'inimigo', salv: 'con', dano: '2d6', tipo: 'frio', falha: 'enregelado', fxS: ['gelo_hit'] },
   'lasca-mental': { nome: 'Lasca Mental', en: 'Mind Sliver', circ: 0, tempo: 'acao', alcance: 60, alvo: 'inimigo', salv: 'int', dano: '2d6', tipo: 'psíquico', falha: 'lasca', fxS: ['arcano_hit', '#ffb0e8'] },
   'selvageria': { nome: 'Selvageria Primitiva', en: 'Primal Savagery', circ: 0, tempo: 'acao', alcance: 5, alvo: 'inimigo', ataque: 'corpo', dano: '2d10', tipo: 'ácido', impacto: 'golpe' },
-  'estrondo': { nome: 'Estrondo', en: 'Thunderclap', circ: 0, tempo: 'acao', alcance: 5, alvo: 'aoRedor', salv: 'con', dano: '2d6', tipo: 'trovejante', fxS: ['choque', '#d8e4ff'] },
+  'estrondo': { nome: 'Estrondo', en: 'Thunderclap', circ: 0, tempo: 'acao', alcance: 5, alvo: 'aoRedor', salv: 'con', dano: '2d6', tipo: 'trovejante', fxS: ['choque', '#d8e4ff'], fxChao: 'estrondo' },
   'explosao-espadas': { nome: 'Explosão de Espadas', en: 'Sword Burst', circ: 0, tempo: 'acao', alcance: 5, alvo: 'aoRedor', salv: 'des', dano: '2d6', tipo: 'energia', fxS: ['golpe', '#c8d8ff'] },
   'palavra-radiante': { nome: 'Palavra Radiante', en: 'Word of Radiance', circ: 0, tempo: 'acao', alcance: 5, alvo: 'aoRedor', soInimigos: 1, salv: 'con', dano: '2d6', tipo: 'radiante', fxS: ['luz_hit'] },
   'chicote-espinhos': { nome: 'Chicote de Espinhos', en: 'Thorn Whip', circ: 0, tempo: 'acao', alcance: 30, alvo: 'inimigo', ataque: 'corpo', dano: '2d6', tipo: 'perfurante', impacto: 'golpe', puxa: 10 },

@@ -8,8 +8,8 @@
 var MAPAS = {
   vila: { id: 'vila', nome: 'Vila', desc: 'O mapa de sempre, com a tela de preparação e os cinco heróis de exemplo.' },
   etapa6: {
-    id: 'etapa6', nome: 'Etapa 6 · Truques', cols: 12, rows: 10, luz: 'noite',
-    desc: 'Uma maga e um clérigo com todos os truques que têm efeito no combate, contra goblins e um zumbi, de noite. Tem água para congelar, caixotes para queimar e tochas para apagar.',
+    id: 'etapa6', nome: 'Etapa 6 · Truques', cols: 18, rows: 10, luz: 'noite',
+    desc: 'Uma maga e um clérigo com todos os truques que têm efeito no combate, contra goblins e um zumbi, de noite. Tem água para congelar, caixotes para queimar, tochas para apagar e um canto escuro à direita, longe das tochas.',
     monta: function (a) {
       a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
       a.area(0, 7, 2, 9, function () { return a.tile(-0.6, 'water', a.AGUA, { walk: false, water: true }) });   /* água: Moldar a Água */
@@ -48,7 +48,7 @@ var MAPAS = {
       'Clérigo: Pedra Encantada (ação bônus) e os ataques com as pedras.',
       'Clérigo: Chicote de Espinhos puxa o zumbi 3 m.',
       'Maga: Criar Fogueira embaixo de um goblin ou no caixote apagado.',
-      'Maga: Globos de Luz numa casa escura; com a ação bônus, Mover os globos.',
+      'Maga: Globos de Luz no canto escuro da direita (longe das tochas: perto delas já está claro); com a ação bônus, Mover os globos.',
       'Maga: Controlar Chamas na tocha do Goblin com tocha (apagar), no caixote em chamas (espalhar; o fogo do mapa se apaga sozinho em 3 rodadas, então acenda outro com Criar Fogueira se precisar) e na tocha do chão (dobrar a luz).',
       'Maga: Mãos Mágicas perto da tocha do chão; no turno seguinte, trazer a tocha até a Maga.',
       'Maga: Moldar a Terra no caminho do zumbi (terreno difícil).',
