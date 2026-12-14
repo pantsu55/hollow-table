@@ -55,5 +55,40 @@ var MAPAS = {
       'Maga: Moldar a Água na água do canto de baixo e andar no gelo.',
       'Maga: Ilusão Menor de caixote entre ela e o Goblin arqueiro, e Esconder atrás; o arqueiro investiga ou passa por ela.',
       'Opções: trocar a luz (dia, penumbra, noite) e ver tudo de novo.']
+  },
+  etapa7: {
+    id: 'etapa7', nome: 'Etapa 7 · Magias de 1º círculo', cols: 12, rows: 10, luz: 'dia',
+    desc: 'Uma maga, um clérigo, um paladino e uma bruxa com as magias de 1º círculo que já entraram, contra goblins, um zumbi e um arqueiro. Tem água para empurrar alguém e caixotes para queimar.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+      a.area(9, 0, 11, 2, function () { return a.tile(-0.6, 'water', a.AGUA, { walk: false, water: true }) });   /* água: Onda Trovejante empurra para dentro */
+      a.T_(7, 6, a.tile(2, 'crateTop', a.CAIXOTE)); a.T_(7, 7, a.tile(2, 'crateTop', a.CAIXOTE));                  /* caixotes: Mãos Flamejantes acende */
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 4, z: 4, f: [1, 0], fi: { magias: ['raio-fogo', 'misseis', 'sono', 'escudo', 'maos-flamejantes', 'onda-trovejante', 'raio-nauseante', 'orbe-cromatico', 'vitalidade-falsa', 'armadura-arcana', 'passo-nebuloso', 'bola-fogo'] } },
+      { id: 'pip', n: 'Clérigo', x: 3, z: 5, f: [1, 0], fi: { magias: ['chama-sagrada', 'bencao', 'perdicao', 'infligir', 'escudo-fe', 'curar', 'palavra', 'raio-guia'] } },
+      { id: 'zarek', n: 'Paladino', x: 4, z: 6, f: [1, 0], fi: { classe: 'Paladino 5 (teste)', conjurador: { atr: 'car', cd: 13, ataque: 5 }, espacos: { 1: 4, 2: 2 }, magias: ['favor-divino', 'escudo-fe', 'curar'] } },
+      { id: 'vesh', n: 'Bruxa', x: 3, z: 3, f: [1, 0], fi: { classe: 'Bruxa 5 (teste)', ca: 13, armadura: 0, conjurador: { atr: 'car', cd: 13, ataque: 5 }, espacos: { 3: 2 }, pacto: 3, magias: ['agathys', 'bracos-hadar'] } },
+      { id: 'goblin', n: 'Goblin A', x: 6, z: 4, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 6, z: 3, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 8, z: 2, f: [0, 1] },
+      { id: 'zumbi', n: 'Zumbi', x: 8, z: 6, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin arqueiro', x: 10, z: 8, f: [0, 1] }],
+    testes: [
+      'Maga: Mãos Flamejantes nos goblins A e B (cone de 4,5 m, Destreza para metade).',
+      'Maga: Mãos Flamejantes na direção dos caixotes: o que está na área pega fogo.',
+      'Maga: Onda Trovejante com os goblins na frente: quem falha em Constituição é empurrado 3 m (o Goblin C cai na água).',
+      'Maga: Mísseis Mágicos: o menu pergunta o círculo; no 2º saem 4 dardos.',
+      'Maga: Orbe Cromático: escolher o tipo de dano (frio num goblin).',
+      'Maga: Raio Nauseante num goblin (falhando em Constituição, fica envenenado até o fim do próximo turno da Maga) e no Zumbi (imune).',
+      'Maga: Vitalidade Falsa (1d4+4 PV temporários; no 2º círculo, +5).',
+      'Maga: Armadura Arcana na Bruxa, que está sem armadura (a CA vira 13 + Destreza). No Paladino, de armadura, não dá.',
+      'Clérigo: Perdição em até 3 inimigos (Carisma): quem falha tira 1d4 dos ataques e salvaguardas (o d4 lilás).',
+      'Clérigo: Infligir Ferimentos num goblin ao lado (3d10 necrótico).',
+      'Clérigo: Escudo da Fé (ação bônus) no Paladino: +2 de CA.',
+      'Paladino: Favor Divino (ação bônus) e atacar: +1d4 radiante em cada acerto.',
+      'Bruxa: Armadura de Agathys (espaço do pacto, 3º: 15 PV temporários); o goblin que acertar corpo a corpo sofre 15 de frio.',
+      'Bruxa: Braços de Hadar com inimigos a até 3 m (Força): quem falha fica sem reação até o próximo turno.',
+      'Gaste os espaços de 1º da Maga: as magias de 1º passam a usar o 2º sem perguntar.']
   }
 };

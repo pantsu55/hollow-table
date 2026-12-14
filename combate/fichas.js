@@ -293,7 +293,9 @@ function combatente(f, op) {
   if (conj) { fi.conjurador = conj; fi.magias = uniq(magias); if (Object.keys(conjDe).length) fi.conjDe = conjDe }
   if (Object.keys(espacos).length) fi.espacos = espacos; if (pacto) fi.pacto = pacto;
   if (op.vis) fi.vis = op.vis;
-  if (op.armaduraArcana) fi.ca = Math.max(fi.ca, 13 + mods.des + (escudo ? 2 : 0));
+  /* armadura vestida (o escudo não conta): Armadura Arcana só vale em quem está sem armadura */
+  if (f.items.some(function (i) { return i.kind === 'armadura' && (i.data || {}).ct !== 'escudo' })) fi.armadura = 1;
+  if (op.armaduraArcana) { fi.ca = Math.max(fi.ca, 13 + mods.des + (escudo ? 2 : 0)); fi.armaduraArcanaJa = 1 }
   if (op.fixo) Object.assign(fi, copia(op.fixo));
   fi.salvBonus = {}; R5.ATR.forEach(function (a) { fi.salvBonus[a] = mods[a] + (sh.sv[a] ? prof : 0) });
   return fi;

@@ -31,7 +31,7 @@ toca(8,7); espera(200); q=ev('__G.pergunta()'); confere('volta para o goblin, se
 d20(2); ev('__G.responde(true)'); pronto(); novos()
 confere('soltou a Bola de Fogo', (U('Goblin')['hp']<hp0, 'preparado' in ef('Ilyra'), U('Ilyra')['conc'], G("return G.U[2].reacao")), (True, False, None, False))
 # 2) Não soltar: a magia e a reação continuam guardadas (o goblin segue andando)
-vez('Ilyra'); poe('Goblin',9,7); G("G.menu()"); escolhe('Preparar'); escolhe('Sono')
+vez('Ilyra'); poe('Goblin',9,7); G("G.menu()"); escolhe('Preparar'); escolhe('Sono','1º círculo')   # etapa 7: com mais de um círculo possível, pergunta
 vez('Goblin'); escolhe('Mover'); toca(7,7); pergunta(); ev('__G.responde(true)'); ponto(); espera(200)
 pg.keyboard.press('Escape'); pronto(); novos()
 confere('Não soltar guarda tudo', ('preparado' in ef('Ilyra'), U('Ilyra')['conc'], G("return G.U[2].reacao"), (U('Goblin')['x'],U('Goblin')['z'])), (True, 'sono', True, (7,7)))

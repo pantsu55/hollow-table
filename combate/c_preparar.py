@@ -26,11 +26,11 @@ escolhe('Toque Chocante'); confere('segura a magia', (U('Ilyra')['conc'], 'prepa
 vez('Goblin'); hp0=U('Goblin')['hp']; d20(15); escolhe('Mover'); toca(6,10); pronto(); novos()
 confere('soltou o Toque Chocante', (U('Goblin')['hp']<hp0, U('Ilyra')['conc'], 'preparado' in ef('Ilyra')), (True,None,False))
 # 5) magia com espaço: o espaço é gasto ao preparar e se perde se não disparar
-vez('Ilyra'); poe('Goblin',12,12); G("G.menu()"); s0=U('Ilyra')['slots']['2']; escolhe('Preparar'); escolhe('Raio Ardente')
+vez('Ilyra'); poe('Goblin',12,12); G("G.menu()"); s0=U('Ilyra')['slots']['2']; escolhe('Preparar'); escolhe('Raio Ardente','2º círculo')   # etapa 7: com mais de um círculo possível, pergunta
 confere('gastou o espaço de 2º', U('Ilyra')['slots']['2'], s0-1)
 vez('Ilyra'); novos(); confere('perdeu a magia', (U('Ilyra')['conc'], 'preparado' in ef('Ilyra'), U('Ilyra')['slots']['2']), (None,False,s0-1))
 # 6) perder a concentração (dano, falha na Constituição) solta a magia preparada
-s1=U('Ilyra')['slots']['1']; escolhe('Preparar'); escolhe('Mísseis Mágicos'); confere('gastou o de 1º', U('Ilyra')['slots']['1'], s1-1)
+s1=U('Ilyra')['slots']['1']; escolhe('Preparar'); escolhe('Mísseis Mágicos','1º círculo'); confere('gastou o de 1º', U('Ilyra')['slots']['1'], s1-1)
 d20(2); Ga("await G.dano(G.U[2],8,'fogo',G.U[5])"); novos()
 confere('concentração quebrada', (U('Ilyra')['conc'], 'preparado' in ef('Ilyra')), (None,False))
 # 7) sem ação, não prepara

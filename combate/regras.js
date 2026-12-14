@@ -144,7 +144,20 @@ var MAGIAS = {
   'raio-guia': { nome: 'Raio Guia', en: 'Guiding Bolt', circ: 1, tempo: 'acao', alcance: 120, alvo: 'inimigo', ataque: 'dist', dano: '4d6', tipo: 'radiante', tiro: 'luz', guia: 1 },
   'imobilizar': { rod: 10, nome: 'Imobilizar Pessoa', en: 'Hold Person', circ: 2, tempo: 'acao', alcance: 60, alvo: 'inimigo', salv: 'sab', conc: 1, efeito: 'paralisado', soHumanoide: 1 },
   'palavra-massa': { nome: 'Palavra Curativa em Massa', en: 'Mass Healing Word', circ: 3, tempo: 'bonus', alcance: 60, alvo: 'aliados', max: 6, cura: '1d4' },
-  'marca': { nome: 'Marca do Caçador', en: "Hunter's Mark", circ: 1, tempo: 'bonus', alcance: 90, alvo: 'inimigo', conc: 1, efeito: 'marca' }
+  'marca': { nome: 'Marca do Caçador', en: "Hunter's Mark", circ: 1, tempo: 'bonus', alcance: 90, alvo: 'inimigo', conc: 1, efeito: 'marca' },
+  /* etapa 7: magias de 1º círculo (com espaço maior, MAIS_CIRCULO em jogo.js diz o que cresce) */
+  'maos-flamejantes': { nome: 'Mãos Flamejantes', en: 'Burning Hands', circ: 1, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 15, de: 'si' }, salv: 'des', metade: 1, dano: '3d6', tipo: 'fogo', fx: 'fogo_hit', acendeArea: 1 },
+  'onda-trovejante': { nome: 'Onda Trovejante', en: 'Thunderwave', circ: 1, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cubo', tam: 15, de: 'si' }, salv: 'con', metade: 1, dano: '2d8', tipo: 'trovejante', fx: 'choque', fxTinta: '#d8e4ff', empurraArea: 10 },
+  'bracos-hadar': { nome: 'Braços de Hadar', en: 'Arms of Hadar', circ: 1, tempo: 'acao', alcance: 0, alvo: 'aoRedor', area: { forma: 'esfera', tam: 10, de: 'si' }, salv: 'for', metade: 1, dano: '2d6', tipo: 'necrótico', fx: 'nevoa', fxTinta: '#7a4fb0', semReacaoFalha: 1 },
+  'infligir': { nome: 'Infligir Ferimentos', en: 'Inflict Wounds', circ: 1, tempo: 'acao', alcance: 5, alvo: 'inimigo', ataque: 'corpo', dano: '3d10', tipo: 'necrótico', impacto: 'arcano_hit' },
+  'raio-nauseante': { nome: 'Raio Nauseante', en: 'Ray of Sickness', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '2d8', tipo: 'veneno', tiro: 'magia', impacto: 'arcano_hit', nausea: 'con' },
+  'orbe-cromatico': { nome: 'Orbe Cromático', en: 'Chromatic Orb', circ: 1, tempo: 'acao', alcance: 90, alvo: 'inimigo', ataque: 'dist', dano: '3d8', tipo: 'fogo', tipos: ['ácido', 'frio', 'fogo', 'elétrico', 'veneno', 'trovejante'], tiro: 'magia', impacto: 'arcano_hit' },
+  'vitalidade-falsa': { nome: 'Vitalidade Falsa', en: 'False Life', circ: 1, tempo: 'acao', alcance: 0, alvo: 'si', pvt: '1d4+4' },
+  'agathys': { nome: 'Armadura de Agathys', en: 'Armor of Agathys', circ: 1, tempo: 'acao', alcance: 0, alvo: 'si', pvt: '5', frio: 5, efeito: 'agathys' },
+  'armadura-arcana': { nome: 'Armadura Arcana', en: 'Mage Armor', circ: 1, tempo: 'acao', alcance: 5, alvo: 'aliado', efeito: 'armaduraArcana', semArmadura: 1 },
+  'escudo-fe': { rod: 100, nome: 'Escudo da Fé', en: 'Shield of Faith', circ: 1, tempo: 'bonus', alcance: 60, alvo: 'aliado', conc: 1, efeito: 'escudoFe' },
+  'favor-divino': { rod: 10, nome: 'Favor Divino', en: 'Divine Favor', circ: 1, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, efeito: 'favorDivino' },
+  'perdicao': { rod: 10, nome: 'Perdição', en: 'Bane', circ: 1, tempo: 'acao', alcance: 30, alvo: 'inimigo', alvos: 3, salv: 'car', conc: 1, efeito: 'perdicao' }
 };
 Object.keys(MAGIAS).forEach(function (k) { MAGIAS[k].id = k });
 
