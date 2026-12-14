@@ -33,6 +33,7 @@ d20(20); escolhe('Vencer o medo'); pronto(); confere('venceu o medo', ('amedront
 # Golpe do Zéfiro: sem ataque de oportunidade; uma vez, vantagem, +1d8 e +9 m
 vez('Zarek'); poe('Goblin',6,7); conj('Zarek','golpe-zefiro'); m0=U('Zarek')['mov']
 d20([3,17]); atk('Zarek','Goblin')
+confere('o registro soma o total do dano', any('Golpe do Zéfiro 1d8' in l and '; total = ' in l for l in ev('window.__LOG')), True)
 confere('vantagem, +1d8 de energia e +9 m', (logtem('vantagem: Golpe do Zéfiro'), logtem('Golpe do Zéfiro 1d8'), U('Zarek')['mov']), (True, True, m0+6))
 d20(10); atk('Zarek','Goblin'); confere('só uma vez', sum(1 for l in ev('window.__LOG') if 'usa o Golpe do Zéfiro' in l), 1)
 confere('sair do alcance não provoca ataque de oportunidade', G("return G.REACOES.oportunidade.pode(G.U[5],{quem:G.U[0],fase:'sai',para:{x:3,z:7}})"), False)

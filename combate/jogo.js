@@ -29,7 +29,8 @@ function fichaDoGrupo(k){if(!GRUPO[k])return null;try{return FICHA5.cria(GRUPO[k
 function vesteSprite(u){if(u.tx)for(var a in u.tx)for(var b in u.tx[a])u.tx[a][b].forEach(function(x){x.dispose()});
  u.tx={};ANIMS.forEach(function(an){if(!u.F.q[an])return;u.tx[an]={};['DL','DR','UL','UR'].forEach(function(dd){u.tx[an][dd]=u.F.q[an][dd].map(tex)})})}
 var U=DEF.map(function(d,i){
- var troca=MAPA.def?null:fichaDoGrupo(d.id),fi=ajustaFicha(troca||F5[d.id],d),u={id:d.id,fi:fi,slot:d.id,F:troca?folhaDe(d.id,GRUPO[d.id],fi):FOLHAS[d.id]||FOLHAS[fi.vis],name:d.n||fi.nome,cls:fi.classe,team:fi.time,x:d.x,z:d.z,f:d.f,i:i,
+ /* mapa de teste: d.cfg monta a ficha de verdade pelo criador (classe, subclasse, nível), com o boneco montado com as peças do app */
+ var troca=MAPA.def?(d.cfg?FICHA5.cria(d.cfg):null):fichaDoGrupo(d.id),cfgU=MAPA.def?d.cfg:GRUPO[d.id],fi=ajustaFicha(troca||F5[d.id],d),u={id:d.id,fi:fi,slot:d.id,F:troca?folhaDe(d.id,cfgU,fi):FOLHAS[d.id]||FOLHAS[fi.vis],name:d.n||fi.nome,cls:fi.classe,team:fi.time,x:d.x,z:d.z,f:d.f,i:i,
   hp:fi.pv,hpMax:fi.pv,ef:{},rec:JSON.parse(JSON.stringify(fi.recursos||{})),slots:JSON.parse(JSON.stringify(fi.espacos||{})),slotsMax:fi.espacos||{},
   mortes:{s:0,f:0},pvt:0,dv:fi.nivel||0,turnoNum:0,reacao:true,anim:'idle',t0:0,cur:{an:'idle',d:'DL',k:0},phase:i*137};
  vesteSprite(u);
@@ -672,7 +673,7 @@ async function atacar(u,alvo,arma,opt){
  var modT=partes.reduce(function(s,p){return s+R5.expr(p.e).mod},0);
  linhas.push({rot:'Dano',chips:chips2,resto:(modT?R5.sinal(modT):'')+' = '+tot2+' '+partes.map(function(p){return p.tipo}).filter(function(x,i,a){return a.indexOf(x)===i}).join(' e '),fim:tot2,cls:'dn'});
  await mostra({titulo:titulo,linhas:linhas});
- log('<b>'+u.name+'</b> ('+arma.nome+(opt.outraMao?', outra mão':'')+') '+(crit?'<b>crítico</b> em ':'acerta ')+alvo.name+' ('+rolA+' = '+tot+' contra CA '+caTot+cobTxt+'): '+txt.join(' + ')+'.');
+ log('<b>'+u.name+'</b> ('+arma.nome+(opt.outraMao?', outra mão':'')+') '+(crit?'<b>crítico</b> em ':'acerta ')+alvo.name+' ('+rolA+' = '+tot+' contra CA '+caTot+cobTxt+'): '+txt.join(' + ')+(partes.length>1?'; total = '+tot2:'')+'.');
  if(crit)flutua(alvo,'crítico!','#ffd84a');
  fx(arma.magia?(arma.impacto||IMPACTO[arma.tiro]||'arcano_hit'):(crit?'critico':'golpe'),peito(alvo));if(arma.magia&&crit)fx('critico',peito(alvo));
  var eraPV=alvo.hp,agt=!ehDist&&alvo.ef.agathys&&alvo.pvt>0?alvo.ef.agathys:null;await dano(alvo,tot2,arma.tipo,u,{partes:somaTipos(partes),ataque:true,comArma:!arma.magia,crit:crit,oculto:oculto,metade:cH.metade});
@@ -1564,7 +1565,6 @@ function paginaPrincipal(u){
   if(b.indexOf(p[0])<0)return;var tipo=p[0].split('_')[1];
   if(tipo==='esconder'){var me=motivoEsconder(u);L.push(item(p[1],'',u.bonus&&!me,function(){u.bonus=false;acao(function(){return esconder(u)})},!u.bonus?'A ação bônus já foi usada neste turno.':me||dicaEsconder(u),{sec:sec,custo:'b',realce:function(){return realcaEsconderijos(u)}}));return}
   L.push(item(p[1],'',u.bonus,function(){u.bonus=false;if(tipo==='disparada'){u.mov+=casas(u);u.disparadas=(u.disparadas||0)+1;log('<b>'+u.name+'</b> dispara como ação bônus.');menu()}else{u.ef.desengajou={};log('<b>'+u.name+'</b> desengaja como ação bônus.');menu()}},u.bonus?(tipo==='disparada'?'Dobra o deslocamento, como ação bônus.':'Andar não provoca ataques de oportunidade neste turno.'):'A ação bônus já foi usada neste turno.',{sec:sec,custo:'b'}))});
- if(u.conc&&(u.conc.efeito==='marca'||u.conc.efeito==='bruxaria')&&u.conc.alvos.every(function(a){return a.morto||a.hp<=0})){var mid=u.conc.magia,mk=u.conc.efeito,am=alvosValidos(u,{tipo:'magia',id:mid}).length;L.push(item(mk==='marca'?'Mover a Marca':'Mover a Bruxaria','sem gastar espaço',u.bonus&&am>0,function(){entraModo({tipo:'magia',id:mid,moverMarca:true})},!u.bonus?'A ação bônus já foi usada neste turno.':am?'O alvo caiu: '+(mk==='marca'?'a marca passa':'a Bruxaria passa')+' para outro inimigo.':'Nenhum inimigo ao alcance ('+R5.m(MG[mid].alcance)+').',{sec:sec,custo:'b',magia:mid}))}
  if(u.fi.tinta){var naAgua=!!M[u.x][u.z].water;L.push(item('Nuvem de Tinta','raio '+R5.m(u.fi.tinta.raio),acaoOk&&u.rec.tinta>0&&naAgua,function(){gastaAcao(u);soltaTinta(u);menu()},!(u.rec.tinta>0)?'Já usou (volta no descanso).':!naAgua?'Só debaixo d\'água.':!acaoOk?semA:'A água em volta fica densamente obscurecida por 1 minuto; depois, Disparada como ação bônus.',{sec:sec,custo:'a',ic:'nevoa'}))}
  if((u.luzes||[]).some(function(l){return l.tipo==='chamaMao'})){var ach=U.filter(function(o){return o.team!==u.team&&!o.morto&&!ocultoDe(o,u.team)&&!dentro(o)&&linhaDeVisao(u,o)&&R5.distPes3(u,o,altura(u),altura(o))<=30});
   L.push(item('Arremessar a chama',R5.m(30)+' · '+mgDe(u,'produzir-chama').dano,acaoOk&&ach.length>0,function(){entraModo({tipo:'alvo',nome:'Arremessar a chama',alvos:ach,msg:'Escolha o alvo (até 9 m).',prevDe:function(t){return 'ataque mágico, '+mgDe(u,'produzir-chama').dano+' fogo'},faz:function(t){gastaAcao(u);acao(function(){return arremessaChama(u,t)})}})},!acaoOk?semA:ach.length?'Ataque mágico à distância (9 m): a chama some.':'Nenhum inimigo a 9 m.',{sec:'Ataques',custo:'a',ic:'fogo'}))}
@@ -1583,7 +1583,9 @@ function paginaPrincipal(u){
   ids.sort(function(a,b){return (MG[a].tempo==='bonus')-(MG[b].tempo==='bonus')});
   ids.forEach(function(id){var mg=MG[id];
    if(mg.tempo==='reacao'){var rk=Object.keys(REACOES).filter(function(k){return REACOES[k].magia===id})[0];L.push(item(mg.nome,'reação · '+(rk?NOME_AJ[ajusteDe(u,rk)]:''),false,null,'Só como reação: '+(rk?textoReacao(u,rk).replace(/^Magia de \d+º círculo: /,'')+' Ajuste na ficha (toque no card): '+NOME_AJ[ajusteDe(u,rk)]+'.':''),{sec:s,secX:px,custo:'r',magia:id,reac:1}));return}
-   L.push(item(mg.nome,(mg.alcance>5?R5.m(mg.alcance):mg.alcance?'toque':'pessoal'),podeMagia(u,mg),function(){escolheMagia(u,id)},dicaMagia(u,mg),{sec:s,secX:px,custo:mg.tempo==='bonus'?'b':'a',magia:id}))})});
+   L.push(item(mg.nome,(mg.alcance>5?R5.m(mg.alcance):mg.alcance?'toque':'pessoal'),podeMagia(u,mg),function(){escolheMagia(u,id)},dicaMagia(u,mg),{sec:s,secX:px,custo:mg.tempo==='bonus'?'b':'a',magia:id}));
+   /* a Marca do Caçador e a Bruxaria passam para outro alvo quando o de agora cai (logo abaixo da magia) */
+   if(u.conc&&u.conc.magia===id&&(u.conc.efeito==='marca'||u.conc.efeito==='bruxaria')&&u.conc.alvos.every(function(a){return a.morto||a.hp<=0})){var mid=u.conc.magia,mk=u.conc.efeito,am=alvosValidos(u,{tipo:'magia',id:mid}).length;L.push(item(mk==='marca'?'Mover a Marca':'Mover a Bruxaria','sem gastar espaço',u.bonus&&am>0,function(){entraModo({tipo:'magia',id:mid,moverMarca:true})},!u.bonus?'A ação bônus já foi usada neste turno.':am?'O alvo caiu: '+(mk==='marca'?'a marca passa':'a Bruxaria passa')+' para outro inimigo.':'Nenhum inimigo ao alcance ('+R5.m(MG[mid].alcance)+').',{sec:s,secX:px,custo:'b',magia:mid,realce:null}))}})});
  if(!u.criatura)itemInvestigar(u,L,acaoOk,semA);
  /* alguém do outro lado se escondeu: Procurar fica à mostra */
  var semA='A ação já foi usada neste turno.';

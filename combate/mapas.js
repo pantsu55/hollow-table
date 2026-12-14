@@ -68,9 +68,12 @@ var MAPAS = {
     def: [
       { id: 'ilyra', n: 'Maga', x: 4, z: 4, f: [1, 0], fi: { magias: ['raio-fogo', 'misseis', 'sono', 'escudo', 'maos-flamejantes', 'onda-trovejante', 'raio-nauseante', 'orbe-cromatico', 'vitalidade-falsa', 'armadura-arcana', 'passo-nebuloso', 'bola-fogo', 'causar-medo', 'riso-historico', 'enfeiticar', 'faca-gelo'] } },
       { id: 'pip', n: 'Clérigo', x: 3, z: 5, f: [1, 0], fi: { magias: ['chama-sagrada', 'bencao', 'perdicao', 'infligir', 'escudo-fe', 'curar', 'palavra', 'raio-guia'] } },
-      { id: 'zarek', n: 'Paladino', x: 4, z: 6, f: [1, 0], fi: { classe: 'Paladino 5 (teste)', conjurador: { atr: 'car', cd: 13, ataque: 5 }, espacos: { 1: 4, 2: 2 }, magias: ['favor-divino', 'escudo-fe', 'curar', 'heroismo', 'destruicao-lancinante', 'destruicao-trovejante', 'destruicao-colerica'] } },
-      { id: 'vesh', n: 'Bruxa', x: 3, z: 3, f: [1, 0], fi: { classe: 'Bruxa 5 (teste)', ca: 13, armadura: 0, conjurador: { atr: 'car', cd: 13, ataque: 5 }, espacos: { 3: 2 }, pacto: 3, magias: ['agathys', 'bracos-hadar', 'bruxaria'] } },
-      { id: 'senna', n: 'Patrulheira', x: 2, z: 5, f: [1, 0], fi: { espacos: { 1: 4, 2: 2 }, magias: ['marca', 'golpe-enredante', 'saraivada-espinhos', 'golpe-zefiro'] } },
+      { id: 'zarek', n: 'Paladino', x: 4, z: 6, f: [1, 0], cfg: { cls: 'paladino', sub: 'devocao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Paladino' },
+        fi: { magias: ['favor-divino', 'escudo-fe', 'curar', 'heroismo', 'destruicao-lancinante', 'destruicao-trovejante', 'destruicao-colerica'] } },
+      { id: 'vesh', n: 'Bruxa', x: 3, z: 3, f: [1, 0], cfg: { cls: 'bruxo', sub: 'corruptor', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Bruxa', fem: 1, itens: [{ n: 'Adaga', id: 'adaga' }, { n: 'Tocha', q: 10 }] },
+        fi: { magias: ['rajada-mistica', 'agathys', 'bracos-hadar', 'bruxaria'] } },   /* sem armadura: a Armadura Arcana da Maga vale nela */
+      { id: 'senna', n: 'Patrulheira', x: 2, z: 5, f: [1, 0], cfg: { cls: 'patrulheiro', sub: 'cacador', race: 'elfo', sr: 'floresta', lvl: 5, nome: 'Patrulheira', fem: 1 },
+        fi: { magias: ['marca', 'curar', 'golpe-enredante', 'saraivada-espinhos', 'golpe-zefiro'] } },
       { id: 'goblin', n: 'Goblin A', x: 6, z: 4, f: [0, 1] },
       { id: 'goblin', n: 'Goblin B', x: 6, z: 3, f: [0, 1] },
       { id: 'goblin', n: 'Goblin C', x: 8, z: 2, f: [0, 1] },
@@ -104,6 +107,6 @@ var MAPAS = {
       'Patrulheira: Golpe Enredante e atirar: Força ou o alvo fica preso nas vinhas (1d6 por turno; Soltar das vinhas, dele ou de quem está ao lado).',
       'Patrulheira: Saraivada de Espinhos e atirar nos goblins A e B: os espinhos pegam o alvo e quem está a 1,5 m.',
       'Patrulheira: Golpe do Zéfiro, andar para longe de um goblin ao lado (sem ataque de oportunidade) e atacar: vantagem, +1d8 de energia e +9 m.',
-      'Bruxa: Bruxaria num goblin (escolha o atributo): +1d6 necrótico em cada acerto da Bruxa; quando ele cair, Mover a Bruxaria (ação bônus).']
+      'Bruxa: Bruxaria num goblin (escolha o atributo) e Rajada Mística nele: +1d6 necrótico em cada raio que acerta; quando ele cair, Mover a Bruxaria aparece no 1º círculo (ação bônus; no turno em que a Bruxaria foi conjurada, a ação bônus já foi usada).']
   }
 };
