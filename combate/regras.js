@@ -135,6 +135,7 @@ var MAGIAS = {
   'maos-magicas': { nome: 'Mãos Mágicas', en: 'Mage Hand', circ: 0, tempo: 'acao', alcance: 30, alvo: 'lugar', lugar: 'mao' },
   'moldar-terra': { nome: 'Moldar a Terra', en: 'Mold Earth', circ: 0, tempo: 'acao', alcance: 30, alvo: 'lugar', lugar: 'terra' },
   'moldar-agua': { nome: 'Moldar a Água', en: 'Shape Water', circ: 0, tempo: 'acao', alcance: 30, alvo: 'lugar', lugar: 'agua' },
+  'ilusao-menor': { nome: 'Ilusão Menor', en: 'Minor Illusion', circ: 0, tempo: 'acao', alcance: 30, alvo: 'lugar', lugar: 'ilusao' },
   'rajada-vento': { nome: 'Rajada de Vento', en: 'Gust', circ: 0, tempo: 'acao', alcance: 30, alvo: 'inimigo', salv: 'for', maxTam: 'M', empurra: 5, fxS: ['nevoa', '#e6f2ff'] },
   'poupar': { nome: 'Poupar os Moribundos', en: 'Spare the Dying', circ: 0, tempo: 'acao', alcance: 5, alvo: 'aliado', efeito: 'estabilizar', soCaido: 1 },
   'bencao': { rod: 10, nome: 'Bênção', en: 'Bless', circ: 1, tempo: 'acao', alcance: 30, alvo: 'aliados', max: 3, conc: 1, efeito: 'bencao' },
