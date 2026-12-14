@@ -5,7 +5,7 @@ def G(js): return ev("__G.forca(function(G){%s})"%js)
 def Ga(js): return ev("(async function(){var G=__G.forca(function(g){return g}),r=null;%s;return r})()"%js)
 confere('é noite no mapa', ev("__G.luz()"), 'noite')
 confere('a vila guardada não mudou de luz', ev("(function(){try{return localStorage.getItem('vila.luz')}catch(e){return 'x'}})()") in (None,'dia'), True)
-confere('a Maga tem todos os truques arcanos', G("return G.U[0].fi.magias.length"), 22)
+confere('a Maga tem todos os truques arcanos', G("return G.U[0].fi.magias.length"), 23)
 confere('o Clérigo tem os divinos', G("return G.U[1].fi.magias.length"), 10)
 confere('tochas nas mãos', G("return G.U.filter(function(u){return (u.luzes||[]).some(function(l){return l.tipo==='tocha'})}).map(function(u){return u.name})"), ['Clérigo','Guerreiro','Goblin com tocha'])
 confere('a tocha no chão e o caixote em chamas', (G("return G.LUZ_CHAO().map(function(c){return c.x+','+c.z})"), '7,1' in G("return Object.keys(G.FOGO)")), (['5,7'], True))
@@ -14,7 +14,7 @@ confere('a Maga alcança os casos do mapa', sorted(G("var u=G.U[0];return ['cria
 # lista do que testar
 confere('o botão da lista aparece', ev("!!document.getElementById('bTst')"), True)
 ev("document.getElementById('bTst').click()"); espera(200)
-confere('a lista abre com os itens', ev("document.querySelectorAll('#testes input[data-i]').length"), 23)
+confere('a lista abre com os itens', ev("document.querySelectorAll('#testes input[data-i]').length"), 24)
 ev("document.querySelector('#testes input[data-i=\"2\"]').click()"); 
 confere('a marca fica guardada', ev("JSON.parse(localStorage.getItem('vila.testes.etapa6'))"), {'2': 1})
 pg.locator('#stage').screenshot(path='/tmp/vila/ui/mapa6_lista.png')

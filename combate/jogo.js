@@ -409,7 +409,11 @@ function partesSalva(u,atr,b){var m=R5.mod(u.fi.atr[atr]),ps=[{n:R5.NOME_ATR[atr
 function partesAtaque(u,arma,bonus){var b0=arma.base||arma;
  if(b0.atkP&&b0.atkP.reduce(function(s,p){return s+p.v},0)===bonus)return b0.atkP;
  if(arma.magia){var cj=arma.atk!=null?{atr:(u.fi.conjurador||{}).atr}:u.fi.conjurador;if(cj&&cj.atr)return decompoe(u.fi,bonus,cj.atr)}
- var atr=arma.distancia&&!b0.arremesso?'des':(b0.sutil&&R5.mod(u.fi.atr.des)>R5.mod(u.fi.atr.for)?'des':'for');return u.fi.atr?decompoe(u.fi,bonus,atr):[{n:'bônus',v:bonus}]}
+ if(!u.fi.atr)return [{n:'bônus',v:bonus}];
+ var atr=arma.distancia&&!b0.arremesso?'des':(b0.sutil&&R5.mod(u.fi.atr.des)>R5.mod(u.fi.atr.for)?'des':'for');
+ /* ficha sem a propriedade da arma (monstros): o atributo que, com a proficiência, fecha o bônus (a cimitarra do goblin usa Destreza) */
+ ['for','des'].forEach(function(a){if(bonus-R5.mod(u.fi.atr[a])===u.fi.prof&&bonus-R5.mod(u.fi.atr[atr])!==u.fi.prof)atr=a});
+ return decompoe(u.fi,bonus,atr)}
 function txtD4(bn){if(!bn)return '';return (bn.benc||(!bn.perd&&bn.total)?' + '+(bn.perd?bn.benc:bn.total)+' (1d4 Bênção)':'')+(bn.perd?' − '+bn.perd+' (1d4 Perdição)':'')}
 /* teste de perícia ou atributo já rolado por rolaTeste: "d20 14 + 2 Sabedoria + 3 proficiência + 4 (1d4 Orientação) = 23" */
 function txtTeste(u,r,k,b){return txtD20(r,r.vant,r.mo)+txtPartes(partesTeste(u,k,b))+(r.ori?' + '+r.ori+' (1d4 Orientação)':'')+' = '+(r.v+b)}
@@ -498,7 +502,7 @@ var TIT_EF={doente:'Só recupera PV por magia; o máximo de PV cai a cada 24 hor
  agathys:function(u){return 'Enquanto durarem os PV temporários da magia, quem acertar '+u.name+' corpo a corpo sofre '+u.ef.agathys.frio+' de frio.'},
  perdicao:'Tira 1d4 das jogadas de ataque e das salvaguardas, enquanto quem conjurou mantiver a concentração (até 1 minuto).',
  bencao:'Soma 1d4 às jogadas de ataque e às salvaguardas, enquanto quem conjurou mantiver a concentração (até 1 minuto).',
- golpeCerteiro:function(u){var a=u.ef.golpeCerteiro.alvo;return 'No próximo turno, o primeiro ataque contra '+(a?a.name:'o alvo')+' tem vantagem (concentração).'},
+ golpeCerteiro:function(u){var a=u.ef.golpeCerteiro.alvo;return 'No próximo turno de '+u.name+', o primeiro ataque d'+(fem(u)?'ela':'ele')+' contra '+(a?a.name:'o alvo')+' tem vantagem (concentração). Só vale para '+u.name+'.'},
  protecaoLaminas:'Metade do dano contundente, cortante e perfurante de ataques com arma, até o fim do próximo turno.',
  shillelagh:'O bordão ou a clava usa d8 e o atributo de conjuração no ataque e no dano (1 minuto).',
  orientacao:'Soma 1d4 ao próximo teste de atributo (concentração, até 1 minuto).',
@@ -2233,7 +2237,7 @@ function comShillelagh(u,a){if(!u.ef.shillelagh||a.magia||a.distancia||!/^(bord�
  x.ataque=u.fi.prof+m;x.dano='1d8'+(m?R5.sinal(m):'');x.danoUma=x.dano;x.danoDuas=x.dano;x.magica=1;return x}
 var TRUQUE_EF={
  golpeCerteiro:async function(u,mg,alvo,cj,id){await gesto(u);fx('luz_hit',peito(alvo),{tinta:'#fff0a0'});iniciaConc(u,id,'golpeCerteiro',[u]);poeEf(u,'golpeCerteiro',{fonte:u,conc:true,dur:{n:1,u:u,quando:'fim'}},true);u.ef.golpeCerteiro.alvo=alvo;u.ef.golpeCerteiro.turno=u.turnoNum;
-  flutua(alvo,'previsto','#fff0a0');log('<b>'+u.name+'</b> lê as defesas de '+alvo.name+': no próximo turno, o primeiro ataque contra '+(fem(alvo)?'ela':'ele')+' tem vantagem.')},
+  flutua(alvo,'previsto','#fff0a0');log('<b>'+u.name+'</b> lê as defesas de '+alvo.name+': no próximo turno de '+u.name+', o primeiro ataque d'+(fem(u)?'ela':'ele')+' contra '+(fem(alvo)?'ela':'ele')+' tem vantagem (só '+u.name+'; os aliados não ganham).')},
  protecaoLaminas:async function(u){await gesto(u);poeEf(u,'protecaoLaminas',{fonte:u,dur:{n:1,u:u,quando:'fim'}},true);fx('reforco',pes(u),{tinta:'#c8d8ff'});flutua(u,'proteção','#c8d8ff');log(u.name+' tem resistência a dano contundente, cortante e perfurante de ataques com arma até o fim do próximo turno.')},
  chamaMao:async function(u,mg,alvo,cj){if(u.luzes)u.luzes=u.luzes.filter(function(l){return l.tipo!=='chamaMao'});
   if(!alvo||alvo===u){await gesto(u);(u.luzes=u.luzes||[]).push({tipo:'chamaMao'});flutua(u,'chama','#ffd890');log('Uma chama aparece na mão de '+u.name+' (luz plena 3 m e penumbra mais 3 m, por 10 minutos). Pode arremessá-la depois, como ação.');checaVisao();return}

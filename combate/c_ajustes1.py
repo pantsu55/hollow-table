@@ -55,4 +55,10 @@ confere('descrição de condição vem das condições', G("return G.descEf(G.U[
 G("G.abreFicha(G.U[0])"); espera(400)
 confere('a ficha completa tem o bloco Efeitos agora', ev("(function(){var t=document.body.innerText;return t.indexOf('Efeitos agora')>=0||t.indexOf('EFEITOS AGORA')>=0})()"), True)
 tela('aj_ficha')
+# 6) Golpe Certeiro só vale para quem conjurou (o registro e a descrição dizem isso); goblin: a cimitarra usa Destreza
+vez('Ilyra'); poe('Ilyra',4,7); poe('Goblin B',5,7); pv('Goblin B',60); conj('Ilyra','golpe-certeiro','Goblin B')
+confere('o registro diz que é só da Ilyra', logtem('o primeiro ataque dela contra ele tem vantagem (só Ilyra'), True)
+confere('o aliado não ganha vantagem', G("return G.vantagemDe(G.U[0],G.U[6],G.U[0].fi.armas[0],false).mo.indexOf('Golpe Certeiro')"), -1)
+d20(17); Ga("var g=G.U[6];await G.atacar(g,G.U[0],g.fi.armas[0])")
+confere('goblin: Destreza + proficiência', logtem('d20 17 + 2 Destreza + 2 proficiência = 21'), True)
 print('fim')

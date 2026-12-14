@@ -18,7 +18,7 @@ var MAPAS = {
     def: [
       { id: 'ilyra', n: 'Maga', x: 4, z: 4, f: [1, 0], fi: { magias: ['rajada-mistica', 'respingo-acido', 'toque-arrepiante', 'enregelar', 'lasca-mental', 'infestacao',
         'atracao-eletrica', 'estrondo', 'explosao-espadas', 'lamina-trovejante', 'lamina-fogo', 'golpe-certeiro', 'protecao-laminas', 'shillelagh', 'rajada-vento',
-        'criar-fogueira', 'globos-luz', 'controlar-chamas', 'maos-magicas', 'moldar-terra', 'moldar-agua', 'ilusao-menor'] } },
+        'criar-fogueira', 'globos-luz', 'controlar-chamas', 'maos-magicas', 'moldar-terra', 'moldar-agua', 'ilusao-menor', 'luz'] } },
       { id: 'pip', n: 'Clérigo', x: 3, z: 5, f: [1, 0], fi: { magias: ['badalar', 'palavra-radiante', 'orientacao', 'resistencia', 'chicote-espinhos', 'selvageria',
         'produzir-chama', 'pedra-encantada', 'rajada-veneno', 'zombaria'] } },
       { id: 'zarek', n: 'Guerreiro', x: 3, z: 3, f: [1, 0] },
@@ -54,6 +54,7 @@ var MAPAS = {
       'Maga: Moldar a Terra no caminho do zumbi (terreno difícil).',
       'Maga: Moldar a Água na água do canto de baixo e andar no gelo.',
       'Maga: Ilusão Menor de caixote entre ela e o Goblin arqueiro, e Esconder atrás; o arqueiro investiga ou passa por ela.',
+      'Maga: Luz num objeto do Guerreiro (ou dela mesma): luz plena 6 m e penumbra mais 6 m, que andam com quem carrega.',
       'Opções: trocar a luz (dia, penumbra, noite) e ver tudo de novo.']
   },
   etapa7: {
