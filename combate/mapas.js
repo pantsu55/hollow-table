@@ -66,9 +66,9 @@ var MAPAS = {
       a.T_(7, 6, a.tile(2, 'crateTop', a.CAIXOTE)); a.T_(7, 7, a.tile(2, 'crateTop', a.CAIXOTE));                  /* caixotes: Mãos Flamejantes acende */
     },
     def: [
-      { id: 'ilyra', n: 'Maga', x: 4, z: 4, f: [1, 0], fi: { magias: ['raio-fogo', 'misseis', 'sono', 'escudo', 'maos-flamejantes', 'onda-trovejante', 'raio-nauseante', 'orbe-cromatico', 'vitalidade-falsa', 'armadura-arcana', 'passo-nebuloso', 'bola-fogo'] } },
+      { id: 'ilyra', n: 'Maga', x: 4, z: 4, f: [1, 0], fi: { magias: ['raio-fogo', 'misseis', 'sono', 'escudo', 'maos-flamejantes', 'onda-trovejante', 'raio-nauseante', 'orbe-cromatico', 'vitalidade-falsa', 'armadura-arcana', 'passo-nebuloso', 'bola-fogo', 'causar-medo', 'riso-historico', 'enfeiticar', 'faca-gelo'] } },
       { id: 'pip', n: 'Clérigo', x: 3, z: 5, f: [1, 0], fi: { magias: ['chama-sagrada', 'bencao', 'perdicao', 'infligir', 'escudo-fe', 'curar', 'palavra', 'raio-guia'] } },
-      { id: 'zarek', n: 'Paladino', x: 4, z: 6, f: [1, 0], fi: { classe: 'Paladino 5 (teste)', conjurador: { atr: 'car', cd: 13, ataque: 5 }, espacos: { 1: 4, 2: 2 }, magias: ['favor-divino', 'escudo-fe', 'curar'] } },
+      { id: 'zarek', n: 'Paladino', x: 4, z: 6, f: [1, 0], fi: { classe: 'Paladino 5 (teste)', conjurador: { atr: 'car', cd: 13, ataque: 5 }, espacos: { 1: 4, 2: 2 }, magias: ['favor-divino', 'escudo-fe', 'curar', 'heroismo'] } },
       { id: 'vesh', n: 'Bruxa', x: 3, z: 3, f: [1, 0], fi: { classe: 'Bruxa 5 (teste)', ca: 13, armadura: 0, conjurador: { atr: 'car', cd: 13, ataque: 5 }, espacos: { 3: 2 }, pacto: 3, magias: ['agathys', 'bracos-hadar'] } },
       { id: 'goblin', n: 'Goblin A', x: 6, z: 4, f: [0, 1] },
       { id: 'goblin', n: 'Goblin B', x: 6, z: 3, f: [0, 1] },
@@ -90,6 +90,12 @@ var MAPAS = {
       'Paladino: Favor Divino (ação bônus) e atacar: +1d4 radiante em cada acerto.',
       'Bruxa: Armadura de Agathys (espaço do pacto, 3º: 15 PV temporários); o goblin que acertar corpo a corpo sofre 15 de frio.',
       'Bruxa: Braços de Hadar com inimigos a até 3 m (Força): quem falha fica sem reação até o próximo turno.',
-      'Gaste os espaços de 1º da Maga: as magias de 1º passam a usar o 2º sem perguntar.']
+      'Gaste os espaços de 1º da Maga: as magias de 1º passam a usar o 2º sem perguntar.',
+      'Maga: Causar Medo num goblin (Sabedoria): amedrontado, não chega mais perto dela e repete a salvaguarda no fim de cada turno. No Zumbi não faz efeito (morto-vivo).',
+      'Maga: Riso Histérico de Tasha num goblin: cai no chão rindo, incapacitado; ferido, repete a salvaguarda com vantagem.',
+      'Maga: Enfeitiçar Pessoa num goblin (a salvaguarda tem vantagem, porque estão lutando): ele não ataca a Maga; se alguém do lado dela o ferir, acaba.',
+      'Maga: Faca de Gelo nos goblins A e B lado a lado: acertando ou errando, o gelo explode a 1,5 m (Destreza ou 2d6 de frio).',
+      'Paladino: Heroísmo na Bruxa ou em si: imune a amedrontado e PV temporários no começo de cada turno.',
+      'Opções → Jogada: Voltar desfaz a última jogada (andar, atacar, conjurar, passar a vez); Refazer refaz.']
   }
 };

@@ -328,9 +328,9 @@ var TRONCO=(function(){var c=document.createElement('canvas');c.width=40;c.heigh
 function queima(x,z){var k=chave(x,z);if(M[x][z].water||CHAO_Q[k])return;CHAO_Q[k]=1;var c=V.corners(M[x][z]),X0=V.WX(x),Z0=V.WZ(z),l=.012,g=new T.BufferGeometry();
  g.setAttribute('position',new T.Float32BufferAttribute([X0,c[0]*LV+l,Z0,X0+1,c[1]*LV+l,Z0,X0+1,c[2]*LV+l,Z0+1,X0,c[3]*LV+l,Z0+1],3));
  g.setAttribute('uv',new T.Float32BufferAttribute([0,1,1,1,1,0,0,0],2));g.setIndex([0,3,2,0,2,1]);
- var me=new T.Mesh(g,new T.MeshBasicMaterial({map:CINZA[(x*7+z*3)%4],transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));me.renderOrder=1;chao.add(me)}
+ var me=new T.Mesh(g,new T.MeshBasicMaterial({map:CINZA[(x*7+z*3)%4],transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));me.renderOrder=1;me.userData.cinza=k;chao.add(me)}
 function acende(x,z){var k=chave(x,z);if(tempo==='chuva')return false;if(FOGO[k]||QUEIMADO[k]||!inflamavel(x,z))return false;
- var t=M[x][z],pr=propEm(x,z),pts;
+ var t=M[x][z],pr=propEm(x,z),pts;guardaProp(pr);
  if(t.tree&&pr){pr.material.color.setRGB(.78,.62,.5)}
  if(t.tree&&pr)pts=[[-.22,.42,1.25],[.2,.5,1.2],[0,.66,1.3],[-.1,.28,1],[.26,.3,1]].map(function(p){return [p[0],pr.scale.y*p[1],p[2]]});
  else if(t.barrel&&pr)pts=[[-.07,pr.scale.y*.8,.9],[.1,pr.scale.y*.76,.75]];
@@ -339,7 +339,8 @@ function acende(x,z){var k=chave(x,z);if(tempo==='chuva')return false;if(FOGO[k]
  var L=pts.map(function(p,i){var sp=new T.Sprite(new T.SpriteMaterial({map:CH?CH[0]:CHAMA[0],alphaTest:.5}));if(CH){sp.center.set(mc.ax/mc.w,1-mc.ay/mc.h);sp.scale.set(mc.w/PPU*p[2],mc.h/PPU*p[2],1)}else{sp.center.set(.5,0);sp.scale.set(12/PPU*p[2],16/PPU*p[2],1)}sp.renderOrder=6;scene.add(sp);return {s:sp,dx:p[0],dy:p[1],fase:i*1.3+Math.random()*2}});
  FOGO[k]={x:x,z:z,r:3,L:L,base:new T.Vector3(V.WX(x)+.5,H(x,z)*LV,V.WZ(z)+.5),topo:Math.max.apply(null,pts.map(function(p){return p[1]}))+16/PPU};
  var oo=occTela(x,z);if(oo)painel(oo);return true}
-function apaga(k){var f=FOGO[k];if(!f)return;f.L.forEach(function(o){scene.remove(o.s)});delete FOGO[k];QUEIMADO[k]=1;visV++;var pr=propEm(f.x,f.z);
+function guardaProp(pr){if(pr&&!pr.userData.map0)pr.userData.map0={map:pr.material.map,c:pr.material.color.clone()}}
+function apaga(k){var f=FOGO[k];if(!f)return;f.L.forEach(function(o){scene.remove(o.s)});delete FOGO[k];QUEIMADO[k]=1;visV++;var pr=propEm(f.x,f.z);guardaProp(pr);
  if(pr&&M[f.x][f.z].tree){pr.material.map=TRONCO;pr.material.color.setRGB(1,1,1);pr.material.needsUpdate=true}else if(pr)pr.material.color.setRGB(.34,.28,.27)}
 /* uma rodada a menos para cada fogo; quando acaba, o objeto fica carbonizado */
 /* a cada rodada: o fogo pode pular para cada objeto inflamável vizinho (5 ou 6 no d6), e cada fogo perde uma rodada */
@@ -469,6 +470,8 @@ async function danoBase(alvo,qtd,tipo,fonte,opt){
  if(alvo.conc&&!alvo.morto){if(alvo.hp<=0)fimConc(alvo,'caiu');else{var ok2=await salvaguarda(alvo,'con',Math.max(10,Math.floor(sofrido/2)),alvo.name+': manter a concentração');if(!ok2)fimConc(alvo,'perdeu a concentração')}}
  orderBar();painel(alvo);
  /* reação ao sofrer dano (Repreensão Infernal, Absorver Elementos) */
+ var enf=alvo.ef.enfeiticado;if(enf&&enf.quebraDano&&fonte&&enf.fonte&&fonte.team===enf.fonte.team&&!alvo.morto)tiraEf(alvo,'enfeiticado',alvo.name+' sofre dano do lado de '+enf.fonte.name+': não está mais enfeitiçad'+oa(alvo)+'.');
+ var ri=alvo.ef.incapacitado&&alvo.ef.incapacitado.riso;if(ri&&!alvo.morto&&alvo.hp>0){var okR=await salvaguarda(alvo,'sab',ri.cd,alvo.name+': salvaguarda contra o riso (com vantagem, pelo dano)',{pos:['sofreu dano']});if(okR){var fR=alvo.ef.incapacitado.fonte;tiraEf(alvo,'incapacitado',alvo.name+' para de rir.');if(fR&&fR.conc&&fR.conc.efeito==='incapacitado'){fR.conc.alvos=fR.conc.alvos.filter(function(a){return a!==alvo});if(!fR.conc.alvos.length)fR.conc=null}}}
  if(!alvo.morto&&alvo.hp>0)await reage('dano',{alvo:alvo,fonte:fonte||null,qtd:sofrido,tipo:tipo,ataque:!!opt.ataque});
 }
 function caiu(u){largaTudo(u);u.hp=0;u.mortes={s:0,f:0};u.estavel=false;delete u.ef.escondido;u.ef.caido={};tocar(u,'hurt');setTimeout(function(){tocar(u,'ko')},durTot(u,'hurt'));log('<b>'+u.name+'</b> cai, inconsciente: vai rolar salvaguardas contra a morte.','ko');limpaEfeitosDe(u)}
@@ -495,6 +498,7 @@ function efMal(k){return !!(EF_MAL[k]||(B5.COND[k]&&B5.COND[k].mal))}
 function rodEf(u,k){var e=u.ef[k];return e&&e.dur&&e.dur.n?' · '+e.dur.n+(e.dur.n>1?' rodadas':' rodada'):''}
 /* o que cada efeito faz (pedido do Gabriel): aparece ao passar o mouse na etiqueta e na ficha completa (bloco Efeitos agora) */
 var TIT_EF={doente:'Só recupera PV por magia; o máximo de PV cai a cada 24 horas até a doença ser curada.',
+ heroismo:function(u){return 'Imune a amedrontado e ganha '+u.ef.heroismo.pvt+' PV temporários no começo de cada turno (concentração de quem conjurou, até 1 minuto).'},
  escudoArcano:'+5 de CA até o começo do próximo turno; os Mísseis Mágicos não o atingem.',
  escudoFe:'+2 de CA enquanto quem conjurou mantiver a concentração (até 10 minutos).',
  favorDivino:'Os ataques com arma causam 1d4 de dano radiante a mais (concentração, até 1 minuto).',
@@ -537,7 +541,7 @@ function tagsEf(u){return Object.keys(u.ef).filter(function(k){return !(k==='cai
   .concat(u.subterraneo?['<span class="bom" title="Ninguém o vê nem o alcança; anda só cavando.">debaixo da terra</span>']:[])
   .concat(u.engolidoPor?['<span class="mal" title="Cego e impedido, com cobertura total; só alcança quem o engoliu.">engolid'+oa(u)+' por '+u.engolidoPor.name+'</span>']:[],u.dentroDe?['<span class="mal" title="Sai gastando 1,5 m e fica caído.">dentro de '+u.dentroDe.name+'</span>']:[],u.engolido?['<span class="bom">com '+u.engolido.name+' na barriga</span>']:[])
  .concat(u.gruda?['<span class="mal" title="Não ataca; no começo do turno, o alvo perde PV.">grudad'+oa(u)+' em '+u.gruda.alvo.name+'</span>']:[],grudadosEm(u).map(function(o){return '<span class="mal" title="Perde PV no começo do turno dela; arranque com uma ação.">com '+o.name+' grudad'+oa(o)+'</span>'}))}
-function imuneCond(u,k){return (u.fi.imuneCond||[]).indexOf(k)>=0}
+function imuneCond(u,k){return (u.fi.imuneCond||[]).indexOf(k)>=0||(k==='amedrontado'&&!!u.ef.heroismo)}
 function mudaMov(u,antes){if(u!==ativo)return;var dep=casas(u);u.mov+=dep-antes;if(!podeAgir(u)){u.acao=u.bonus=u.acaoExtra=false;u.ataquesRest=0;u.mov=0}cacheCam={k:'',c:null}}
 function poeEf(u,k,e,mudo){
  if(u.morto)return false;if(imuneCond(u,k)){flutua(u,'imune','#c9c6e8');log(u.name+' é imune: não fica '+nomeEf(u,k)+'.');return false}
@@ -1054,7 +1058,7 @@ function folhaMarcador(fi){var r=RAIO_TAM[fi.tam]||10,mv=fi.mortoVivo,cor=mv?['#
  fatiaFolha(f,c);return f}
 var NUM_CR={};
 function casaLivreCriatura(fi,x,z){if(x<0||z<0||x>=V.COLS||z>=V.ROWS)return false;var t=M[x][z];return !t.tree&&!t.barrel&&((t.walk&&(fi.desloc>0||fi.voo))||(t.water&&(fi.nado||fi.voo)))&&!occ(x,z)}
-function poeCriatura(k,x,z,time){var base=R5.CRIATURAS[k];if(!base||base.faltam||!casaLivreCriatura(base,x,z))return null;
+function poeCriatura(k,x,z,time){zeraJogadas();var base=R5.CRIATURAS[k];if(!base||base.faltam||!casaLivreCriatura(base,x,z))return null;
  var fi=JSON.parse(JSON.stringify(base));fi.time=time;fi.id=k;var n=(NUM_CR[k]=(NUM_CR[k]||0)+1),nome=fi.nome+(n>1?' '+String.fromCharCode(64+n):'');
  if(!FOLHAS[k])FOLHAS[k]=folhaMarcador(fi);
  var u={id:k,fi:fi,slot:null,F:FOLHAS[k],name:nome,cls:fi.classe,team:time,x:x,z:z,f:time==='a'?[1,0]:[0,1],i:U.length,hp:fi.pv,hpMax:fi.pv,ef:{},rec:{},slots:{},slotsMax:{},
@@ -1113,7 +1117,7 @@ async function inicioDeTurno(u){
  /* efeitos que acabam no começo do turno de quem os causou */
  U.forEach(function(o){for(var k in o.ef){var e=o.ef[k];if(e&&e.ate&&e.ate.u===u&&e.ate.quando==='inicio')delete o.ef[k]}});
  if(u.conc&&u.conc.rodadas&&--u.conc.rodadas<=0)fimConc(u,'chega ao fim da concentração');soltaAgarrados();contaDur(u,'inicio');venceMagico(u);
- delete u.ef.esquiva;delete u.ef.semReacao;delete u.ef.desengajou;u.circEsc=null;
+ delete u.ef.esquiva;delete u.ef.semReacao;delete u.ef.desengajou;u.circEsc=null;if(u.ef.heroismo&&u.ef.heroismo.pvt&&u.hp>0)poePVT(u,u.ef.heroismo.pvt);
  u.tintaDash=false;u.mov=casas(u);u.acao=true;u.bonus=true;u.reacao=true;u.ataquesRest=0;u.reta=null;u.boteBonus=null;u.disparadas=0;u.furiaPode=false;u.furiaAtk=null;u.furtivoUsado=false;u.colossoUsado=false;u.magiaBonus=false;u.magiaAcao=false;u.acaoExtra=!!u.ef.velocidade;u.atacouLeve=null;u.interacao=true;
  checaVisao();if(mostraU(u)>0)focoTurno(u);alvoFixo=null;mostraAlvo(null);orderBar();painel(u);banner('Vez de '+u.name,u.team==='a'?'ally':'foe');menuApos=performance.now()+650;
  desenhaMenu();
@@ -1204,7 +1208,8 @@ var MAIS_CIRCULO={misseis:function(x,k){x.misseis+=k},sono:function(x,k){x.sono=
  curar:function(x,k){x.cura=(1+k)+'d8'},palavra:function(x,k){x.cura=(1+k)+'d4'},'palavra-massa':function(x,k){x.cura=(1+k)+'d4'},'raio-guia':function(x,k){x.dano=(4+k)+'d6'},bencao:function(x,k){x.max+=k},
  'maos-flamejantes':function(x,k){x.dano=(3+k)+'d6'},'onda-trovejante':function(x,k){x.dano=(2+k)+'d8'},'bracos-hadar':function(x,k){x.dano=(2+k)+'d6'},infligir:function(x,k){x.dano=(3+k)+'d10'},
  'raio-nauseante':function(x,k){x.dano=(2+k)+'d8'},'orbe-cromatico':function(x,k){x.dano=(3+k)+'d8'},'vitalidade-falsa':function(x,k){x.pvt='1d4+'+(4+5*k)},agathys:function(x,k){x.pvt=String(5+5*k);x.frio=5+5*k},
- perdicao:function(x,k){x.alvos+=k}};
+ perdicao:function(x,k){x.alvos+=k},'causar-medo':function(x,k){x.alvos+=k},enfeiticar:function(x,k){x.alvos+=k},heroismo:function(x,k){x.max+=k},
+ 'faca-gelo':function(x,k){x.explode=Object.assign({},x.explode,{dano:(2+k)+'d6'});x.danoExp=x.explode.dano}};
 /* círculos em que u pode conjurar a magia agora (espaços que sobram, do círculo dela para cima); na Magia de Pacto, só o do pacto */
 function circulosPossiveis(u,id){var m=MG[id];if(!m||!m.circ)return [];if(u.fi.pacto)return u.fi.pacto>=m.circ&&u.slots[u.fi.pacto]>0?[u.fi.pacto]:[];var r=[];for(var c=m.circ;c<=9;c++)if(u.slots[c]>0)r.push(c);return r}
 function mgDe(u,id){var m=MG[id],x;
@@ -1258,6 +1263,7 @@ async function conjurar0(u,id,alvo,ponto,opt){
    if(res.acerto&&mg.lento&&!alvo.morto){alvo.ef.lento={ate:{u:u,quando:'inicio'}};flutua(alvo,'lento','#bfe8ff');log(alvo.name+' fica mais lento (−3 m) até o próximo turno de '+u.name+'.')}
    if(res.acerto&&mg.semReacao&&!alvo.morto){alvo.ef.semReacao={ate:{u:alvo,quando:'inicio'}};log(alvo.name+' não pode reagir até o próximo turno dele.')}
    if(res.acerto&&mg.nausea&&!alvo.morto&&alvo.hp>0){var okN=await salvaguarda(alvo,mg.nausea,cj.cd,alvo.name+': salvaguarda de Constituição contra '+mg.nome);if(!okN)poeEf(alvo,'envenenado',{fonte:u,dur:{n:1,u:u,quando:'fim'}});else flutua(alvo,'resistiu','#d8d4ee')}
+   if(mg.explode)await explodeFaca(u,mg,alvo,cj);
    if(res.acerto&&mg.guia&&!alvo.morto){alvo.ef.guia={ate:{u:u,quando:'fim',turno:u.turnoNum}};flutua(alvo,'brilha','#fff3a0');log('O próximo ataque contra '+alvo.name+' tem vantagem.')}}
   return;
  }
@@ -1272,6 +1278,10 @@ async function conjurar0(u,id,alvo,ponto,opt){
  if((mg.dano||mg.empurra)&&mg.salv&&mg.alvo==='inimigo'&&(mg.fxS||(opt&&opt.alvos))){await truqueSalva(u,mg,cj,(opt&&opt.alvos)||[alvo]);return}
  if(mg.dano&&mg.salv&&mg.alvo==='aoRedor'&&!mg.area){await truqueAoRedor(u,mg,cj);return}
  if(mg.area&&mg.alvo==='aoRedor')ponto=[u.x,u.z];
+ if(mg.condAlvo&&mg.salv&&mg.alvo==='inimigo'){await condPorSalva(u,mg,cj,(opt&&opt.alvos)||[alvo],id);return}
+ if(mg.efeito==='heroismo'){await gesto(u);var hm=R5.mod(u.fi.atr[cj.atr]),hs=ponto||[alvo];iniciaConc(u,id,'heroismo',hs);
+  hs.forEach(function(o){o.ef.heroismo={fonte:u,pvt:Math.max(0,hm)};if(o.ef.amedrontado)tiraEf(o,'amedrontado',o.name+' não está mais amedrontad'+oa(o)+' (Heroísmo).');fx('reforco',pes(o),{tinta:'#ffd08a'});flutua(o,'heroísmo','#ffd08a')});
+  log('Heroísmo em '+nomes(hs)+': imune a amedrontado e '+Math.max(0,hm)+' PV temporários no começo de cada turno (concentração).');return}
  if(mg.dano&&mg.salv&&mg.alvo==='inimigo'){await gesto(u);fx('chama_sagrada',pes(alvo));await espera(380);var cbS=mg.salv==='des'&&!mg.ignoraCob?coberturaAtaque(u,alvo,{}):{b:0},ok=await salvaguarda(alvo,mg.salv,cj.cd,null,cbS.b?{mod:cbS.b,txt:'cobertura'}:null);
   if(!ok){var rr2=R5.rolar(mg.dano);await mostra({titulo:mg.nome+' → '+alvo.name,linhas:[{rot:'Dano',chips:rr2.faces.map(function(fc){return {v:fc.v,f:fc.f}}),resto:' = '+rr2.total+' '+mg.tipo,fim:rr2.total,cls:'dn'}]});log(alvo.name+' sofre '+rr2.total+' de dano '+mg.tipo+'.');await dano(alvo,rr2.total,mg.tipo,u)}
   else{flutua(alvo,'resistiu','#d8d4ee');log(alvo.name+' escapa de '+mg.nome+'.')}return}
@@ -1327,6 +1337,23 @@ async function conjurar0(u,id,alvo,ponto,opt){
   if(mg.efeito==='recuo'&&alv===u){u.mov+=casas(u);u.disparadas=(u.disparadas||0)+1;log(u.name+' dispara (Recuo Acelerado).')}
   if(mg.efeito==='velocidade'&&alv===ativo)alv.acaoExtra=true;return}
 }
+/* condições por salvaguarda (etapa 7): Causar Medo, Riso Histérico de Tasha, Enfeitiçar Pessoa. condAlvo: k (a condição), repete (salvaguarda
+   no fim de cada turno do alvo), caido, intMin (Inteligência mínima), imunes (marcas da ficha), vantagemLuta (vantagem se o lado de quem conjura
+   luta com ele: no combate, sempre), quebraDano (acaba se quem conjurou ou um aliado dele causar dano), horas (dura fora da concentração) */
+async function condPorSalva(u,mg,cj,alvos,id){var c=mg.condAlvo,pegos=[];await gesto(u);alvos=alvos.filter(function(o,i){return alvos.indexOf(o)===i});
+ for(var i=0;i<alvos.length;i++){var o=alvos[i];if(o.morto)continue;fx(c.k==='enfeiticado'?'arcano_hit':'nevoa',peito(o),{tinta:c.k==='amedrontado'?'#9a6ad8':c.k==='enfeiticado'?'#ff9ad0':'#ffe08a'});await espera(200);
+  if((c.imunes||[]).some(function(f){return o.fi[f]})){flutua(o,'imune','#c9c6e8');log(o.name+' é imune a '+mg.nome+'.');continue}
+  if(c.intMin&&o.fi.atr&&o.fi.atr.int<c.intMin){flutua(o,'não entende','#c9c6e8');log(o.name+' não tem inteligência para achar graça: '+mg.nome+' não faz efeito.');continue}
+  var ok=await salvaguarda(o,mg.salv,cj.cd,o.name+': salvaguarda de '+R5.NOME_ATR[mg.salv]+' contra '+mg.nome,c.vantagemLuta?{pos:['quem conjura luta contra '+(fem(o)?'ela':'ele')]}:null);
+  if(ok){flutua(o,'resistiu','#d8d4ee');continue}
+  var e={fonte:u,salva:c.repete?{atr:mg.salv,cd:cj.cd,quando:'fim',nome:mg.nome}:null};if(mg.conc)e.conc=true;if(c.horas)e.dur={n:600,u:u};if(c.riso)e.riso={cd:cj.cd};if(c.quebraDano)e.quebraDano=1;
+  if(poeEf(o,c.k,e)){pegos.push(o);if(c.caido&&!o.ef.caido)poeEf(o,'caido',{});if(c.riso){flutua(o,'HAHAHA','#ffe08a');log('<b>'+o.name+'</b> cai no chão de tanto rir: incapacitad'+oa(o)+' e caíd'+oa(o)+'.')}}}
+ if(mg.conc)iniciaConc(u,id,c.k,pegos)}
+/* Faca de Gelo: acertando ou errando, o gelo explode; quem está a 1,5 m do alvo (e o alvo) faz Destreza ou sofre o frio */
+async function explodeFaca(u,mg,alvo,cj){var ex=mg.explode;fx('gelo_hit',noChao(alvo.x,alvo.z));var pegos=U.filter(function(o){return !o.morto&&!dentro(o)&&(o===alvo||R5.dist(o.x,o.z,alvo.x,alvo.z)<=1)});
+ if(!pegos.length)return;var rr=R5.rolar(ex.dano);await mostra({titulo:mg.nome+': o gelo explode ('+pegos.length+' perto)',linhas:[{rot:'Dano',chips:rr.faces.map(function(fc){return {v:fc.v,f:fc.f}}),resto:' = '+rr.total+' '+ex.tipo+' (nada se passar)',fim:rr.total,cls:'dn'}]});
+ log(mg.nome+': o gelo explode, '+rr.texto+' = '+rr.total+' de frio em quem falhar em Destreza ('+nomes(pegos)+').');
+ for(var i=0;i<pegos.length;i++){var o=pegos[i];if(o.morto)continue;fx('gelo_hit',peito(o));var ok=await salvaguarda(o,ex.salv,cj.cd,o.name+': salvaguarda de Destreza contra a explosão');if(!ok)await dano(o,rr.total,ex.tipo,u);else flutua(o,'resistiu','#d8d4ee')}}
 async function expulsar(u){u.rec.canalizar--;if(escondido(u))revela(u,'<b>'+u.name+'</b> ergue o símbolo sagrado e se revela.');await gesto(u);fx('expulsar',pes(u));await espera(450);log('<b>'+u.name+'</b> ergue o símbolo sagrado: Expulsar Mortos-Vivos (CD '+u.fi.conjurador.cd+').');
  var alvos=alvosValidos(u,{tipo:'expulsar'});if(!alvos.length)log('Nenhum morto-vivo a 9 m.');
  for(var i=0;i<alvos.length;i++){var o=alvos[i],ok=await salvaguarda(o,'sab',u.fi.conjurador.cd);
@@ -1581,11 +1608,65 @@ function realcaEsconderijos(u){if(busy||modo||!controla(u))return '';limpaMarcas
  var aqui=!vistoPor(u).length;if(aqui)marcaLeve(u.x,u.z,'livreE');
  return aqui?'':n?' Roxo no mapa: onde dá para se esconder.':' Nenhum esconderijo ao alcance neste turno.'}
 function volta(){if(modo){saiModo();return}if(livrePend){livrePend=null;desenhaMenu();return}if(pilha.length>1)pilha.pop();desenhaMenu()}
-function menu(){pilha=ativo?[paginaPrincipal(ativo)]:[];desenhaMenu()}
+/* ======================================================= voltar e refazer a jogada (pedido do Gabriel, 14/12/2026)
+   A cada jogada terminada (ação, movimento, ação livre, começo de turno) guarda uma foto do estado da batalha: as unidades
+   (menos o desenho e a ficha), a ordem e a vez, as magias no mapa, o fogo, o chão queimado, armas e luzes no chão, nuvens,
+   luz e tempo. Voltar repõe a foto anterior; Refazer, a seguinte. Uma jogada nova depois de voltar apaga o que dava para
+   refazer. Criatura nova ou Trocar personagem recomeçam a história. Os botões ficam nas Opções (só o mestre). */
+var JOG=[],JOG_I=-1,JOG_MAX=120;
+var SKIP_U={fi:1,F:1,tx:1,mat:1,spr:1,sh:1,nivel:1,busto:1,rosto:1,por:1,fxs:1,anim:1,t0:1,cur:1,phase:1,op:1,_ia:1,walking:1},SKIP_M={obj:1,mesh:1,nivel:1,vq:1,vdur:1,ks:1};
+function zeraJogadas(){JOG=[];JOG_I=-1;botoesJogada()}
+function fotoJogada(){var refs=[],est=new WeakSet();
+ function marca(o,d){if(!o||typeof o!=='object'||est.has(o)||d>9)return;est.add(o);for(var k in o)marca(o[k],d+1)}U.forEach(function(u){marca(u.fi,0)});
+ function ref(v){var i=refs.indexOf(v);if(i<0){refs.push(v);i=refs.length-1}return {__r:i}}
+ function f(v,d,skip){if(v===undefined)return undefined;if(v===null||typeof v!=='object')return typeof v==='function'?ref(v):v;
+  var ui=U.indexOf(v);if(ui>=0)return {__u:ui};
+  if(est.has(v)||v.isObject3D||v.isTexture||v.isMaterial||v.isVector3||v.isColor||d>12)return ref(v);
+  if(Array.isArray(v))return v.map(function(x){return f(x,d+1)});
+  if(v instanceof Set){var a=[];v.forEach(function(x){a.push(f(x,d+1))});return {__set:a}}
+  if(v instanceof Map){var b=[];v.forEach(function(x,k){b.push([f(k,d+1),f(x,d+1)])});return {__map:b}}
+  var o={};Object.keys(v).forEach(function(k){if(skip&&skip[k])return;var x=f(v[k],d+1);if(x!==undefined)o[k]=x});return o}
+ var fogo={};Object.keys(FOGO).forEach(function(k){var q=FOGO[k];fogo[k]={x:q.x,z:q.z,r:q.r,mult:q.mult}});
+ function fu(u){var o={};Object.keys(u).forEach(function(k){if(SKIP_U[k])return;var x=f(u[k],1);if(x!==undefined)o[k]=x});return o}   /* a própria unidade, campo a campo (dentro dela, outra unidade vira {__u}) */
+ var st={n:U.length,u:U.map(fu),ordem:ORDEM.map(function(u){return U.indexOf(u)}),turnoI:turnoI,rodada:rodada,ativo:U.indexOf(ativo),
+  magico:MAGICO.map(function(a){return f(a,0,SKIP_M)}),fogo:fogo,queimado:Object.keys(QUEIMADO),cinza:Object.keys(CHAO_Q),chaoA:f(CHAO,0),luzChao:f(LUZ_CHAO,0),nuvens:f(NUVENS,0),
+  luz:luzBat,tempo:tempo,ilu:ILU_N};
+ return {j:JSON.stringify(st),st:st,refs:refs}}
+function marcaJogada(){if(busy||modo||pontoR||agendados||prep||!ativo)return;var ft;try{ft=fotoJogada()}catch(e){console.error(e);return}
+ var at=JOG[JOG_I];if(at&&at.j===ft.j&&at.refs.length===ft.refs.length&&at.refs.every(function(r,i){return r===ft.refs[i]}))return;
+ JOG=JOG.slice(0,JOG_I+1);JOG.push(ft);if(JOG.length>JOG_MAX)JOG.shift();JOG_I=JOG.length-1;botoesJogada()}
+function podeJogada(d){var i=JOG_I+d;return !!JOG[i]&&!busy&&!pontoR&&!agendados&&!prep&&JOG[i].st.n===U.length}   /* mirando (modo) pode: a mira é cancelada */
+function poeFoto(ft){var st=ft.st,refs=ft.refs;
+ function g(v){if(v===null||typeof v!=='object')return v;if(Array.isArray(v))return v.map(g);if(v.__u!=null)return U[v.__u];if(v.__r!=null)return refs[v.__r];
+  if(v.__set){var s2=new Set();v.__set.forEach(function(x){s2.add(g(x))});return s2}if(v.__map){var m=new Map();v.__map.forEach(function(p){m.set(g(p[0]),g(p[1]))});return m}
+  var o={};for(var k in v)o[k]=g(v[k]);return o}
+ /* unidades: tira o que mudou e põe o que estava (o desenho e a ficha ficam) */
+ U.forEach(function(u,i){Object.keys(u).forEach(function(k){if(!SKIP_U[k])delete u[k]});var o=g(st.u[i]);for(var k in o)u[k]=o[k];u.walking=false;
+  tocar(u,u.morto||u.hp<=0||B5.tem(u.ef,'incap')?'ko':'idle')});
+ ORDEM=st.ordem.map(function(i){return U[i]});turnoI=st.turnoI;rodada=st.rodada;ativo=U[st.ativo]||null;sel=ativo;
+ /* magias no mapa: tira os desenhos e refaz */
+ MAGICO.forEach(function(a){if(a.mesh)chao.remove(a.mesh);if(a.obj)scene.remove(a.obj)});MAGICO=st.magico.map(g);
+ MAGICO.forEach(function(a){if(a.tipo==='ilusao')criaIlusao(a);if(a.tipo==='terra'||a.tipo==='gelo')decalMagico(a)});ILU_N=st.ilu;
+ /* fogo, objetos queimados e chão chamuscado */
+ Object.keys(FOGO).forEach(function(k){FOGO[k].L.forEach(function(o){scene.remove(o.s)});delete FOGO[k]});
+ Object.keys(QUEIMADO).forEach(function(k){delete QUEIMADO[k]});st.queimado.forEach(function(k){QUEIMADO[k]=1});
+ chao.children.slice().forEach(function(me){var k=me.userData.cinza;if(k&&st.cinza.indexOf(k)<0){chao.remove(me);delete CHAO_Q[k]}});
+ st.cinza.forEach(function(k){if(!CHAO_Q[k]){var p=k.split(',');queima(+p[0],+p[1])}});
+ var tp=tempo;tempo='limpo';Object.keys(st.fogo).forEach(function(k){var q=st.fogo[k];if(acende(q.x,q.z)){FOGO[k].r=q.r;if(q.mult)FOGO[k].mult=q.mult}});tempo=tp;
+ for(var x=0;x<V.COLS;x++)for(var z=0;z<V.ROWS;z++){var pr=propEm(x,z);if(!pr||!pr.userData.map0)continue;var k2=chave(x,z),m0=pr.userData.map0;
+  if(QUEIMADO[k2]){if(M[x][z].tree){pr.material.map=TRONCO;pr.material.color.setRGB(1,1,1)}else{pr.material.map=m0.map;pr.material.color.setRGB(.34,.28,.27)}}
+  else{pr.material.map=m0.map;pr.material.color.copy(m0.c);if(FOGO[k2]&&M[x][z].tree)pr.material.color.setRGB(.78,.62,.5)}pr.material.needsUpdate=true}
+ CHAO.length=0;g(st.chaoA).forEach(function(c){CHAO.push(c)});LUZ_CHAO.length=0;g(st.luzChao).forEach(function(c){LUZ_CHAO.push(c)});NUVENS=g(st.nuvens);
+ if(st.luz!==luzBat)trocaLuzBat(st.luz);if(st.tempo!==tempo)trocaTempo(st.tempo);
+ visV++;luzK='';cacheCam={k:'',c:null};modo=null;caminho=null;livrePend=null;limpaMarcas();checaVisao();fxStatus();orderBar();mostraAlvo(null);if(ativo){painel(ativo);focoTurno(ativo)}
+ pilha=ativo?[paginaPrincipal(ativo)]:[];desenhaMenu();botoesJogada()}
+function voltaJogada(d){if(!podeJogada(d))return false;JOG_I+=d;poeFoto(JOG[JOG_I]);log(d<0?'<i>O mestre volta uma jogada.</i>':'<i>O mestre refaz a jogada.</i>','sep');botoesJogada();return true}
+function botoesJogada(){var a=document.getElementById('bVolta'),b=document.getElementById('bRefaz');if(a)a.disabled=!podeJogada(-1);if(b)b.disabled=!podeJogada(1)}
+function menu(){pilha=ativo?[paginaPrincipal(ativo)]:[];desenhaMenu();marcaJogada()}
 /* ícone de cada item do menu */
 var ICON_ROT={'Procurar':'ver','Encerrar turno':'fim','Agir sozinho':'auto','Expulsar Mortos-Vivos':'sol','Disparada':'disparada','Esquivar':'escudo','Desengajar':'recua','Esconder':'olho','Poção de Cura':'pocao','Poção (Mãos Rápidas)':'pocao','Surto de Ação':'surto','Retomar o Fôlego':'coracao','Mover a Marca':'mira','Disparada (ardilosa)':'disparada','Desengajar (ardilosa)':'recua','Esconder (ardilosa)':'olho','Desengajar (fuga ágil)':'recua','Esconder (fuga ágil)':'olho','Disparada (Recuo)':'disparada'};
 var ARMA_IC={'Machado de Batalha':'machado','Rapieira':'espada','Cajado':'cajado','Arco Longo':'arco','Maça':'maca','Cimitarra':'espada','Pancada':'punho','Besta Leve':'arco','Ataque desarmado':'punho','Adaga':'espada','Machadinha':'machado','Machado Grande':'machado','Frasco de óleo':'pocao'};
-var MAGIA_IC={'maos-flamejantes':'fogo','onda-trovejante':'bonus','bracos-hadar':'corrente','infligir':'lua','raio-nauseante':'nevoa','orbe-cromatico':'magia','vitalidade-falsa':'coracao','agathys':'gelo','armadura-arcana':'escudo','escudo-fe':'escudo','favor-divino':'sol','perdicao':'olho','ilusao-menor':'olho','moldar-terra':'punho','moldar-agua':'gelo','criar-fogueira':'fogo','globos-luz':'sol','controlar-chamas':'fogo','maos-magicas':'punho','lamina-trovejante':'espada','lamina-fogo':'fogo','golpe-certeiro':'mira','protecao-laminas':'escudo','produzir-chama':'fogo','pedra-encantada':'punho','shillelagh':'cajado','orientacao':'reforco','resistencia':'escudo','rajada-vento':'nevoa','rajada-mistica':'magia','badalar':'lua','zombaria':'olho','rajada-veneno':'nevoa','respingo-acido':'pocao','toque-arrepiante':'lua','enregelar':'gelo','lasca-mental':'magia','selvageria':'punho','estrondo':'bonus','explosao-espadas':'espada','palavra-radiante':'sol','chicote-espinhos':'corrente','infestacao':'aranha','atracao-eletrica':'bonus','raio-fogo':'fogo','raio-ardente':'fogo','bola-fogo':'fogo','raio-gelo':'gelo','toque-chocante':'bonus','misseis':'magia','sono':'lua','passos-longos':'mover','recuo':'disparada','passo-nebuloso':'nevoa','patas-aranha':'aranha','voo':'pena','velocidade':'bonus','chama-sagrada':'sol','poupar':'coracao','bencao':'reforco','curar':'coracao','palavra':'coracao','palavra-massa':'coracao','raio-guia':'sol','imobilizar':'corrente','marca':'mira'};
+var MAGIA_IC={'causar-medo':'olho','riso-historico':'lua','enfeiticar':'coracao','heroismo':'reforco','faca-gelo':'gelo','maos-flamejantes':'fogo','onda-trovejante':'bonus','bracos-hadar':'corrente','infligir':'lua','raio-nauseante':'nevoa','orbe-cromatico':'magia','vitalidade-falsa':'coracao','agathys':'gelo','armadura-arcana':'escudo','escudo-fe':'escudo','favor-divino':'sol','perdicao':'olho','ilusao-menor':'olho','moldar-terra':'punho','moldar-agua':'gelo','criar-fogueira':'fogo','globos-luz':'sol','controlar-chamas':'fogo','maos-magicas':'punho','lamina-trovejante':'espada','lamina-fogo':'fogo','golpe-certeiro':'mira','protecao-laminas':'escudo','produzir-chama':'fogo','pedra-encantada':'punho','shillelagh':'cajado','orientacao':'reforco','resistencia':'escudo','rajada-vento':'nevoa','rajada-mistica':'magia','badalar':'lua','zombaria':'olho','rajada-veneno':'nevoa','respingo-acido':'pocao','toque-arrepiante':'lua','enregelar':'gelo','lasca-mental':'magia','selvageria':'punho','estrondo':'bonus','explosao-espadas':'espada','palavra-radiante':'sol','chicote-espinhos':'corrente','infestacao':'aranha','atracao-eletrica':'bonus','raio-fogo':'fogo','raio-ardente':'fogo','bola-fogo':'fogo','raio-gelo':'gelo','toque-chocante':'bonus','misseis':'magia','sono':'lua','passos-longos':'mover','recuo':'disparada','passo-nebuloso':'nevoa','patas-aranha':'aranha','voo':'pena','velocidade':'bonus','chama-sagrada':'sol','poupar':'coracao','bencao':'reforco','curar':'coracao','palavra':'coracao','palavra-massa':'coracao','raio-guia':'sol','imobilizar':'corrente','marca':'mira'};
 function icone(it){if(it.ic)return ic(it.ic);if(it.magia)return ic(MAGIA_IC[it.magia]||'magia');if(it.arma)return ic(ARMA_IC[it.arma.nome]||(it.arma.distancia?'arco':'espada'));return ic(ICON_ROT[it.rot]||'ponto')}
 function detalhe(t){return String(t).replace(/●/g,'<i class="pip on"></i>').replace(/○/g,'<i class="pip"></i>')}
 function cap(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)}
@@ -1696,7 +1777,7 @@ function desenhaPede(){var m=modo,p=$('#pede'),lp=!m&&livrePend;
  p.querySelector('[data-i=x]').onclick=function(){if(busy)return;if(lp){livrePend=null;limpaRastro();desenhaMenu()}else saiModo()};
  var bo=p.querySelector('[data-i=ok]');if(bo)bo.onclick=function(){if(busy)return;if(lp){var a=livrePend;livrePend=null;executaLivre(a)}else if(m.tipo==='confirma')confirmaFaz();else if(m.pendK)confirmaToque();else if(m.escolhidos&&m.escolhidos.length){if(m.mg.alvo==='inimigo')disparaVarios();else fimEscolhaAliados()}};
  var era=p.hidden;p.hidden=false;if(era)arranjo()}
-function acao(fn){busy=true;limpaMarcas();livrePend=null;rastroG=null;dica.hidden=true;desenhaMenu();Promise.resolve().then(fn).catch(function(e){console.error(e);log('Erro: '+e.message)}).then(function(){if(agendados){rearma=null;return}busy=false;if(ativo&&!fimDeJogo()){var r=rearma;rearma=null;pilha=[paginaPrincipal(ativo)];
+function acao(fn){busy=true;limpaMarcas();livrePend=null;rastroG=null;dica.hidden=true;desenhaMenu();Promise.resolve().then(fn).catch(function(e){console.error(e);log('Erro: '+e.message)}).then(function(){if(agendados){rearma=null;return}busy=false;if(ativo&&!fimDeJogo()){marcaJogada();var r=rearma;rearma=null;pilha=[paginaPrincipal(ativo)];
  if(r&&ativo.ataquesRest>0&&controla(ativo)&&inimigos(ativo).some(function(o){return o.hp>0&&armaPadrao(ativo,o,r.arma)}))entraModo(r);else desenhaMenu();painel(ativo);if(ultEvt)hover(pickAt(ultEvt))}else rearma=null})}
 
 /* ======================================================= modos de escolha no mapa */
@@ -1723,7 +1804,7 @@ function entraModo(m){
 function areaAlcance(u,alc){}
 /* magia só em si mesmo: o próprio item do menu já é a confirmação */
 /* espaço maior (decisão do Gabriel): o menu pergunta o círculo só quando há mais de um possível; com um só, usa esse */
-var ROT_CIRC={dano:'dano #',cura:'cura #',misseis:'# dardos',sono:'# de PV de criaturas',max:'# alvos',alvos:'# alvos',raios:'# raios',pvt:'# PV temporários',frio:'# de frio no revide'};
+var ROT_CIRC={danoExp:'explosão #',dano:'dano #',cura:'cura #',misseis:'# dardos',sono:'# de PV de criaturas',max:'# alvos',alvos:'# alvos',raios:'# raios',pvt:'# PV temporários',frio:'# de frio no revide'};
 function ganhoCirculo(u,id,c){var m=MG[id],ce=u.circEsc;u.circEsc={id:id,c:c};var x=mgDe(u,id);u.circEsc=ce;if(!MAIS_CIRCULO[id]||c<=m.circ)return '';
  return Object.keys(ROT_CIRC).filter(function(k){return x[k]!=null&&String(x[k])!==String(m[k])}).map(function(k){return ROT_CIRC[k].replace('#',x[k])}).join(', ')}
 function paginaCirculo(u,id,cs,depois){var m=MG[id],L=[];
@@ -1963,7 +2044,7 @@ function dicaNaCasa(tt){if(!tt||dica.hidden)return;var v=new T.Vector3(V.WX(tt[0
 /* retratos tirados do próprio sprite: busto 24x24 (fichas e faixa) e rosto 18x18 (faixa no celular) */
 function retrato(u,S,dy){var c=document.createElement('canvas');c.width=c.height=S;var cx=u.F.por[0]+11,cy=u.F.por[1]+11;c.getContext('2d').drawImage(u.F.q.idle.DL[0],cx-S/2,cy-S/2+dy,S,S,0,0,S,S);return c.toDataURL()}
 U.forEach(function(u){u.busto=retrato(u,24,2);u.rosto=retrato(u,18,1);u.por=u.busto});
-var NOMES_EF={perdicao:'Perdição',escudoFe:'Escudo da Fé',favorDivino:'Favor Divino',armaduraArcana:'Armadura Arcana',agathys:'Armadura de Agathys',trovejante:'trovejante',golpeCerteiro:'Golpe Certeiro',protecaoLaminas:'Proteção contra Lâminas',shillelagh:'Shillelagh',orientacao:'Orientação',resistencia:'Resistência',zombado:'zombado',enregelado:'enregelado',lasca:'Lasca Mental',semCura:'sem cura',arrepiado:'arrepiado',doente:'doente',escudoArcano:'Escudo Arcano',distraido:'distraído',ajudado:'ajudado',preparado:'preparado',oleo:'coberto de óleo',letargico:'letárgico',passos:'Passos Longos',recuo:'Recuo Acelerado',aranha:'Patas de Aranha',voo:'Voo',velocidade:'Velocidade',lento:'lento',semReacao:'sem reação',bencao:'Bênção',marca:'marcado',guia:'Raio Guia',paralisado:'paralisado',dormindo:'dormindo',expulso:'expulso',esquiva:'esquivando',desengajou:'desengajou',escondido:'escondido'};
+var NOMES_EF={heroismo:'Heroísmo',perdicao:'Perdição',escudoFe:'Escudo da Fé',favorDivino:'Favor Divino',armaduraArcana:'Armadura Arcana',agathys:'Armadura de Agathys',trovejante:'trovejante',golpeCerteiro:'Golpe Certeiro',protecaoLaminas:'Proteção contra Lâminas',shillelagh:'Shillelagh',orientacao:'Orientação',resistencia:'Resistência',zombado:'zombado',enregelado:'enregelado',lasca:'Lasca Mental',semCura:'sem cura',arrepiado:'arrepiado',doente:'doente',escudoArcano:'Escudo Arcano',distraido:'distraído',ajudado:'ajudado',preparado:'preparado',oleo:'coberto de óleo',letargico:'letárgico',passos:'Passos Longos',recuo:'Recuo Acelerado',aranha:'Patas de Aranha',voo:'Voo',velocidade:'Velocidade',lento:'lento',semReacao:'sem reação',bencao:'Bênção',marca:'marcado',guia:'Raio Guia',paralisado:'paralisado',dormindo:'dormindo',expulso:'expulso',esquiva:'esquivando',desengajou:'desengajou',escondido:'escondido'};
 var EF_MAL={perdicao:1,trovejante:1,zombado:1,enregelado:1,lasca:1,semCura:1,arrepiado:1,doente:1,distraido:1,oleo:1,letargico:1,lento:1,semReacao:1,marca:1,paralisado:1,dormindo:1,expulso:1};
 function largura(p){return p<=0?'0':'calc('+(p*100).toFixed(1)+'% - 2px)'}
 function fichaHTML(u){
@@ -1993,7 +2074,7 @@ function grauPer(f,id,atr){if((f.especialista||[]).indexOf(id)>=0)return 2;if((f
 function bonusPer(f,id,atr){if(f.per&&f.per[id]!=null)return f.per[id];return R5.mod(f.atr[atr])+grauPer(f,id,atr)*f.prof}
 function metaMagia(mg){var p=[mg.tempo==='bonus'?'ação bônus':mg.tempo==='reacao'?'reação':'ação',mg.alcance>5?R5.m(mg.alcance):mg.alcance?'toque':'pessoal'];
  if(mg.area)p.push(B5.nomeArea(mg.area));else if(mg.raio)p.push('raio de '+R5.m(mg.raio));if(mg.ataque)p.push('ataque mágico');if(mg.salv)p.push('salvaguarda de '+R5.NOME_ATR[mg.salv]);
- if(mg.dano)p.push((mg.misseis?mg.misseis+' × ':'')+mg.dano+(mg.tipo?' '+mg.tipo:''));if(mg.cura)p.push('cura '+mg.cura);if(mg.sono)p.push(mg.sono+' PV de criaturas');if(mg.pvt)p.push(mg.pvt+' PV temporários'+(mg.frio?', '+mg.frio+' de frio em quem acertar corpo a corpo':''));if(mg.alvos&&!mg.perto)p.push('até '+mg.alvos+' alvos');if(mg.max)p.push('até '+mg.max+' aliados');if(mg.conc)p.push('concentração');return p.join(' · ')}
+ if(mg.dano)p.push((mg.misseis?mg.misseis+' × ':'')+mg.dano+(mg.tipo?' '+mg.tipo:''));if(mg.cura)p.push('cura '+mg.cura);if(mg.sono)p.push(mg.sono+' PV de criaturas');if(mg.pvt)p.push(mg.pvt+' PV temporários'+(mg.frio?', '+mg.frio+' de frio em quem acertar corpo a corpo':''));if(mg.alvos&&!mg.perto)p.push('até '+mg.alvos+' alvos');if(mg.condAlvo)p.push('quem falha fica '+B5.COND[mg.condAlvo.k].n+(mg.condAlvo.caido?' e caído':''));if(mg.explode)p.push('explode: '+mg.explode.dano+' '+mg.explode.tipo+' a 1,5 m (Destreza)');if(mg.max)p.push('até '+mg.max+' aliados');if(mg.conc)p.push('concentração');return p.join(' · ')}
 function fichaCompleta(u){var f=u.fi,mon=u.team==='b'||!!u.criatura,pct=Math.max(0,u.hp)/u.hpMax,cl=pct<=.25?'bx':pct<=.5?'med':'';
  var efs=tagsEf(u);
  if(u.conc)efs.push('<span>concentrando · '+MG[u.conc.magia].nome+'</span>');
@@ -2064,7 +2145,7 @@ $('#upanel').onclick=function(){abreFicha(this._u)};$('#tpanel').onclick=functio
 /* ======================================================= trocar personagem (a tela está em troca.js)
    cfg: raça, classe, nível e escolhas (FICHA5); null = volta o herói de exemplo. Entra no lugar da
    unidade, na mesma casa e na mesma iniciativa, com tudo cheio. */
-function trocaUnidade(u,cfg){
+function trocaUnidade(u,cfg){zeraJogadas();
  if(busy)return false;var fi=cfg?FICHA5.cria(cfg):FICHA5.heroi(u.slot),era=u.name;
  if(cfg)GRUPO[u.slot]=cfg;else delete GRUPO[u.slot];guardaGrupo();
  limpaEfeitosDe(u);U.forEach(function(o){if(o.conc){var tinha=o.conc.alvos.length;o.conc.alvos=o.conc.alvos.filter(function(a){return a!==u});if(tinha&&!o.conc.alvos.length)o.conc=null}});
@@ -2099,7 +2180,8 @@ $('#bC').onclick=function(){if(prep&&prep.sel&&mostraU(prep.sel)>0){focus(prep.s
 aplicaModo();
 /* gaveta do registro e opções */
 function abreGaveta(v){gaveta.classList.toggle('aberta',v);bLog.setAttribute('aria-expanded',v);if(v){bLog.querySelector('.ponto').hidden=true;reg.scrollTop=reg.scrollHeight;abreOpc(false)}}
-function abreOpc(v){$('#opcoes').hidden=!v;$('#bOpc').setAttribute('aria-expanded',v);if(v)abreGaveta(false)}
+function abreOpc(v){$('#opcoes').hidden=!v;$('#bOpc').setAttribute('aria-expanded',v);if(v){abreGaveta(false);botoesJogada()}}
+$('#bVolta').onclick=function(){voltaJogada(-1)};$('#bRefaz').onclick=function(){voltaJogada(1)};
 function fechaPop(){if(!$('#opcoes').hidden)abreOpc(false)}
 bLog.onclick=function(){abreGaveta(!gaveta.classList.contains('aberta'))};$('#bFecha').onclick=function(){abreGaveta(false)};
 $('#bOpc').onclick=function(){abreOpc($('#opcoes').hidden)};
@@ -2505,7 +2587,7 @@ function animaChamasLuz(n){var CH=FXT.chama,mc=window.FX&&FX.chama;if(!CH)return
   poe(l,l.tipo,p.x+camR.x*.2+camF.x*.12,p.y+(49-u.F.top)*.5/PPU,p.z+camR.z*.2+camF.z*.12,u.i*3)});
   (u.luzes||[]).filter(function(l){return l.tipo==='chamaMao'}).forEach(function(l){var p=u.spr.position;poe(l,'vela',p.x-camR.x*.2+camF.x*.12,p.y+(49-u.F.top)*.5/PPU,p.z-camR.z*.2+camF.z*.12,u.i*3+1)})});
  LUZ_CHAO.forEach(function(c,i){poe(c,c.tipo,V.WX(c.x)+.5+camF.x*.3,H(c.x,c.z)*LV,V.WZ(c.z)+.5+camF.z*.3,i*5)});
- MAGICO.forEach(function(a,i){if(a.tipo!=='fogueira')return;a.ks.forEach(function(kk,j){var dx=[-.2,.18,0][j],dz=[.05,.08,-.06][j];poe(kk,'fogueira',V.WX(a.x)+.5+camR.x*dx+camF.x*(.3+dz),H(a.x,a.z)*LV,V.WZ(a.z)+.5+camR.z*dx+camF.z*(.3+dz),i*7+j*3)})});
+ MAGICO.forEach(function(a,i){if(a.tipo!=='fogueira')return;if(!a.ks)a.ks=[{},{},{}];a.ks.forEach(function(kk,j){var dx=[-.2,.18,0][j],dz=[.05,.08,-.06][j];poe(kk,'fogueira',V.WX(a.x)+.5+camR.x*dx+camF.x*(.3+dz),H(a.x,a.z)*LV,V.WZ(a.z)+.5+camR.z*dx+camF.z*(.3+dz),i*7+j*3)})});
  CHL.forEach(function(o,k){if(!vivos.has(k)){scene.remove(o.s);CHL.delete(k)}})}
 function luzNosMateriais(){V.terrain.forEach(function(m){poeLuzMat(m.material,false)});V.props.forEach(function(p){poeLuzMat(p.material,true)});U.forEach(function(u){poeLuzMat(u.mat,true)})}
 
@@ -2623,7 +2705,7 @@ window.__G={U:U,R5:R5,estado:function(){return {ativo:ativo&&ativo.name,busy:bus
  item:function(rot){var p=pilha[pilha.length-1];var it=p&&p.L.filter(function(i){return i.rot===rot})[0];return it?[it.ok,it.dir,it.dica]:null},
  escolhe:function(rot){var p=pilha[pilha.length-1];var it=p&&p.L.filter(function(i){return i.rot===rot})[0];if(it&&it.ok){it.fn();return true}if(!it&&['Ação','Atacar','Atacar de novo','Magia','Ação bônus','Ação extra','Truques','1º círculo','2º círculo','3º círculo','Mover','◂ Voltar'].indexOf(rot)>=0)return true;return false},
  toca:function(x,z){var o=occ(x,z);tap0({u:o,t:[x,z]})},caminhos:function(){return caminho},rapido:function(){rapido=true;reaTeste='sempre';semConfirma=true},semConfirma:function(v){semConfirma=!!v},reacoes:function(m){reaTeste=m},poeCriatura:function(k,x,z,t){var u=poeCriatura(k,x,z,t||'b');return u?u.name:null},pontoR:function(){return !!pontoR},pergunta:function(){return reageFim?reageEl.textContent:null},responde:function(sim){if(!reageFim)return false;reageEl.querySelector('[data-r='+(sim?'sim':'nao')+']').click();return true},ajuste:function(nome,k,a){var u=U.filter(function(o){return o.name===nome})[0];if(a)mudaAjuste(u,k,a);return ajusteDe(u,k)},auto:function(v){auto=v},
- forca:function(f){return f({descEf:descEf,cardMagia:cardMagia,circulosPossiveis:circulosPossiveis,espacoDe:espacoDe,escolheMagia:escolheMagia,perguntaCirculo:perguntaCirculo,ganhoCirculo:ganhoCirculo,caArcana:caArcana,bencaoD4:bencaoD4,empurraCasas:empurraCasas,investiga:investiga,ilusoesVistas:ilusoesVistas,linhaDeVisao:linhaDeVisao,vistoPor:vistoPor,sabeIlusao:sabeIlusao,topo:function(x,z){return M[x][z].top||''},inflamavel:inflamavel,magicoEm:magicoEm,info:info,casasLugar:casasLugar,queimaFogueira:queimaFogueira,fogueiraEm:fogueiraEm,chamasEm:chamasEm,magico:function(){return MAGICO},objetosEm:objetosEm,levaObjeto:levaObjeto,venceMagico:venceMagico,fimConc:fimConc,fontesLuz:fontesLuz,laminaConj:laminaConj,trovaoAoAndar:trovaoAoAndar,comShillelagh:comShillelagh,arremessaChama:arremessaChama,pedraArma:pedraArma,rolaTeste:rolaTeste,armaLamina:armaLamina,truqueSalva:truqueSalva,truqueAoRedor:truqueAoRedor,efeitosTruque:efeitosTruque,destinoPuxao:destinoPuxao,infesta:infesta,nAlvosMagia:nAlvosMagia,soltaTinta:soltaTinta,naNuvem:naNuvem,NUVENS:function(){return NUVENS},cava:cava,saiTerra:saiTerra,podeCavar:podeCavar,terraCava:terraCava,engolir:engolir,engolivel:engolivel,digere:digere,saiDoCorpo:saiDoCorpo,dentro:dentro,U:U,ativo:ativo,vistoPor:vistoPor,visaoP:visaoP,linhaDeVisao:linhaDeVisao,mostraU:mostraU,esconder:esconder,procurar:procurar,checaVisao:checaVisao,caminhosDe:caminhosDe,ia:ia,realcaEsconderijos:realcaEsconderijos,verOcultos:function(v){verOcultos=v},abreFicha:abreFicha,menuModo:function(m){menuModo=m;aplicaModo();if(ativo){focoTurno(ativo);desenhaMenu()}},occ:occ,menu:menu,painel:painel,orderBar:orderBar,H:H,info:info,M:M,V:V,dano:dano,FOGO:FOGO,QUEIMADO:QUEIMADO,trocaUnidade:trocaUnidade,mgDe:mgDe,disputa:disputa,agarrar:agarrar,escapar:escapar,empurrar:empurrar,destinoEmpurrao:destinoEmpurrao,cobertura:cobertura,coberturaAtaque:coberturaAtaque,arrastando:arrastando,checaAgarres:checaAgarres,prepara:prepara,ajudar:ajudar,CHAO:function(){return CHAO},desarmadoDe:desarmadoDe,ataqueAgora:ataqueAgora,armaPadrao:armaPadrao,entraModo:entraModo,pocao:pocao,usaPocao:usaPocao,caiDeAltura:caiDeAltura,socorros:socorros,jogaOleo:jogaOleo,outraMao:outraMao,chanceTxt:chanceTxt,perDe:perDe,acende:acende,poeEf:poeEf,tiraEf:tiraEf,poePVT:poePVT,cura:cura,casas:casas,deslocPes:deslocPes,vantagemDe:vantagemDe,salvaguarda:salvaguarda,atacar:atacar,podeAgir:podeAgir,conjurar:conjurar,celulas:celulas,descansa:descansa,alvosValidos:alvosValidos,vantTeste:vantTeste,andar:andar,iniciaConc:iniciaConc,gatilhos:gatilhos,vistoPor:vistoPor,acende:acende,rodadaFogo:rodadaFogo,FXT:FXT,fx:fx,voo:voo,peito:peito,pilha:pilha,modo:function(){return modo},textoDestino:textoDestino,chaoTxt:chaoTxt,passosTxt:passosTxt,consomeAtaque:consomeAtaque,moveForcado:moveForcado,FOGO_:function(){return FOGO},paginaPreparar:paginaPreparar,alvosAjuda:alvosAjuda,soltaArremesso:soltaArremesso,iaTurno:iaTurno,estabiliza:estabiliza,chaoPerto:chaoPerto,pega:pega,temArma:temArma,poeCriatura:poeCriatura,folhaMarcador:folhaMarcador,efeitosDoGolpe:efeitosDoGolpe,escapar:escapar,ppDe:ppDe,abreCriaturas:abreCriaturas,reage:reage,REACOES:REACOES,reacoesDe:reacoesDe,ca:ca,ajusteDe:ajusteDe,mudaAjuste:mudaAjuste,naTeia:naTeia,armasTeia:armasTeia,atacaTeia:atacaTeia,rompeTeia:rompeTeia,perdePV:perdePV,drena:drena,soltaEstirge:soltaEstirge,furia:furia,usaFuria:usaFuria,alvosFuria:alvosFuria,recarrega:recarrega,checaGrudes:checaGrudes,grudadosEm:grudadosEm,usaPocao:usaPocao,abreFicha:abreFicha,acendeLuz:acendeLuz,largaLuz:largaLuz,pegaLuz:pegaLuz,luzesPerto:luzesPerto,luzNaMao:luzNaMao,maosLivres:maosLivres,nivelLuz:nivelLuz,luzPara:luzPara,enxergaLuz:enxergaLuz,LUZ_CHAO:function(){return LUZ_CHAO},grade:grade,poeMagiaLuz:poeMagiaLuz,caiu:caiu,ocultoDe:ocultoDe,folhagem:folhagem,obscuroPara:obscuroPara})},
+ forca:function(f){return f({alcanca:alcanca,apaga:apaga,propEm:propEm,scene:scene,voltaJogada:voltaJogada,podeJogada:podeJogada,jogadas:function(){return {n:JOG.length,i:JOG_I}},marcaJogada:marcaJogada,descEf:descEf,cardMagia:cardMagia,circulosPossiveis:circulosPossiveis,espacoDe:espacoDe,escolheMagia:escolheMagia,perguntaCirculo:perguntaCirculo,ganhoCirculo:ganhoCirculo,caArcana:caArcana,bencaoD4:bencaoD4,empurraCasas:empurraCasas,investiga:investiga,ilusoesVistas:ilusoesVistas,linhaDeVisao:linhaDeVisao,vistoPor:vistoPor,sabeIlusao:sabeIlusao,topo:function(x,z){return M[x][z].top||''},inflamavel:inflamavel,magicoEm:magicoEm,info:info,casasLugar:casasLugar,queimaFogueira:queimaFogueira,fogueiraEm:fogueiraEm,chamasEm:chamasEm,magico:function(){return MAGICO},objetosEm:objetosEm,levaObjeto:levaObjeto,venceMagico:venceMagico,fimConc:fimConc,fontesLuz:fontesLuz,laminaConj:laminaConj,trovaoAoAndar:trovaoAoAndar,comShillelagh:comShillelagh,arremessaChama:arremessaChama,pedraArma:pedraArma,rolaTeste:rolaTeste,armaLamina:armaLamina,truqueSalva:truqueSalva,truqueAoRedor:truqueAoRedor,efeitosTruque:efeitosTruque,destinoPuxao:destinoPuxao,infesta:infesta,nAlvosMagia:nAlvosMagia,soltaTinta:soltaTinta,naNuvem:naNuvem,NUVENS:function(){return NUVENS},cava:cava,saiTerra:saiTerra,podeCavar:podeCavar,terraCava:terraCava,engolir:engolir,engolivel:engolivel,digere:digere,saiDoCorpo:saiDoCorpo,dentro:dentro,U:U,ativo:ativo,vistoPor:vistoPor,visaoP:visaoP,linhaDeVisao:linhaDeVisao,mostraU:mostraU,esconder:esconder,procurar:procurar,checaVisao:checaVisao,caminhosDe:caminhosDe,ia:ia,realcaEsconderijos:realcaEsconderijos,verOcultos:function(v){verOcultos=v},abreFicha:abreFicha,menuModo:function(m){menuModo=m;aplicaModo();if(ativo){focoTurno(ativo);desenhaMenu()}},occ:occ,menu:menu,painel:painel,orderBar:orderBar,H:H,info:info,M:M,V:V,dano:dano,FOGO:FOGO,QUEIMADO:QUEIMADO,trocaUnidade:trocaUnidade,mgDe:mgDe,disputa:disputa,agarrar:agarrar,escapar:escapar,empurrar:empurrar,destinoEmpurrao:destinoEmpurrao,cobertura:cobertura,coberturaAtaque:coberturaAtaque,arrastando:arrastando,checaAgarres:checaAgarres,prepara:prepara,ajudar:ajudar,CHAO:function(){return CHAO},desarmadoDe:desarmadoDe,ataqueAgora:ataqueAgora,armaPadrao:armaPadrao,entraModo:entraModo,pocao:pocao,usaPocao:usaPocao,caiDeAltura:caiDeAltura,socorros:socorros,jogaOleo:jogaOleo,outraMao:outraMao,chanceTxt:chanceTxt,perDe:perDe,acende:acende,poeEf:poeEf,tiraEf:tiraEf,poePVT:poePVT,cura:cura,casas:casas,deslocPes:deslocPes,vantagemDe:vantagemDe,salvaguarda:salvaguarda,atacar:atacar,podeAgir:podeAgir,conjurar:conjurar,celulas:celulas,descansa:descansa,alvosValidos:alvosValidos,vantTeste:vantTeste,andar:andar,iniciaConc:iniciaConc,gatilhos:gatilhos,vistoPor:vistoPor,acende:acende,rodadaFogo:rodadaFogo,FXT:FXT,fx:fx,voo:voo,peito:peito,pilha:pilha,modo:function(){return modo},textoDestino:textoDestino,chaoTxt:chaoTxt,passosTxt:passosTxt,consomeAtaque:consomeAtaque,moveForcado:moveForcado,FOGO_:function(){return FOGO},paginaPreparar:paginaPreparar,alvosAjuda:alvosAjuda,soltaArremesso:soltaArremesso,iaTurno:iaTurno,estabiliza:estabiliza,chaoPerto:chaoPerto,pega:pega,temArma:temArma,poeCriatura:poeCriatura,folhaMarcador:folhaMarcador,efeitosDoGolpe:efeitosDoGolpe,escapar:escapar,ppDe:ppDe,abreCriaturas:abreCriaturas,reage:reage,REACOES:REACOES,reacoesDe:reacoesDe,ca:ca,ajusteDe:ajusteDe,mudaAjuste:mudaAjuste,naTeia:naTeia,armasTeia:armasTeia,atacaTeia:atacaTeia,rompeTeia:rompeTeia,perdePV:perdePV,drena:drena,soltaEstirge:soltaEstirge,furia:furia,usaFuria:usaFuria,alvosFuria:alvosFuria,recarrega:recarrega,checaGrudes:checaGrudes,grudadosEm:grudadosEm,usaPocao:usaPocao,abreFicha:abreFicha,acendeLuz:acendeLuz,largaLuz:largaLuz,pegaLuz:pegaLuz,luzesPerto:luzesPerto,luzNaMao:luzNaMao,maosLivres:maosLivres,nivelLuz:nivelLuz,luzPara:luzPara,enxergaLuz:enxergaLuz,LUZ_CHAO:function(){return LUZ_CHAO},grade:grade,poeMagiaLuz:poeMagiaLuz,caiu:caiu,ocultoDe:ocultoDe,folhagem:folhagem,obscuroPara:obscuroPara})},
  vez:function(nome){var u=U.filter(function(o){return o.name===nome})[0];if(!u)return false;ativo=null;turnoI=ORDEM.indexOf(u)-1;if(turnoI<0)turnoI=ORDEM.length-1;busy=true;proximoTurno();return true},foco:focus,rotate:rotate,zoom:zoom,target:target,pan:pan};
 function tap0(k){if(pontoR){pontoR.toca(k);return}if(busy)return;if(modo){tocaNoModo(k);return}var a=livreDe(k);if(a){executaLivre(a);return}var t=k.u;if(t){sel=t;painel(t)}}
 }

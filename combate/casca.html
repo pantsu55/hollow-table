@@ -342,7 +342,7 @@ canvas.px{position:absolute;inset:0;width:100%;height:100%;display:block;image-r
 .tg[aria-pressed=false] span:first-child,.tg[aria-pressed=true] span:last-child{background:rgba(201,169,97,.28);color:#fff4da}
 /* escolha de três (luz da batalha, etapa 5c): o mesmo desenho do .tg */
 .tg.seg{cursor:default}.tg.seg button{display:block;padding:0 11px;line-height:36px;border:0;background:none;cursor:pointer;font:600 14.5px var(--serif);color:var(--mut)}
-.tg.seg button[aria-pressed=true]{background:rgba(201,169,97,.28);color:#fff4da}.tg.seg button:focus-visible{outline:2px solid var(--ouro2);outline-offset:-2px}
+.tg.seg button[aria-pressed=true]{background:rgba(201,169,97,.28);color:#fff4da}.tg.seg button:disabled{opacity:.35;cursor:default}#jogSel button:not(:disabled):hover{color:#fff4da}.tg.seg button:focus-visible{outline:2px solid var(--ouro2);outline-offset:-2px}
 .jogo.luz-penumbra{background:radial-gradient(120% 70% at 50% 108%,rgba(160,110,110,.35),transparent 62%),linear-gradient(180deg,#0a0d18 0%,#171d33 45%,#2c2f4a 75%,#44404f 100%)}
 canvas.clima{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}   /* tempo (etapa 5c) */
 .jogo.luz-noite{background:linear-gradient(180deg,#04050a 0%,#080b16 50%,#10142a 100%)}
@@ -584,6 +584,7 @@ canvas.clima{position:absolute;inset:0;width:100%;height:100%;pointer-events:non
    <button data-p="esq-baixo" aria-label="Esquerda, embaixo" title="Esquerda, embaixo"><span class="tela"><i class="mn"></i></span></button>
    <button data-p="dir-meio" aria-label="Direita, no meio" title="Direita, no meio"><span class="tela"><i class="mn"></i></span></button>
   </div></div>
+  <div class="op">Jogada<div class="tg seg" id="jogSel" role="group" aria-label="Voltar ou refazer a jogada (mestre)"><button id="bVolta" title="Volta a batalha para antes da última jogada" disabled>◂ Voltar</button><button id="bRefaz" title="Refaz a jogada que foi desfeita" disabled>Refazer ▸</button></div></div>
   <button class="lg" id="bCriatura">Pôr criatura</button>
   <button class="lg" id="bTroca">Trocar personagem</button>
   <button class="lg" id="bReset">Recomeçar a batalha</button>

@@ -1,0 +1,60 @@
+# Voltar e refazer a jogada (pedido do Gabriel, 14/12/2026): botões nas Opções; cada jogada terminada guarda uma foto da batalha
+exec(open('/tmp/vila/c_acao_base.py').read())
+def jog(): return G("return G.jogadas()")
+def volta(d=-1): return G("return G.voltaJogada(%d)"%d)
+def hp(n): return U(n)['hp']
+def pos(n): u=U(n); return (u['x'],u['z'])
+def botoes(): return ev("[document.getElementById('bVolta').disabled,document.getElementById('bRefaz').disabled]")
+so('Zarek','Ilyra','Pip','Goblin')
+vez('Zarek'); poe('Zarek',5,7); poe('Goblin',8,7); pv('Goblin',60); G("G.menu()")
+j0=jog(); p0=pos('Zarek')
+# 1) andar e atacar; voltar desfaz um passo de cada vez; refazer refaz
+escolhe('Mover'); toca(7,7); pronto()
+confere('andou e guardou a jogada', (pos('Zarek'), jog()['i']>j0['i']), ((7,7), True))
+mov1=U('Zarek')['mov']
+d20(15); escolhe('Machado de Batalha'); tocaU('Goblin'); pronto()
+h1=hp('Goblin'); confere('o ataque tirou PV', h1<60, True)
+confere('Voltar fica disponível nas Opções', botoes(), [False, True])
+confere('voltar: o goblin volta a ter os PV e o Zarek a ação', (volta(), hp('Goblin'), U('Zarek')['acao']), (True, 60, True))
+confere('o menu volta a mostrar o ataque', item('Machado de Batalha')[0], True)
+confere('voltar de novo: o Zarek volta para a casa de antes, com o movimento', (volta(), pos('Zarek'), U('Zarek')['mov']>mov1), (True, p0, True))
+confere('refazer: anda de novo', (volta(1), pos('Zarek')), (True, (7,7)))
+confere('refazer: o ataque de novo', (volta(1), hp('Goblin')), (True, h1))
+confere('sem mais para refazer', (volta(1), botoes()), (False, [False, True]))
+volta(); volta()
+escolhe('Disparada'); confere('jogada nova depois de voltar apaga o refazer', (U('Zarek')['acao'], G("return G.podeJogada(1)")), (False, False))
+# 2) fim de turno: voltar devolve a vez a quem era
+fim(); a1=ev('__G.estado()')['ativo']
+confere('a vez passou', a1!='Zarek', True)
+volta(); confere('voltar devolve a vez ao Zarek, com o que tinha', (ev('__G.estado()')['ativo'], U('Zarek')['acao']), ('Zarek', False))
+# 3) fogo: Raio de Fogo num barril; voltar apaga o fogo e devolve a cor do barril
+vez('Ilyra')
+bar=G("for(var x=0;x<G.V.COLS;x++)for(var z=0;z<G.V.ROWS;z++)if(G.M[x][z].barrel)return [x,z];return null")
+poe('Ilyra',bar[0]-2,bar[1]); G("G.menu()"); cor0=G("var p=G.propEm(%d,%d);return p.material.color.getHexString()"%tuple(bar))
+d20(18); escolhe('Raio de Fogo'); toca(bar[0],bar[1]); pronto()
+k='%d,%d'%tuple(bar)
+confere('o barril pegou fogo', k in G("return Object.keys(G.FOGO)"), True)
+volta(); confere('voltar apaga o fogo', k in G("return Object.keys(G.FOGO)"), False)
+confere('o barril volta à cor de antes', G("var p=G.propEm(%d,%d);return p.material.color.getHexString()"%tuple(bar)), cor0)
+volta(1); confere('refazer acende de novo', k in G("return Object.keys(G.FOGO)"), True)
+G("G.apaga(%s)"%json.dumps(k)); G("G.menu()")
+confere('queimado guardado', k in G("return Object.keys(G.QUEIMADO)"), True)
+volta(); confere('voltar desfaz o queimado e acende de novo', (k in G("return Object.keys(G.QUEIMADO)"), k in G("return Object.keys(G.FOGO)")), (False, True))
+# 4) magia com concentração e efeito: Bênção
+vez('Pip'); poe('Pip',4,8); poe('Zarek',5,8); G("G.menu()")
+escolhe('Bênção')
+if ev('__G.menu()')[:1]==['1º círculo']: escolhe('1º círculo')
+tocaU('Zarek'); confirma(); pronto()
+confere('Bênção no Zarek', ('bencao' in ef('Zarek'), U('Pip')['conc']), (True, 'bencao'))
+s1=U('Pip')['slots']['1']
+volta(); confere('voltar tira a Bênção, a concentração e devolve o espaço', ('bencao' in ef('Zarek'), U('Pip')['conc'], U('Pip')['slots']['1']), (False, None, s1+1))
+# 5) Ilusão Menor: o desenho some e volta
+vez('Ilyra'); G("var u=G.U[2];u.fi=JSON.parse(JSON.stringify(u.fi));u.fi.magias.push('ilusao-menor');G.menu()")
+ev("window.__opcaoR=['caixote']"); escolhe('Ilusão Menor'); toca(5,4); pronto()
+confere('ilusão no mapa', len(G("return G.magico()")), 1)
+volta(); confere('voltar tira a ilusão (e o desenho)', (len(G("return G.magico()")), G("return G.scene.children.filter(function(o){return o.material&&o.material.customProgramCacheKey&&o.material.customProgramCacheKey()==='luzsp-ilusao'}).length")), (0, 0))
+volta(1); confere('refazer põe de novo, com o desenho', (len(G("return G.magico()")), G("return !!G.magico()[0].obj")), (1, True))
+# 6) criatura nova: a história recomeça
+G("G.poeCriatura('lobo',2,2,'b')"); confere('criatura nova zera as jogadas', G("return G.podeJogada(-1)"), False)
+ev("document.getElementById('bOpc').click()"); espera(200); tela('jogada_opcoes'); ev("document.getElementById('bOpc').click()")
+print('fim')

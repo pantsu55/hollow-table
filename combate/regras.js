@@ -157,7 +157,13 @@ var MAGIAS = {
   'armadura-arcana': { nome: 'Armadura Arcana', en: 'Mage Armor', circ: 1, tempo: 'acao', alcance: 5, alvo: 'aliado', efeito: 'armaduraArcana', semArmadura: 1 },
   'escudo-fe': { rod: 100, nome: 'Escudo da Fé', en: 'Shield of Faith', circ: 1, tempo: 'bonus', alcance: 60, alvo: 'aliado', conc: 1, efeito: 'escudoFe' },
   'favor-divino': { rod: 10, nome: 'Favor Divino', en: 'Divine Favor', circ: 1, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, efeito: 'favorDivino' },
-  'perdicao': { rod: 10, nome: 'Perdição', en: 'Bane', circ: 1, tempo: 'acao', alcance: 30, alvo: 'inimigo', alvos: 3, salv: 'car', conc: 1, efeito: 'perdicao' }
+  'perdicao': { rod: 10, nome: 'Perdição', en: 'Bane', circ: 1, tempo: 'acao', alcance: 30, alvo: 'inimigo', alvos: 3, salv: 'car', conc: 1, efeito: 'perdicao' },
+  /* etapa 7, 2ª parte: condições por salvaguarda (condAlvo), Heroísmo e Faca de Gelo */
+  'causar-medo': { rod: 10, nome: 'Causar Medo', en: 'Cause Fear', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', alvos: 1, salv: 'sab', conc: 1, condAlvo: { k: 'amedrontado', repete: 1, imunes: ['mortoVivo', 'constructo'] } },
+  'riso-historico': { rod: 10, nome: 'Riso Histérico de Tasha', en: "Tasha's Hideous Laughter", circ: 1, tempo: 'acao', alcance: 30, alvo: 'inimigo', salv: 'sab', conc: 1, condAlvo: { k: 'incapacitado', caido: 1, repete: 1, danoRepete: 1, intMin: 5, riso: 1 } },
+  'enfeiticar': { nome: 'Enfeitiçar Pessoa', en: 'Charm Person', circ: 1, tempo: 'acao', alcance: 30, alvo: 'inimigo', alvos: 1, soHumanoide: 1, salv: 'sab', condAlvo: { k: 'enfeiticado', vantagemLuta: 1, quebraDano: 1, horas: 1 } },
+  'heroismo': { rod: 10, nome: 'Heroísmo', en: 'Heroism', circ: 1, tempo: 'acao', alcance: 5, alvo: 'aliados', max: 1, conc: 1, efeito: 'heroismo' },
+  'faca-gelo': { nome: 'Faca de Gelo', en: 'Ice Knife', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '1d10', tipo: 'perfurante', tiro: 'gelo', impacto: 'gelo_hit', explode: { dano: '2d6', tipo: 'frio', salv: 'des' } }
 };
 Object.keys(MAGIAS).forEach(function (k) { MAGIAS[k].id = k });
 
