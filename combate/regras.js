@@ -163,6 +163,14 @@ var MAGIAS = {
   'riso-historico': { rod: 10, nome: 'Riso Histérico de Tasha', en: "Tasha's Hideous Laughter", circ: 1, tempo: 'acao', alcance: 30, alvo: 'inimigo', salv: 'sab', conc: 1, condAlvo: { k: 'incapacitado', caido: 1, repete: 1, danoRepete: 1, intMin: 5, riso: 1 } },
   'enfeiticar': { nome: 'Enfeitiçar Pessoa', en: 'Charm Person', circ: 1, tempo: 'acao', alcance: 30, alvo: 'inimigo', alvos: 1, soHumanoide: 1, salv: 'sab', condAlvo: { k: 'enfeiticado', vantagemLuta: 1, quebraDano: 1, horas: 1 } },
   'heroismo': { rod: 10, nome: 'Heroísmo', en: 'Heroism', circ: 1, tempo: 'acao', alcance: 5, alvo: 'aliados', max: 1, conc: 1, efeito: 'heroismo' },
+  /* etapa 7, 3ª parte: o próximo acerto com arma (proxGolpe: arma corpo|dist|qualquer, dano extra, efeito), Golpe do Zéfiro e Bruxaria */
+  'destruicao-lancinante': { rod: 10, nome: 'Destruição Lancinante', en: 'Searing Smite', circ: 1, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, proxGolpe: { arma: 'corpo', dano: '1d6', tipo: 'fogo', efeito: 'queimando', dur: '1d6' } },
+  'destruicao-trovejante': { rod: 10, nome: 'Destruição Trovejante', en: 'Thunderous Smite', circ: 1, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, proxGolpe: { arma: 'corpo', dano: '2d6', tipo: 'trovejante', efeito: 'empurra' } },
+  'destruicao-colerica': { rod: 10, nome: 'Destruição Colérica', en: 'Wrathful Smite', circ: 1, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, proxGolpe: { arma: 'corpo', dano: '1d6', tipo: 'psíquico', efeito: 'medo' } },
+  'golpe-enredante': { rod: 10, nome: 'Golpe Enredante', en: 'Ensnaring Strike', circ: 1, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, proxGolpe: { arma: 'qualquer', efeito: 'vinhas', dur: '1d6' } },
+  'saraivada-espinhos': { rod: 10, nome: 'Saraivada de Espinhos', en: 'Hail of Thorns', circ: 1, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, proxGolpe: { arma: 'dist', efeito: 'espinhos', area: '1d10' } },
+  'golpe-zefiro': { rod: 10, nome: 'Golpe do Zéfiro', en: 'Zephyr Strike', circ: 1, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, efeito: 'zefiro' },
+  'bruxaria': { nome: 'Bruxaria', en: 'Hex', circ: 1, tempo: 'bonus', alcance: 90, alvo: 'inimigo', conc: 1, efeito: 'bruxaria' },
   'faca-gelo': { nome: 'Faca de Gelo', en: 'Ice Knife', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '1d10', tipo: 'perfurante', tiro: 'gelo', impacto: 'gelo_hit', explode: { dano: '2d6', tipo: 'frio', salv: 'des' } }
 };
 Object.keys(MAGIAS).forEach(function (k) { MAGIAS[k].id = k });

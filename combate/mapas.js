@@ -68,8 +68,9 @@ var MAPAS = {
     def: [
       { id: 'ilyra', n: 'Maga', x: 4, z: 4, f: [1, 0], fi: { magias: ['raio-fogo', 'misseis', 'sono', 'escudo', 'maos-flamejantes', 'onda-trovejante', 'raio-nauseante', 'orbe-cromatico', 'vitalidade-falsa', 'armadura-arcana', 'passo-nebuloso', 'bola-fogo', 'causar-medo', 'riso-historico', 'enfeiticar', 'faca-gelo'] } },
       { id: 'pip', n: 'Clérigo', x: 3, z: 5, f: [1, 0], fi: { magias: ['chama-sagrada', 'bencao', 'perdicao', 'infligir', 'escudo-fe', 'curar', 'palavra', 'raio-guia'] } },
-      { id: 'zarek', n: 'Paladino', x: 4, z: 6, f: [1, 0], fi: { classe: 'Paladino 5 (teste)', conjurador: { atr: 'car', cd: 13, ataque: 5 }, espacos: { 1: 4, 2: 2 }, magias: ['favor-divino', 'escudo-fe', 'curar', 'heroismo'] } },
-      { id: 'vesh', n: 'Bruxa', x: 3, z: 3, f: [1, 0], fi: { classe: 'Bruxa 5 (teste)', ca: 13, armadura: 0, conjurador: { atr: 'car', cd: 13, ataque: 5 }, espacos: { 3: 2 }, pacto: 3, magias: ['agathys', 'bracos-hadar'] } },
+      { id: 'zarek', n: 'Paladino', x: 4, z: 6, f: [1, 0], fi: { classe: 'Paladino 5 (teste)', conjurador: { atr: 'car', cd: 13, ataque: 5 }, espacos: { 1: 4, 2: 2 }, magias: ['favor-divino', 'escudo-fe', 'curar', 'heroismo', 'destruicao-lancinante', 'destruicao-trovejante', 'destruicao-colerica'] } },
+      { id: 'vesh', n: 'Bruxa', x: 3, z: 3, f: [1, 0], fi: { classe: 'Bruxa 5 (teste)', ca: 13, armadura: 0, conjurador: { atr: 'car', cd: 13, ataque: 5 }, espacos: { 3: 2 }, pacto: 3, magias: ['agathys', 'bracos-hadar', 'bruxaria'] } },
+      { id: 'senna', n: 'Patrulheira', x: 2, z: 5, f: [1, 0], fi: { espacos: { 1: 4, 2: 2 }, magias: ['marca', 'golpe-enredante', 'saraivada-espinhos', 'golpe-zefiro'] } },
       { id: 'goblin', n: 'Goblin A', x: 6, z: 4, f: [0, 1] },
       { id: 'goblin', n: 'Goblin B', x: 6, z: 3, f: [0, 1] },
       { id: 'goblin', n: 'Goblin C', x: 8, z: 2, f: [0, 1] },
@@ -96,6 +97,13 @@ var MAPAS = {
       'Maga: Enfeitiçar Pessoa num goblin (a salvaguarda tem vantagem, porque estão lutando): ele não ataca a Maga; se alguém do lado dela o ferir, acaba.',
       'Maga: Faca de Gelo nos goblins A e B lado a lado: acertando ou errando, o gelo explode a 1,5 m (Destreza ou 2d6 de frio).',
       'Paladino: Heroísmo na Bruxa ou em si: imune a amedrontado e PV temporários no começo de cada turno.',
-      'Opções → Jogada: Voltar desfaz a última jogada (andar, atacar, conjurar, passar a vez); Refazer refaz.']
+      'Opções → Jogada: Voltar desfaz a última jogada (andar, atacar, conjurar, passar a vez); Refazer refaz.',
+      'Paladino: Destruição Lancinante (ação bônus) e atacar: +1d6 de fogo e o alvo pega fogo (1d6 no começo do turno dele, Constituição apaga; uma ação de quem está a 1,5 m também).',
+      'Paladino: Destruição Trovejante e atacar: +2d6 trovejante; Força ou o alvo é empurrado 3 m e cai.',
+      'Paladino: Destruição Colérica e atacar: +1d6 psíquico; Sabedoria ou amedrontado (o goblin, no turno dele, tem Vencer o medo).',
+      'Patrulheira: Golpe Enredante e atirar: Força ou o alvo fica preso nas vinhas (1d6 por turno; Soltar das vinhas, dele ou de quem está ao lado).',
+      'Patrulheira: Saraivada de Espinhos e atirar nos goblins A e B: os espinhos pegam o alvo e quem está a 1,5 m.',
+      'Patrulheira: Golpe do Zéfiro, andar para longe de um goblin ao lado (sem ataque de oportunidade) e atacar: vantagem, +1d8 de energia e +9 m.',
+      'Bruxa: Bruxaria num goblin (escolha o atributo): +1d6 necrótico em cada acerto da Bruxa; quando ele cair, Mover a Bruxaria (ação bônus).']
   }
 };
