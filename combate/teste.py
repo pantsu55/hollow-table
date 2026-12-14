@@ -15,6 +15,12 @@ with sync_playwright() as p:
     # a tela de preparação (etapa 5b) só aparece nos cenários c_formacao*; nos outros a batalha começa direto
     if not os.path.basename(acoes).startswith('c_formacao'):
         pg.add_init_script('window.__semPrep = true')
+    # mapas (tela inicial): c_mapa_<id>*.py abre o mapa <id>; c_inicio*.py mostra a tela de escolha; os outros abrem a vila
+    _nm = os.path.basename(acoes)
+    if _nm.startswith('c_mapa_'):
+        pg.add_init_script('window.__mapa = %r' % _nm[7:].split('.')[0].split('_')[0])
+    elif not _nm.startswith('c_inicio'):
+        pg.add_init_script("window.__mapa = 'vila'")
     pg.goto('file://' + arq)
     pg.wait_for_timeout(2500)
     if acoes:

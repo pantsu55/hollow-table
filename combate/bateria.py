@@ -12,6 +12,7 @@ TESTES += ['c_reacoes', 'c_momentos', 'c_preparar_area', 'c_criaturas', 'c_criat
 TESTES += ['c_formacao', 'c_formacao_tela', 'c_miniatura']   # etapa 5b: preparação e bonecos montados com as peças do app
 TESTES += ['c_luz', 'c_tempo']   # etapa 5c: luz e escuridão, tempo
 TESTES += ['c_truques1', 'c_truques2', 'c_truques3', 'c_truques4', 'c_truques5']   # etapa 6: truques
+TESTES += ['c_inicio_tela', 'c_mapa_etapa6']   # tela inicial e mapas de teste (um por etapa)
 extra = [t for t in sys.argv[1:] if t not in TESTES]  # cenários novos da etapa (nomes sem .py)
 falhas = []
 # contas das fichas, sem navegador: os 5 heróis e todas as combinações de raça, classe, subclasse e nível

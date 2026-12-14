@@ -164,6 +164,13 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - Ilusão Menor (`ilusao` em `MAGICO`, uma por quem conjura, 1 minuto): quem conjura escolhe caixote, barril ou uma pessoa (`escolheOpcaoR`). O lado de quem conjura sabe (decisão do Gabriel); para os outros a imagem tapa a visão até `investiga` (ação, Investigação contra a CD) ou passar pela casa (`andar`). A visão com ilusão passa por `visaoDe(quem olha, ...)`, que põe `ILV` para `visaoP`/`raioLivre` (`linhaDeVisao`, `vistoPor`, `veCasa` e a IA usam); a cobertura (CA) ignora a ilusão, que não é de verdade. Alturas na escala dos bonecos (`ALT_IL`). Para quem os heróis já sabem, ela aparece pontilhada (`pontilha`, com programa próprio: `customProgramCacheKey` 'luzsp-ilusao', senão o uniforme do pontilhado fica o de outro material).
 - Os truques só narrativos (Mensagem, Prestidigitação, Taumaturgia, Consertar, Arte Druídica, Amizade) ficam fora do combate, por decisão do Gabriel. Com isso a etapa 6 cobre os 38 truques que têm efeito no combate.
 
+### Mapas de teste (um por etapa)
+- Pedido do Gabriel (14/12/2026): cada etapa entrega um mapa de teste simples em `mapas.js`, com o nome da etapa ("Etapa 7 · Magias de 1º círculo"), e a lista do que testar (`testes`). Chão liso com as texturas do jogo, sem enfeites; só entra o que o teste pede (altura, água, fogo, um mago, um inimigo com tocha...).
+- Um mapa: `cols`, `rows`, `luz`, `tempo`, `desc`, `monta(api)` (o chão: `tile`, `T_`, `area`, `GRAMA`, `PEDRA`, `AGUA`, `CAIXOTE`, `TREES`, `BARRELS`), `def` (o elenco como o DEF da vila; `fi` troca campos da ficha, por exemplo `magias`), `inicio(api)` (`luz(nome, tipo)`, `tochaNoChao(x, z)`, `acende(x, z)`) e `testes`.
+- A tela inicial (`inicio.js`) lista os mapas; o motor do mapa e o jogo ficam em `<script type="text/plain">` (`js-motor`, `js-jogo`) e só rodam depois da escolha. Recomeçar volta ao mesmo mapa (sessionStorage); Opções → Trocar de mapa volta à tela. O botão de lista no topo abre o que testar, com caixinhas guardadas no navegador (`vila.testes.<mapa>`).
+- Nos mapas de teste não há tela de preparação nem Trocar personagem guardado, e a luz e o tempo escolhidos nas Opções não mudam os da vila.
+- Testes: `c_mapa_<id>*.py` abre o mapa `<id>`; `c_inicio*.py` mostra a tela de escolha; os outros abrem a vila. Cada mapa novo ganha um `c_mapa_<id>.py` na bateria.
+
 ### Armadilhas conhecidas
 - A unidade usa `team`, e o caminho chama o lado de `time`. Misturar os dois já fez aliados bloquearem aliados.
 - Esquecer `ocultoDe` vaza a posição de quem está escondido (marcas, prévias, caminhos, dicas).

@@ -451,6 +451,15 @@ canvas.clima{position:absolute;inset:0;width:100%;height:100%;pointer-events:non
  .tp .tpc{grid-template-columns:1fr 1fr}.tp .tpc .todo{grid-column:1/-1}.tp .num{grid-template-columns:repeat(3,minmax(0,1fr))}.tp .rod{bottom:-22px;margin:20px -16px -22px;padding:12px 16px}.tp .rod .lg{flex:1 1 auto;padding:0 10px}.tp .rod .av{flex-basis:100%}}
 /* opções: escolher onde o menu fica */
 .opcoes .op.col{flex-direction:column;align-items:stretch;gap:8px}
+/* tela inicial (escolha do mapa) e lista do que testar (mapas de teste) */
+.inicio{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,7,11,.9)}
+.inicio .opcoes{position:relative;top:auto;right:auto;width:min(460px,100%);max-height:100%}
+.opcoes .lg.mp{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px 14px;text-align:left}
+.opcoes .lg.mp small{font:14px/1.4 var(--serif);color:var(--mut)}
+.testes .tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.testes .tl label{display:flex;gap:10px;align-items:flex-start;font:15px/1.4 var(--serif);color:#d9d0bb;cursor:pointer}
+.testes .tl input{flex:0 0 auto;width:20px;height:20px;margin:1px 0 0;accent-color:var(--ouro2)}
+.testes .tl input:checked+span{color:var(--mut);text-decoration:line-through}
 .opcoes .op.col .tp{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .posi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .posi button{display:grid;place-items:center;height:42px;padding:0;border:0;cursor:pointer;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(201,169,97,.3)}
@@ -563,6 +572,7 @@ canvas.clima{position:absolute;inset:0;width:100%;height:100%;pointer-events:non
   <button class="lg" id="bCriatura">Pôr criatura</button>
   <button class="lg" id="bTroca">Trocar personagem</button>
   <button class="lg" id="bReset">Recomeçar a batalha</button>
+  <button class="lg" id="bMapa">Trocar de mapa</button>
   <details><summary>Como jogar</summary>
    <p>Na vez de cada personagem, a lista mostra cada arma, magia e recurso. O círculo verde gasta a ação, o triângulo laranja a ação bônus. Toque numa arma ou magia e depois no alvo; no Ataque Extra a arma continua escolhida para o próximo alvo.</p>
    <p>Para andar, toque no chão: no computador o caminho aparece ao passar o mouse e um clique anda; no iPad o primeiro toque mostra o caminho e o segundo confirma. Tocar num inimigo ataca com a arma principal, chegando perto se precisar. Laranja no caminho: teste para escalar ou fogo.</p>

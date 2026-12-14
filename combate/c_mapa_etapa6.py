@@ -1,0 +1,27 @@
+# Mapa de teste da etapa 6 (truques): elenco, magias, luzes, fogo, água, caixotes e a lista do que testar
+exec(open('/tmp/vila/c_base.py').read())
+def confere(nome, tem, quer): print(('   ok ' if tem==quer else 'ERR ')+nome+': '+repr(tem)+('' if tem==quer else ' devia ser '+repr(quer)))
+def G(js): return ev("__G.forca(function(G){%s})"%js)
+def Ga(js): return ev("(async function(){var G=__G.forca(function(g){return g}),r=null;%s;return r})()"%js)
+confere('é noite no mapa', ev("__G.luz()"), 'noite')
+confere('a vila guardada não mudou de luz', ev("(function(){try{return localStorage.getItem('vila.luz')}catch(e){return 'x'}})()") in (None,'dia'), True)
+confere('a Maga tem todos os truques arcanos', G("return G.U[0].fi.magias.length"), 22)
+confere('o Clérigo tem os divinos', G("return G.U[1].fi.magias.length"), 10)
+confere('tochas nas mãos', G("return G.U.filter(function(u){return (u.luzes||[]).some(function(l){return l.tipo==='tocha'})}).map(function(u){return u.name})"), ['Clérigo','Guerreiro','Goblin com tocha'])
+confere('a tocha no chão e o caixote em chamas', (G("return G.LUZ_CHAO().map(function(c){return c.x+','+c.z})"), '7,1' in G("return Object.keys(G.FOGO)")), (['5,7'], True))
+confere('água para congelar e caixote apagado', (G("return G.info(1,8).agua"), G("return G.topo(6,1)")), (True, 'crateTop'))
+confere('a Maga alcança os casos do mapa', sorted(G("var u=G.U[0];return ['criar-fogueira','controlar-chamas','moldar-agua','ilusao-menor'].filter(function(id){return G.casasLugar(u,__G.R5.MAGIAS[id]).length>0})")), ['controlar-chamas','criar-fogueira','ilusao-menor','moldar-agua'])
+# lista do que testar
+confere('o botão da lista aparece', ev("!!document.getElementById('bTst')"), True)
+ev("document.getElementById('bTst').click()"); espera(200)
+confere('a lista abre com os itens', ev("document.querySelectorAll('#testes input[data-i]').length"), 23)
+ev("document.querySelector('#testes input[data-i=\"2\"]').click()"); 
+confere('a marca fica guardada', ev("JSON.parse(localStorage.getItem('vila.testes.etapa6'))"), {'2': 1})
+pg.locator('#stage').screenshot(path='/tmp/vila/ui/mapa6_lista.png')
+ev("document.getElementById('bOpc').click()"); espera(150)
+confere('abrir as Opções fecha a lista', ev("document.getElementById('testes').hidden"), True)
+ev("document.getElementById('bOpc').click()"); espera(150)
+# um teste de verdade no mapa: Controlar Chamas apaga a tocha do goblin
+ev("window.__opcaoR=['apaga']"); G("__G.rapido&&0"); ev("__G.rapido()")
+Ga("await G.conjurar(G.U[0],'controlar-chamas',null,[5,4],null)")
+confere('Controlar Chamas apaga a tocha do goblin', G("return (G.U[3].luzes||[]).length"), 0)
