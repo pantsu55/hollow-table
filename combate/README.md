@@ -33,6 +33,8 @@ python3 /tmp/vila/bateria.py c_novo1 c_novo2     # os cenários novos da etapa e
 
 Ela termina com `bateria ok` ou `bateria FALHOU: ...`. Com falha, nada é publicado nem marcado Feita.
 
+A bateria leva perto de uma hora, e um programa deixado em segundo plano pode ser parado quando a conversa espera uma resposta. Para rodar em pedaços de até 10 minutos: `python3 /tmp/vila/bat_parte.py -1 0` (testes de node) e depois `python3 /tmp/vila/bat_parte.py I J` para os cenários de I a J da lista (0 9, 9 18, ...). Vale como a bateria inteira quando todos os pedaços dão OK.
+
 ## Arquivos
 
 - `casca.html`: a página (estilos, painéis, menu, opções); `montar_pagina.py` embute fontes, sprites, efeitos e scripts.
@@ -154,6 +156,12 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - Lâminas (`lamina`: `trovejante` ou `fogo`) vão para `laminaConj`: ataque com a arma corpo a corpo que alcança (`armaLamina`) e dano a mais em `opt.extras`. Lâmina Trovejante põe `trovejante` no alvo; `andar` chama `trovaoAoAndar` antes do primeiro passo. O salto do fogo esverdeado usa `escolheAlvoR` (painel #reage).
 - Efeitos sem ataque ficam em `TRUQUE_EF` (`mg.efeito`): Golpe Certeiro (vantagem no primeiro ataque contra o alvo num turno seguinte, em `vantagemDe`/`atacar`), Proteção contra Lâminas (`dano` com `opt.comArma` corta pela metade o dano físico), Produzir Chama (`chamaMao` em `u.luzes`, item Arremessar a chama), Pedra Encantada (`u.pedras`, item Pedra Encantada, `pedraArma`), Shillelagh (`comShillelagh` em `atacar`: d8 e o melhor entre Força e o atributo de conjuração), Orientação (em `rolaTeste`) e Resistência (em `salvaguarda`).
 - Rajada de Vento: `maxTam` limita o alvo e `empurra` passa por `truqueSalva` sem dano, com `empurraRajada` (movimento forçado).
+- Magias num lugar (`alvo: 'lugar'`, `mg.lugar`): `casasLugar` lista as casas (alcance e visão), `LUGAR[mg.lugar]` conjura, `prevLugar` dá a prévia. O que fica no mapa mora em `MAGICO` ({tipo: fogueira | globos | mao, x, z, dono}); `fimConc` tira a fogueira e os globos, `venceMagico` tira a mão (1 minuto ou a mais de 9 m) e os globos (a mais de 36 m).
+- Criar Fogueira: `info().fogo` conta a fogueira (o caminho e a IA evitam); `queimaFogueira` em quem está lá ao conjurar, entra (uma vez por turno: `pegou`) ou termina o turno nela; quem voa passa por cima. Luz de `FONTE.fogueira`.
+- Controlar Chamas (`chamasEm`): fogo do mapa, luz no chão ou na mão de alguém (decisão do Gabriel); apagar, espalhar 1,5 m (`vizinhosQueimam`), dobrar ou cortar a luz (`mult`, lido por `escalaF` em `fontesLuz`). Escolhas no meio da jogada: `escolheOpcaoR` e `escolheCasaR` (nos testes, `window.__opcaoR` e `window.__casaR`).
+- Menu: `itensMagico` (Mãos Mágicas, ação; Mover os globos, bônus) usa o modo genérico `{tipo: 'casa', casas, faz, prevCasa}`.
+- Moldar a Terra (terra ou pedra: grama, calçamento, terra, topo da torre) e Moldar a Água (congela a água sem ninguém dentro): ficam em `MAGICO` (`terra`, `gelo`), no máximo dois de cada por quem conjurou (`limitaMolde`); `info()` lê os dois (gelo: anda, não é água, terreno difícil). Conjurar de novo na mesma casa desfaz. Decalques em pixel desenhados no código (`txMolde`), como as cinzas do fogo. A escavação de Moldar a Terra e as formas e cores das duas magias ficam fora do combate.
+- Os truques só narrativos (Mensagem, Prestidigitação, Taumaturgia, Consertar, Arte Druídica, Amizade) ficam fora do combate, por decisão do Gabriel.
 
 ### Armadilhas conhecidas
 - A unidade usa `team`, e o caminho chama o lado de `time`. Misturar os dois já fez aliados bloquearem aliados.
@@ -170,7 +178,7 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - Não gaste a reação na mão (`u.reacao = false`) fora de `reage`: o ajuste Perguntar/Sempre/Nunca e a ordem da iniciativa ficam de fora.
 
 ### Efeitos visuais (padrão)
-- Primeiro reaproveite os 23 efeitos de `fx/`.
+- Primeiro reaproveite os 25 efeitos de `fx/` (globo e mao_magica entraram na etapa 6).
 - Efeito novo: folha animada em pixel art, feita quadro a quadro na bancada de efeitos do PixelLab (`vfx_workbench`, que não gasta créditos), no modo cuidadoso, e importada com `fx/add.py`.
 - Mesmo estilo dos atuais: pixels nítidos, sem degradê de transparência nem desfoque; 8 a 14 cores por efeito; núcleo claro com anéis e faíscas; golpes e projéteis entre 30 e 60 px; efeitos de área do tamanho da área no grid; 6 a 24 quadros, a 12 a 16 quadros por segundo.
 - Nunca uma imagem parada esticada e esmaecida por código: era assim nos efeitos antigos, que o Gabriel achou feios.

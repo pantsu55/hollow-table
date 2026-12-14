@@ -229,5 +229,25 @@
 "ay": 19,
 "loop": true,
 "cols": 3
+},
+"globo": {
+"w": 20,
+"h": 20,
+"n": 8,
+"fps": 12,
+"ax": 10,
+"ay": 10,
+"loop": true,
+"cols": 3
+},
+"mao_magica": {
+"w": 20,
+"h": 22,
+"n": 8,
+"fps": 8,
+"ax": 10,
+"ay": 11,
+"loop": true,
+"cols": 3
 }
 }
