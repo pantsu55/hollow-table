@@ -67,7 +67,7 @@ var MAPAS = {
       a.area(0, 8, 1, 9, function () { return a.tile(7, 'stoneTop', [{ to: 0, m: 'rock' }, { to: 2, m: 'dirt' }, { to: 99, m: 'towerWall' }], { tower: 1 }) });   /* torre de 4,5 m: descer pulando, Queda Suave */
     },
     def: [
-      { id: 'ilyra', n: 'Maga', x: 4, z: 4, f: [1, 0], fi: { magias: ['raio-fogo', 'misseis', 'sono', 'escudo', 'maos-flamejantes', 'onda-trovejante', 'raio-nauseante', 'orbe-cromatico', 'vitalidade-falsa', 'armadura-arcana', 'passo-nebuloso', 'bola-fogo', 'absorver-elementos', 'queda-suave', 'causar-medo', 'riso-historico', 'enfeiticar', 'faca-gelo'] } },
+      { id: 'ilyra', n: 'Maga', x: 4, z: 4, f: [1, 0], fi: { magias: ['raio-fogo', 'misseis', 'sono', 'escudo', 'maos-flamejantes', 'onda-trovejante', 'raio-nauseante', 'orbe-cromatico', 'vitalidade-falsa', 'armadura-arcana', 'passo-nebuloso', 'bola-fogo', 'absorver-elementos', 'queda-suave', 'sussurros', 'tremor-terra', 'acido-tasha', 'raio-caos', 'raio-bruxa', 'causar-medo', 'riso-historico', 'enfeiticar', 'faca-gelo'] } },
       { id: 'pip', n: 'Clérigo', x: 3, z: 5, f: [1, 0], fi: { magias: ['chama-sagrada', 'bencao', 'perdicao', 'infligir', 'escudo-fe', 'curar', 'palavra', 'raio-guia'] } },
       { id: 'zarek', n: 'Paladino', x: 4, z: 6, f: [1, 0], cfg: { cls: 'paladino', sub: 'devocao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Paladino' },
         fi: { magias: ['favor-divino', 'escudo-fe', 'curar', 'heroismo', 'destruicao-lancinante', 'destruicao-trovejante', 'destruicao-colerica'] } },
@@ -112,6 +112,11 @@ var MAPAS = {
       'Patrulheira: descer da torre andando para a grama (queda de 4,5 m): a Maga pergunta se usa Queda Suave (reação); usando, ela desce sem dano e de pé.',
       'Bruxa: deixar um goblin acertá-la: ela pergunta se usa Repreensão Infernal (reação, no espaço do pacto: 4d10 de fogo, Destreza para metade).',
       'Absorver Elementos: a Maga solta Mãos Flamejantes com a Patrulheira na área (depois de ela descer da torre); antes do dano, a Patrulheira pergunta se usa Absorver Elementos (resistência ao fogo: metade) e, no turno dela, o primeiro acerto corpo a corpo causa +1d6 de fogo.',
-      'Absorver Elementos e Repreensão Infernal com mais de um espaço livre: a pergunta mostra um botão por círculo (Usar no 1º, no 2º...).']
+      'Absorver Elementos e Repreensão Infernal com mais de um espaço livre: a pergunta mostra um botão por círculo (Usar no 1º, no 2º...).',
+      'Maga: Sussurros Dissonantes num goblin (Sabedoria): falhando, 3d6 psíquico e ele usa a reação para correr para longe dela (passando perto do Paladino, leva ataque de oportunidade); passando, metade e fica.',
+      'Maga: Tremor de Terra com goblins a até 3 m (Destreza): quem falha sofre 1d6 e cai; o chão em volta vira terreno difícil.',
+      'Maga: Infusão Cáustica de Tasha numa linha de 9 m com dois goblins (Destreza): cobertos de ácido, 2d4 no começo de cada turno; Raspar o ácido gasta a ação (dele ou de quem está ao lado).',
+      'Maga: Raio do Caos: 2d8 + 1d6, ela escolhe o tipo entre os dois d8; se os d8 empatarem, o raio salta para outro inimigo a até 9 m (novo ataque).',
+      'Maga: Raio de Bruxa num goblin a até 9 m; nos turnos seguintes, Manter o Raio de Bruxa (ação, 1d12 automático). Usar a ação em outra coisa, ou o goblin se afastar mais de 9 m, acaba a magia.']
   }
 };

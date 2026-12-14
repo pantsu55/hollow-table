@@ -5,7 +5,7 @@ def G(js): return ev("__G.forca(function(G){%s})"%js)
 def Ga(js): return ev("(async function(){var G=__G.forca(function(g){return g}),r=null;%s;return r})()"%js)
 confere('é dia no mapa', ev("__G.luz()"), 'dia')
 confere('elenco', G("return G.U.map(function(u){return u.name})"), ['Maga','Clérigo','Paladino','Bruxa','Patrulheira','Goblin A','Goblin B','Goblin C','Zumbi','Goblin arqueiro'])
-confere('a Maga tem as magias arcanas', G("return G.U[0].fi.magias.length"), 18)
+confere('a Maga tem as magias arcanas', G("return G.U[0].fi.magias.length"), 23)
 confere('o Clérigo tem as divinas', G("return G.U[1].fi.magias.length"), 8)
 confere('o Paladino conjura (Carisma) com espaços de 1º e 2º', (G("return G.U[2].fi.conjurador.atr"), G("return G.U[2].slots")), ('car', {'1':4,'2':2}))
 confere('fichas de verdade pelo criador (sem as habilidades do ladino da vaga)', (G("return G.U[3].fi.classe"), G("return (G.U[3].fi.bonus||[]).length"), G("return G.U[2].fi.classe"), G("return G.U[4].fi.classe")), ('Bruxa 5 · humana', 0, 'Paladino 5 · humano', 'Patrulheira 5 · elfa da floresta'))
@@ -14,7 +14,7 @@ confere('Armadura Arcana só na Bruxa', G("return G.alvosValidos(G.U[0],{tipo:'m
 confere('água e caixotes', (G("return G.info(10,1).agua"), G("return G.topo(7,6)"), G("return G.topo(7,7)")), (True, 'crateTop', 'crateTop'))
 # lista do que testar
 ev("document.getElementById('bTst').click()"); espera(200)
-confere('a lista abre com os itens', ev("document.querySelectorAll('#testes input[data-i]').length"), 32)
+confere('a lista abre com os itens', ev("document.querySelectorAll('#testes input[data-i]').length"), 37)
 pg.locator('#stage').screenshot(path='/tmp/vila/ui/mapa7_lista.png')
 ev("document.getElementById('bTst').click()"); espera(150)
 # um teste de verdade: Onda Trovejante empurra o Goblin C para a água

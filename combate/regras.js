@@ -174,6 +174,11 @@ var MAGIAS = {
   'absorver-elementos': { nome: 'Absorver Elementos', en: 'Absorb Elements', circ: 1, tempo: 'reacao', alcance: 0, alvo: 'si', efeito: 'absorver', golpe: '1d6' },
   'queda-suave': { nome: 'Queda Suave', en: 'Feather Fall', circ: 1, tempo: 'reacao', alcance: 60, alvo: 'aliado', efeito: 'quedaSuave' },
   'repreensao-infernal': { nome: 'Repreensão Infernal', en: 'Hellish Rebuke', circ: 1, tempo: 'reacao', alcance: 60, alvo: 'inimigo', salv: 'des', metade: 1, dano: '2d10', tipo: 'fogo', efeito: 'repreensao' },
+  'sussurros': { nome: 'Sussurros Dissonantes', en: 'Dissonant Whispers', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', salv: 'sab', metade: 1, dano: '3d6', tipo: 'psíquico', foge: 1 },
+  'tremor-terra': { nome: 'Tremor de Terra', en: 'Earth Tremor', circ: 1, tempo: 'acao', alcance: 0, alvo: 'aoRedor', area: { forma: 'esfera', tam: 10, de: 'si' }, salv: 'des', dano: '1d6', tipo: 'contundente', cond: { k: 'caido' }, fxChao: 'estrondo', tremor: 1, ignoraCob: 1 },
+  'acido-tasha': { rod: 10, nome: 'Infusão Cáustica de Tasha', en: "Tasha's Caustic Brew", circ: 1, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'linha', tam: 30, larg: 5, de: 'si' }, salv: 'des', conc: 1, acido: '2d4', tipo: 'ácido', fx: 'fogo_hit', fxTinta: '#b8f060' },
+  'raio-caos': { nome: 'Raio do Caos', en: 'Chaos Bolt', circ: 1, tempo: 'acao', alcance: 120, alvo: 'inimigo', ataque: 'dist', dano: '2d8', caos: '1d6', tipo: 'fogo', tiro: 'magia', impacto: 'arcano_hit' },
+  'raio-bruxa': { rod: 10, nome: 'Raio de Bruxa', en: 'Witch Bolt', circ: 1, tempo: 'acao', alcance: 30, alvo: 'inimigo', ataque: 'dist', dano: '1d12', tipo: 'elétrico', conc: 1, tiro: 'magia', impacto: 'choque', raioBruxa: '1d12' },
   'faca-gelo': { nome: 'Faca de Gelo', en: 'Ice Knife', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '1d10', tipo: 'perfurante', tiro: 'gelo', impacto: 'gelo_hit', explode: { dano: '2d6', tipo: 'frio', salv: 'des' } }
 };
 Object.keys(MAGIAS).forEach(function (k) { MAGIAS[k].id = k });
