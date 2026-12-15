@@ -67,14 +67,14 @@ var MAPAS = {
       a.area(0, 8, 1, 9, function () { return a.tile(7, 'stoneTop', [{ to: 0, m: 'rock' }, { to: 2, m: 'dirt' }, { to: 99, m: 'towerWall' }], { tower: 1 }) });   /* torre de 4,5 m: descer pulando, Queda Suave */
     },
     def: [
-      { id: 'ilyra', n: 'Maga', x: 4, z: 4, f: [1, 0], fi: { magias: ['raio-fogo', 'misseis', 'sono', 'escudo', 'maos-flamejantes', 'onda-trovejante', 'raio-nauseante', 'orbe-cromatico', 'vitalidade-falsa', 'armadura-arcana', 'passo-nebuloso', 'bola-fogo', 'absorver-elementos', 'queda-suave', 'sussurros', 'tremor-terra', 'acido-tasha', 'raio-caos', 'raio-bruxa', 'catapulta', 'enredar', 'area-escorregadia', 'fogo-fadas', 'nevoa-obscurecente', 'causar-medo', 'riso-historico', 'enfeiticar', 'faca-gelo'] } },
-      { id: 'pip', n: 'Clérigo', x: 3, z: 5, f: [1, 0], fi: { magias: ['chama-sagrada', 'bencao', 'perdicao', 'infligir', 'escudo-fe', 'curar', 'palavra', 'raio-guia'] } },
+      { id: 'ilyra', n: 'Maga', x: 4, z: 4, f: [1, 0], fi: { magias: ['raio-fogo', 'misseis', 'sono', 'escudo', 'maos-flamejantes', 'onda-trovejante', 'raio-nauseante', 'orbe-cromatico', 'vitalidade-falsa', 'armadura-arcana', 'passo-nebuloso', 'bola-fogo', 'absorver-elementos', 'queda-suave', 'sussurros', 'tremor-terra', 'acido-tasha', 'raio-caos', 'raio-bruxa', 'catapulta', 'enredar', 'area-escorregadia', 'fogo-fadas', 'nevoa-obscurecente', 'causar-medo', 'riso-historico', 'enfeiticar', 'faca-gelo', 'spray-cores', 'salto', 'passos-longos'] } },
+      { id: 'pip', n: 'Clérigo', x: 3, z: 5, f: [1, 0], fi: { magias: ['chama-sagrada', 'bencao', 'perdicao', 'infligir', 'escudo-fe', 'curar', 'palavra', 'raio-guia', 'comando', 'santuario', 'protecao-bem-mal'] } },
       { id: 'zarek', n: 'Paladino', x: 4, z: 6, f: [1, 0], cfg: { cls: 'paladino', sub: 'devocao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Paladino' },
         fi: { magias: ['favor-divino', 'escudo-fe', 'curar', 'heroismo', 'destruicao-lancinante', 'destruicao-trovejante', 'destruicao-colerica'] } },
       { id: 'vesh', n: 'Bruxa', x: 3, z: 3, f: [1, 0], cfg: { cls: 'bruxo', sub: 'corruptor', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Bruxa', fem: 1, itens: [{ n: 'Adaga', id: 'adaga' }, { n: 'Tocha', q: 10 }] },
         fi: { magias: ['rajada-mistica', 'agathys', 'bracos-hadar', 'bruxaria', 'repreensao-infernal'] } },   /* sem armadura: a Armadura Arcana da Maga vale nela */
       { id: 'senna', n: 'Patrulheira', x: 1, z: 8, f: [1, 0], cfg: { cls: 'patrulheiro', sub: 'cacador', race: 'elfo', sr: 'floresta', lvl: 5, nome: 'Patrulheira', fem: 1 },
-        fi: { magias: ['marca', 'curar', 'golpe-enredante', 'saraivada-espinhos', 'golpe-zefiro', 'absorver-elementos'] } },
+        fi: { magias: ['marca', 'curar', 'golpe-enredante', 'saraivada-espinhos', 'golpe-zefiro', 'absorver-elementos', 'amizade-animal', 'passos-longos'] } },
       { id: 'goblin', n: 'Goblin A', x: 6, z: 4, f: [0, 1] },
       { id: 'goblin', n: 'Goblin B', x: 6, z: 3, f: [0, 1] },
       { id: 'goblin', n: 'Goblin C', x: 8, z: 2, f: [0, 1] },
@@ -123,6 +123,14 @@ var MAPAS = {
       'Maga: Enredar em goblins (quadrado de 6 m): vinhas viram terreno difícil; quem falha em Força fica impedido (Soltar das vinhas: ação de Força, só o próprio). Acabando a concentração, as vinhas somem.',
       'Maga: Área Escorregadia (quadrado de 3 m) embaixo de um goblin: Destreza ou cai; quem entra na graxa ou termina o turno nela faz de novo. Some em 1 minuto.',
       'Maga: Fogo das Fadas em goblins (Destreza): os contornados ficam com penumbra em volta e os ataques contra eles têm vantagem (teste de noite em Opções → Luz).',
-      'Maga: Névoa Obscurecente entre ela e o Goblin arqueiro: ninguém vê dentro nem através (o arqueiro ataca com desvantagem quem não vê; quem está dentro ataca às cegas).']
+      'Maga: Névoa Obscurecente entre ela e o Goblin arqueiro: ninguém vê dentro nem através (o arqueiro ataca com desvantagem quem não vê; quem está dentro ataca às cegas).',
+      'Clérigo: Comando num goblin (Sabedoria): escolha a ordem. Aproxime-se (no turno dele, anda até o Clérigo e, chegando ao lado, encerra o turno), Fuja (Disparada para longe; passando por alguém, leva ataque de oportunidade), Rasteje (cai e encerra o turno) ou Pare (perde o turno). No Zumbi não faz efeito (morto-vivo).',
+      'Clérigo: Comando no 2º círculo: dois goblins a até 9 m um do outro.',
+      'Clérigo: Santuário (ação bônus) na Maga: o goblin que for atacá-la faz Sabedoria; falhando, escolhe outro alvo ou perde o ataque. Se a Maga atacar ou causar dano, o Santuário acaba.',
+      'Clérigo: Proteção contra o Bem e o Mal no Paladino: o Zumbi ataca com desvantagem (morto-vivo).',
+      'Maga: Spray de Cores (cone de 4,5 m) nos goblins: 6d10 PV de criaturas, do mais fraco para o mais forte; quem entra na conta fica cego até o fim do próximo turno dela (no 2º círculo, 8d10).',
+      'Maga: Salto em si: a distância do salto triplica; saltar por cima da água do canto de cima.',
+      'Maga: Passos Longos no 2º círculo: dois aliados ganham +3 m de deslocamento.',
+      'Opções → Pôr criatura: um Lobo contra os heróis. Patrulheira: Amizade Animal nele (Sabedoria): enfeitiçado por 24 horas, não ataca a Patrulheira; se ela ou um aliado o ferir, acaba. Num goblin não dá (só feras).']
   }
 };

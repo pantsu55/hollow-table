@@ -48,7 +48,7 @@ confere('sem espaço nenhum: o motivo', item('Mísseis Mágicos')[0:1]+[('Sem es
 # Sono, Curar e Bênção crescem; Escudo Arcano não muda (a dica avisa)
 setslots('Ilyra',{'1':4,'2':3,'3':2})
 confere('Sono no 3º', G("return G.ganhoCirculo(G.U[2],'sono',3)"), '9d8 de PV de criaturas')
-confere('Passos Longos ainda não cresce (a dica avisa)', G("return G.ganhoCirculo(G.U[2],'passos-longos',2)"), '')
+confere('Passos Longos no 2º: dois alvos', G("return G.ganhoCirculo(G.U[2],'passos-longos',2)"), '2 alvos')
 confere('Curar Ferimentos no 2º', G("return G.ganhoCirculo(G.U[4],'curar',2)"), 'cura 2d8')
 # Preparar também pergunta
 vez('Ilyra'); poe('Goblin',4,12); escolhe('Preparar','Mísseis Mágicos'); confere('Preparar pergunta o círculo', menu()[:2], ['1º círculo','2º círculo'])

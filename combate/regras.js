@@ -95,7 +95,7 @@ var MAGIAS = {
   'misseis': { nome: 'Mísseis Mágicos', en: 'Magic Missile', circ: 1, tempo: 'acao', alcance: 120, alvo: 'inimigo', misseis: 3, dano: '1d4+1', tipo: 'energia', tiro: 'magia' },
   'sono': { nome: 'Sono', en: 'Sleep', circ: 1, tempo: 'acao', alcance: 90, alvo: 'ponto', raio: 20, sono: '5d8' },
   'escudo': { nome: 'Escudo Arcano', en: 'Shield', circ: 1, tempo: 'reacao', alcance: 0, alvo: 'si', efeito: 'escudoArcano' },
-  'passos-longos': { nome: 'Passos Longos', en: 'Longstrider', circ: 1, tempo: 'acao', alcance: 5, alvo: 'aliado', efeito: 'passos' },
+  'passos-longos': { nome: 'Passos Longos', en: 'Longstrider', circ: 1, tempo: 'acao', alcance: 5, alvo: 'aliados', max: 1, efeito: 'passos' },
   'recuo': { nome: 'Recuo Acelerado', en: 'Expeditious Retreat', circ: 1, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, efeito: 'recuo' },
   'passo-nebuloso': { nome: 'Passo Nebuloso', en: 'Misty Step', circ: 2, tempo: 'bonus', alcance: 30, alvo: 'casa', efeito: 'teleporte' },
   'raio-ardente': { nome: 'Raio Ardente', en: 'Scorching Ray', circ: 2, tempo: 'acao', alcance: 120, alvo: 'inimigo', ataque: 'dist', raios: 3, dano: '2d6', tipo: 'fogo', tiro: 'fogo' },
@@ -184,6 +184,13 @@ var MAGIAS = {
   'area-escorregadia': { nome: 'Área Escorregadia', en: 'Grease', circ: 1, tempo: 'acao', alcance: 60, alvo: 'ponto', area: { forma: 'cubo', tam: 10, de: 'ponto' }, salv: 'des', zona: 'graxa' },
   'fogo-fadas': { rod: 10, nome: 'Fogo das Fadas', en: 'Faerie Fire', circ: 1, tempo: 'acao', alcance: 60, alvo: 'ponto', area: { forma: 'cubo', tam: 20, de: 'ponto' }, salv: 'des', conc: 1, zona: 'fadas', ignoraCob: 1 },
   'nevoa-obscurecente': { rod: 600, nome: 'Névoa Obscurecente', en: 'Fog Cloud', circ: 1, tempo: 'acao', alcance: 120, alvo: 'ponto', raio: 20, conc: 1, zona: 'nevoa' },
+  /* etapa 7, 7ª parte: Comando, Santuário, Spray de Cores, Amizade Animal, Salto e Proteção contra o Bem e o Mal */
+  'comando': { nome: 'Comando', en: 'Command', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', alvos: 1, perto: 30, salv: 'sab', comando: 1 },
+  'santuario': { nome: 'Santuário', en: 'Sanctuary', circ: 1, tempo: 'bonus', alcance: 30, alvo: 'aliado', efeito: 'santuario' },
+  'spray-cores': { nome: 'Spray de Cores', en: 'Color Spray', circ: 1, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 15, de: 'si' }, spray: '6d10' },
+  'amizade-animal': { nome: 'Amizade Animal', en: 'Animal Friendship', circ: 1, tempo: 'acao', alcance: 30, alvo: 'inimigo', alvos: 1, soFera: 1, salv: 'sab', condAlvo: { k: 'enfeiticado', intMax: 3, quebraDano: 1, horas: 24 } },
+  'salto': { rod: 10, nome: 'Salto', en: 'Jump', circ: 1, tempo: 'acao', alcance: 5, alvo: 'aliado', efeito: 'salto' },
+  'protecao-bem-mal': { rod: 100, nome: 'Proteção contra o Bem e o Mal', en: 'Protection from Evil and Good', circ: 1, tempo: 'acao', alcance: 5, alvo: 'aliado', conc: 1, efeito: 'protecaoBM' },
   'faca-gelo': { nome: 'Faca de Gelo', en: 'Ice Knife', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '1d10', tipo: 'perfurante', tiro: 'gelo', impacto: 'gelo_hit', explode: { dano: '2d6', tipo: 'frio', salv: 'des' } }
 };
 Object.keys(MAGIAS).forEach(function (k) { MAGIAS[k].id = k });
