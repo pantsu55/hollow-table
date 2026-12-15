@@ -14,7 +14,7 @@ confere('Armadura Arcana só na Bruxa', G("return G.alvosValidos(G.U[0],{tipo:'m
 confere('água e caixotes', (G("return G.info(10,1).agua"), G("return G.topo(7,6)"), G("return G.topo(7,7)")), (True, 'crateTop', 'crateTop'))
 # lista do que testar
 ev("document.getElementById('bTst').click()"); espera(200)
-confere('a lista abre com os itens', ev("document.querySelectorAll('#testes input[data-i]').length"), 50)
+confere('a lista abre com os itens', ev("document.querySelectorAll('#testes input[data-i]').length"), 53)
 pg.locator('#stage').screenshot(path='/tmp/vila/ui/mapa7_lista.png')
 ev("document.getElementById('bTst').click()"); espera(150)
 # um teste de verdade: Onda Trovejante empurra o Goblin C para a água

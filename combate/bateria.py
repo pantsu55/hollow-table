@@ -14,8 +14,8 @@ TESTES += ['c_luz', 'c_tempo']   # etapa 5c: luz e escuridão, tempo
 TESTES += ['c_truques1', 'c_truques2', 'c_truques3', 'c_truques4', 'c_truques5']   # etapa 6: truques
 TESTES += ['c_inicio_tela', 'c_mapa_etapa6']   # tela inicial e mapas de teste (um por etapa)
 TESTES += ['c_magias1', 'c_magias2', 'c_mapa_etapa7', 'c_mapa_etapa7_tela']   # etapa 7: magias de 1º círculo e espaço maior
-TESTES += ['c_ajustes1', 'c_jogada', 'c_magias3', 'c_magias4', 'c_magias5', 'c_reacao_circulo_tela', 'c_magias6', 'c_caos_tela', 'c_catapulta', 'c_magias7']
-TESTES += ['c_magias8', 'c_magias8_tela']   # etapa 7, 7ª parte: Comando, Santuário, Spray de Cores, Amizade Animal, Salto, Proteção contra o Bem e o Mal   # ajustes pedidos pelo Gabriel em 14/12/2026 (registro, card da magia, confirmação, efeitos)
+TESTES += ['c_ajustes1', 'c_jogada', 'c_magias3', 'c_magias4', 'c_magias5', 'c_reacao_circulo_tela', 'c_magias6', 'c_caos_tela', 'c_catapulta', 'c_magias7']   # ajustes pedidos pelo Gabriel em 14/12/2026 (registro, card da magia, confirmação, efeitos)
+TESTES += ['c_magias8', 'c_magias8_tela', 'c_magias9', 'c_magias9_tela']   # etapa 7, 7ª e 8ª partes: Comando, Santuário, Spray de Cores, Amizade Animal, Salto, Proteção, Duelo Compelido, Bom Fruto, Elo Bestial
 extra = [t for t in sys.argv[1:] if t not in TESTES]  # cenários novos da etapa (nomes sem .py)
 falhas = []
 # contas das fichas, sem navegador: os 5 heróis e todas as combinações de raça, classe, subclasse e nível

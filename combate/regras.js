@@ -191,6 +191,10 @@ var MAGIAS = {
   'amizade-animal': { nome: 'Amizade Animal', en: 'Animal Friendship', circ: 1, tempo: 'acao', alcance: 30, alvo: 'inimigo', alvos: 1, soFera: 1, salv: 'sab', condAlvo: { k: 'enfeiticado', intMax: 3, quebraDano: 1, horas: 24 } },
   'salto': { rod: 10, nome: 'Salto', en: 'Jump', circ: 1, tempo: 'acao', alcance: 5, alvo: 'aliado', efeito: 'salto' },
   'protecao-bem-mal': { rod: 100, nome: 'Proteção contra o Bem e o Mal', en: 'Protection from Evil and Good', circ: 1, tempo: 'acao', alcance: 5, alvo: 'aliado', conc: 1, efeito: 'protecaoBM' },
+  /* etapa 7, 8ª parte: Duelo Compelido, Bom Fruto e Elo Bestial */
+  'duelo-compelido': { rod: 10, nome: 'Duelo Compelido', en: 'Compelled Duel', circ: 1, tempo: 'bonus', alcance: 30, alvo: 'inimigo', salv: 'sab', conc: 1, efeito: 'duelo' },
+  'bom-fruto': { nome: 'Bom Fruto', en: 'Goodberry', circ: 1, tempo: 'acao', alcance: 0, alvo: 'si', frutas: 10 },
+  'elo-bestial': { rod: 100, nome: 'Elo Bestial', en: 'Beast Bond', circ: 1, tempo: 'acao', alcance: 5, alvo: 'aliado', soFera: 1, intMax: 3, conc: 1, efeito: 'eloBestial' },
   'faca-gelo': { nome: 'Faca de Gelo', en: 'Ice Knife', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '1d10', tipo: 'perfurante', tiro: 'gelo', impacto: 'gelo_hit', explode: { dano: '2d6', tipo: 'frio', salv: 'des' } }
 };
 Object.keys(MAGIAS).forEach(function (k) { MAGIAS[k].id = k });
