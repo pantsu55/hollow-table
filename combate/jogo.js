@@ -615,10 +615,11 @@ function vantagemDe(u,alvo,arma,ehDist,extra){
  if(u.ef.zombado)neg.push('Zombaria Viciosa');if(u.ef.enregelado&&!arma.magia)neg.push('Enregelar');if(u.ef.arrepiado&&u.ef.arrepiado.fonte===alvo)neg.push('Toque Arrepiante');
  if(u.ef.escondido)pos.push('escondido');
  /* regra da casa (Gabriel, 14/12/2026): dentro da névoa ou da tinta, ou através delas, quem não vê o alvo ataca com desvantagem,
-    e não ser visto por causa da nuvem não dá vantagem (pelo livro, as duas se anulariam). No escuro comum, segue o livro. */
+    e não ser visto por causa da nuvem não dá vantagem (pelo livro, as duas se anulariam), a não ser para quem enxerga o alvo mesmo assim
+    (percepção às cegas): esse ataca com vantagem. No escuro comum, segue o livro. */
  var nuvem=cruzaNuvem(u,alvo),porq=nuvem?(NUVENS.some(function(n){return n.nevoa})?'névoa':'tinta'):'escuro';
  if(!u.ef.cego&&(!alvo.ef.invisivel||alvo.ef.fadas)&&!enxergaLuz(u,alvo))neg.push('não vê o alvo ('+porq+')');
- if(!nuvem&&!alvo.ef.cego&&!u.ef.invisivel&&!u.ef.escondido&&!enxergaLuz(alvo,u))pos.push('o alvo não o vê ('+porq+')');
+ if((!nuvem||enxergaLuz(u,alvo))&&!alvo.ef.cego&&!u.ef.invisivel&&!u.ef.escondido&&!enxergaLuz(alvo,u))pos.push('o alvo não o vê ('+porq+')');   /* na nuvem, só quem enxerga o alvo (percepção às cegas) ganha a vantagem */
  var aj=alvo.ef.distraido,ajv=!!(aj&&aj.fonte!==u&&aj.fonte.team===u.team);if(ajv)pos.push('ajuda de '+aj.fonte.name);
  if(alvo.ef.esquiva&&podeAgir(alvo)&&deslocPes(alvo)>0&&ve(alvo,u))neg.push('alvo esquivando');
  if(ehDist){if(inimigos(u).some(function(o){return podeAgir(o)&&ve(o,u)&&R5.adjacente(u,o,altura(u),altura(o))}))neg.push('inimigo ao lado');
