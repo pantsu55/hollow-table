@@ -67,7 +67,7 @@ var MAPAS = {
       a.area(0, 8, 1, 9, function () { return a.tile(7, 'stoneTop', [{ to: 0, m: 'rock' }, { to: 2, m: 'dirt' }, { to: 99, m: 'towerWall' }], { tower: 1 }) });   /* torre de 4,5 m: descer pulando, Queda Suave */
     },
     def: [
-      { id: 'ilyra', n: 'Maga', x: 4, z: 4, f: [1, 0], fi: { magias: ['raio-fogo', 'misseis', 'sono', 'escudo', 'maos-flamejantes', 'onda-trovejante', 'raio-nauseante', 'orbe-cromatico', 'vitalidade-falsa', 'armadura-arcana', 'passo-nebuloso', 'bola-fogo', 'absorver-elementos', 'queda-suave', 'sussurros', 'tremor-terra', 'acido-tasha', 'raio-caos', 'raio-bruxa', 'catapulta', 'causar-medo', 'riso-historico', 'enfeiticar', 'faca-gelo'] } },
+      { id: 'ilyra', n: 'Maga', x: 4, z: 4, f: [1, 0], fi: { magias: ['raio-fogo', 'misseis', 'sono', 'escudo', 'maos-flamejantes', 'onda-trovejante', 'raio-nauseante', 'orbe-cromatico', 'vitalidade-falsa', 'armadura-arcana', 'passo-nebuloso', 'bola-fogo', 'absorver-elementos', 'queda-suave', 'sussurros', 'tremor-terra', 'acido-tasha', 'raio-caos', 'raio-bruxa', 'catapulta', 'enredar', 'area-escorregadia', 'fogo-fadas', 'nevoa-obscurecente', 'causar-medo', 'riso-historico', 'enfeiticar', 'faca-gelo'] } },
       { id: 'pip', n: 'Clérigo', x: 3, z: 5, f: [1, 0], fi: { magias: ['chama-sagrada', 'bencao', 'perdicao', 'infligir', 'escudo-fe', 'curar', 'palavra', 'raio-guia'] } },
       { id: 'zarek', n: 'Paladino', x: 4, z: 6, f: [1, 0], cfg: { cls: 'paladino', sub: 'devocao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Paladino' },
         fi: { magias: ['favor-divino', 'escudo-fe', 'curar', 'heroismo', 'destruicao-lancinante', 'destruicao-trovejante', 'destruicao-colerica'] } },
@@ -119,6 +119,10 @@ var MAPAS = {
       'Maga: Infusão Cáustica de Tasha numa linha de 9 m com dois goblins (Destreza): cobertos de ácido, 2d4 no começo de cada turno; Raspar o ácido gasta a ação (dele ou de quem está ao lado).',
       'Maga: Raio do Caos: 2d8 + 1d6, ela escolhe o tipo entre os dois d8; se os d8 empatarem, o raio salta para outro inimigo a até 9 m (novo ataque).',
       'Maga: Raio de Bruxa num goblin a até 9 m; nos turnos seguintes, Manter o Raio de Bruxa (ação, 1d12 automático). Usar a ação em outra coisa, ou o goblin se afastar mais de 9 m, acaba a magia.',
-      'Maga: Catapulta na pedra solta ao lado dela (ou numa que o mestre puser em Opções → Pôr objeto): toque na pedra e depois num goblin no caminho; Destreza ou 3d8 contundente. A pedra para onde cai (ou aos pés de quem acertou).']
+      'Maga: Catapulta na pedra solta ao lado dela (ou numa que o mestre puser em Opções → Pôr objeto): toque na pedra e depois num goblin no caminho; Destreza ou 3d8 contundente. A pedra para onde cai (ou aos pés de quem acertou).',
+      'Maga: Enredar em goblins (quadrado de 6 m): vinhas viram terreno difícil; quem falha em Força fica impedido (Soltar das vinhas: ação de Força, só o próprio). Acabando a concentração, as vinhas somem.',
+      'Maga: Área Escorregadia (quadrado de 3 m) embaixo de um goblin: Destreza ou cai; quem entra na graxa ou termina o turno nela faz de novo. Some em 1 minuto.',
+      'Maga: Fogo das Fadas em goblins (Destreza): os contornados ficam com penumbra em volta e os ataques contra eles têm vantagem (teste de noite em Opções → Luz).',
+      'Maga: Névoa Obscurecente entre ela e o Goblin arqueiro: ninguém vê dentro nem através (o arqueiro ataca com desvantagem quem não vê; quem está dentro ataca às cegas).']
   }
 };

@@ -180,6 +180,10 @@ var MAGIAS = {
   'raio-caos': { nome: 'Raio do Caos', en: 'Chaos Bolt', circ: 1, tempo: 'acao', alcance: 120, alvo: 'inimigo', ataque: 'dist', dano: '2d8', caos: '1d6', tipo: 'fogo', tiro: 'magia', impacto: 'arcano_hit' },
   'raio-bruxa': { rod: 10, nome: 'Raio de Bruxa', en: 'Witch Bolt', circ: 1, tempo: 'acao', alcance: 30, alvo: 'inimigo', ataque: 'dist', dano: '1d12', tipo: 'elétrico', conc: 1, tiro: 'magia', impacto: 'choque', raioBruxa: '1d12' },
   'catapulta': { nome: 'Catapulta', en: 'Catapult', circ: 1, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'objeto', salv: 'des', dano: '3d8', tipo: 'contundente', voo: 90 },
+  'enredar': { rod: 10, nome: 'Enredar', en: 'Entangle', circ: 1, tempo: 'acao', alcance: 90, alvo: 'ponto', area: { forma: 'cubo', tam: 20, de: 'ponto' }, salv: 'for', conc: 1, zona: 'vinhas' },
+  'area-escorregadia': { nome: 'Área Escorregadia', en: 'Grease', circ: 1, tempo: 'acao', alcance: 60, alvo: 'ponto', area: { forma: 'cubo', tam: 10, de: 'ponto' }, salv: 'des', zona: 'graxa' },
+  'fogo-fadas': { rod: 10, nome: 'Fogo das Fadas', en: 'Faerie Fire', circ: 1, tempo: 'acao', alcance: 60, alvo: 'ponto', area: { forma: 'cubo', tam: 20, de: 'ponto' }, salv: 'des', conc: 1, zona: 'fadas', ignoraCob: 1 },
+  'nevoa-obscurecente': { rod: 600, nome: 'Névoa Obscurecente', en: 'Fog Cloud', circ: 1, tempo: 'acao', alcance: 120, alvo: 'ponto', raio: 20, conc: 1, zona: 'nevoa' },
   'faca-gelo': { nome: 'Faca de Gelo', en: 'Ice Knife', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '1d10', tipo: 'perfurante', tiro: 'gelo', impacto: 'gelo_hit', explode: { dano: '2d6', tipo: 'frio', salv: 'des' } }
 };
 Object.keys(MAGIAS).forEach(function (k) { MAGIAS[k].id = k });
