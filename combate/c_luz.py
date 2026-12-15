@@ -23,7 +23,7 @@ confere('Zarek: penumbra a 18 m', ev("__G.luzPara('Zarek',2,4)"), 1); confere('P
 poe('Pip',9,7); poe('Goblin',10,7)
 confere('Pip não vê o goblin', ev("__G.ve('Pip','Goblin')"), False); confere('goblin vê o Pip (visão no escuro)', ev("__G.ve('Goblin','Pip')"), True)
 v=vant('Pip','Goblin'); confere('Pip ataca com desvantagem', (v[0], 'não vê o alvo (escuro)' in v[1]), (-1, True))
-v=vant('Goblin','Pip'); confere('goblin ataca com vantagem', (v[0], 'o alvo não vê (escuro)' in v[1]), (1, True))
+v=vant('Goblin','Pip'); confere('goblin ataca com vantagem', (v[0], 'o alvo não o vê (escuro)' in v[1]), (1, True))
 # com a tocha acesa, os dois se veem
 G("var u=G.U[4];G.acendeLuz(u,'tocha')"); v=vant('Pip','Goblin'); confere('com a tocha, sem desvantagem', v[0], 0)
 # largar: a tocha fica no chão, acesa; pegar de volta

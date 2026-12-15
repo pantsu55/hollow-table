@@ -400,7 +400,10 @@ function golpe(u){var n=u.F.n.atk,k=n>=8?4:(n===7?4:3),s=0;for(var i=0;i<k;i++)s
 /* ======================================================= dano, cura, condições */
 /* ======================================================= registro das rolagens: cada dado e cada bônus (pedido do Gabriel)
    d20 com vantagem mostra os dois dados e qual ficou; os bônus vêm separados (atributo, proficiência, Bênção, Orientação...) */
-function txtD20(r,v,motivos){var d=r.d20!=null?r.d20:r.v,mo=(motivos||[]).join(', ');
+function txtD20(r,v,motivos){var d=r.d20!=null?r.d20:r.v,pn=motivos&&motivos.pos?motivos:null,mo=pn?'':(motivos||[]).join(', ');
+ /* vantagem e desvantagem juntas: diz o que deu cada uma (pela regra, qualquer quantidade de uma anula qualquer quantidade da outra) */
+ if(pn&&pn.pos.length&&pn.neg.length&&!(r.dados&&r.dados.length>1))return 'd20 '+d+' (vantagem: '+pn.pos.join(', ')+'; desvantagem: '+pn.neg.join(', ')+'; uma anula a outra)';
+ if(pn)mo=pn.pos.concat(pn.neg).join(', ');
  if(r.dados&&r.dados.length>1)return 'd20 '+r.dados.join(' e ')+' → '+d+' ('+(v>0?'vantagem':'desvantagem')+(mo?': '+mo:'')+')';
  return 'd20 '+d+(mo?' (vantagem e desvantagem se anulam: '+mo+')':'')}
 function txtPartes(ps){return ps.filter(function(p){return p.v}).map(function(p){return (p.v<0?' − ':' + ')+Math.abs(p.v)+' '+p.n}).join('')}
@@ -436,7 +439,7 @@ async function salvaguarda(u,atr,cd,titulo,extra){
  var r=R5.d20(vant),b=u.fi.salvBonus[atr],bn=bencaoD4(u),xm=extra&&extra.mod||0,tot=r.v+b+(bn?bn.total:0)+xm,ok=!auto&&tot>=cd;
  var chips=r.dados.map(function(v,i){return {v:v,f:20,cls:r.dados.length>1&&v!==r.v?'off':''}});if(bn)d4Chips(bn,chips);
  await mostra({titulo:titulo||(u.name+': salvaguarda de '+R5.NOME_ATR[atr]),linhas:[{rot:R5.NOME_ATR[atr].slice(0,3).toUpperCase(),chips:chips,resto:R5.sinal(b)+(bn?d4Rot(bn):'')+(xm?' +'+xm+' ('+extra.txt+')':'')+' = '+tot+' contra CD '+cd+(vj.pos.length+vj.neg.length?' ('+(vant>0?'vantagem':vant<0?'desvantagem':'anula')+': '+vj.pos.concat(vj.neg).join(', ')+')':''),fim:auto?'falha':ok?'passou':'falhou',cls:ok?'ok':'no'}]});
- log('<b>'+u.name+'</b> salvaguarda de '+R5.NOME_ATR[atr]+': '+(auto?'falha automática':txtD20(r,vant,vj.pos.concat(vj.neg))+txtPartes(partesSalva(u,atr,b))+txtD4(bn)+(xm?(xm<0?' − ':' + ')+Math.abs(xm)+' ('+extra.txt+')':'')+' = '+tot+' contra CD '+cd+' → '+(ok?'passou':'falhou')));
+ log('<b>'+u.name+'</b> salvaguarda de '+R5.NOME_ATR[atr]+': '+(auto?'falha automática':txtD20(r,vant,{pos:vj.pos,neg:vj.neg})+txtPartes(partesSalva(u,atr,b))+txtD4(bn)+(xm?(xm<0?' − ':' + ')+Math.abs(xm)+' ('+extra.txt+')':'')+' = '+tot+' contra CD '+cd+' → '+(ok?'passou':'falhou')));
  return ok;
 }
 /* o óleo (frasco) pega fogo com o primeiro dano de fogo que o alvo sofrer: mais 5 de fogo */
@@ -611,8 +614,9 @@ function vantagemDe(u,alvo,arma,ehDist,extra){
  if(u.ef.zefiro&&!u.ef.zefiro.usado&&!arma.magia&&u===ativo)pos.push('Golpe do Zéfiro');
  if(u.ef.zombado)neg.push('Zombaria Viciosa');if(u.ef.enregelado&&!arma.magia)neg.push('Enregelar');if(u.ef.arrepiado&&u.ef.arrepiado.fonte===alvo)neg.push('Toque Arrepiante');
  if(u.ef.escondido)pos.push('escondido');
- if(!u.ef.cego&&(!alvo.ef.invisivel||alvo.ef.fadas)&&!enxergaLuz(u,alvo))neg.push('não vê o alvo (escuro)');
- if(!alvo.ef.cego&&!u.ef.invisivel&&!u.ef.escondido&&!enxergaLuz(alvo,u))pos.push('o alvo não vê (escuro)');
+ var porq=cruzaNuvem(u,alvo)?(NUVENS.some(function(n){return n.nevoa})?'névoa':'tinta'):'escuro';
+ if(!u.ef.cego&&(!alvo.ef.invisivel||alvo.ef.fadas)&&!enxergaLuz(u,alvo))neg.push('não vê o alvo ('+porq+')');
+ if(!alvo.ef.cego&&!u.ef.invisivel&&!u.ef.escondido&&!enxergaLuz(alvo,u))pos.push('o alvo não o vê ('+porq+')');
  var aj=alvo.ef.distraido,ajv=!!(aj&&aj.fonte!==u&&aj.fonte.team===u.team);if(ajv)pos.push('ajuda de '+aj.fonte.name);
  if(alvo.ef.esquiva&&podeAgir(alvo)&&deslocPes(alvo)>0&&ve(alvo,u))neg.push('alvo esquivando');
  if(ehDist){if(inimigos(u).some(function(o){return podeAgir(o)&&ve(o,u)&&R5.adjacente(u,o,altura(u),altura(o))}))neg.push('inimigo ao lado');
@@ -621,7 +625,7 @@ function vantagemDe(u,alvo,arma,ehDist,extra){
  if(temTraco(u,'matilha')&&aliados(u).some(function(o){return o!==u&&!o.morto&&o.hp>0&&podeAgir(o)&&R5.adjacente(o,alvo,altura(o),altura(alvo))}))pos.push('Táticas de Matilha');
  if(temTraco(u,'frenesi')&&!ehDist&&alvo.hp<alvo.hpMax)pos.push('Frenesi de Sangue');
  if(extra){pos=pos.concat(extra.pos||[]);neg=neg.concat(extra.neg||[])}
- return {v:B5.junta(pos,neg).v,mo:pos.concat(neg),ajuda:ajv};
+ return {v:B5.junta(pos,neg).v,mo:pos.concat(neg),pos:pos,neg:neg,ajuda:ajv};
 }
 function alcanca(u,alvo,arma){
  if(!alvo||alvo===u||alvo.morto||ocultoDe(alvo,u.team)||enfeiticadoPor(u,alvo)||!temArma(u,arma))return false;var ha=altura(u),hb=altura(alvo);
@@ -651,7 +655,7 @@ async function atacar(u,alvo,arma,opt){
  /* reação depois da jogada, antes do resultado: muda o total (Palavras Cortantes) */
  var cJ={atacante:u,alvo:alvo,arma:arma,dist:ehDist,oculto:oculto,d20:r.v,tot:tot,caTot:caTot,crit:crit,mod:0,mods:[]};await reage('jogada',cJ);tot+=cJ.mod;
  if(zefA){u.ef.zefiro.usado=true;u.mov+=6;log('<b>'+u.name+'</b> usa o Golpe do Zéfiro: vantagem neste ataque e +9 m de deslocamento neste turno.')}
- var acerto=crit||(r.v!==1&&tot>=caTot),rolA=txtD20(r,va.v,va.mo)+txtPartes(partesAtaque(u,arma,bonus))+txtD4(bn)+(cJ.mods.length?' ('+cJ.mods.join(', ')+')':'');
+ var acerto=crit||(r.v!==1&&tot>=caTot),rolA=txtD20(r,va.v,va)+txtPartes(partesAtaque(u,arma,bonus))+txtD4(bn)+(cJ.mods.length?' ('+cJ.mods.join(', ')+')':'');
  /* reação ao ser atingido: sobe a CA (Escudo Arcano, Aparar) ou corta o dano (Esquiva Sobrenatural) */
  var cH={atacante:u,alvo:alvo,arma:arma,dist:ehDist,oculto:oculto,d20:r.v,tot:tot,caTot:caTot,crit:crit,acerto:acerto,metade:false,caMais:[]};
  if(acerto){await reage('atingido',cH);if(cH.caTot!==caTot){caTot=cH.caTot;acerto=crit||(r.v!==1&&tot>=caTot);aparou=!acerto}}
