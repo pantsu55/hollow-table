@@ -68,7 +68,7 @@ var MAPAS = {
     },
     def: [
       { id: 'ilyra', n: 'Maga', x: 4, z: 4, f: [1, 0], fi: { magias: ['raio-fogo', 'misseis', 'sono', 'escudo', 'maos-flamejantes', 'onda-trovejante', 'raio-nauseante', 'orbe-cromatico', 'vitalidade-falsa', 'armadura-arcana', 'passo-nebuloso', 'bola-fogo', 'absorver-elementos', 'queda-suave', 'sussurros', 'tremor-terra', 'acido-tasha', 'raio-caos', 'raio-bruxa', 'catapulta', 'enredar', 'area-escorregadia', 'fogo-fadas', 'nevoa-obscurecente', 'causar-medo', 'riso-historico', 'enfeiticar', 'faca-gelo', 'spray-cores', 'salto', 'passos-longos'] } },
-      { id: 'pip', n: 'Clérigo', x: 3, z: 5, f: [1, 0], fi: { magias: ['chama-sagrada', 'bencao', 'perdicao', 'infligir', 'escudo-fe', 'curar', 'palavra', 'raio-guia', 'comando', 'santuario', 'protecao-bem-mal'] } },
+      { id: 'pip', n: 'Clérigo', x: 3, z: 5, f: [1, 0], fi: { magias: ['chama-sagrada', 'bencao', 'perdicao', 'infligir', 'escudo-fe', 'curar', 'palavra', 'raio-guia', 'comando', 'santuario', 'protecao-bem-mal', 'detectar-magia', 'detectar-bem-mal', 'criar-destruir-agua'] } },
       { id: 'zarek', n: 'Paladino', x: 4, z: 6, f: [1, 0], cfg: { cls: 'paladino', sub: 'devocao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Paladino' },
         fi: { magias: ['favor-divino', 'escudo-fe', 'curar', 'heroismo', 'destruicao-lancinante', 'destruicao-trovejante', 'destruicao-colerica', 'duelo-compelido'] } },
       { id: 'vesh', n: 'Bruxa', x: 3, z: 3, f: [1, 0], cfg: { cls: 'bruxo', sub: 'corruptor', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Bruxa', fem: 1, itens: [{ n: 'Adaga', id: 'adaga' }, { n: 'Tocha', q: 10 }] },
@@ -133,7 +133,10 @@ var MAPAS = {
       'Maga: Passos Longos no 2º círculo: dois aliados ganham +3 m de deslocamento.',
       'Opções → Pôr criatura: um Lobo contra os heróis. Patrulheira: Amizade Animal nele (Sabedoria): enfeitiçado por 24 horas, não ataca a Patrulheira; se ela ou um aliado o ferir, acaba. Num goblin não dá (só feras).',
       'Paladino: Duelo Compelido (ação bônus) num goblin (Sabedoria): ele ataca os outros com desvantagem e, para se afastar mais de 9 m do Paladino, faz Sabedoria (falhando, para). Acaba se o Paladino atacar outro, se um aliado dele ferir o goblin ou se o Paladino terminar o turno a mais de 9 m.',
-      'Patrulheira: Bom Fruto: 10 frutinhas; em Outras ações, Comer uma frutinha (ação) cura 1 PV.',
-      'Opções → Pôr criatura: um Lobo do lado dos heróis, ao lado da Patrulheira. Patrulheira: Elo Bestial nele (toque): o lobo ataca com vantagem quem estiver a 1,5 m dela.']
+      'Patrulheira: Bom Fruto: 10 frutinhas por 24 horas; em Outras ações, Comer uma frutinha ou Dar uma frutinha a um aliado a 1,5 m (ação) cura 1 PV; um aliado caído volta a si.',
+      'Opções → Pôr criatura: um Lobo do lado dos heróis, ao lado da Patrulheira. Patrulheira: Elo Bestial nele (toque): o lobo ataca com vantagem quem estiver a 1,5 m dela.',
+      'Clérigo: Detectar Magia (concentração): o registro diz quem está sob magia a até 9 m (por exemplo, depois do Escudo da Fé ou da Bênção); ilusões de inimigos a até 9 m ficam pontilhadas para ele.',
+      'Clérigo: Detectar o Bem e o Mal (concentração): o registro diz que o Zumbi está a até 9 m; se ele estiver escondido, aparece.',
+      'Clérigo: Criar ou Destruir Água. Criar: chuva num cubo de 9 m que apaga o fogo dos caixotes (acenda antes com Mãos Flamejantes) e as tochas e velas de quem está nele. Destruir: some a névoa do cubo (depois da Névoa Obscurecente da Maga).']
   }
 };

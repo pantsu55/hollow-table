@@ -195,6 +195,10 @@ var MAGIAS = {
   'duelo-compelido': { rod: 10, nome: 'Duelo Compelido', en: 'Compelled Duel', circ: 1, tempo: 'bonus', alcance: 30, alvo: 'inimigo', salv: 'sab', conc: 1, efeito: 'duelo' },
   'bom-fruto': { nome: 'Bom Fruto', en: 'Goodberry', circ: 1, tempo: 'acao', alcance: 0, alvo: 'si', frutas: 10 },
   'elo-bestial': { rod: 100, nome: 'Elo Bestial', en: 'Beast Bond', circ: 1, tempo: 'acao', alcance: 5, alvo: 'aliado', soFera: 1, intMax: 3, conc: 1, efeito: 'eloBestial' },
+  /* etapa 7, 9ª parte: Detectar Magia, Detectar o Bem e o Mal, Criar ou Destruir Água */
+  'detectar-magia': { rod: 100, nome: 'Detectar Magia', en: 'Detect Magic', circ: 1, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, efeito: 'detectaMagia' },
+  'detectar-bem-mal': { rod: 100, nome: 'Detectar o Bem e o Mal', en: 'Detect Evil and Good', circ: 1, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, efeito: 'detectaBM' },
+  'criar-destruir-agua': { nome: 'Criar ou Destruir Água', en: 'Create or Destroy Water', circ: 1, tempo: 'acao', alcance: 30, alvo: 'ponto', area: { forma: 'cubo', tam: 30, de: 'ponto' }, agua: 1 },
   'faca-gelo': { nome: 'Faca de Gelo', en: 'Ice Knife', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '1d10', tipo: 'perfurante', tiro: 'gelo', impacto: 'gelo_hit', explode: { dano: '2d6', tipo: 'frio', salv: 'des' } }
 };
 Object.keys(MAGIAS).forEach(function (k) { MAGIAS[k].id = k });

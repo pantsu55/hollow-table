@@ -1,0 +1,55 @@
+# Etapa 7 (9ª parte): Bom Fruto como item com duração e Dar uma frutinha; Detectar Magia; Detectar o Bem e o Mal; Criar ou Destruir Água
+exec(open('/tmp/vila/c_acao_base.py').read())
+def fi(quem,js): G("var u=G.U[%d];u.fi=JSON.parse(JSON.stringify(u.fi));%s"%(N[quem],js))
+def hp(n): return U(n)['hp']
+def logtem(txt): return any(txt in l for l in ev('window.__LOG'))
+def conj(quem,id,alvo=None,ponto=None): Ga("await G.conjurar(G.U[%d],%s,%s,%s,null)"%(N[quem],json.dumps(id),'G.U[%d]'%N[alvo] if alvo else 'null',json.dumps(ponto) if ponto else 'null'))
+def novo(n,v=60): G("var g=G.U[%d];g.morto=false;g.hp=g.hpMax=%d;g.spr.visible=true;g.ef={};g.reacao=true;G.orderBar()"%(N[n],v))
+def ordem(*o): ev("window.__opcaoR=%s"%json.dumps(list(o)))
+so('Zarek','Ilyra','Pip','Senna','Goblin','Goblin B','Zumbi')
+fi('Senna',"u.fi.magias=(u.fi.magias||[]).concat(['bom-fruto','criar-destruir-agua']);u.fi.conjurador=u.fi.conjurador||{atr:'sab',cd:13,ataque:5};u.slots={1:6,2:2};u.slotsMax={1:6,2:2}")
+fi('Pip',"u.fi.magias=u.fi.magias.concat(['detectar-magia','detectar-bem-mal']);u.slots={1:9,2:3};u.slotsMax={1:9,2:3}")
+fi('Ilyra',"u.fi.magias=u.fi.magias.concat(['ilusao-menor','nevoa-obscurecente'])")
+for n in ('Goblin','Goblin B','Zumbi','Zarek','Pip','Senna','Ilyra'): pv(n,60)
+
+# ---- Bom Fruto: lote de 10 por 24 horas; dar a um aliado a 1,5 m (caído volta a si) ----
+vez('Senna'); poe('Senna',4,7); poe('Zarek',5,7); poe('Pip',3,7); poe('Ilyra',2,6); poe('Goblin',10,10); poe('Goblin B',11,11); poe('Zumbi',12,12)
+conj('Senna','bom-fruto')
+confere('10 frutinhas que duram 24 horas (14.400 rodadas)', G("var u=G.U[3];return [u.frutas,u.frutasL[0].ate-G.rodada()]") if False else G("var u=G.U[3];return [u.frutas,u.frutasL.length,u.frutasL[0].n]"), [10,1,10])
+G("var z=G.U[0];z.hp=0;z.mortes={s:0,f:0};z.ef.caido={};G.U[4].hp=G.U[4].hpMax;G.menu()")
+confere('Dar uma frutinha aparece (o Guerreiro caído ao lado)', item('Dar uma frutinha')[0:2], [True, '10 frutinhas'])
+escolhe('Dar uma frutinha'); tocaU('Zarek'); espera(200); pronto()
+confere('o Guerreiro volta a si com 1 PV; gastou a ação de quem deu', (hp('Zarek'), G("return G.U[3].frutas"), U('Senna')['acao']), (1, 9, False))
+vez('Senna'); G("G.U[3].frutasL.forEach(function(l){l.ate=0});G.menu()")
+confere('passadas 24 horas, as frutinhas perdem a força', (G("return G.syncFrutas(G.U[3])"), item('Comer uma frutinha'), item('Dar uma frutinha')), (0, None, None))
+
+# ---- Detectar Magia: vê a aura da ilusão do inimigo a até 9 m (enxerga através) ----
+vez('Ilyra'); ordem('caixote'); conj('Ilyra','ilusao-menor',ponto=[5,9])
+G("var a=G.magicos().filter(function(a){return a.tipo==='ilusao'})[0];a.dono=G.U[5];a.sabem=new Set()")
+confere('a ilusão agora é do goblin: o Clérigo não sabe', G("var a=G.magicos().filter(function(a){return a.tipo==='ilusao'})[0];return G.sabeIlusao(a,G.U[4])"), False)
+G("G.U[1].ef.escudoFe={fonte:G.U[4]}")
+vez('Pip'); conj('Pip','detectar-magia')
+confere('concentração e a ilusão revelada para ele', (U('Pip')['conc'], G("var a=G.magicos().filter(function(a){return a.tipo==='ilusao'})[0];return G.sabeIlusao(a,G.U[4])")), ('detectar-magia', True))
+confere('o registro lista a aura de magia (o Escudo da Fé na Vesh? não: ela está fora)', logtem('Detectar Magia:'), True)
+G("var a=G.magicos().filter(function(a){return a.tipo==='ilusao'})[0];a.sabem=new Set();a.x=12;a.z=2")
+G("G.sentirMagia(G.U[4],false)")
+confere('ilusão longe (mais de 9 m): não sente', G("var a=G.magicos().filter(function(a){return a.tipo==='ilusao'})[0];return G.sabeIlusao(a,G.U[4])"), False)
+G("G.fimConc(G.U[4],null)")
+
+# ---- Detectar o Bem e o Mal: o zumbi escondido a até 9 m deixa de estar escondido; o goblin, não ----
+poe('Zumbi',6,7); poe('Goblin',4,9); G("G.U[8].ef.escondido={cd:25,x:6,z:7};G.U[5].ef.escondido={cd:25,x:4,z:9}")
+conj('Pip','detectar-bem-mal')
+confere('o zumbi aparece; o goblin continua escondido', ('escondido' in ef('Zumbi'), 'escondido' in ef('Goblin'), logtem('sente a presença de Zumbi')), (False, True, True))
+G("G.fimConc(G.U[4],null);delete G.U[5].ef.escondido")
+
+# ---- Criar ou Destruir Água: Criar = chuva que apaga as chamas expostas no cubo; Destruir = some a névoa do cubo ----
+vez('Senna'); poe('Goblin',8,7); poe('Goblin B',13,7)
+G("var g=G.U[5];g.luzes=[{tipo:'tocha'},{tipo:'lanterna'}];G.U[6].luzes=[{tipo:'tocha'}]")
+ordem('criar'); conj('Senna','criar-destruir-agua',ponto=[8,7])
+confere('a tocha do goblin no cubo apaga; a lanterna fica; a do Goblin B (fora) fica', (G("return G.U[5].luzes.map(function(l){return l.tipo})"), G("return G.U[6].luzes.length")), (['lanterna'], 1))
+vez('Ilyra'); conj('Ilyra','nevoa-obscurecente',ponto=[8,7])
+confere('névoa no centro e na borda', (G("return G.naNuvem(8,7)"), G("return G.naNuvem(8,11)")), (True, True))
+vez('Senna'); ordem('destruir'); conj('Senna','criar-destruir-agua',ponto=[8,7])
+confere('Destruir: o cubo de 9 m fica sem névoa; fora dele, continua', (G("return G.naNuvem(8,7)"), G("return G.naNuvem(8,11)")), (False, True))
+confere('no 2º círculo, cubo de 10,5 m', G("var u=G.U[3];u.circEsc={id:'criar-destruir-agua',c:2};var x=G.mgDe(u,'criar-destruir-agua');u.circEsc=null;return x.area.tam"), 35)
+espera(600); tela('agua_nevoa')
