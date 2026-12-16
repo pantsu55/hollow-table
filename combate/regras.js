@@ -199,6 +199,9 @@ var MAGIAS = {
   'detectar-magia': { rod: 100, nome: 'Detectar Magia', en: 'Detect Magic', circ: 1, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, efeito: 'detectaMagia' },
   'detectar-bem-mal': { rod: 100, nome: 'Detectar o Bem e o Mal', en: 'Detect Evil and Good', circ: 1, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, efeito: 'detectaBM' },
   'criar-destruir-agua': { nome: 'Criar ou Destruir Água', en: 'Create or Destroy Water', circ: 1, tempo: 'acao', alcance: 30, alvo: 'ponto', area: { forma: 'cubo', tam: 30, de: 'ponto' }, agua: 1 },
+  /* etapa 7, 10ª parte: Imagem Silenciosa (decisão do Gabriel, 15/12/2026) */
+  'servo-invisivel': { nome: 'Servo Invisível', en: 'Unseen Servant', circ: 1, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'servo' },
+  'imagem-silenciosa': { rod: 100, nome: 'Imagem Silenciosa', en: 'Silent Image', circ: 1, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'imagem', conc: 1 },
   'faca-gelo': { nome: 'Faca de Gelo', en: 'Ice Knife', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '1d10', tipo: 'perfurante', tiro: 'gelo', impacto: 'gelo_hit', explode: { dano: '2d6', tipo: 'frio', salv: 'des' } }
 };
 Object.keys(MAGIAS).forEach(function (k) { MAGIAS[k].id = k });
