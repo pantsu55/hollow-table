@@ -260,5 +260,16 @@
 "loop": false,
 "cols": 4,
 "id": "569dc4de-23dc-4e74-983c-b35e84b5b6c5"
+},
+"nuvem_chuva": {
+"w": 72,
+"h": 120,
+"n": 16,
+"fps": 12,
+"ax": 36,
+"ay": 107,
+"loop": true,
+"cols": 4,
+"efeito": "8cd0fd7d-0727-4258-abed-9d0e9f299320"
 }
 }

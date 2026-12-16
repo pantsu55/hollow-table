@@ -3005,11 +3005,12 @@ function animaMagico(n){var vivos=new Set();MAGICO.forEach(function(a){if(a.tipo
   if(a.tipo==='ilusao'&&a.vq&&a.obj){var tot=a.vdur.reduce(function(x,y){return x+y},0),t=n%tot,k=0;while(t>=a.vdur[k]){t-=a.vdur[k];k++}if(a.obj.material.map!==a.vq[k]){a.obj.material.map=a.vq[k];a.obj.material.needsUpdate=false}}
   if(a.tipo==='mao'){if(!a.ks)a.ks=[{}];poe(a.ks[0],'mao_magica',bx+camF.x*.2,by+.5,bz+camF.z*.2,i)}});
  MAGICO.forEach(function(a){if(a.tipo!=='poca'||!a.mesh)return;var fr=naChuva(a.x,a.z)?Math.floor(n/320)%2:0,t=txPoca(a,fr);if(a.mesh.material.map!==t){a.mesh.material.map=t}});
- /* Criar Água: a nuvem cinza (os quadros do fx/nevoa) no alto, um a cada 2x2 casas do cubo */
- MAGICO.forEach(function(a){if(a.tipo!=='chuva'||a.fim<=rodada)return;if(!a.ks)a.ks=a.cel.filter(function(q){return (q[0]-a.x+30)%3===1&&(q[1]-a.z+30)%3===1}).map(function(q){return {x:q[0],z:q[1]}});
-  var L=FXT.nevoa,mc=window.FX&&FX.nevoa;if(!L||!mc)return;var hm=Math.max.apply(null,a.cel.map(function(q){return H(q[0],q[1])}));
-  a.ks.forEach(function(c,j){vivos.add(c);var o=MGS.get(c);if(!o){var sp=new T.Sprite(new T.SpriteMaterial({map:L[4],alphaTest:.5,color:new T.Color('#8a94a6')}));sp.center.set(mc.ax/mc.w,1-mc.ay/mc.h);sp.scale.set(mc.w/PPU*1.2,mc.h/PPU*.8,1);sp.renderOrder=7;scene.add(sp);o={s:sp};MGS.set(c,o)}
-   o.s.material.map=L[[4,5,6,5][Math.floor(n/1000*2+j*1.3)%4]];o.s.position.set(V.WX(c.x)+.5,hm*LV+3.8,V.WZ(c.z)+.5)})});
+ /* Criar Água: a nuvem de chuva (fx/nuvem_chuva, feita na bancada de efeitos do PixelLab: nuvem, gotas e respingos), uma a cada 2x2 casas
+    do cubo, de pé no chão; cada uma começa num quadro diferente */
+ MAGICO.forEach(function(a){if(a.tipo!=='chuva'||a.fim<=rodada)return;if(!a.ks)a.ks=a.cel.filter(function(q){return (q[0]-a.x+30)%2===0&&(q[1]-a.z+30)%2===0}).map(function(q){return {x:q[0],z:q[1]}});
+  var L=FXT.nuvem_chuva,mc=window.FX&&FX.nuvem_chuva;if(!L||!mc)return;
+  a.ks.forEach(function(c,j){vivos.add(c);var o=MGS.get(c);if(!o){var sp=new T.Sprite(new T.SpriteMaterial({map:L[0],alphaTest:.5}));sp.center.set(mc.ax/mc.w,1-mc.ay/mc.h);sp.scale.set(mc.w/PPU,mc.h/PPU,1);sp.renderOrder=6;scene.add(sp);o={s:sp};MGS.set(c,o)}
+   o.s.material.map=L[(Math.floor(n/1000*mc.fps)+j*5)%L.length];o.s.position.set(V.WX(c.x)+.5,H(c.x,c.z)*LV+.02,V.WZ(c.z)+.5)})});
  /* Névoa Obscurecente: os quadros cheios do fx/nevoa, indo e voltando devagar, um a cada 2x2 casas (a fumaça cobre as vizinhas; entre elas, dá para ver quem está dentro) */
  NUVENS.forEach(function(nv){if(!nv.nevoa||nv.fim<=rodada)return;if(!nv.cs)nv.cs=areaDe(nv.x,nv.z,nv.raio).filter(function(q){return q[0]%2===0&&q[1]%2===0&&!(nv.fora&&[[0,0],[1,0],[0,1],[1,1]].every(function(d){return nv.fora[(q[0]+d[0])+','+(q[1]+d[1])]}))}).map(function(q){return {x:q[0],z:q[1]}});
   var L=FXT.nevoa,mc=window.FX&&FX.nevoa;if(!L||!mc)return;var SEQ=[4,5,6,5];
@@ -3134,22 +3135,11 @@ function chuvaApaga(){var n=0;
  var f=Object.keys(FOGO);f.forEach(function(k){apaga(k)});
  if(n||f.length)log('A chuva forte apaga '+[n?n+' chama'+(n>1?'s':'')+' de tocha ou vela':'',f.length?'o fogo de '+f.length+' casa'+(f.length>1?'s':''):''].filter(Boolean).join(' e ')+'.');checaVisao()}
 var climaC=null,climaK='',climaF={};
-/* Criar Água: a chuva do tempo (clima/chuva), só no cubo da magia: a figura do cubo no chão e 2,6 acima, projetada na tela */
-function chuvaLocal(n,chs,W,Hh){var m=CLIMA.chuva,k=Math.floor(n/1000*m.fps)%m.n,q=quadroClima('chuva',k,C.PX);if(!q)return;climaK='local';climaC.hidden=false;
- if(climaC.width!==W||climaC.height!==Hh){climaC.width=W;climaC.height=Hh}var g=climaC.getContext('2d');g.clearRect(0,0,W,Hh);
- if(tempo!=='limpo'&&tempo!=='chuva'){var q2=quadroClima(tempo,Math.floor(n/1000*CLIMA[tempo].fps)%CLIMA[tempo].n,C.PX);if(q2){g.fillStyle=g.createPattern(q2,'repeat');g.fillRect(0,0,W,Hh)}}
- chs.forEach(function(a){var xs=a.cel.map(function(c){return c[0]}),zs=a.cel.map(function(c){return c[1]}),x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs)+1,z0=Math.min.apply(null,zs),z1=Math.max.apply(null,zs)+1,
-   h0=Math.min.apply(null,a.cel.map(function(c){return H(c[0],c[1])}))*LV,h1=Math.max.apply(null,a.cel.map(function(c){return H(c[0],c[1])}))*LV+3.25,pts=[];
-  [x0,x1].forEach(function(x){[z0,z1].forEach(function(z){[h0,h1].forEach(function(h){var v=new T.Vector3(V.WX(x),h,V.WZ(z)).project(cam);pts.push([(v.x+1)/2*W,(1-v.y)/2*Hh])})})});
-  pts.sort(function(a2,b2){return a2[0]-b2[0]||a2[1]-b2[1]});var cr=function(o2,a2,b2){return (a2[0]-o2[0])*(b2[1]-o2[1])-(a2[1]-o2[1])*(b2[0]-o2[0])},lo=[],hi=[];
-  pts.forEach(function(p2){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p2)<=0)lo.pop();lo.push(p2)});pts.slice().reverse().forEach(function(p2){while(hi.length>=2&&cr(hi[hi.length-2],hi[hi.length-1],p2)<=0)hi.pop();hi.push(p2)});
-  var hull=lo.slice(0,-1).concat(hi.slice(0,-1));g.save();g.beginPath();hull.forEach(function(p2,i){if(i)g.lineTo(p2[0],p2[1]);else g.moveTo(p2[0],p2[1])});g.closePath();g.clip();g.fillStyle=g.createPattern(q,'repeat');g.fillRect(0,0,W,Hh);g.restore()})}
 function quadroClima(nome,k,px){var key=nome+k+'@'+px;if(climaF[key])return climaF[key];var m=CLIMA[nome],im=climaF['img'+nome];if(!im||!im.complete||!im.naturalWidth)return null;
  var c=document.createElement('canvas');c.width=m.w*px;c.height=m.h*px;var g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,(k%m.cols)*m.w,Math.floor(k/m.cols)*m.h,m.w,m.h,0,0,m.w*px,m.h*px);return climaF[key]=c}
 function animaClima(n){if(!window.CLIMA)return;if(!climaC){climaC=document.createElement('canvas');climaC.className='clima';climaC.setAttribute('aria-hidden','true');stage.insertBefore(climaC,stage.querySelector('.vinheta'));
   Object.keys(CLIMA).forEach(function(k){var im=new Image();im.src=CLIMA[k].src;climaF['img'+k]=im})}
- var W=stage.clientWidth,Hh=stage.clientHeight,chs=MAGICO.filter(function(a){return a.tipo==='chuva'&&a.fim>rodada});
- if(chs.length&&tempo!=='chuva'){chuvaLocal(n,chs,W,Hh);return}
+ var W=stage.clientWidth,Hh=stage.clientHeight;
  if(tempo==='limpo'){if(climaK!=='limpo'){climaC.hidden=true;climaK='limpo'}return}
  var m=CLIMA[tempo],k=Math.floor(n/1000*m.fps)%m.n,px=C.PX,key=tempo+k+'|'+px+'|'+W+'x'+Hh;if(key===climaK)return;
  var q=quadroClima(tempo,k,px);if(!q)return;climaK=key;climaC.hidden=false;
