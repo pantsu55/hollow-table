@@ -1,9 +1,9 @@
-# Mantém o projeto do Supabase (plano grátis) ativo: faz uma consulta leve a cada 3 dias.
+# Mantém o projeto do Supabase (plano grátis) ativo: faz uma consulta leve a cada 6 horas.
 # Usa só a chave pública (publishable), a mesma que já está no app.
 name: Manter o Supabase ativo
 on:
   schedule:
-    - cron: '17 12 */3 * *'
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 jobs:
   ping:
