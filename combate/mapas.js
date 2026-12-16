@@ -126,7 +126,7 @@ var MAPAS = {
       'Maga: Névoa Obscurecente entre ela e o Goblin arqueiro: ninguém vê dentro nem através (o arqueiro ataca com desvantagem quem não vê; quem está dentro ataca às cegas).',
       'Clérigo: Comando num goblin (Sabedoria): escolha a ordem. Aproxime-se (no turno dele, anda até o Clérigo e, chegando ao lado, encerra o turno), Fuja (Disparada para longe; passando por alguém, leva ataque de oportunidade), Rasteje (cai e encerra o turno), Pare (perde o turno) ou Largue (solta a tocha e a arma que usou por último na casa dele e encerra o turno; depois pega de volta com a interação livre). No Zumbi não faz efeito (morto-vivo).',
       'Clérigo: Comando no 2º círculo: dois goblins a até 9 m um do outro.',
-      'Clérigo: Santuário (ação bônus) na Maga: o goblin que for atacá-la faz Sabedoria; falhando, escolhe outro alvo ou perde o ataque. Se a Maga atacar ou causar dano, o Santuário acaba.',
+      'Clérigo: Santuário (ação bônus) na Maga: as runas giram em volta dela enquanto dura; o goblin que for atacá-la faz Sabedoria; falhando, escolhe outro alvo ou perde o ataque. Se a Maga atacar ou causar dano, o Santuário acaba.',
       'Clérigo: Proteção contra o Bem e o Mal no Paladino: o Zumbi ataca com desvantagem (morto-vivo).',
       'Maga: Spray de Cores (cone de 4,5 m) nos goblins: 6d10 PV de criaturas, do mais fraco para o mais forte; quem entra na conta fica cego até o fim do próximo turno dela (no 2º círculo, 8d10).',
       'Maga: Salto em si: a distância do salto triplica; saltar por cima da água do canto de cima.',
@@ -138,7 +138,7 @@ var MAPAS = {
       'Clérigo: Detectar Magia (concentração): o registro diz quem está sob magia a até 9 m (por exemplo, depois do Escudo da Fé ou da Bênção); ilusões de inimigos a até 9 m ficam pontilhadas para ele.',
       'Clérigo: Detectar o Bem e o Mal (concentração): o registro diz que o Zumbi está a até 9 m; se ele estiver escondido, aparece.',
       'Clérigo: Criar ou Destruir Água. Criar: chuva num cubo de 9 m que apaga o fogo dos caixotes (acenda antes com Mãos Flamejantes) e as tochas e velas de quem está nele. Destruir: some a névoa do cubo (depois da Névoa Obscurecente da Maga).',
-      'Clérigo: Criar Água em goblins: a nuvem chove 2 rodadas e deixa poças; quem fica na chuva ou na poça fica molhado (vulnerável a elétrico e frio, resistente a fogo). Depois, Maga: Raio de Bruxa (elétrico) num goblin na poça: a água fica eletrificada e o outro goblin na poça leva o mesmo dano.',
+      'Clérigo: Criar Água em goblins: a nuvem chove 2 rodadas e deixa poças; quem fica na chuva ou na poça fica molhado (vulnerável a elétrico e frio, resistente a fogo). Poças vizinhas se juntam numa poça grande, com pedaços secos. Depois, Maga: Raio de Bruxa (elétrico) num goblin na poça: a água ligada conduz até 3 m; quem está nela faz Destreza ou leva metade do dano (a Maga nunca leva o próprio choque).',
       'Aura: quem está sob um efeito ganha um contorno de 1 pixel na cor do efeito (Bênção dourada, Escudo da Fé amarelo, envenenado vermelho, Perdição roxa). Com Detectar Magia ativo, quem tem magia pulsa em azul; com Detectar o Bem e o Mal, o Zumbi pulsa em dourado.',
       'Maga: Salto em si e depois Saltar (em Movimento): só as casas de pouso ficam marcadas; com 3 m de corrida em linha antes, o salto vai mais longe.',
       'Encerrar o turno sem escolher: o personagem vira para o inimigo mais perto. Virar (em Movimento, livre): escolha a casa ao lado para onde ele fica virado.']

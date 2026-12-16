@@ -1641,7 +1641,7 @@ async function aguaConj(u,mg,cj,ponto){var op=await escolheOpcaoR(mg.nome,'Criar
   for(var i=LUZ_CHAO.length-1;i>=0;i--)if(ABERTA[LUZ_CHAO[i].tipo]&&na(LUZ_CHAO[i].x,LUZ_CHAO[i].z)){LUZ_CHAO.splice(i,1);n++}
   /* regra da casa (Gabriel, 15/12/2026, como no BG3): a nuvem chove por 2 rodadas e deixa poças (1 minuto); quem está na chuva fica molhado */
   MAGICO=MAGICO.filter(function(a){return !(a.tipo==='chuva'&&a.dono===u)});MAGICO.push({tipo:'chuva',x:ponto[0],z:ponto[1],cel:cel.map(function(q){return [q[0],q[1]]}),dono:u,fim:rodada+2});
-  cel.forEach(function(q){var t=info(q[0],q[1]);if(!t.andar||t.agua||magicoEm('poca',q[0],q[1]))return;var a={tipo:'poca',x:q[0],z:q[1],dono:u,fim:rodada+10};MAGICO.push(a);decalMagico(a)});
+  cel.forEach(function(q){var t=info(q[0],q[1]);if(!t.andar||t.agua||magicoEm('poca',q[0],q[1]))return;var a={tipo:'poca',x:q[0],z:q[1],dono:u,fim:rodada+10};MAGICO.push(a)});refazPocas();
   U.forEach(function(o){if(!o.morto&&!dentro(o)&&na(o.x,o.z))molha(o,'a chuva')});
   log('<b>'+u.name+'</b> faz chover num cubo de '+R5.m(mg.area.tam)+(ks.length||n?': apaga '+[ks.length?'o fogo de '+ks.length+' casa'+(ks.length>1?'s':''):'',n?n+' chama'+(n>1?'s':'')+' de tocha ou vela':''].filter(Boolean).join(' e ')+'.':'. Não havia chama exposta.')+' A nuvem chove por 2 rodadas e deixa poças: quem fica na chuva ou na poça fica molhado.');visV++;checaVisao();return}
  var tirou=0;NUVENS.forEach(function(nv){if(!nv.nevoa||nv.fim<=rodada)return;cel.forEach(function(q){if(R5.dist(nv.x,nv.z,q[0],q[1])*R5.PE_CASA<=nv.raio&&!(nv.fora&&nv.fora[q[0]+','+q[1]])){(nv.fora=nv.fora||{})[q[0]+','+q[1]]=1;tirou++}});nv.cs=null});
@@ -1669,13 +1669,17 @@ function molha(o,deque){if(o.morto||o.ef.voo||o.subterraneo||dentro(o))return;va
  if(naChuva(o.x,o.z)&&o.luzes){var an=o.luzes.length;o.luzes=o.luzes.filter(function(l){return !ABERTA[l.tipo]});if(o.luzes.length<an){log('A chuva apaga a chama que '+o.name+' segura.');checaVisao()}}
  if(!ja){flutua(o,'molhad'+oa(o),'#8ad0ff');log('<b>'+o.name+'</b> fica molhad'+oa(o)+' ('+deque+'): vulnerável a elétrico e frio, resistente a fogo, até secar.')}}
 function molhaAqui(o,deque){if(naChuva(o.x,o.z))molha(o,'a chuva');else if(aguaEm(o.x,o.z))molha(o,deque||(magicoEm('poca',o.x,o.z)?'a poça':'a água'))}
-/* dano elétrico em quem está na água (poça ou rio): a água ligada a essa casa fica eletrificada e todos dentro sofrem o mesmo dano */
-async function eletrifica(alvo,q,fonte){var vistos={},fila=[[alvo.x,alvo.z]],cel=[];vistos[alvo.x+','+alvo.z]=1;
- while(fila.length){var c=fila.shift();cel.push(c);for(var dx=-1;dx<=1;dx++)for(var dz=-1;dz<=1;dz++){var x=c[0]+dx,z=c[1]+dz,k=x+','+z;if(vistos[k]||!aguaEm(x,z))continue;vistos[k]=1;fila.push([x,z])}}
- var pegos=U.filter(function(o){return o!==alvo&&!o.morto&&!dentro(o)&&!o.ef.voo&&vistos[o.x+','+o.z]});
- cel.forEach(function(q,i){if(i<40)setTimeout(function(){fx('choque',noChao(q[0],q[1]),{tinta:'#fff08a'})},i*25)});
- log('A água em volta de '+alvo.name+' fica eletrificada'+(pegos.length?': '+nomes(pegos)+' também sofre'+(pegos.length>1?'m':'')+' '+q+' elétrico.':'.'));
- for(var i=0;i<pegos.length;i++){var o=pegos[i];fx('choque',peito(o),{tinta:'#fff08a'});await dano(o,q,'elétrico',fonte,{eletrica:true})}}
+/* dano elétrico em quem está na água (poça ou rio) (decisão do Gabriel, 15/12/2026): a água ligada ao alvo conduz até 3 m (2 casas pela água);
+   quem está nessas casas faz Destreza (CD da magia de quem causou; sem magia, 10) ou sofre metade do dano elétrico. Estar só molhado pela
+   chuva não conduz; quem causou o dano nunca é atingido */
+async function eletrifica(alvo,q,fonte){var dist={},fila=[[alvo.x,alvo.z]];dist[alvo.x+','+alvo.z]=0;
+ while(fila.length){var c=fila.shift(),d0=dist[c[0]+','+c[1]];if(d0>=2)continue;for(var dx=-1;dx<=1;dx++)for(var dz=-1;dz<=1;dz++){var x=c[0]+dx,z=c[1]+dz,k=x+','+z;if(dist[k]!=null||!aguaEm(x,z))continue;dist[k]=d0+1;fila.push([x,z])}}
+ var pegos=U.filter(function(o){return o!==alvo&&o!==fonte&&!o.morto&&!dentro(o)&&!o.ef.voo&&dist[o.x+','+o.z]!=null}),meia=Math.floor(q/2),cd=fonte&&fonte.fi&&fonte.fi.conjurador?fonte.fi.conjurador.cd:10;
+ Object.keys(dist).forEach(function(k,i){var p=k.split(',');setTimeout(function(){fx('choque',noChao(+p[0],+p[1]),{tinta:'#fff08a'})},i*30)});
+ if(!pegos.length||meia<1){log('A água em volta de '+alvo.name+' faísca, mas não há mais ninguém nela por perto.');return}
+ log('A água em volta de '+alvo.name+' fica eletrificada (até 3 m): '+nomes(pegos)+' faz'+(pegos.length>1?'em':'')+' Destreza (CD '+cd+') ou sofre'+(pegos.length>1?'m':'')+' '+meia+' elétrico.');
+ for(var i=0;i<pegos.length;i++){var o=pegos[i];var ok=await salvaguarda(o,'des',cd,o.name+': salvaguarda de Destreza contra a água eletrificada');
+  if(ok){flutua(o,'escapou','#d8d4ee');continue}fx('choque',peito(o),{tinta:'#fff08a'});await dano(o,meia,'elétrico',fonte,{eletrica:true})}}
 /* Proteção contra o Bem e o Mal: os tipos de criatura de que a magia protege */
 function tipoProtBM(o){return !!(o&&o.fi&&(o.fi.mortoVivo||/^(aberração|celestial|elemental|fada|corruptor|ínfero|demônio|diabo)/i.test(o.fi.classe||'')))}
 /* Faca de Gelo: acertando ou errando, o gelo explode; quem está a 1,5 m do alvo (e o alvo) faz Destreza ou sofre o frio */
@@ -2018,7 +2022,7 @@ function volta(){if(modo){saiModo();return}if(livrePend){livrePend=null;desenhaM
    luz e tempo. Voltar repõe a foto anterior; Refazer, a seguinte. Uma jogada nova depois de voltar apaga o que dava para
    refazer. Criatura nova ou Trocar personagem recomeçam a história. Os botões ficam nas Opções (só o mestre). */
 var JOG=[],JOG_I=-1,JOG_MAX=120;
-var SKIP_U={aura:1,fi:1,F:1,tx:1,mat:1,spr:1,sh:1,nivel:1,busto:1,rosto:1,por:1,fxs:1,anim:1,t0:1,cur:1,phase:1,op:1,_ia:1,walking:1},SKIP_M={obj:1,mesh:1,nivel:1,vq:1,vdur:1,ks:1};
+var SKIP_U={_sant:1,aura:1,fi:1,F:1,tx:1,mat:1,spr:1,sh:1,nivel:1,busto:1,rosto:1,por:1,fxs:1,anim:1,t0:1,cur:1,phase:1,op:1,_ia:1,walking:1},SKIP_M={obj:1,mesh:1,nivel:1,vq:1,vdur:1,ks:1};
 function zeraJogadas(){JOG=[];JOG_I=-1;botoesJogada()}
 function fotoJogada(){var refs=[],est=new WeakSet();
  function marca(o,d){if(!o||typeof o!=='object'||est.has(o)||d>9)return;est.add(o);for(var k in o)marca(o[k],d+1)}U.forEach(function(u){marca(u.fi,0)});
@@ -2624,7 +2628,8 @@ function frame(n){
   var wx=V.WX(u.px)+.5,wz=V.WZ(u.pz)+.5,voa=u.ef.voo&&!u.morto&&u.hp>0?.35+Math.sin(n/300)*.05:0;
   u.spr.position.set(wx+camF.x*.28,u.py*LV+.02+voa,wz+camF.z*.28);
   var mv=mostraU(u),alvoOp=mv===2?1:mv===1?.5:0;u.op+=(alvoOp-u.op)*(1-Math.exp(-dt*7));if(Math.abs(alvoOp-u.op)<.01)u.op=alvoOp;
-  u.nivel.value=u.op;poeAura(u,n);var tq=Math.min(1,(1-u.op)*2);if(tq>0||u.tq){u.tq=tq;u.mat.color.setRGB(1-.34*tq,1-.2*tq,1)}
+  u.nivel.value=u.op;poeAura(u,n);
+  runasSantuario(u);var tq=Math.min(1,(1-u.op)*2);if(tq>0||u.tq){u.tq=tq;u.mat.color.setRGB(1-.34*tq,1-.2*tq,1)}
   if(u.ef.petrificado&&!u.morto){u.pedra=1;u.mat.color.setRGB(.5,.5,.54)}else if(u.pedra){u.pedra=0;u.mat.color.setRGB(1,1,1)}
   u.spr.visible=u.op>.03;
   u.sh.position.set(wx,H(Math.max(0,Math.min(V.COLS-1,Math.round(u.px))),Math.max(0,Math.min(V.ROWS-1,Math.round(u.pz))))*LV+.03,wz);   /* sombra: casa dentro do mapa (no meio de um salto ou empurrão a posição pode passar da borda) */u.sh.material.opacity=(u.jump||voa?.5:1)*u.op;u.sh.visible=u.cur.an!=='ko'&&u.op>.03;
@@ -2756,7 +2761,7 @@ function venceMagico(u){var m=maoDe(u);if(m&&(u.morto||rodada>=m.fim||R5.dist(u.
  var il=magicoEm2(u,'ilusao');if(il&&rodada>=il.fim){tiraUm(il);log('A ilusão de '+u.name+' se desfaz.')}
  var gr=MAGICO.filter(function(a){return a.tipo==='graxa'&&a.dono===u&&rodada>=a.fim});if(gr.length){gr.forEach(tiraUm);log('A graxa de '+u.name+' some.')}
  var ch=MAGICO.filter(function(a){return a.tipo==='chuva'&&a.dono===u&&rodada>=a.fim});if(ch.length){ch.forEach(tiraUm);log('A nuvem de '+u.name+' para de chover.')}
- var pc=MAGICO.filter(function(a){return a.tipo==='poca'&&a.dono===u&&rodada>=a.fim});if(pc.length){pc.forEach(tiraUm);log('As poças secam.')}}
+ var pc=MAGICO.filter(function(a){return a.tipo==='poca'&&a.dono===u&&rodada>=a.fim});if(pc.length){pc.forEach(tiraUm);refazPocas();log('As poças secam.')}}
 function magicoTxt(x,z){return MAGICO.filter(function(a){return a.x===x&&a.z===z}).map(function(a){return a.tipo==='fogueira'?' · fogueira mágica':a.tipo==='globos'?' · globos de luz':a.tipo==='ilusao'?(sabeEquipe(a,'a')?' · ilusão: '+NOME_IL[a.forma].n+' (Ilusão Menor)':''):a.tipo==='vinhas'?' · vinhas (Enredar)':a.tipo==='graxa'?' · graxa (Área Escorregadia)':a.tipo==='terra'?(a.tremor?' · chão rachado (Tremor de Terra)':' · terra revolvida (Moldar a Terra)'):a.tipo==='gelo'?' · gelo (Moldar a Água)':a.tipo==='poca'?' · poça (molha quem entra)':a.tipo==='chuva'?'':' · mão mágica'}).join('')+(naChuva(x,z)?' · chuva (Criar Água)':'')}
 /* chamas não mágicas que Controlar Chamas alcança numa casa: o fogo no mapa, luzes no chão e luzes na mão */
 var CHAMA_COMUM={tocha:1,vela:1,lanterna:1};
@@ -2831,6 +2836,32 @@ function itemInvestigar(u,L,acaoOk,semA){var iv=ilusoesVistas(u);if(!iv.length)r
 /* Moldar a Terra e Moldar a Água: até dois efeitos de cada por vez; o terceiro acaba com o mais antigo */
 function nMolde(u,tipo){return MAGICO.filter(function(a){return a.tipo===tipo&&a.dono===u}).length}
 function limitaMolde(u,tipo,msg){var L=MAGICO.filter(function(a){return a.tipo===tipo&&a.dono===u&&!a.tremor});if(L.length>=2){tiraUm(L[0]);log(msg)}}
+/* poças (Criar Água, pedido do Gabriel): cada casa desenha a sua parte de uma poça maior. O lado que tem poça vizinha vai até a borda
+   (as poças se juntam); os outros lados fecham com borda irregular. Pontinhos secos e reflexos variam de casa para casa; na chuva,
+   os reflexos trocam de lugar (dois quadros) */
+var TX_POCA={};
+function pocaEm(x,z){return !!magicoEm('poca',x,z)}
+function hPoca(i,j,k){var v=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return v-Math.floor(v)}
+/* ruído suave no mundo (casas de 16 pixels): buracos secos que atravessam as casas sem emenda */
+function ruidoPoca(wx,wy){var gx=wx/7,gy=wy/7,x0=Math.floor(gx),y0=Math.floor(gy),fx2=gx-x0,fy=gy-y0,sm=function(t){return t*t*(3-2*t)};
+ var a=hPoca(x0,y0,5),b=hPoca(x0+1,y0,5),c=hPoca(x0,y0+1,5),d=hPoca(x0+1,y0+1,5),u=sm(fx2),v=sm(fy);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+/* o pixel (wx, wy) do mundo é água? a casa precisa ter poça; a forma fecha nos lados sem poça vizinha; e o ruído abre buracos secos */
+function aguaPx(wx,wy){var cx=Math.floor(wx/16),cz=Math.floor(wy/16);if(!pocaEm(cx,cz))return false;var px=wx-cx*16,py=wy-cz*16;
+ var L=pocaEm(cx-1,cz)?-6:2,Rr=pocaEm(cx+1,cz)?22:14,T0=pocaEm(cx,cz-1)?-6:2,B=pocaEm(cx,cz+1)?22:14,r=4,qx=px+.5,qy=py+.5,dx=Math.max(L+r-qx,0,qx-(Rr-r)),dy=Math.max(T0+r-qy,0,qy-(B-r));
+ if(Math.sqrt(dx*dx+dy*dy)>=r+(hPoca(wx,wy,1)-.5)*1.6)return false;return ruidoPoca(wx,wy)>.4}
+function txPoca(a,fr){var x=a.x,z=a.z,viz=[pocaEm(x,z-1),pocaEm(x+1,z),pocaEm(x,z+1),pocaEm(x-1,z),pocaEm(x-1,z-1),pocaEm(x+1,z-1),pocaEm(x-1,z+1),pocaEm(x+1,z+1)],key=x+','+z+':'+viz.map(Number).join('')+':'+fr;
+ if(TX_POCA[key])return TX_POCA[key];
+ var c=document.createElement('canvas');c.width=c.height=16;var g=c.getContext('2d'),p=function(px,py,cor){g.fillStyle=cor;g.fillRect(px,py,1,1)},X=x*16,Z=z*16,W2=function(px,py){return aguaPx(X+px,Z+py)};
+ for(var py=0;py<16;py++)for(var px=0;px<16;px++){if(!W2(px,py))continue;
+  var borda=!W2(px-1,py)||!W2(px+1,py)||!W2(px,py-1)||!W2(px,py+1),fundo=ruidoPoca(X+px+40,Z+py+40);
+  p(px,py,borda?'#2f5f86':fundo>.62?'#3f78a8':'#4d8fbf')}
+ /* reflexos: traços curtos claros, no meio da água (mudam com o quadro) */
+ for(var k=0;k<3;k++){var rx=Math.floor(hPoca(k+x,fr+z,11)*12)+1,ry=Math.floor(hPoca(fr+x,k+z,13)*12)+2,len=1+Math.floor(hPoca(k,x+z,fr+17)*3);for(var q=0;q<len;q++){var qx=rx+q;if(qx<16&&W2(qx,ry)&&W2(qx,ry-1)&&W2(qx,ry+1)&&W2(qx-1,ry)&&W2(qx+1,ry))p(qx,ry,q===0?'#cdeaff':'#9fcdf0')}}
+ return TX_POCA[key]=tex(c)}
+/* Santuário (pedido do Gabriel): as runas giram em volta do protegido enquanto dura (no quadro; aqui fora porque lá `fx` é uma variável) */
+function runasSantuario(u){if(u.ef.santuario&&!u.morto&&u.hp>0&&mostraU(u)>0){if(!u._sant)u._sant=fx('runas',pes(u),{loop:true,tinta:TINTA.santuario,ordem:3,segue:function(){return pes(u)}})}else if(u._sant){u._sant.para();u._sant=null}}
+/* depois de pôr ou tirar poças, as vizinhas se redesenham para se juntar */
+function refazPocas(){MAGICO.forEach(function(a){if(a.tipo!=='poca')return;if(a.mesh)chao.remove(a.mesh);a.mesh=null;decalMagico(a)})}
 /* decalques em pixel (desenhados como as cinzas do fogo): terra revolvida e gelo */
 var TX_MOLDE={};
 function txMolde(tipo){if(TX_MOLDE[tipo])return TX_MOLDE[tipo];var c=document.createElement('canvas');c.width=c.height=16;var g=c.getContext('2d');
@@ -2854,7 +2885,7 @@ function txMolde(tipo){if(TX_MOLDE[tipo])return TX_MOLDE[tipo];var c=document.cr
 function decalMagico(a){var x=a.x,z=a.z,c=V.corners(M[x][z]),X0=V.WX(x),Z0=V.WZ(z),l=a.tipo==='gelo'?.03:.014,g=new T.BufferGeometry();
  g.setAttribute('position',new T.Float32BufferAttribute([X0,c[0]*LV+l,Z0,X0+1,c[1]*LV+l,Z0,X0+1,c[2]*LV+l,Z0+1,X0,c[3]*LV+l,Z0+1],3));
  g.setAttribute('uv',new T.Float32BufferAttribute([0,1,1,1,1,0,0,0],2));g.setIndex([0,3,2,0,2,1]);
- var me=new T.Mesh(g,new T.MeshBasicMaterial({map:txMolde(a.tipo),transparent:a.tipo!=='gelo',alphaTest:.5,depthWrite:a.tipo==='gelo',polygonOffset:true,polygonOffsetFactor:-2}));me.renderOrder=1;poeLuzMat(me.material,false);chao.add(me);a.mesh=me}
+ var me=new T.Mesh(g,new T.MeshBasicMaterial({map:a.tipo==='poca'?txPoca(a,0):txMolde(a.tipo),transparent:a.tipo!=='gelo',alphaTest:.5,depthWrite:a.tipo==='gelo',polygonOffset:true,polygonOffsetFactor:-2}));me.renderOrder=1;poeLuzMat(me.material,false);chao.add(me);a.mesh=me}
 /* fogueira: Destreza ou o dano; quem entra (a 1ª vez no turno) ou termina o turno nela também; quem voa passa por cima */
 async function queimaFogueira(u,fq,como){if(u.morto||dentro(u)||u.ef.voo||u.subterraneo)return;var tk=rodada+':'+turnoI;
  if(como!=='termina o turno na'){if(fq.pegou.get(u)===tk)return;fq.pegou.set(u,tk)}
@@ -2973,6 +3004,7 @@ function animaMagico(n){var vivos=new Set();MAGICO.forEach(function(a){if(a.tipo
   if(a.tipo==='globos'){if(!a.ks)a.ks=[{},{},{},{}];a.ks.forEach(function(kk,j){var an=j*Math.PI/2+n/1400,r=.22;poe(kk,'globo',bx+Math.cos(an)*r,by+.72+Math.sin(n/500+j)*.05,bz+Math.sin(an)*r,j*2)})}
   if(a.tipo==='ilusao'&&a.vq&&a.obj){var tot=a.vdur.reduce(function(x,y){return x+y},0),t=n%tot,k=0;while(t>=a.vdur[k]){t-=a.vdur[k];k++}if(a.obj.material.map!==a.vq[k]){a.obj.material.map=a.vq[k];a.obj.material.needsUpdate=false}}
   if(a.tipo==='mao'){if(!a.ks)a.ks=[{}];poe(a.ks[0],'mao_magica',bx+camF.x*.2,by+.5,bz+camF.z*.2,i)}});
+ MAGICO.forEach(function(a){if(a.tipo!=='poca'||!a.mesh)return;var fr=naChuva(a.x,a.z)?Math.floor(n/320)%2:0,t=txPoca(a,fr);if(a.mesh.material.map!==t){a.mesh.material.map=t}});
  /* Criar Água: a nuvem cinza (os quadros do fx/nevoa) no alto, um a cada 2x2 casas do cubo */
  MAGICO.forEach(function(a){if(a.tipo!=='chuva'||a.fim<=rodada)return;if(!a.ks)a.ks=a.cel.filter(function(q){return (q[0]-a.x+30)%3===1&&(q[1]-a.z+30)%3===1}).map(function(q){return {x:q[0],z:q[1]}});
   var L=FXT.nevoa,mc=window.FX&&FX.nevoa;if(!L||!mc)return;var hm=Math.max.apply(null,a.cel.map(function(q){return H(q[0],q[1])}));
@@ -3107,7 +3139,7 @@ function chuvaLocal(n,chs,W,Hh){var m=CLIMA.chuva,k=Math.floor(n/1000*m.fps)%m.n
  if(climaC.width!==W||climaC.height!==Hh){climaC.width=W;climaC.height=Hh}var g=climaC.getContext('2d');g.clearRect(0,0,W,Hh);
  if(tempo!=='limpo'&&tempo!=='chuva'){var q2=quadroClima(tempo,Math.floor(n/1000*CLIMA[tempo].fps)%CLIMA[tempo].n,C.PX);if(q2){g.fillStyle=g.createPattern(q2,'repeat');g.fillRect(0,0,W,Hh)}}
  chs.forEach(function(a){var xs=a.cel.map(function(c){return c[0]}),zs=a.cel.map(function(c){return c[1]}),x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs)+1,z0=Math.min.apply(null,zs),z1=Math.max.apply(null,zs)+1,
-   h0=Math.min.apply(null,a.cel.map(function(c){return H(c[0],c[1])}))*LV,h1=Math.max.apply(null,a.cel.map(function(c){return H(c[0],c[1])}))*LV+3.4,pts=[];
+   h0=Math.min.apply(null,a.cel.map(function(c){return H(c[0],c[1])}))*LV,h1=Math.max.apply(null,a.cel.map(function(c){return H(c[0],c[1])}))*LV+3.25,pts=[];
   [x0,x1].forEach(function(x){[z0,z1].forEach(function(z){[h0,h1].forEach(function(h){var v=new T.Vector3(V.WX(x),h,V.WZ(z)).project(cam);pts.push([(v.x+1)/2*W,(1-v.y)/2*Hh])})})});
   pts.sort(function(a2,b2){return a2[0]-b2[0]||a2[1]-b2[1]});var cr=function(o2,a2,b2){return (a2[0]-o2[0])*(b2[1]-o2[1])-(a2[1]-o2[1])*(b2[0]-o2[0])},lo=[],hi=[];
   pts.forEach(function(p2){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p2)<=0)lo.pop();lo.push(p2)});pts.slice().reverse().forEach(function(p2){while(hi.length>=2&&cr(hi[hi.length-2],hi[hi.length-1],p2)<=0)hi.pop();hi.push(p2)});
