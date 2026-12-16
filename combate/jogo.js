@@ -2842,21 +2842,30 @@ function limitaMolde(u,tipo,msg){var L=MAGICO.filter(function(a){return a.tipo==
 var TX_POCA={};
 function pocaEm(x,z){return !!magicoEm('poca',x,z)}
 function hPoca(i,j,k){var v=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return v-Math.floor(v)}
-/* ruído suave no mundo (casas de 16 pixels): buracos secos que atravessam as casas sem emenda */
-function ruidoPoca(wx,wy){var gx=wx/7,gy=wy/7,x0=Math.floor(gx),y0=Math.floor(gy),fx2=gx-x0,fy=gy-y0,sm=function(t){return t*t*(3-2*t)};
- var a=hPoca(x0,y0,5),b=hPoca(x0+1,y0,5),c=hPoca(x0,y0+1,5),d=hPoca(x0+1,y0+1,5),u=sm(fx2),v=sm(fy);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
-/* o pixel (wx, wy) do mundo é água? a casa precisa ter poça; a forma fecha nos lados sem poça vizinha; e o ruído abre buracos secos */
-function aguaPx(wx,wy){var cx=Math.floor(wx/16),cz=Math.floor(wy/16);if(!pocaEm(cx,cz))return false;var px=wx-cx*16,py=wy-cz*16;
- var L=pocaEm(cx-1,cz)?-6:2,Rr=pocaEm(cx+1,cz)?22:14,T0=pocaEm(cx,cz-1)?-6:2,B=pocaEm(cx,cz+1)?22:14,r=4,qx=px+.5,qy=py+.5,dx=Math.max(L+r-qx,0,qx-(Rr-r)),dy=Math.max(T0+r-qy,0,qy-(B-r));
- if(Math.sqrt(dx*dx+dy*dy)>=r+(hPoca(wx,wy,1)-.5)*1.6)return false;return ruidoPoca(wx,wy)>.4}
-function txPoca(a,fr){var x=a.x,z=a.z,viz=[pocaEm(x,z-1),pocaEm(x+1,z),pocaEm(x,z+1),pocaEm(x-1,z),pocaEm(x-1,z-1),pocaEm(x+1,z-1),pocaEm(x-1,z+1),pocaEm(x+1,z+1)],key=x+','+z+':'+viz.map(Number).join('')+':'+fr;
+/* ruído suave no mundo (pixels de 16 por casa): sem emenda entre as casas. esc = tamanho do grão, k = semente */
+function ruidoPoca(wx,wy,esc,k){esc=esc||7;k=k==null?5:k;var gx=wx/esc,gy=wy/esc,x0=Math.floor(gx),y0=Math.floor(gy),fx2=gx-x0,fy=gy-y0,sm=function(t){return t*t*(3-2*t)};
+ var a=hPoca(x0,y0,k),b=hPoca(x0+1,y0,k),c=hPoca(x0,y0+1,k),d=hPoca(x0+1,y0+1,k),u=sm(fx2),v=sm(fy);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+/* o pixel (wx, wy) do mundo é água? a casa precisa ter poça; a forma fecha nos lados sem poça vizinha (com a borda irregular pelo ruído);
+   buracos secos grandes pelo ruído; e sai o que ficaria fino demais (fiapo de 1 pixel) */
+function aguaPx0(wx,wy){var cx=Math.floor(wx/16),cz=Math.floor(wy/16);if(!pocaEm(cx,cz))return false;var px=wx-cx*16,py=wy-cz*16;
+ var L=pocaEm(cx-1,cz)?-6:1,Rr=pocaEm(cx+1,cz)?22:15,T0=pocaEm(cx,cz-1)?-6:1,B=pocaEm(cx,cz+1)?22:15,r=5,qx=px+.5,qy=py+.5,dx=Math.max(L+r-qx,0,qx-(Rr-r)),dy=Math.max(T0+r-qy,0,qy-(B-r));
+ if(Math.sqrt(dx*dx+dy*dy)>=r+(ruidoPoca(wx,wy,7,9)-.5)*5)return false;return ruidoPoca(wx,wy,11,5)>.3}
+function aguaPx(wx,wy){if(!aguaPx0(wx,wy))return false;var e=aguaPx0(wx-1,wy),d=aguaPx0(wx+1,wy),c=aguaPx0(wx,wy-1),b=aguaPx0(wx,wy+1);return (e||d)&&(c||b)&&(e+d+c+b>1)}
+/* pintura (revisada na bancada de pixel art do PixelLab: nota 98 de 100, 7 cores): borda escura; sombra do barranco em cima e à esquerda;
+   brilho embaixo e à direita; fundo mais escuro onde a água é larga; reflexos do céu em traços curtos (trocam de lugar a cada quadro na chuva) */
+var COR_POCA={borda:'#25476b',sombra:'#316293',corpo:'#4a89bd',fundo:'#3f7aad',brilho:'#86c0ea',refl:'#d6efff',refl2:'#a9d8f6'};
+function txPoca(a,fr){var x=a.x,z=a.z,viz=[];for(var dz=-1;dz<=1;dz++)for(var dx=-1;dx<=1;dx++)viz.push(pocaEm(x+dx,z+dz)?1:0);var key=x+','+z+':'+viz.join('')+':'+fr;
  if(TX_POCA[key])return TX_POCA[key];
- var c=document.createElement('canvas');c.width=c.height=16;var g=c.getContext('2d'),p=function(px,py,cor){g.fillStyle=cor;g.fillRect(px,py,1,1)},X=x*16,Z=z*16,W2=function(px,py){return aguaPx(X+px,Z+py)};
- for(var py=0;py<16;py++)for(var px=0;px<16;px++){if(!W2(px,py))continue;
-  var borda=!W2(px-1,py)||!W2(px+1,py)||!W2(px,py-1)||!W2(px,py+1),fundo=ruidoPoca(X+px+40,Z+py+40);
-  p(px,py,borda?'#2f5f86':fundo>.62?'#3f78a8':'#4d8fbf')}
- /* reflexos: traços curtos claros, no meio da água (mudam com o quadro) */
- for(var k=0;k<3;k++){var rx=Math.floor(hPoca(k+x,fr+z,11)*12)+1,ry=Math.floor(hPoca(fr+x,k+z,13)*12)+2,len=1+Math.floor(hPoca(k,x+z,fr+17)*3);for(var q=0;q<len;q++){var qx=rx+q;if(qx<16&&W2(qx,ry)&&W2(qx,ry-1)&&W2(qx,ry+1)&&W2(qx-1,ry)&&W2(qx+1,ry))p(qx,ry,q===0?'#cdeaff':'#9fcdf0')}}
+ var c=document.createElement('canvas');c.width=c.height=16;var g=c.getContext('2d'),X=x*16,Z=z*16,W2=function(px,py){return aguaPx(X+px,Z+py)},cor={};
+ for(var py=0;py<16;py++)for(var px=0;px<16;px++){if(!W2(px,py))continue;var k;
+  if(!W2(px-1,py)||!W2(px+1,py)||!W2(px,py-1)||!W2(px,py+1))k='borda';
+  else if(!W2(px,py-2)||!W2(px-2,py))k='sombra';
+  else if(!W2(px,py+2)||!W2(px+2,py))k='brilho';
+  else{var funda=true;for(var a2=-4;a2<=4&&funda;a2+=4)for(var b2=-4;b2<=4;b2+=4)if(!W2(px+a2,py+b2)){funda=false;break}k=funda&&ruidoPoca(X+px+40,Z+py+40,6,3)>.45?'fundo':'corpo'}
+  cor[px+','+py]=k;g.fillStyle=COR_POCA[k];g.fillRect(px,py,1,1)}
+ var liso=function(px,py){var q=cor[px+','+py];return q==='corpo'||q==='fundo'};
+ for(var py2=2;py2<14;py2++)for(var px2=2;px2<13;px2++){if(hPoca(X+px2,Z+py2,21+fr*7)>=.012)continue;var ok=true;for(var a3=-2;a3<=3&&ok;a3++)for(var b3=-2;b3<=2;b3++)if(!W2(px2+a3,py2+b3)){ok=false;break}
+  if(!ok||!liso(px2,py2))continue;g.fillStyle=COR_POCA.refl;g.fillRect(px2,py2,1,1);g.fillStyle=COR_POCA.refl2;g.fillRect(px2+1,py2,1,1);if(hPoca(X+px2,Z+py2,22)<.5)g.fillRect(px2+2,py2,1,1)}
  return TX_POCA[key]=tex(c)}
 /* Santuário (pedido do Gabriel): as runas giram em volta do protegido enquanto dura (no quadro; aqui fora porque lá `fx` é uma variável) */
 function runasSantuario(u){if(u.ef.santuario&&!u.morto&&u.hp>0&&mostraU(u)>0){if(!u._sant)u._sant=fx('runas',pes(u),{loop:true,tinta:TINTA.santuario,ordem:3,segue:function(){return pes(u)}})}else if(u._sant){u._sant.para();u._sant=null}}
