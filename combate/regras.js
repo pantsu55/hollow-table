@@ -188,7 +188,7 @@ var MAGIAS = {
   'comando': { nome: 'Comando', en: 'Command', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', alvos: 1, perto: 30, salv: 'sab', comando: 1 },
   'santuario': { nome: 'Santuário', en: 'Sanctuary', circ: 1, tempo: 'bonus', alcance: 30, alvo: 'aliado', efeito: 'santuario' },
   'spray-cores': { nome: 'Spray de Cores', en: 'Color Spray', circ: 1, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 15, de: 'si' }, spray: '6d10' },
-  'amizade-animal': { nome: 'Amizade Animal', en: 'Animal Friendship', circ: 1, tempo: 'acao', alcance: 30, alvo: 'inimigo', alvos: 1, soFera: 1, salv: 'sab', condAlvo: { k: 'enfeiticado', intMax: 3, quebraDano: 1, horas: 24 } },
+  'amizade-animal': { nome: 'Amizade Animal', en: 'Animal Friendship', circ: 1, tempo: 'acao', alcance: 30, alvo: 'inimigo', alvos: 1, soFera: 1, salv: 'sab', condAlvo: { k: 'enfeiticado', intMax: 3, quebraDano: 1, horas: 24, trocaLado: 1 } },
   'salto': { rod: 10, nome: 'Salto', en: 'Jump', circ: 1, tempo: 'acao', alcance: 5, alvo: 'aliado', efeito: 'salto' },
   'protecao-bem-mal': { rod: 100, nome: 'Proteção contra o Bem e o Mal', en: 'Protection from Evil and Good', circ: 1, tempo: 'acao', alcance: 5, alvo: 'aliado', conc: 1, efeito: 'protecaoBM' },
   /* etapa 7, 8ª parte: Duelo Compelido, Bom Fruto e Elo Bestial */
@@ -222,7 +222,7 @@ function cdEscalada(niv) { return Math.min(20, 10 + 2 * Math.max(0, Math.ceil(ni
    ocup(x, z) -> unidade ou null; u: {x, z, time, mov, voa, aranha, ladra, nada}.
    Devolve { 'x,z': {custo, testes, queda, ant, passo} } */
 function caminhos(u, info, ocup, W, H) {
-  var best = {}, out = {}, fila = [];
+  var best = {}, out = {}, outS = {}, fila = [];
   /* um rótulo por número de testes e de casas em chamas: não perde casas */
   function chave(x, z, p, t, f, r) { return x + ',' + z + ',' + p + ',' + Math.min(t, 4) + ',' + Math.min(f || 0, 3) + ',' + (r || 0) }
   /* prefere menos testes, depois menos fogo (dá a volta se couber no deslocamento), depois o mais curto */
@@ -235,6 +235,7 @@ function caminhos(u, info, ocup, W, H) {
     var c = fila.splice(mi, 1)[0];
     if (best[chave(c.x, c.z, c.p, c.testes, c.fogo, c.run)] !== c) continue;
     var k2 = c.x + ',' + c.z; if (!out[k2] || melhor(c, out[k2])) out[k2] = c;
+    if (c.passo && c.passo.salto && (!outS[k2] || melhor(c, outS[k2]))) outS[k2] = c;   /* só os pousos de salto (Saltar) */
     var ta = info(c.x, c.z);
     for (var dx = -1; dx <= 1; dx++) for (var dz = -1; dz <= 1; dz++) {
       if (!dx && !dz) continue;
@@ -310,6 +311,7 @@ function caminhos(u, info, ocup, W, H) {
       }
     }
   }
+  if (u.soSalto) out = outS;
   delete out[u.x + ',' + u.z];
   for (var k in out) { var p = k.split(','), oc = ocup(+p[0], +p[1]); if (oc && oc !== u) delete out[k] }   /* não termina em casa ocupada */
   return out;

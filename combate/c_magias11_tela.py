@@ -1,0 +1,7 @@
+# tela (para foto.py): nuvem de chuva com poças sobre dois goblins molhados; contorno de aura (Bênção no Guerreiro, envenenado num goblin)
+exec(open('/tmp/vila/c_acao_base.py').read())
+so('Zarek','Senna','Goblin','Goblin B')
+G("var u=G.U[3];u.fi=JSON.parse(JSON.stringify(u.fi));u.fi.magias=(u.fi.magias||[]).concat(['criar-destruir-agua']);u.fi.conjurador=u.fi.conjurador||{atr:'sab',cd:13,ataque:5};u.slots={1:4};u.slotsMax={1:4}")
+vez('Senna'); poe('Senna',4,7); poe('Zarek',5,8); poe('Goblin',8,7); poe('Goblin B',9,8)
+ev("window.__opcaoR=['criar']"); Ga("await G.conjurar(G.U[3],'criar-destruir-agua',null,[8,7],null)")
+G("G.U[0].ef.bencao={};G.poeEf(G.U[6],'envenenado',{},true);G.menu()"); poe('Zarek',3,8); espera(900)

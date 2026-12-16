@@ -137,6 +137,10 @@ var MAPAS = {
       'Opções → Pôr criatura: um Lobo do lado dos heróis, ao lado da Patrulheira. Patrulheira: Elo Bestial nele (toque): o lobo ataca com vantagem quem estiver a 1,5 m dela.',
       'Clérigo: Detectar Magia (concentração): o registro diz quem está sob magia a até 9 m (por exemplo, depois do Escudo da Fé ou da Bênção); ilusões de inimigos a até 9 m ficam pontilhadas para ele.',
       'Clérigo: Detectar o Bem e o Mal (concentração): o registro diz que o Zumbi está a até 9 m; se ele estiver escondido, aparece.',
-      'Clérigo: Criar ou Destruir Água. Criar: chuva num cubo de 9 m que apaga o fogo dos caixotes (acenda antes com Mãos Flamejantes) e as tochas e velas de quem está nele. Destruir: some a névoa do cubo (depois da Névoa Obscurecente da Maga).']
+      'Clérigo: Criar ou Destruir Água. Criar: chuva num cubo de 9 m que apaga o fogo dos caixotes (acenda antes com Mãos Flamejantes) e as tochas e velas de quem está nele. Destruir: some a névoa do cubo (depois da Névoa Obscurecente da Maga).',
+      'Clérigo: Criar Água em goblins: a nuvem chove 2 rodadas e deixa poças; quem fica na chuva ou na poça fica molhado (vulnerável a elétrico e frio, resistente a fogo). Depois, Maga: Raio de Bruxa (elétrico) num goblin na poça: a água fica eletrificada e o outro goblin na poça leva o mesmo dano.',
+      'Aura: quem está sob um efeito ganha um contorno de 1 pixel na cor do efeito (Bênção dourada, Escudo da Fé amarelo, envenenado vermelho, Perdição roxa). Com Detectar Magia ativo, quem tem magia pulsa em azul; com Detectar o Bem e o Mal, o Zumbi pulsa em dourado.',
+      'Maga: Salto em si e depois Saltar (em Movimento): só as casas de pouso ficam marcadas; com 3 m de corrida em linha antes, o salto vai mais longe.',
+      'Encerrar o turno sem escolher: o personagem vira para o inimigo mais perto. Virar (em Movimento, livre): escolha a casa ao lado para onde ele fica virado.']
   }
 };
