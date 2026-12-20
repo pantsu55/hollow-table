@@ -192,7 +192,7 @@ var MAPAS = {
   },
   etapa8a: {
     id: 'etapa8a', nome: 'Etapa 8 · Magias de 2º círculo (1ª parte)', cols: 14, rows: 10, luz: 'dia',
-    desc: 'Uma maga e um clérigo com as primeiras magias de 2º círculo (dano à distância e em área, Cegueira/Surdez, Imobilizar Pessoa), contra goblins em fila e em grupo, um goblin de pedra, um zumbi e um arqueiro. Dois caixotes ficam na fila, para o fogo.',
+    desc: 'Uma maga e um clérigo com as primeiras magias de 2º círculo (dano à distância e em área, Cegueira/Surdez, Imobilizar Pessoa), contra goblins em fila e em grupo, um goblin de pedra, um zumbi e um arqueiro. Dois caixotes ficam na fila do fogo, para conferir que o Chamuscador não os acende (o livro não manda).',
     monta: function (a) {
       a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
       a.T_(9, 5, a.tile(2, 'crateTop', a.CAIXOTE)); a.T_(10, 5, a.tile(2, 'crateTop', a.CAIXOTE));   /* caixotes na fila do Chamuscador */
@@ -210,9 +210,9 @@ var MAPAS = {
       'Maga: Raio Ardente (3 raios de 2d6): no menu, escolha o alvo de cada raio (pode repetir no mesmo goblin ou espalhar). No 3º círculo saem 4 raios.',
       'Maga: Flecha Ácida de Melf num goblin: acertando, 4d4 de ácido e mais 2d4 no fim do próximo turno dele; errando, ele ainda sofre metade do dano inicial. No 3º círculo, 5d4 e 3d4.',
       'Maga: Despedaçar com os goblins B, C e o de pedra no raio de 3 m (Constituição para metade, 3d8 trovejante). O goblin de pedra, de material inorgânico, tem desvantagem na salvaguarda.',
-      'Maga: Chamuscador de Aganazzar na direção dos goblins A e B (linha de 9 m por 1,5 m, Destreza para metade, 3d8 de fogo): os caixotes da fila pegam fogo se o fogo chega até eles.',
+      'Maga: Chamuscador de Aganazzar na direção dos goblins A e B (linha de 9 m por 1,5 m, Destreza para metade, 3d8 de fogo): quem está na linha sofre o dano; os caixotes da fila NÃO pegam fogo (a magia do livro não acende nada, ao contrário de Bola de Fogo e Mãos Flamejantes).',
       'Maga: Enxame de Bolas de Neve de Snilloc nos goblins B e C (esfera de 1,5 m de raio, Destreza para metade, 3d6 de frio).',
-      'Maga: Cegueira/Surdez num goblin: escolha cego ou surdo; falhando em Constituição, a condição dura 1 minuto e ele repete a salvaguarda no fim de cada turno. No 3º círculo, dois alvos a até 9 m um do outro.',
+      'Maga: Cegueira/Surdez num goblin: falhando em Constituição, o jogo pergunta se ele fica cego ou surdo (uma escolha por alvo que falhou); dura 1 minuto, sem concentração, e ele repete a salvaguarda no fim de cada turno. No 3º círculo, dois alvos, sem limite de distância entre eles (só o alcance de 9 m da Maga).',
       'Maga ou Clérigo: Imobilizar Pessoa num goblin (Sabedoria): paralisado, repete a salvaguarda no fim de cada turno. No Zumbi não dá (só humanoides). No 3º círculo, dois goblins.',
       'Perder a concentração (Imobilizar Pessoa) solta quem estava paralisado.']
   }

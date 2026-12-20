@@ -610,11 +610,12 @@ function checaAgarres(){checaGrudes();U.forEach(function(o){var e=o.ef.agarrado,
 function soltaAgarrados(){checaAgarres()}
 function recalcPV(u){var x=B5.exaustao(u.ef);u.hpMax=x>=4?Math.max(1,Math.floor(u.fi.pv/2)):u.fi.pv;if(u.hp>u.hpMax)u.hp=u.hpMax;if(x>=6&&!u.morto){log('<b>'+u.name+'</b> não resiste à exaustão.','ko');morre(u)}}
 function poePVT(u,n){if(n>(u.pvt||0)){u.pvt=n;if(u.ef.agathys)delete u.ef.agathys;flutua(u,'+'+n,'#9fe0ff');log('<b>'+u.name+'</b> ganha '+n+' PV temporários.')}else log(u.name+' já tem '+u.pvt+' PV temporários: ficam os maiores.');painel(u)}
-/* o que acontece no começo e no fim do turno de u */
+/* o que acontece no começo e no fim do turno de u (dano ou cura de `gat` no fim do turno não conta o fim do turno em curso quando o efeito nasce
+   no próprio turno do alvo, `dur.pula`: Flecha Ácida de Melf em ação preparada é "no fim do próximo turno") */
 async function gatilhos(u,quando){
  var ks=Object.keys(u.ef);
  for(var i=0;i<ks.length;i++){var k=ks[i],e=u.ef[k];if(!e||u.morto)continue;
-  var g=e.gat;if(g&&g.quando===quando&&u.hp>0){var r=R5.rolar(g.dano||g.cura),nm=g.nome||nomeEf(u,k),ok=g.salv?await salvaguarda(u,g.salv,g.cd,u.name+': '+nm):false;
+  var g=e.gat;if(g&&g.quando===quando&&u.hp>0&&!(quando==='fim'&&e.dur&&e.dur.pula==='fim')){var r=R5.rolar(g.dano||g.cura),nm=g.nome||nomeEf(u,k),ok=g.salv?await salvaguarda(u,g.salv,g.cd,u.name+': '+nm):false;
    if(g.cura){log('<b>'+u.name+'</b>: '+nm+' cura '+r.total+' PV.');cura(u,r.total,e.fonte)}
    else{var q=ok?(g.metade?Math.floor(r.total/2):0):r.total;await mostra({titulo:u.name+': '+nm,linhas:[{rot:'Dano',chips:r.faces.map(function(fc){return {v:fc.v,f:fc.f}}),resto:(ok?' (passou)':'')+' = '+q+' '+g.tipo,fim:q,cls:'dn'}]});log('<b>'+u.name+'</b>: '+nm+', '+q+' de dano '+g.tipo+'.');if(q>0)await dano(u,q,g.tipo,e.fonte||null)}}
   var s=u.ef[k]===e&&e.salva;if(s&&s.quando===quando&&u.hp>0){var ok2=await salvaguarda(u,s.atr,s.cd,u.name+': salvaguarda contra '+(s.nome||nomeEf(u,k)),(k==='enfeiticado'||k==='amedrontado')&&u.ef.protecaoBM&&e.fonte&&tipoProtBM(e.fonte)?{pos:['Proteção contra o Bem e o Mal']}:null);if(ok2){flutua(u,'livre!','#c9e07a');tiraEf(u,k,u.name+' se livra: não está mais '+nomeEf(u,k)+'.')}}}
@@ -1395,7 +1396,7 @@ function alvosValidos(u,acao){
  else if(acao.tipo==='magia'){var mg=MG[acao.id],alc=mg.alcance||5;
   var fam0=familiarPara(u,mg);
   U.forEach(function(o){if(o.morto)return;var dd=o===u?0:R5.distPes3(u,o,altura(u),altura(o)),ori=u;if(dd>Math.max(5,alc)){if(!(fam0&&o!==fam0&&R5.distPes3(fam0,o,altura(fam0),altura(o))<=5))return;ori=fam0}
-   if(mg.alvo==='inimigo'&&o.team!==u.team&&!ocultoDe(o,u.team)&&linhaDeVisao(ori,o)&&!enfeiticadoPor(u,o)&&(mg.ataque||ve(ori,o))&&(!mg.soHumanoide||o.fi.humanoide)&&(!mg.soFera||o.fi.fera)&&(!o.ef.paralisado||mg.efeito!=='paralisado')&&!((mg.efeito==='marca'||mg.efeito==='bruxaria')&&o.ef[mg.efeito]&&o.ef[mg.efeito].fonte===u)&&!((mg.efeito==='marca'||mg.efeito==='bruxaria')&&o.hp<=0))lista.push(o);
+   if(mg.alvo==='inimigo'&&o.team!==u.team&&!ocultoDe(o,u.team)&&linhaDeVisao(ori,o)&&!enfeiticadoPor(u,o)&&(mg.ataque||ve(ori,o))&&(!mg.soHumanoide||o.fi.humanoide)&&(!mg.soFera||o.fi.fera)&&(!o.ef.paralisado||!(mg.condAlvo&&mg.condAlvo.k==='paralisado'))&&!((mg.efeito==='marca'||mg.efeito==='bruxaria')&&o.ef[mg.efeito]&&o.ef[mg.efeito].fonte===u)&&!((mg.efeito==='marca'||mg.efeito==='bruxaria')&&o.hp<=0))lista.push(o);
    if((mg.alvo==='aliado'||mg.alvo==='aliados')&&o.team===u.team&&(mg.soCaido?(o.hp<=0&&!o.estavel):(mg.cura?o.hp<o.hpMax:!(mg.efeito&&o.ef[mg.efeito]))))lista.push(o);
    if(mg.alvo==='si'&&o===u&&!(mg.efeito&&o.ef[mg.efeito]))lista.push(o);
    if(mg.alvo==='aliado'&&mg.soFera&&o.team!==u.team&&enfeiticadoPor(o,u)&&!(mg.efeito&&o.ef[mg.efeito]))lista.push(o);   /* Elo Bestial: fera amiga ou enfeitiçada por quem conjura */
@@ -1540,7 +1541,6 @@ async function conjurar0(u,id,alvo,ponto,opt){
    if(!okp2){op.ef.perdicao={fonte:u};pg.push(op);flutua(op,'perdição','#c9a0f0')}else flutua(op,'resistiu','#d8d4ee')}
   iniciaConc(u,id,'perdicao',pg);log(pg.length?'Perdição em '+nomes(pg)+': −1d4 nos ataques e salvaguardas.':'Ninguém fica sob a Perdição.');return}
  if(mg.efeito==='bencao'){await gesto(u);var ab=ponto;iniciaConc(u,id,'bencao',ab);ab.forEach(function(o){o.ef.bencao={};fx('reforco',pes(o),{tinta:TINTA.bencao});flutua(o,'abençoado','#fff0a0')});log('Bênção em '+ab.map(function(o){return o.name}).join(', ')+': +1d4 em ataques e salvaguardas.');return}
- if(mg.efeito==='paralisado'){await gesto(u);fx('imobilizar',pes(alvo));await espera(500);var okp=await salvaguarda(alvo,'sab',cj.cd);if(!okp){iniciaConc(u,id,'paralisado',[alvo]);poeEf(alvo,'paralisado',{fonte:u,conc:true,salva:{atr:'sab',cd:cj.cd,quando:'fim',nome:mg.nome}})}else{flutua(alvo,'resistiu','#d8d4ee')}return}
  if(mg.efeito==='marca'){await gesto(u);iniciaConc(u,id,'marca',[alvo]);alvo.ef.marca={fonte:u};flutua(alvo,'marcado','#ffd08a');log(alvo.name+' fica marcado: +1d6 nos acertos de '+u.name+'.');return}
  if(mg.efeito==='luz'){await gesto(u);poeMagiaLuz(u,alvo);flutua(alvo,'luz','#fff0b0');log('<b>'+u.name+'</b> conjura Luz '+(alvo===u?'num objeto que carrega':'num objeto de <b>'+alvo.name+'</b>')+': luz plena 6 m e penumbra mais 6 m, por 1 hora.');return}
  if(mg.efeito==='estabilizar'){await gesto(u);alvo.estavel=true;fx('cura',peito(alvo));flutua(alvo,'estável','#8af0a0');log(alvo.name+' fica estável.');return}
@@ -1570,18 +1570,18 @@ async function flechaAcida(u,mg,alvo,res){
   fx('fogo_hit',peito(alvo),{tinta:mg.impTinta});await dano(alvo,q,mg.tipo,u);return}
  if(res.acerto&&mg.tardio&&alvo.hp>0){poeEf(alvo,'flechaAcida',{fonte:u,dur:{n:1,u:alvo,quando:'fim'},gat:{quando:'fim',dano:mg.tardio,tipo:mg.tipo,nome:mg.nome}},true);flutua(alvo,'ácido','#b8f060');
   log(alvo.name+' fica coberto de ácido: mais '+mg.tardio+' de '+mg.tipo+' no fim do próximo turno '+(fem(alvo)?'dela':'dele')+'.')}}
-async function condPorSalva(u,mg,cj,alvos,id){var c=mg.condAlvo,pegos=[];await gesto(u);alvos=alvos.filter(function(o,i){return alvos.indexOf(o)===i});
- /* Cegueira/Surdez: quem conjura escolhe uma vez, para todos os alvos */
- if(c.opcoes){var ko=await escolheOpcaoR(mg.nome,'Cegueira ou surdez?',c.opcoes.map(function(k){return {v:k,rot:B5.COND[k].n.replace(/^./,function(l){return l.toUpperCase()}),ic:k==='cego'?'olho':'bonus'}}));c=Object.assign({},c,{k:ko});log(mg.nome+': '+B5.COND[ko].n+'.')}
- for(var i=0;i<alvos.length;i++){var o=alvos[i];if(o.morto)continue;if(c.fx)fx(c.fx,c.fx==='imobilizar'?pes(o):peito(o),c.tinta?{tinta:c.tinta}:null);else fx(c.k==='enfeiticado'?'arcano_hit':'nevoa',peito(o),{tinta:c.k==='amedrontado'?'#9a6ad8':c.k==='enfeiticado'?'#ff9ad0':'#ffe08a'});await espera(c.fx==='imobilizar'?500:200);
+async function condPorSalva(u,mg,cj,alvos,id){var c0=mg.condAlvo,c=c0,pegos=[];await gesto(u);alvos=alvos.filter(function(o,i){return alvos.indexOf(o)===i});
+ for(var i=0;i<alvos.length;i++){var o=alvos[i];c=c0;if(o.morto)continue;if(c.fx)fx(c.fx,c.fx==='imobilizar'?pes(o):peito(o),c.tinta?{tinta:c.tinta}:null);else fx(c.k==='enfeiticado'?'arcano_hit':'nevoa',peito(o),{tinta:c.k==='amedrontado'?'#9a6ad8':c.k==='enfeiticado'?'#ff9ad0':'#ffe08a'});await espera(c.fx==='imobilizar'?500:200);
   if((c.imunes||[]).some(function(f){return o.fi[f]})){flutua(o,'imune','#c9c6e8');log(o.name+' é imune a '+mg.nome+'.');continue}
   if(c.intMax&&o.fi.atr&&o.fi.atr.int>c.intMax){flutua(o,'não faz efeito','#c9c6e8');log(o.name+' é esperto demais (Inteligência '+o.fi.atr.int+'): '+mg.nome+' não faz efeito.');continue}
   if(c.intMin&&o.fi.atr&&o.fi.atr.int<c.intMin){flutua(o,'não entende','#c9c6e8');log(o.name+' não tem inteligência para achar graça: '+mg.nome+' não faz efeito.');continue}
   var ok=await salvaguarda(o,mg.salv,cj.cd,o.name+': salvaguarda de '+R5.NOME_ATR[mg.salv]+' contra '+mg.nome,c.vantagemLuta?{pos:['quem conjura luta contra '+(fem(o)?'ela':'ele')]}:null);
   if(ok){flutua(o,'resistiu','#d8d4ee');continue}
+  /* Cegueira/Surdez: "cego ou surdo (à sua escolha)" vale para cada alvo que falha, depois da salvaguarda */
+  if(c0.opcoes){var ko=await escolheOpcaoR(mg.nome,'Cegueira ou surdez em '+o.name+'?',c0.opcoes.map(function(k){return {v:k,rot:B5.COND[k].n.replace(/^./,function(l){return l.toUpperCase()}),ic:k==='cego'?'olho':'bonus'}}));c=Object.assign({},c0,{k:ko});log(mg.nome+': '+o.name+' fica '+B5.COND[ko].n+'.')}
   var e={fonte:u,salva:c.repete?{atr:mg.salv,cd:cj.cd,quando:'fim',nome:mg.nome}:null};if(mg.conc)e.conc=true;if(c.horas)e.dur={n:600*c.horas,u:u};if(c.rod)e.dur={n:c.rod,u:u};if(c.riso)e.riso={cd:cj.cd};if(c.quebraDano)e.quebraDano=1;if(c.trocaLado&&o.team!==u.team){e.trocaLado=1;e.timeOrig=o.team}
   if(poeEf(o,c.k,e)){pegos.push(o);if(e.trocaLado){o.team=u.team;olhar(o,u);log('<b>'+o.name+'</b> passa para o lado de '+u.name+' enquanto durar o feitiço.');checaVisao();orderBar();painel(o)}if(c.caido&&!o.ef.caido)poeEf(o,'caido',{});if(c.riso){flutua(o,'HAHAHA','#ffe08a');log('<b>'+o.name+'</b> cai no chão de tanto rir: incapacitad'+oa(o)+' e caíd'+oa(o)+'.')}}}
- if(mg.conc)iniciaConc(u,id,c.k,pegos)}
+ if(mg.conc)iniciaConc(u,id,c0.k,pegos)}
 /* Santuário (etapa 7, 7ª parte) */
 function fimSantuario(u,motivo){if(!u||!u.ef||!u.ef.santuario)return;tiraEf(u,'santuario','O Santuário de <b>'+u.name+'</b> acaba: '+(fem(u)?'ela':'ele')+' '+motivo+'.')}
 async function santuarioTeste(at,t){fx('runas',pes(t),{tinta:TINTA.santuario,loop:false});var ok=await salvaguarda(at,'sab',t.ef.santuario.cd,at.name+': salvaguarda de Sabedoria para mirar '+t.name+' (Santuário)');

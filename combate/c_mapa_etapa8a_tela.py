@@ -10,7 +10,7 @@ ev("__G.rapido()")
 for n in ('Goblin A','Goblin B','Goblin C','Goblin de pedra','Zumbi','Goblin arqueiro'): pv(n,80)
 G("G.U[0].slots={1:4,2:9,3:3}")
 vez('Maga')
-# Chamuscador: linha de fogo e caixotes queimando
+# Chamuscador: linha de fogo (o fogo da magia do livro não acende os caixotes)
 d20(1,1); conj('Maga','chamuscador',ponto=[8,5]); espera(500); foto('e8a_chamuscador')
 pronto()
 # Flecha Ácida: ácido verde e o efeito no alvo
