@@ -204,6 +204,8 @@ var MAGIAS = {
   'imagem-silenciosa': { rod: 100, nome: 'Imagem Silenciosa', en: 'Silent Image', circ: 1, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'imagem', conc: 1 },
   /* etapa 7, 12ª parte: Armadilha (1 minuto: só se arma na preparação, antes da luta; decisão do Gabriel, 15/12/2026) */
   'armadilha': { nome: 'Armadilha', en: 'Snare', circ: 1, tempo: 'minuto', alcance: 5, alvo: 'preparo' },
+  /* ritual de 1 hora: a forma do familiar é escolhida na preparação (jogo.js, bloco Encontrar Familiar) */
+  'encontrar-familiar': { nome: 'Encontrar Familiar', en: 'Find Familiar', circ: 1, tempo: 'hora', alcance: 10, alvo: 'preparo', ritual: true },
   'faca-gelo': { nome: 'Faca de Gelo', en: 'Ice Knife', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '1d10', tipo: 'perfurante', tiro: 'gelo', impacto: 'gelo_hit', explode: { dano: '2d6', tipo: 'frio', salv: 'des' } }
 };
 Object.keys(MAGIAS).forEach(function (k) { MAGIAS[k].id = k });

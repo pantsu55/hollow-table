@@ -170,5 +170,24 @@ var MAPAS = {
       'Preso: no fim do turno dele, repete a Destreza; passando, cai e a Armadilha some. Outro herói ao lado, ou a própria Maga, pode usar a ação em Desfazer a armadilha (Arcanismo contra a mesma CD).',
       'Empurrar ou arrastar um inimigo para a casa da Armadilha também dispara. Os heróis atravessam a casa sem disparar.',
       'Um goblin pendurado: atacar com vantagem (impedido); ele não anda. O zumbi (Médio) também cai nela.']
+  },
+  etapa7g: {
+    id: 'etapa7g', nome: 'Etapa 7 · Familiar (com preparação)', cols: 14, rows: 10, luz: 'dia', prep: true, prepC: [3, 5],
+    desc: 'Este mapa abre a tela de preparação: a Maga tem Encontrar Familiar e escolhe a forma do familiar (são 10; o cavalo-marinho só aparece porque há água perto). O familiar entra do lado dos heróis, com a vez dele, e não ataca; a Maga entrega magias de toque por ele. Um lago fica ao lado, para o cavalo-marinho.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+      a.area(6, 7, 8, 9, function () { return a.tile(-0.6, 'water', a.AGUA, { walk: false, water: true }) });   /* lago: casa do cavalo-marinho */
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['encontrar-familiar', 'toque-chocante', 'curar', 'raio-fogo', 'escudo', 'misseis'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 2, z: 4, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 10, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 11, z: 3, f: [0, 1] }],
+    testes: [
+      'Ao abrir a preparação, "Preparar a luta" mostra Familiar: nenhum para a Maga. Tocar nele abre as formas: gato, coruja, morcego, sapo, rato, corvo, aranha, lagarto, polvo e cavalo-marinho (este só com água perto).',
+      'Escolhida a forma, o familiar aparece ao lado da Maga, na área azul (o cavalo-marinho, no lago). Toque nele e depois numa casa azul livre para mudar de lugar. Trocar a forma troca o familiar; Dispensar tira.',
+      'Na batalha o familiar tem a vez dele na iniciativa. No menu dele não há ataque: tem Esquivar, Ajudar, Correr, Desengajar e Esconder. Ajudar um aliado ou distrair um inimigo ao lado funciona como para qualquer um.',
+      'Magia de toque da Maga (Toque Chocante, Curar) em alguém longe dela mas ao lado do familiar: a magia sai pelo familiar, que gasta a reação (o log diz). O ataque usa o bônus da Maga. Com a reação já gasta, não dá.',
+      'Quando o familiar chega a 0 PV, some (o log diz). A batalha segue; os heróis só caem quando ninguém além do familiar está de pé. Voltar e Refazer funcionam.']
   }
 };

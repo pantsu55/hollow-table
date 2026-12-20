@@ -18,6 +18,7 @@ TESTES += ['c_ajustes1', 'c_jogada', 'c_magias3', 'c_magias4', 'c_magias5', 'c_r
 TESTES += ['c_magias8', 'c_magias8_tela', 'c_magias9', 'c_magias9_tela', 'c_magias10', 'c_magias11', 'c_magias11_tela']   # etapa 7, 7ª e 8ª partes: Comando, Santuário, Spray de Cores, Amizade Animal, Salto, Proteção, Duelo Compelido, Bom Fruto, Elo Bestial, Detectar Magia, Detectar o Bem e o Mal, Criar ou Destruir Água
 TESTES += ['c_magias12', 'c_magias13', 'c_mapa_etapa7_imagem', 'c_mapa_etapa7_corvo']   # etapa 7, 10ª e 11ª partes: Imagem Silenciosa e Servo Invisível; arte do corvo
 TESTES += ['c_mapa_etapa7f_formacao']   # etapa 7, 12ª parte: Armadilha (preparação com pergunta ao mestre, gatilho, Arcanismo)
+TESTES += ['c_mapa_etapa7g_formacao']   # etapa 7, 13ª parte: Encontrar Familiar (forma na preparação, turno próprio, toque pelo familiar)
 extra = [t for t in sys.argv[1:] if t not in TESTES]  # cenários novos da etapa (nomes sem .py)
 falhas = []
 # contas das fichas, sem navegador: os 5 heróis e todas as combinações de raça, classe, subclasse e nível
