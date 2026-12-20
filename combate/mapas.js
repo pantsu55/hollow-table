@@ -147,5 +147,28 @@ var MAPAS = {
       'Aura: quem está sob um efeito ganha um contorno de 1 pixel na cor do efeito (Bênção dourada, Escudo da Fé amarelo, envenenado vermelho, Perdição roxa). Com Detectar Magia ativo, quem tem magia pulsa em azul; com Detectar o Bem e o Mal, o Zumbi pulsa em dourado.',
       'Maga: Salto em si e depois Saltar (em Movimento): só as casas de pouso ficam marcadas; com 3 m de corrida em linha antes, o salto vai mais longe.',
       'Encerrar o turno sem escolher: o personagem vira para o inimigo mais perto. Virar (em Movimento, livre): escolha a casa ao lado para onde ele fica virado.']
+  },
+  etapa7f: {
+    id: 'etapa7f', nome: 'Etapa 7 · Armadilha (com preparação)', cols: 14, rows: 10, luz: 'dia', prep: true, prepC: [3, 5],
+    desc: 'Este mapa abre a tela de preparação, como a vila: o mestre responde se os heróis tiveram tempo e quem tem a magia arma Armadilhas em casas azuis. Uma maga e uma patrulheira contra goblins e um zumbi, em chão liso.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['armadilha', 'raio-fogo', 'misseis', 'sono', 'escudo', 'maos-flamejantes'] } },
+      { id: 'senna', n: 'Patrulheira', x: 2, z: 4, f: [1, 0], cfg: { cls: 'patrulheiro', sub: 'cacador', race: 'elfo', sr: 'floresta', lvl: 5, nome: 'Patrulheira', fem: 1 },
+        fi: { magias: ['armadilha', 'marca', 'curar', 'golpe-enredante'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 4, z: 6, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 9, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 10, z: 4, f: [0, 1] },
+      { id: 'zumbi', n: 'Zumbi', x: 10, z: 6, f: [0, 1] }],
+    testes: [
+      'Ao abrir, o mestre responde se os heróis tiveram tempo de se preparar. Com Não, o grupo "Preparar a luta" nem aparece; com Sim, aparece Armar Armadilha para a Maga e para a Patrulheira.',
+      'Armar Armadilha (Maga): toque no botão e depois numa casa azul livre; uma marca de corda aparece no chão e o espaço de 1º círculo é gasto. Tocar na armadilha dela de novo desfaz e devolve o espaço.',
+      'Na batalha, a Armadilha aparece no menu da Maga (1º círculo) apagada: leva 1 minuto, só se arma na preparação.',
+      'Um goblin que pisa na casa da Armadilha faz Destreza (CD da magia): falhando, fica pendurado de cabeça para baixo, impedido; passando, a corda se desfaz.',
+      'Preso: no fim do turno dele, repete a Destreza; passando, cai e a Armadilha some. Outro herói ao lado, ou a própria Maga, pode usar a ação em Desfazer a armadilha (Arcanismo contra a mesma CD).',
+      'Empurrar ou arrastar um inimigo para a casa da Armadilha também dispara. Os heróis atravessam a casa sem disparar.',
+      'Um goblin pendurado: atacar com vantagem (impedido); ele não anda. O zumbi (Médio) também cai nela.']
   }
 };
