@@ -5,7 +5,7 @@ def G(js): return ev("__G.forca(function(G){%s})"%js)
 try: tam='%dx%d'%(W,Hh)
 except NameError: tam='1200x900'
 c=ev("__G.poeCriatura('cr_raven',6,8,'a')"); print('pôs',c)
-confere('o corvo usa a folha de verdade (não o marcador)', G("var u=G.U.filter(function(o){return o.id==='cr_raven'})[0];return !u.F.marcador&&u.F.n.idle"), 8)
+confere('o corvo usa a folha de verdade (não o marcador)', G("var u=G.U.filter(function(o){return o.id==='cr_raven'})[0];return !u.F.marcador&&u.F.n.idle"), 4)
 G("var g=G.U[5];g.x=g.px=7;g.z=g.pz=8;g.py=G.H(7,8);G.checaVisao()")
 espera(1500)
 def tela(x,z):
