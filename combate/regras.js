@@ -98,7 +98,7 @@ var MAGIAS = {
   'passos-longos': { nome: 'Passos Longos', en: 'Longstrider', circ: 1, tempo: 'acao', alcance: 5, alvo: 'aliados', max: 1, efeito: 'passos' },
   'recuo': { nome: 'Recuo Acelerado', en: 'Expeditious Retreat', circ: 1, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, efeito: 'recuo' },
   'passo-nebuloso': { nome: 'Passo Nebuloso', en: 'Misty Step', circ: 2, tempo: 'bonus', alcance: 30, alvo: 'casa', efeito: 'teleporte' },
-  'raio-ardente': { nome: 'Raio Ardente', en: 'Scorching Ray', circ: 2, tempo: 'acao', alcance: 120, alvo: 'inimigo', ataque: 'dist', raios: 3, dano: '2d6', tipo: 'fogo', tiro: 'fogo' },
+  'raio-ardente': { nome: 'Raio Ardente', en: 'Scorching Ray', circ: 2, tempo: 'acao', alcance: 120, alvo: 'inimigo', ataque: 'dist', raios: 3, repete: 1, dano: '2d6', tipo: 'fogo', tiro: 'fogo' },
   'patas-aranha': { nome: 'Patas de Aranha', en: 'Spider Climb', circ: 2, tempo: 'acao', alcance: 5, alvo: 'aliado', conc: 1, efeito: 'aranha' },
   'bola-fogo': { nome: 'Bola de Fogo', en: 'Fireball', circ: 3, tempo: 'acao', alcance: 150, alvo: 'ponto', raio: 20, salv: 'des', dano: '8d6', tipo: 'fogo', metade: 1, incendeia: 'area' },
   'voo': { nome: 'Voo', en: 'Fly', circ: 3, tempo: 'acao', alcance: 5, alvo: 'aliado', conc: 1, efeito: 'voo' },
@@ -142,7 +142,7 @@ var MAGIAS = {
   'curar': { nome: 'Curar Ferimentos', en: 'Cure Wounds', circ: 1, tempo: 'acao', alcance: 5, alvo: 'aliado', cura: '1d8' },
   'palavra': { nome: 'Palavra Curativa', en: 'Healing Word', circ: 1, tempo: 'bonus', alcance: 60, alvo: 'aliado', cura: '1d4' },
   'raio-guia': { nome: 'Raio Guia', en: 'Guiding Bolt', circ: 1, tempo: 'acao', alcance: 120, alvo: 'inimigo', ataque: 'dist', dano: '4d6', tipo: 'radiante', tiro: 'luz', guia: 1 },
-  'imobilizar': { rod: 10, nome: 'Imobilizar Pessoa', en: 'Hold Person', circ: 2, tempo: 'acao', alcance: 60, alvo: 'inimigo', salv: 'sab', conc: 1, efeito: 'paralisado', soHumanoide: 1 },
+  'imobilizar': { rod: 10, nome: 'Imobilizar Pessoa', en: 'Hold Person', circ: 2, tempo: 'acao', alcance: 60, alvo: 'inimigo', alvos: 1, perto: 30, salv: 'sab', conc: 1, soHumanoide: 1, condAlvo: { k: 'paralisado', repete: 1, fx: 'imobilizar' } },
   'palavra-massa': { nome: 'Palavra Curativa em Massa', en: 'Mass Healing Word', circ: 3, tempo: 'bonus', alcance: 60, alvo: 'aliados', max: 6, cura: '1d4' },
   'marca': { nome: 'Marca do Caçador', en: "Hunter's Mark", circ: 1, tempo: 'bonus', alcance: 90, alvo: 'inimigo', conc: 1, efeito: 'marca' },
   /* etapa 7: magias de 1º círculo (com espaço maior, MAIS_CIRCULO em jogo.js diz o que cresce) */
@@ -206,6 +206,12 @@ var MAGIAS = {
   'armadilha': { nome: 'Armadilha', en: 'Snare', circ: 1, tempo: 'minuto', alcance: 5, alvo: 'preparo' },
   /* ritual de 1 hora: a forma do familiar é escolhida na preparação (jogo.js, bloco Encontrar Familiar) */
   'encontrar-familiar': { nome: 'Encontrar Familiar', en: 'Find Familiar', circ: 1, tempo: 'hora', alcance: 10, alvo: 'preparo', ritual: true },
+  /* etapa 8, 1ª parte: dano à distância e em área, Cegueira/Surdez; Raio Ardente (já existia) e Imobilizar Pessoa (agora com vários alvos) */
+  'flecha-acida': { nome: 'Flecha Ácida de Melf', en: "Melf's Acid Arrow", ck: 'acid-arrow', circ: 2, tempo: 'acao', alcance: 90, alvo: 'inimigo', ataque: 'dist', dano: '4d4', tipo: 'ácido', tiro: 'acido', impacto: 'fogo_hit', impTinta: '#b8f060', erraMetade: 1, tardio: '2d4' },
+  'despedacar': { nome: 'Despedaçar', en: 'Shatter', circ: 2, tempo: 'acao', alcance: 60, alvo: 'ponto', area: { forma: 'esfera', tam: 10, de: 'ponto' }, salv: 'con', metade: 1, dano: '3d8', tipo: 'trovejante', fx: 'choque', fxTinta: '#d8e4ff', inorganico: 1 },
+  'chamuscador': { nome: 'Chamuscador de Aganazzar', en: "Aganazzar's Scorcher", circ: 2, tempo: 'acao', alcance: 30, alvo: 'direcao', area: { forma: 'linha', tam: 30, larg: 5, de: 'si' }, salv: 'des', metade: 1, dano: '3d8', tipo: 'fogo', fx: 'fogo_hit', acendeArea: 1 },
+  'bolas-neve': { nome: 'Enxame de Bolas de Neve de Snilloc', en: "Snilloc's Snowball Swarm", circ: 2, tempo: 'acao', alcance: 90, alvo: 'ponto', area: { forma: 'esfera', tam: 5, de: 'ponto' }, salv: 'des', metade: 1, dano: '3d6', tipo: 'frio', fx: 'gelo_hit' },
+  'cegueira-surdez': { nome: 'Cegueira/Surdez', en: 'Blindness/Deafness', ck: 'blindness-deafness', circ: 2, tempo: 'acao', alcance: 30, alvo: 'inimigo', alvos: 1, perto: 30, salv: 'con', condAlvo: { k: 'cego', opcoes: ['cego', 'surdo'], repete: 1, rod: 10, fx: 'nevoa', tinta: '#5a4a78' } },
   'faca-gelo': { nome: 'Faca de Gelo', en: 'Ice Knife', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '1d10', tipo: 'perfurante', tiro: 'gelo', impacto: 'gelo_hit', explode: { dano: '2d6', tipo: 'frio', salv: 'des' } }
 };
 Object.keys(MAGIAS).forEach(function (k) { MAGIAS[k].id = k });

@@ -52,7 +52,7 @@ var MAGIAS = ['magic-missile', 'bless', 'cure-wounds', 'healing-word', 'guiding-
   'spiritual-weapon', 'mirror-image', 'invisibility', 'web', 'shatter', 'moonbeam', 'spike-growth', 'pass-without-trace', 'aid', 'lesser-restoration', 'heat-metal', 'suggestion', 'blur', 'counterspell', 'lightning-bolt', 'spirit-guardians', 'hypnotic-pattern', 'dispel-magic', 'revivify', 'call-lightning', 'conjure-animals', 'bestow-curse', 'vampiric-touch', 'slow'];
 /* magias que o combate já sabe jogar: chave do criador -> id em R5.MAGIAS */
 var AUTO = {};
-Object.keys(R5.MAGIAS).forEach(function (id) { AUTO[R5.MAGIAS[id].en.toLowerCase().replace(/'/g, '').replace(/\s+/g, '-')] = id });
+Object.keys(R5.MAGIAS).forEach(function (id) { AUTO[R5.MAGIAS[id].ck || R5.MAGIAS[id].en.toLowerCase().replace(/'/g, '').replace(/\s+/g, '-')] = id });
 
 /* completa(escolhidos, n, opcoes, preferidas): guarda o que vale e completa até n */
 function completa(tem, n, pode, pref) {

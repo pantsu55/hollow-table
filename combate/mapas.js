@@ -189,5 +189,31 @@ var MAPAS = {
       'Na batalha o familiar tem a vez dele na iniciativa. No menu dele não há ataque: tem Esquivar, Ajudar, Correr, Desengajar e Esconder. Ajudar um aliado ou distrair um inimigo ao lado funciona como para qualquer um.',
       'Magia de toque da Maga (Toque Chocante, Curar) em alguém longe dela mas ao lado do familiar: a magia sai pelo familiar, que gasta a reação (o log diz). O ataque usa o bônus da Maga. Com a reação já gasta, não dá.',
       'Quando o familiar chega a 0 PV, some (o log diz). A batalha segue; os heróis só caem quando ninguém além do familiar está de pé. Voltar e Refazer funcionam.']
+  },
+  etapa8a: {
+    id: 'etapa8a', nome: 'Etapa 8 · Magias de 2º círculo (1ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Uma maga e um clérigo com as primeiras magias de 2º círculo (dano à distância e em área, Cegueira/Surdez, Imobilizar Pessoa), contra goblins em fila e em grupo, um goblin de pedra, um zumbi e um arqueiro. Dois caixotes ficam na fila, para o fogo.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+      a.T_(9, 5, a.tile(2, 'crateTop', a.CAIXOTE)); a.T_(10, 5, a.tile(2, 'crateTop', a.CAIXOTE));   /* caixotes na fila do Chamuscador */
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['raio-ardente', 'flecha-acida', 'despedacar', 'chamuscador', 'bolas-neve', 'cegueira-surdez', 'imobilizar', 'passo-nebuloso', 'misseis', 'escudo'] } },
+      { id: 'pip', n: 'Clérigo', x: 3, z: 7, f: [1, 0], fi: { magias: ['imobilizar', 'cegueira-surdez', 'chama-sagrada', 'bencao'] } },
+      { id: 'goblin', n: 'Goblin A', x: 5, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 7, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 8, z: 6, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin de pedra', x: 8, z: 4, f: [0, 1], fi: { inorganico: true } },
+      { id: 'zumbi', n: 'Zumbi', x: 11, z: 3, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin arqueiro', x: 12, z: 8, f: [0, 1] }],
+    testes: [
+      'Maga: Raio Ardente (3 raios de 2d6): no menu, escolha o alvo de cada raio (pode repetir no mesmo goblin ou espalhar). No 3º círculo saem 4 raios.',
+      'Maga: Flecha Ácida de Melf num goblin: acertando, 4d4 de ácido e mais 2d4 no fim do próximo turno dele; errando, ele ainda sofre metade do dano inicial. No 3º círculo, 5d4 e 3d4.',
+      'Maga: Despedaçar com os goblins B, C e o de pedra no raio de 3 m (Constituição para metade, 3d8 trovejante). O goblin de pedra, de material inorgânico, tem desvantagem na salvaguarda.',
+      'Maga: Chamuscador de Aganazzar na direção dos goblins A e B (linha de 9 m por 1,5 m, Destreza para metade, 3d8 de fogo): os caixotes da fila pegam fogo se o fogo chega até eles.',
+      'Maga: Enxame de Bolas de Neve de Snilloc nos goblins B e C (esfera de 1,5 m de raio, Destreza para metade, 3d6 de frio).',
+      'Maga: Cegueira/Surdez num goblin: escolha cego ou surdo; falhando em Constituição, a condição dura 1 minuto e ele repete a salvaguarda no fim de cada turno. No 3º círculo, dois alvos a até 9 m um do outro.',
+      'Maga ou Clérigo: Imobilizar Pessoa num goblin (Sabedoria): paralisado, repete a salvaguarda no fim de cada turno. No Zumbi não dá (só humanoides). No 3º círculo, dois goblins.',
+      'Perder a concentração (Imobilizar Pessoa) solta quem estava paralisado.']
   }
 };
