@@ -276,8 +276,8 @@ canvas.tac { width: 320px; height: 320px; max-width: 100%; image-rendering: pixe
 /* ---------- anotações ---------- */
 .notes { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 14px; } .nlist { display: grid; gap: 2px; align-content: start; }
 .nitem { text-align: left; border-radius: 10px; padding: 10px 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 46px; color: var(--muted); font-weight: 600; } .nitem:hover { background: var(--surface); } .nitem[aria-current="true"] { background: var(--surface-2); color: var(--fg); }
-.edit { display: grid; gap: 8px; min-width: 0; align-content: start; } .edit textarea { min-height: 46vh; font-size: 18px; line-height: 1.6; padding: 16px; background: var(--surface); } .edit > input, .edit .field input { font: 580 22px var(--serif); background: var(--surface); }
-@media (max-width: 640px) { .notes { grid-template-columns: minmax(0, 1fr); } .nlist { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; scrollbar-width: none; } .nitem { max-width: 210px; background: var(--surface); } }
+.edit { display: grid; gap: 8px; min-width: 0; align-content: start; } .edit textarea { min-height: 46vh; font-size: 18px; line-height: 1.6; padding: 16px; } .edit > input, .edit .field input { font: 580 22px var(--serif); }
+@media (max-width: 640px) { .notes { grid-template-columns: minmax(0, 1fr); } .nlist { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; scrollbar-width: none; } .nitem { max-width: 210px; } }
 
 /* ---------- avisos e histórico ---------- */
 .tstack { position: fixed; z-index: 14; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: min(370px, calc(100vw - 32px)); display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none; }
@@ -979,7 +979,7 @@ canvas.tac { width: 320px; height: 320px; max-width: 100%; image-rendering: pixe
   const nkey = function () { return 'ht-notes-' + cur.id + '-' + me().id; };
   function curNote() { return notes.notes.filter(function (n) { return n.id === noteId; })[0]; }
   function notesHtml() {
-    return '<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2>Anotações</h2><span class="sv" id="sv" role="status"></span></div><div class="notes" id="nb"></div></div>';
+    return '<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2>Notas</h2><span class="sv" id="sv" role="status"></span></div><div class="notes" id="nb"></div></div>';
   }
   function paintNotes() {
     const nb = $('#nb');

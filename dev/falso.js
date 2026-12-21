@@ -4,7 +4,7 @@
    Quem está usando: index.html e tv.html = Mestre; jogar.html = jogador (?eu=bia|caio|davi|lia), e dentro do app do Mestre, o Mestre. */
 (function () {
   'use strict';
-  var HOST = 'ksucnjrmcagzepxahync.supabase.co', K = 'falso-db-v4';
+  var HOST = 'ksucnjrmcagzepxahync.supabase.co', K = 'falso-db-v5';
   var U = { mestre: '00000000-0000-4000-8000-000000000001', bia: '00000000-0000-4000-8000-00000000000b', caio: '00000000-0000-4000-8000-00000000000c', davi: '00000000-0000-4000-8000-00000000000d', lia: '00000000-0000-4000-8000-00000000000e' };
   var C1 = '10000000-0000-4000-8000-000000000001', C2 = '10000000-0000-4000-8000-000000000002', M1 = '20000000-0000-4000-8000-000000000001';
   var qs = new URLSearchParams(location.search), isJog = /jogar(\.html)?$/.test(location.pathname) && !qs.get('embed');
@@ -42,7 +42,7 @@
         S('caio', 'Tomé Quebra-Remo', dh('Guardião', 'Baluarte', 'Anão', 'Serrana', { agi: 0, for: 2, acu: -1, ins: 0, pre: 1, con: 1 }, { hp: { max: 7, v: 5 }, stress: { max: 6, v: 5 }, hope: { max: 6, v: 1 }, evasion: 9, exps: [{ n: 'Barqueiro', b: 2 }], weapons: [{ n: 'Machado grande', tr: 'Força', rng: 'Corpo a corpo', dmg: 'd10+3' }], cards: [] })),
         S('davi', 'Iago Sem-Sombra', dh('Ladino', 'Sombra', 'Humano', 'Ruas', { agi: 1, for: -1, acu: 2, ins: 0, pre: 1, con: 0 }, { hp: { max: 6, v: 0 }, stress: { max: 6, v: 3 }, hope: { max: 6, v: 5 }, exps: [{ n: 'Fechaduras', b: 2 }], weapons: [{ n: 'Adagas gêmeas', tr: 'Acuidade', rng: 'Corpo a corpo', dmg: 'd8+2' }], cards: [] })),
         { campaign_id: C2, user_id: U.bia, kind: 'sheet', data: { name: 'Lírian Folhagris', dnd5e: five }, rev: 1, edited_by: U.bia },
-        { campaign_id: C1, user_id: U.bia, kind: 'notes', data: { notes: [{ id: 'n1', t: 'Quem é quem', b: 'Bertrão: moleiro, reza demais.\nDona Sedra: sabe mais do que diz.\nRolf: caçador, veio antes de nós.', at: Date.now() }, { id: 'n2', t: 'Dívidas', b: 'Devo 2 punhados ao Tomé.', at: Date.now() }] }, rev: 1 }
+        { campaign_id: C1, user_id: U.bia, kind: 'notes', data: { notes: [{ id: 'n1', title: 'Quem é quem', text: 'Bertrão: moleiro, reza demais.\nDona Sedra: sabe mais do que diz.\nRolf: caçador, veio antes de nós.', at: Date.now() }, { id: 'n2', title: 'Dívidas', text: 'Devo 2 punhados ao Tomé.', at: Date.now() }] }, rev: 1 }
       ],
       presence: [
         { campaign_id: C1, user_id: U.bia, seen: 0, info: { c: 'Nerissa Vau', k: 'Patrulheira · Nv 2', b: [['PV', 4, 6, 'hp', 1], ['EST', 1, 6, 'st', 1]], o: [3, 6], d: 'Evasão 11' } },
