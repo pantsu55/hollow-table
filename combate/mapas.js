@@ -260,5 +260,25 @@ var MAPAS = {
       'Maga: Raio do Enfraquecimento (ataque à distância, concentração): o alvo causa metade do dano nos ataques com arma que usam Força; Constituição no fim de cada turno dele para acabar.',
       'Maga: Teia num cubo de 6 m: Destreza ou impedido; terreno difícil; o preso usa a ação num teste de Força para se soltar (o fogo ainda não queima a teia).',
       'Paladino: Golpe Marcador (ação bônus, concentração): o próximo acerto com arma causa +2d6 radiante e marca o alvo, que não se beneficia de invisibilidade.']
+  },
+  etapa8d: {
+    id: 'etapa8d', nome: 'Etapa 8 · Magias de 2º círculo (4ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Uma maga e um guerreiro com Aumentar/Reduzir, Proteção contra Veneno, Nuvem de Adagas, Raio de Lua e Chicote Mental, contra dois goblins, um arqueiro e um zumbi.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['aumentar-reduzir', 'protecao-veneno', 'nuvem-adagas', 'raio-lua', 'chicote-mental'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 4, z: 6, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 6, z: 6, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 8, z: 4, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin arqueiro', x: 11, z: 8, f: [0, 1] },
+      { id: 'zumbi', n: 'Zumbi', x: 10, z: 3, f: [0, 1] }],
+    testes: [
+      'Maga: Aumentar em um aliado (concentração): +1d4 de dano com arma e vantagem em testes e salvaguardas de Força; Reduzir num inimigo (Constituição): -1d4 de dano (mínimo 1) e desvantagem.',
+      'Maga: Proteção contra Veneno (toque, 1 hora): tira o envenenado e dá resistência a dano de veneno.',
+      'Maga: Nuvem de Adagas (concentração): 4d4 cortante a quem está na área ao conjurar, ao entrar e ao começar o turno nela.',
+      'Maga: Raio de Lua (concentração): 2d10 radiante, Constituição, metade se passar, ao conjurar, ao entrar e ao começar o turno (ainda sem mover o raio).',
+      'Maga: Chicote Mental (Inteligência): 3d6 psíquico; o alvo fica sem reação e escolhe só movimento, ação ou ação bônus no próximo turno.']
   }
 };

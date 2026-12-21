@@ -1,0 +1,33 @@
+# Etapa 8 (4ª parte): telas conferidas em 1200x900, 1180x820 e 390x844 (foto.py): Aumentar, Proteção contra Veneno, Nuvem de Adagas, Raio de Lua, Chicote Mental e o card da magia
+exec(open('/tmp/vila/c_acao_base.py').read())
+N={'Maga':0,'Guerreiro':1,'Goblin A':2,'Goblin B':3,'Goblin arqueiro':4,'Zumbi':5}
+TAM=ev("window.innerWidth")
+def conj(quem,id,alvo=None,ponto=None,circ=0):
+    G("G.U[%d].circEsc=%s"%(N[quem],"{id:%s,c:%d}"%(json.dumps(id),circ) if circ else "null"))
+    Ga("await G.conjurar(G.U[%d],%s,%s,%s,null)"%(N[quem],json.dumps(id),'G.U[%d]'%N[alvo] if alvo else 'null',json.dumps(ponto) if ponto else 'null'))
+def conjL(quem,id,alvo,lista,circ=0):
+    G("G.U[%d].circEsc=%s"%(N[quem],"{id:%s,c:%d}"%(json.dumps(id),circ) if circ else "null"))
+    Ga("await G.conjurar(G.U[%d],%s,G.U[%d],[%s],null)"%(N[quem],json.dumps(id),N[alvo],','.join('G.U[%d]'%N[a] for a in lista)))
+def foto(nome): pg.screenshot(path='/tmp/vila/ui/%s_%d.png'%(nome,TAM))
+def atq(quem,alvo,i=0):
+    return Ga("r=await G.atacar(G.U[%d],G.U[%d],G.U[%d].fi.armas[%d]);r={acerto:r.acerto,dano:r.dano,crit:r.crit}"%(N[quem],N[alvo],N[quem],i))
+ev("__G.rapido()")
+G("G.U[0].slots={1:4,2:9,3:3};G.U[1].slots={1:4,2:9,3:3}")
+vez('Maga')
+G("G.U[0].conc=null")
+G("G.U[2].x=G.U[2].px=6;G.U[2].z=G.U[2].pz=6;G.U[3].x=G.U[3].px=7;G.U[3].z=G.U[3].pz=5;G.checaVisao()")
+G("window.__opcaoR=['aum']")
+conj('Maga','aumentar-reduzir','Guerreiro'); espera(450); foto('e8d_aumentar')
+G("G.fimConc(G.U[0],'solta')"); G("window.__opcaoR=['red']"); d20(3)
+conj('Maga','aumentar-reduzir','Goblin A'); espera(450); foto('e8d_reduzir')
+G("G.fimConc(G.U[0],'solta')")
+G("G.U[1].ef.envenenado={fonte:G.U[2],dur:{n:5,u:G.U[2],quando:'fim'}}")
+conj('Maga','protecao-veneno','Guerreiro'); espera(450); foto('e8d_protecao')
+d20(3); conj('Maga','nuvem-adagas',None,[6,6]); espera(800); foto('e8d_adagas')
+G("G.fimConc(G.U[0],'solta')"); espera(200)
+d20(3); conj('Maga','raio-lua',None,[7,5]); espera(800); foto('e8d_lua')
+G("G.fimConc(G.U[0],'solta')"); espera(200)
+d20(3); conj('Maga','chicote-mental','Goblin A'); espera(500); foto('e8d_chicote')
+G("G.cardMagia(G.U[0],'nuvem-adagas','',true)"); espera(200); foto('e8d_card')
+G("G.cardMagia(G.U[0],'aumentar-reduzir','',true)"); espera(200); foto('e8d_card2')
+print('fotos feitas', TAM)

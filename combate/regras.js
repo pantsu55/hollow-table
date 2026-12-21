@@ -226,6 +226,12 @@ var MAGIAS = {
   'cravo-mental': { nome: 'Cravo Mental', en: 'Mind Spike', circ: 2, tempo: 'acao', alcance: 60, alvo: 'inimigo', salv: 'sab', metade: 1, dano: '3d8', tipo: 'psíquico', fxP: 'arcano_hit', fxTinta: '#ffb0e8' },
   'raio-enfraquecimento': { rod: 10, nome: 'Raio do Enfraquecimento', en: 'Ray of Enfeeblement', circ: 2, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', conc: 1, semDano: 1, tiro: 'magia', impacto: 'arcano_hit', enfraquece: 'con' },
   'teia': { rod: 600, nome: 'Teia', en: 'Web', circ: 2, tempo: 'acao', alcance: 60, alvo: 'ponto', area: { forma: 'cubo', tam: 20, de: 'ponto' }, salv: 'des', conc: 1, zona: 'teia' },
+  /* etapa 8, 4ª parte */
+  'aumentar-reduzir': { rod: 10, nome: 'Aumentar/Reduzir', en: 'Enlarge/Reduce', circ: 2, tempo: 'acao', alcance: 30, alvo: 'aliado', ambos: 1, conc: 1, efeito: 'aumentado', apoio: 'aumenta' },
+  'protecao-veneno': { nome: 'Proteção contra Veneno', en: 'Protection from Poison', circ: 2, tempo: 'acao', alcance: 5, alvo: 'aliado', rod: 600, efeito: 'protVeneno', apoio: 'protVeneno' },
+  'nuvem-adagas': { rod: 10, nome: 'Nuvem de Adagas', en: 'Cloud of Daggers', circ: 2, tempo: 'acao', alcance: 60, alvo: 'ponto', area: { forma: 'cubo', tam: 5, de: 'ponto' }, dano: '4d4', tipo: 'cortante', conc: 1, zona: 'adagas' },
+  'raio-lua': { rod: 10, nome: 'Raio de Lua', en: 'Moonbeam', circ: 2, tempo: 'acao', alcance: 120, alvo: 'ponto', area: { forma: 'cilindro', tam: 5, de: 'ponto' }, salv: 'con', metade: 1, dano: '2d10', tipo: 'radiante', conc: 1, zona: 'lua' },
+  'chicote-mental': { nome: 'Chicote Mental de Tasha', en: "Tasha's Mind Whip", circ: 2, tempo: 'acao', alcance: 90, alvo: 'inimigo', alvos: 1, perto: 30, salv: 'int', metade: 1, dano: '3d6', tipo: 'psíquico', falha: 'chicote', fxS: ['arcano_hit', '#ffb0e8'] },
   'faca-gelo': { nome: 'Faca de Gelo', en: 'Ice Knife', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '1d10', tipo: 'perfurante', tiro: 'gelo', impacto: 'gelo_hit', explode: { dano: '2d6', tipo: 'frio', salv: 'des' } }
 };
 Object.keys(MAGIAS).forEach(function (k) { MAGIAS[k].id = k });
