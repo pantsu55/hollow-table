@@ -7,7 +7,7 @@
 <title>Hollow Table · Tela da mesa</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <script>try { var pl = localStorage.getItem('cdm-palette'); if (pl) document.documentElement.setAttribute('data-palette', pl); } catch (e) { /* sem armazenamento */ }</script>
-<link rel="stylesheet" href="estilo.css?v=1">
+<link rel="stylesheet" href="estilo.css?v=2">
 <style>
 /*
   Tela da mesa: a página que fica na TV. Não tem nada do Mestre: só descanso, a imagem revelada
@@ -82,6 +82,11 @@ body.idle-cursor { cursor: none; }
 .menu { position: fixed; right: var(--safe); top: var(--safe); z-index: 12; display: flex; gap: 0.5em; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
 .menu.show, .menu:focus-within { opacity: 1; pointer-events: auto; }
 .menu button { min-height: 3em; padding: 0 1.2em; border-radius: 0.7em; border: 0; background: var(--surface-3); color: var(--fg); font-weight: 650; font-size: max(15px, 2vmin); }
+/* mesma família do app do Mestre */
+#idle, .gate { background: radial-gradient(90% 80% at 80% 0, color-mix(in srgb, var(--active) 30%, var(--bg)), var(--bg) 70%); }
+#idle.has-party::before { opacity: 0.55; }
+.pc { background: linear-gradient(color-mix(in srgb, var(--active) 22%, var(--surface)), var(--surface) 75%); border: 1px solid var(--active-line); box-shadow: 0 0 6vmin -3vmin var(--active); }
+.status { left: auto; right: var(--safe); bottom: auto; top: var(--safe); }
 </style>
 </head>
 <body>

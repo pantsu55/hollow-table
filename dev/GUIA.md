@@ -47,13 +47,14 @@ Nada daqui vai ao ar sem o Gabriel aprovar.
 
 - `estilo.css` é a base das três páginas: fontes (em `fontes/`, sem Google Fonts), paletas, avisos, barras de vida. Mudou: suba o `?v=`.
 - Regra da cor: `--active` cheia só no que está ligado ou na mesa agora e no botão principal. Seleção é neutra (`--fg` ou `--surface-3`).
-- Títulos em Texturina (`--font-display`), resto em Atkinson Next. Sem caixa-alta espaçada, sem brilho, texto a partir de 13 px, toque de 44 px.
-- A Texturina do repositório tem os algarismos alinhados no lugar dos antigos (feito com fontTools).
-- Mestre: Preparar (abas, `psec`), Narrar (`tab`; notas sempre à vista, painel ao lado) e Mapa (`mesaView === 'jogo'`).
+- Títulos em Cinzel (`--font-display`), resto em Atkinson Next. Brilho só no que está ligado ou é o momento atual. Texto a partir de 13 px, toque de 44 px.
+- A cena é uma página de momentos (`S.notes`); Preparar e Narrar mostram a mesma página. No texto: `[[Nome do som, clima ou música]]`, `[[Imagem: legenda]]`, `[[Adversário: nome]]`, `[[Mapa]]`, e `> ` para ler em voz alta. Linha só com `[[…]]` vira cartão.
+- À direita: a mesa agora (Narrar) ou a estante (Preparar). O que não está em nenhum momento aparece no fim da página, então aventura antiga abre sem conversão.
+- Mestre: `renderPrep`, `renderMesa` (Narrar) e `renderJogo` (Mapa, `mesaView === 'jogo'`).
 - Jogador: a ficha tem o modo de jogo (`playDH`, `play5e`, `playG`) e o de edição (`shEdit`).
 - `dev/falso.js` + `dev/falso-dados.js` são um banco falso dentro do navegador (login, tabelas, arquivos, TV).
   `python3 dev/telas.py . pasta` fotografa todas as telas; `python3 dev/t_visual.py .` testa o que mudou de comportamento.
-  `python3 dev/previa.py pasta` monta a prévia (as três páginas lado a lado com o banco falso).
+  `python3 dev/previa.py pasta raiz-antiga` monta a prévia com o antes e o depois (raiz-antiga = uma cópia do ramo `app`).
 
 ## Armadilhas conhecidas
 

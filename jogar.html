@@ -12,7 +12,7 @@
 <title>Hollow Table · Jogador</title>
 <script>try { var pl = localStorage.getItem('cdm-palette'); if (pl) document.documentElement.setAttribute('data-palette', pl); } catch (e) { /* sem armazenamento */ }</script>
 <link rel="preload" href="fontes/atkinson.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=1">
+<link rel="stylesheet" href="estilo.css?v=2">
 <style>
 /* Hollow Table, página do jogador: interface v3. A base (fontes, paletas, avisos, barras de vida) está em estilo.css.
    Celular primeiro: cabeçalho de uma linha, grupo em faixa fina e as seis ferramentas embaixo, ao alcance do polegar. */
@@ -310,6 +310,13 @@ canvas.tac { width: 320px; height: 320px; max-width: 100%; image-rendering: pixe
   .party { padding-bottom: 6px; } .pf, .pf.gm { flex: 0 0 auto; min-width: 0; max-width: 190px; min-height: 48px; padding: 5px 12px 5px 6px; grid-template-columns: 34px minmax(74px, 1fr); } .pf-av { width: 34px; height: 34px; } .pf-m, .pf.me { } .pf-m { display: none; } .pf-b .pb:not(:first-child) { display: none; } .pf.gm .pf-tx { display: none; } .pf.gm { grid-template-columns: 34px; padding-right: 6px; } .pf.me { display: none; }
 }
 @media (max-width: 520px) { .cr-top h2 small { display: none !important; } .idc { grid-template-columns: 1fr; justify-items: center; } .idc .idf { width: 100%; } .card { padding: 16px; } }
+/* mesma família do app do Mestre: névoa da paleta no fundo, borda fina e a cor cheia só no lugar atual */
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(110% 60% at 50% -12%, color-mix(in srgb, var(--active) 34%, transparent), transparent 72%), radial-gradient(80% 40% at 100% 100%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%); }
+html { background: var(--bg); } body { background: transparent; }
+.card, .camp { background: color-mix(in srgb, var(--surface) 84%, transparent); border: 1px solid var(--line); } .camp:hover { border-color: var(--active); }
+.pf { background: color-mix(in srgb, var(--surface) 80%, transparent); border: 1px solid var(--line); }
+.nav { border-top: 1px solid var(--line); } .nav button[aria-selected="true"] { color: var(--active-text); background: none; } .nav button[aria-selected="true"]::before { content: ''; position: absolute; top: -9px; width: 9px; height: 9px; rotate: 45deg; background: var(--active); box-shadow: 0 0 14px 2px var(--active); }
+@media (min-width: 761px) { .nav { border: 0; } .nav button[aria-selected="true"]::before { top: auto; bottom: 0; } }
 </style>
 </head>
 <body>

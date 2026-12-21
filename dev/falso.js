@@ -4,7 +4,7 @@
    Quem está usando: index.html e tv.html = Mestre; jogar.html = jogador (?eu=bia|caio|davi|lia), e dentro do app do Mestre, o Mestre. */
 (function () {
   'use strict';
-  var HOST = 'ksucnjrmcagzepxahync.supabase.co', K = 'falso-db-v5';
+  var HOST = 'ksucnjrmcagzepxahync.supabase.co', K = 'falso-db-v6';
   var U = { mestre: '00000000-0000-4000-8000-000000000001', bia: '00000000-0000-4000-8000-00000000000b', caio: '00000000-0000-4000-8000-00000000000c', davi: '00000000-0000-4000-8000-00000000000d', lia: '00000000-0000-4000-8000-00000000000e' };
   var C1 = '10000000-0000-4000-8000-000000000001', C2 = '10000000-0000-4000-8000-000000000002', M1 = '20000000-0000-4000-8000-000000000001';
   var qs = new URLSearchParams(location.search), isJog = /jogar(\.html)?$/.test(location.pathname) && !qs.get('embed');

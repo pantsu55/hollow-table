@@ -10,29 +10,24 @@ window.FALSO_CENAS = [
   "summary": "O sino toca à meia-noite, Bertrão é chamado para a água, e o grupo enfrenta os Afogados e Rolf, o caçador que veio antes.",
   "notes": [
    {
-    "title": "A cena",
+    "title": "A chegada",
     "open": true,
-    "text": "O Moinho dos Okk fica na ponta da vila, onde um canal de maré encontra o brejo. A roda gira devagar. Bertrão faz café sem parar, depois reza e depois chora.\n\nÀ meia-noite, [[Sino abafado]] um toque vem de baixo d'água. Bertrão se levanta como sonâmbulo e caminha para a porta que dá para o canal."
+    "text": "[[Imagem: O moinho à noite]]\n[[Noite no canal]]\n\n> O Moinho dos Okk fica na ponta da vila, onde um canal de maré encontra o brejo. A roda gira devagar. Uma única janela está acesa.\n\nBertrão faz café sem parar, depois reza e depois chora. Se perguntarem do sino, ele muda de assunto."
    },
    {
-    "title": "Segurar Bertrão",
+    "title": "O sino toca",
     "open": true,
-    "text": "- Força, Dificuldade 12, ou convencê-lo a voltar (Presença, Dificuldade 14).\n- Se ninguém agir, ele sai e mergulha no canal."
+    "text": "À meia-noite, [[Sino abafado]] um toque vem de baixo d'água.\n\n> Bertrão larga a caneca. Os olhos dele ficam brancos, e ele caminha para a porta que dá para o canal.\n\n- Segurá-lo à força: **Força, Dificuldade 12**.\n- Convencê-lo a voltar: **Presença, Dificuldade 14**.\n- Se ninguém agir, [[Algo sai da água]] ele mergulha no canal."
    },
    {
-    "title": "O combate",
-    "open": false,
-    "text": "- **Os Afogados saem do canal.** Quatro corpos inchados sobem pela margem. Um deles, de cicatriz no queixo, é **Rolf**, o caçador de quem Dona Sedra falou. No cinto, uma plaquinha de madeira com o selo do Posto do Corvo.\n- **O sino ainda toca.** A cada Medo gasto, ele dá um novo toque. No terceiro, os Afogados restantes recuam. Se Rolf cair antes, os demais se desfazem em lama.\n- **Reforços.** Gastando 1 Medo, um segundo grupo sobe do canal.\n- **Afogamento a seco.** Quando o Ataque em Grupo acerta, o alvo faz uma Reação de Força (Dificuldade 12). Em falha, marca 1 Estresse."
+    "title": "Os Afogados",
+    "open": true,
+    "text": "[[Imagem: Os Afogados saem do canal]]\n[[Tensão crescente]]\n\nQuatro corpos inchados sobem pela margem. Um deles, de cicatriz no queixo, é **Rolf**, o caçador de quem Dona Sedra falou.\n\n[[Mapa]]\n[[Adversário: Afogados]]\n[[Adversário: Rolf, o Caçador Afogado]]\n\n- A cada Medo gasto, o sino dá um novo toque. No terceiro, os Afogados recuam.\n- Se Rolf cair antes, os demais se desfazem em lama."
    },
    {
-    "title": "Depois do combate",
-    "open": false,
-    "text": "**Se Bertrão for salvo:** ele desaba e confessa uma parte: \"Eu só fiz os nós.\" Marque 1 ponto em A Confissão para a cena 6.\n\n**Se Bertrão for perdido:** os Afogados o levam, e ele volta na cena 6 como mais um Afogado.\n\n**Fim da cena:** quando o sino se cala, o grupo vê uma luz pequena se afastando pela passarela do brejo: uma vela e uma menina de camisola caminhando sem olhar para trás."
-   },
-   {
-    "title": "Perguntas para a mesa",
-    "open": false,
-    "text": "- O que você faz primeiro enquanto o sino toca e Bertrão se levanta como sonâmbulo?\n- O que você reconhece em Rolf, o caçador que veio antes de vocês?\n- O que você vê no rosto de Bertrão quando ele volta a si?"
+    "title": "Depois da luta",
+    "open": true,
+    "text": "[[Depois do sino]]\n\n**Se Bertrão for salvo,** ele desaba e confessa uma parte: \"Eu só fiz os nós.\"\n\n**Se for perdido,** ele volta na última cena como mais um Afogado.\n\n> Quando o sino se cala, uma luz pequena se afasta pela passarela do brejo: uma vela, e uma menina de camisola que não olha para trás."
    }
   ],
   "cues": [
@@ -227,7 +222,7 @@ window.FALSO_CENAS = [
    {
     "title": "O que se vê",
     "open": true,
-    "text": "A porta foi arrancada por dentro. O altar está seco, mas o chão guarda pegadas molhadas que **não levam a lugar nenhum**."
+    "text": "[[Imagem: A capela, vista de cima]]\n[[Vento]]\n\n> A porta foi arrancada por dentro. O altar está seco, mas o chão guarda pegadas molhadas que não levam a lugar nenhum."
    },
    {
     "title": "Pistas",
@@ -279,7 +274,7 @@ window.FALSO_CENAS = [
    {
     "title": "A passarela",
     "open": true,
-    "text": "São noventa passos de tábua podre. A cada trinta, alguém chama um personagem pelo nome."
+    "text": "[[Vento]]\n\n> São noventa passos de tábua podre. A cada trinta, alguém chama um de vocês pelo nome."
    }
   ],
   "tracks": [],

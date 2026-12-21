@@ -19,21 +19,24 @@ def clica(p, sel):
     p.evaluate("s=>{const e=document.querySelector(s); if(!e) throw new Error('não achei '+s); e.click()}", sel)
 def mestre(b, base, t, w, h):
     c, p = nova(b, w, h)
-    s = lambda n: (p.wait_for_timeout(350), p.screenshot(path=f'{OUT}/{t}_{n}.png'))
-    p.goto(base + 'index.html'); p.wait_for_timeout(1800); s('mesa')
-    clica(p, '[data-action=amb]'); clica(p, '[data-action=fx]'); s('mesa_som')
-    for id in ['img', 'adv']:
-        if p.query_selector(f'[data-action=tab][data-id={id}]'): clica(p, f'[data-action=tab][data-id={id}]'); s('mesa_' + id)
+    s = lambda n: (p.wait_for_timeout(500), p.screenshot(path=f'{OUT}/{t}_{n}.png'))
+    p.goto(base + 'index.html'); p.wait_for_timeout(1800); s('narrar')
+    clica(p, '[data-action=beatGo]'); s('narrar_clima'); clica(p, '.bn-x'); p.wait_for_timeout(700); s('narrar_2'); clica(p, '.bn-x'); p.wait_for_timeout(700)
+    p.evaluate("document.querySelectorAll('.rc-foe')[1].open = true"); s('narrar_luta')
+    clica(p, '.imp-b')
+    for k in ['snd', 'img', 'adv', 'dado']:
+        if k != 'snd': clica(p, f'.imp .tabs2 [data-id={k}]')
+        s('improvisar_' + k)
+    clica(p, '.imp-h .icon-btn')
     clica(p, '[data-action=mode][data-mode=jogo]'); p.wait_for_timeout(1500); s('mapa')
     clica(p, '[data-action=mode][data-mode=prep]'); s('prep')
-    for k in ['notas', 'sons', 'imagens', 'adv', 'contagem']:
-        clica(p, f'[data-id=sec-{k}]'); p.wait_for_timeout(500); s('prep_' + k)
+    for k in ['img', 'adv', 'cena']: clica(p, f'.estante .tabs2 [data-id={k}]'); s('prep_' + k)
+    clica(p, '.estante .tabs2 [data-id=adv]'); clica(p, '.sh-r [data-action=sheet]'); s('prep_ficha'); clica(p, 'header [data-action=sheetX]')
     for m in ['lib', 'online', 'ajustes']:
-        clica(p, '[data-action=menu]') if p.query_selector('[data-action=menu]') else None
+        clica(p, '[data-action=menu]')
         if m == 'lib': s('menu')
         clica(p, f'[data-action=mode][data-mode={m}]'); s(m)
-    clica(p, '[data-action=menu]') if p.query_selector('[data-action=menu]') else None
-    clica(p, '[data-action=advOpen]'); s('aventuras')
+    clica(p, '[data-action=menu]'); clica(p, '[data-action=advOpen]'); s('aventuras')
     c.close()
 def jogador(b, base, t, w, h):
     c, p = nova(b, w, h)
@@ -54,7 +57,7 @@ def tv(b, base, w=1920, h=1080):
     p.click('#start-btn'); p.wait_for_timeout(1500); clica(m, '[data-action=mode][data-mode=jogo]'); m.wait_for_timeout(2500); s('mapa')
     clica(m, '[data-action=tvOpen]'); m.wait_for_timeout(400); m.screenshot(path=f'{OUT}/ipad_tvdlg.png')
     clica(m, '[data-action=tvView][data-id=idle]'); s('descanso')
-    clica(m, '[data-action=tvView][data-id=auto]'); clica(m, '[data-action=tvClose]'); clica(m, '[data-action=mode][data-mode=mesa]'); clica(m, '[data-action=tab][data-id=img]'); clica(m, '[data-action=reveal]'); m.wait_for_timeout(2500); s('imagem'); m.screenshot(path=f'{OUT}/ipad_mesa_revelada.png')
+    clica(m, '[data-action=tvView][data-id=auto]'); clica(m, '[data-action=tvClose]'); clica(m, '[data-action=mode][data-mode=mesa]'); clica(m, '[data-action=reveal]'); m.wait_for_timeout(2500); s('imagem'); m.screenshot(path=f'{OUT}/ipad_mesa_revelada.png')
     c.close()
 with servidor(RAIZ) as base, sync_playwright() as pw:
     b = pw.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])

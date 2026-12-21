@@ -1,49 +1,54 @@
-# Cenário do redesenho: exercita o que mudou de comportamento (com o banco falso). Uso: python3 dev/t_visual.py .
-import sys, os
-AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = sys.argv[1] if len(sys.argv) > 1 else '.'
-OUT = os.path.join(AQUI, 'fotos'); os.makedirs(OUT, exist_ok=True)
-sys.argv = ['x', RAIZ, OUT, 'nada']
-exec(open(AQUI + '/telas.py').read().split('with servidor(RAIZ)')[0])
-falhas = []
-def ve(nome, ok):
-    print(('ok     ' if ok else 'FALHOU ') + nome)
-    if not ok: falhas.append(nome)
-with servidor(RAIZ) as base, sync_playwright() as pw:
+"""Comportamento do app do Mestre no roteiro novo, com o banco falso: python3 dev/t_visual.py <raiz>"""
+import sys, os, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from playwright.sync_api import sync_playwright
+from local import servidor
+AQUI = os.path.dirname(os.path.abspath(__file__))
+FALSO = open(AQUI + '/falso-dados.js').read() + open(AQUI + '/falso.js').read() + ";try{sessionStorage.setItem('cdm-lobby','1')}catch(e){}"
+falhas = []; n = 0
+def ok(c, t):
+    global n; n += 1
+    if not c: falhas.append(t); print('FALHOU', t)
+with servidor(sys.argv[1]) as base, sync_playwright() as pw:
     b = pw.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
-    c, p = nova(b, 1180, 820); p.goto(base + 'index.html'); p.wait_for_timeout(1800)
-    J = lambda s: p.evaluate(s)
-    lig = lambda: J("document.querySelectorAll('.console [data-action=amb][aria-pressed=true]').length")
-    J("document.querySelectorAll('.console [data-action=amb]')[0].click()"); J("document.querySelectorAll('.console [data-action=amb]')[1].click()"); ve('dois ambientes ligados', lig() == 2)
-    clica(p, '[data-action=stop]'); ve('parar sons', lig() == 0); clica(p, '[data-action=unstop]'); ve('trazer de volta', lig() == 2)
-    clica(p, '[data-action=tab][data-id=adv]'); ve('notas continuam à vista com os adversários abertos', J("document.querySelector('.notas').getBoundingClientRect().width>300 && !!document.querySelector('.adv')"))
-    ve('nenhum efeito com texto cortado', J("(()=>{document.querySelector('[data-action=tab][data-id=som]').click();return [...document.querySelectorAll('.pad .n')].every(e=>e.scrollWidth<=e.clientWidth+1)})()"))
-    clica(p, '[data-action=goPrep], [data-mode=prep]'); p.wait_for_timeout(300)
-    for k in ['notas', 'sons', 'imagens', 'adv', 'contagem']:
-        clica(p, f'.sec-a[data-id=sec-{k}]'); ve('aba de Preparar: ' + k, J(f"!!document.getElementById('sec-{k}')"))
-    clica(p, '.sec-a[data-id=sec-notas]')
-    t = p.locator('[id="f-notes.1.text"]'); t.click(); t.evaluate("e=>{e.value='uma linha';e.dispatchEvent(new Event('input',{bubbles:true}));e.setSelectionRange(0,3)}")
-    p.locator('[data-action=noteFmt][data-i="1"][data-id=b]').click(); ve('negrito', t.input_value() == '**uma** linha')
-    p.locator('[data-action=noteFmt][data-i="1"][data-id=l]').click(); ve('lista', t.input_value() == '- **uma** linha')
-    p.locator('[data-action=noteCueOpen][data-i="1"]').click(); p.locator('.cue-pick .cue-pill').first.click(); ve('som no texto', '[[' in t.input_value())
-    p.wait_for_timeout(2500); clica(p, '[data-mode=mesa]'); ve('texto aparece em Narrar', J("document.querySelector('.notas').textContent.includes('uma linha')"))
-    for pal in ['pergaminho', 'sangue', 'gelo']:
-        J(f"document.documentElement.setAttribute('data-palette','{pal}')"); p.wait_for_timeout(200); p.screenshot(path=f'{OUT}/pal_{pal}.png')
-    ve('sem rolagem de lado no Mestre', J("document.documentElement.scrollWidth<=innerWidth")); c.close()
-    c, p = nova(b, 390, 844); p.goto(base + 'jogar.html'); p.wait_for_timeout(900)
-    abre = lambda n: (p.evaluate("n=>[...document.querySelectorAll('[data-camp]')].find(x=>x.textContent.includes(n)).click()", n), p.wait_for_timeout(300), clica(p, '[data-tab=ficha]'), p.wait_for_timeout(900))
-    abre('Cripta'); vida = lambda: p.evaluate("document.querySelector('.vida-n').textContent")
-    p.fill('#hpq', '6'); clica(p, '[data-hpa=dmg]'); ve('dano tira primeiro dos temporários (19+4, dano 6 = 17)', vida().startswith('17de 28') and 'temp' not in vida())
-    p.fill('#hpq', '50'); clica(p, '[data-hpa=heal]'); ve('cura para no máximo', vida().startswith('28de 28'))
-    p.fill('#hpq', '99'); clica(p, '[data-hpa=dmg]'); ve('em 0 PV aparecem os testes contra a morte', p.evaluate("!!document.querySelector('[data-pip=\"death.okT\"]')"))
-    p.wait_for_timeout(1500); ve('gravou na nuvem', p.evaluate("(()=>{const d=JSON.parse(localStorage.getItem('falso-db-v5'));return d.pdocs.find(x=>x.data.dnd5e).data.dnd5e.hp.cur===0})()"))
-    for k in ['mod:des', 'sv:des', 'sk:percepcao', 'atk:0', 'atks.0.dmg', 'ini', 'spa']:
-        n = p.evaluate("JSON.parse(localStorage.getItem('falso-db-v5')).rolls.length"); clica(p, f'[data-ck="{k}"]'); p.wait_for_timeout(250)
-        ve('rola ' + k, p.evaluate("JSON.parse(localStorage.getItem('falso-db-v5')).rolls.length") == n + 1)
-    r = p.evaluate("JSON.parse(localStorage.getItem('falso-db-v5')).rolls.map(x=>x.expr)"); ve('bônus certos: ' + str(r[-7:]), [x.lstrip('1') for x in r[-7:]] == ['d20+3','d20+5','d20+6','d20+7','d8+3','d20+3','d20+4'])
-    clica(p, '[data-shed="1"]'); ve('editar ficha', p.evaluate("!!document.querySelector('[data-k=\"@name\"]')")); clica(p, '[data-shed="0"]'); ve('voltar ao jogo', p.evaluate("!!document.querySelector('.fj')"))
-    for t in ['ficha', 'mochila', 'memoria', 'jogo', 'notas', 'dados']:
-        clica(p, f'[data-tab={t}]'); p.wait_for_timeout(350); ve('sem rolagem de lado: ' + t, p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
-    clica(p, '[data-a=lobby]'); p.wait_for_timeout(300); abre('Sinos'); clica(p, '[data-ck="dh:agi"]'); p.wait_for_timeout(300); ve('Dualidade pela ficha', 'dualidade' in p.evaluate("JSON.parse(localStorage.getItem('falso-db-v5')).rolls.slice(-1)[0].expr"))
-    c.close(); b.close()
-ve('sem erros de JS ' + str(erros[:3]), not erros)
-print('cenário ok' if not falhas else 'cenário FALHOU'); sys.exit(1 if falhas else 0)
+    for w, h in [(1600, 900), (1180, 820), (820, 1180), (390, 844)]:
+        erros = []; c = b.new_context(viewport={'width': w, 'height': h}, service_workers='block'); c.add_init_script(FALSO)
+        p = c.new_page(); p.on('pageerror', lambda e: erros.append(str(e)[:300])); T = f'[{w}] '
+        E = p.evaluate; Q = lambda s: p.query_selector(s) is not None
+        K = lambda s: (E("s=>{const e=document.querySelector(s);if(!e)throw new Error('nao achei '+s);e.click()}", s), p.wait_for_timeout(150))
+        cena = lambda i=0: E("i=>JSON.parse(localStorage.getItem('ht-adv-demo')).scenes[i]", i)
+        p.goto(base + 'index.html'); p.wait_for_timeout(1500)
+        # narrar
+        ok(len(p.query_selector_all('.bt[data-beat]')) == 4, T + 'momentos na página')
+        K('[data-action=beatGo]'); p.wait_for_timeout(400)
+        ok(Q('.rc-img[aria-pressed=true]') and len(p.query_selector_all('.mx')) == 3, T + 'montar o clima liga imagem e três ambientes')
+        K('[data-action=stop]'); ok(len(p.query_selector_all('.mx')) == 0, T + 'silêncio'); K('[data-action=unstop]'); ok(len(p.query_selector_all('.mx')) == 3, T + 'trazer de volta')
+        K('.mon-x'); ok(not Q('.rc-img[aria-pressed=true]'), T + 'esconder a imagem')
+        K('.bn-x'); p.wait_for_timeout(900); ok(E("document.querySelector('.bt.cur').dataset.beat") == '1', T + 'continuar leva ao segundo momento')
+        E("document.querySelector('#pg').scrollTop=0"); p.wait_for_timeout(400); ok(E("document.querySelector('.bt.cur').dataset.beat") == '0', T + 'rolar para cima volta o momento atual')
+        E("document.querySelectorAll('.rc-foe')[1].open=true"); p.wait_for_timeout(100); K('.rc-foe [data-w=hp]'); ok(cena()['foes'][1]['hpv'] == 1 and E("document.querySelectorAll('.rc-foe')[1].open"), T + 'dano no adversário, cartão continua aberto')
+        for _ in range(4): K('.bn-x'); p.wait_for_timeout(750)
+        ok('capela' in E("document.querySelector('.pg-t').textContent"), T + 'depois do último momento vem a próxima cena')
+        K('[data-action=imp]'); p.fill('#sh-q', 'port'); p.wait_for_timeout(150); ok(0 < len(p.query_selector_all('#sh-list .rc')) < 6, T + 'busca no improviso'); K('.imp-h .icon-btn'); ok(not Q('.imp'), T + 'fecha o improviso')
+        E("window.scrollTo(0,0)"); ok(E('document.documentElement.scrollWidth<=innerWidth+1'), T + 'sem rolagem de lado em Narrar')
+        # preparar
+        K('[data-mode=prep]'); p.wait_for_timeout(300)
+        antes = cena(1)['notes']
+        E("document.querySelectorAll('.ed').forEach(e=>e.dispatchEvent(new InputEvent('input',{bubbles:true})))"); p.wait_for_timeout(100)
+        ok([x['text'] for x in cena(1)['notes']] == [x['text'] for x in antes], T + 'abrir e salvar não muda o texto')
+        p.click('.ed[data-ed="1"] li:last-child'); p.keyboard.press('End'); p.keyboard.type(' Texto /vento'); p.wait_for_timeout(150)
+        ok(E("!document.querySelector('#slash').hidden"), T + 'barra abre a busca'); p.keyboard.press('Enter'); p.keyboard.type('fim'); p.wait_for_timeout(200)
+        t = cena(1)['notes'][1]['text']; ok('Texto [[Vento]] fim' in t and '/vento' not in t, T + 'barra põe o som no texto: ' + t[-60:])
+        K('.estante .tabs2 [data-id=img]'); K('.sh-im [data-action=put]'); p.wait_for_timeout(200); t = cena(1)['notes'][1]['text']; ok('[[Imagem: A capela, vista de cima]]' in t, T + 'imagem da estante entra no texto')
+        K('.bt.cur [data-action=edRm]'); ok('[[Imagem' not in cena(1)['notes'][1]['text'], T + 'tirar do texto')
+        K('.estante .tabs2 [data-id=img]'); K('.sh-im [data-action=sheet]'); p.fill('.sheet [data-bind]', 'Capela em ruínas'); K('header [data-action=sheetX]'); s = cena(1); ok('[[Imagem: Capela em ruínas]]' in s['notes'][0]['text'] and s['upImages'][0]['caption'] == 'Capela em ruínas', T + 'mudar a legenda acompanha o texto')
+        K('.bt.cur [data-action=noteIns], .bt-add'); m = len(cena(1)['notes']); ok(m == 3, T + 'novo momento'); p.click('.ed[data-ed="1"]'); p.keyboard.type('Leia isto'); K('.bt.cur [data-action=edFmt][data-id=q]'); ok(cena(1)['notes'][1]['text'] == '> Leia isto', T + 'ler em voz alta: ' + cena(1)['notes'][1]['text'])
+        K('.bt.cur [data-action=noteDel]'); ok(len(cena(1)['notes']) == 3, T + 'excluir pede confirmação'); K('.bt.cur [data-action=noteDel]'); ok(len(cena(1)['notes']) == 2, T + 'exclui o momento')
+        K('.estante .tabs2 [data-id=adv]'); K('[data-action=foeAdd]'); ok(Q('.sheet .foe-ed'), T + 'criar adversário abre a ficha'); K('header [data-action=sheetX]'); K('.sh-r [data-action=put]'); ok('[[Adversário: Novo adversário]]' in json.dumps(cena(1)['notes'], ensure_ascii=False), T + 'adversário no texto')
+        K('[data-action=sceneAdd]') if w > 1100 else (K('[data-action=scenesPop]'), K('.pop [data-action=sceneAdd]')); K('[data-action=tpl]'); ok(len(cena(2)['notes']) == 4, T + 'modelo de cena pronto')
+        ok(E('document.documentElement.scrollWidth<=innerWidth+1'), T + 'sem rolagem de lado em Preparar')
+        K('[data-mode=jogo]'); p.wait_for_timeout(1000); ok(Q('.jogo-host canvas, .jogo-host svg, .jogo-host img'), T + 'mapa abre')
+        for t in ['som', 'notas', 'hist', 'mapa']: K(f'.jtabs [data-id={t}]')
+        ok(not erros, T + 'sem erro de JS: ' + str(erros[:3])); c.close()
+    b.close()
+print(n, 'itens;', 'cenário ok' if not falhas else f'{len(falhas)} FALHAS'); sys.exit(1 if falhas else 0)

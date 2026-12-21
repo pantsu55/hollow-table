@@ -1,11 +1,11 @@
 /* Hollow Table · base visual comum: app do Mestre, página do jogador, TV e as telas que abrem por cima (mapa, criador).
    Regras do desenho:
    1. Cor cheia (--active) só no que está LIGADO ou NA MESA agora, e no botão principal da tela. O resto é neutro.
-   2. Títulos em Texturina; todo o resto em Atkinson Hyperlegible Next. Nada de caixa-alta espaçada.
-   3. Profundidade por tom de superfície, sem brilho em volta das coisas.
+   2. Títulos em Cinzel; todo o resto em Atkinson Hyperlegible Next. Nada de caixa-alta espaçada.
+   3. Brilho só no que está ligado ou é o momento atual. Cada tipo de coisa tem a sua cor: som, imagem, adversário e mapa.
    4. Alvo de toque de 44 px. Texto nunca abaixo de 13 px.
    Mudou este arquivo? Suba o ?v= em index.html, jogar.html e tv.html. */
-@font-face { font-family: 'Texturina'; src: url(fontes/texturina.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Cinzel'; src: url(fontes/cinzel.woff2) format('woff2'); font-weight: 400 900; font-display: swap; }
 @font-face { font-family: 'Atkinson Next'; src: url(fontes/atkinson.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
 @font-face { font-family: 'Atkinson Next'; src: url(fontes/atkinson-italico.woff2) format('woff2'); font-weight: 200 800; font-style: italic; font-display: swap; }
 
@@ -242,7 +242,7 @@
   --crit: #F5C66B;
   --warn-c: #FFB86B;
   --r-s: 8px; --r: 12px; --r-l: 18px;
-  --font-display: 'Texturina', 'Palatino Linotype', Georgia, serif;
+  --font-display: 'Cinzel', 'Trajan Pro', 'Palatino Linotype', Georgia, serif;
   --font-body: 'Atkinson Next', 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --gutter: max(16px, env(safe-area-inset-left, 0px));
   --gutter-r: max(16px, env(safe-area-inset-right, 0px));

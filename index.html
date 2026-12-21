@@ -12,11 +12,11 @@
 <title>Hollow Table</title>
 <script>try { var pl = localStorage.getItem('cdm-palette'); if (pl) document.documentElement.setAttribute('data-palette', pl); } catch (e) { /* sem armazenamento */ }</script>
 <link rel="preload" href="fontes/atkinson.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=1">
+<link rel="stylesheet" href="estilo.css?v=2">
 <style>
 /*
-  Hollow Table, app do Mestre: interface v6.
-  Preparar = escrever em abas; Narrar = texto à esquerda e um painel de ferramentas à direita; Mapa = o tabuleiro.
+  Hollow Table, app do Mestre: interface v7.
+  Preparar e Narrar são a mesma página da cena, feita de momentos; Mapa = o tabuleiro.
   A base (fontes, paletas, avisos, barras de vida) está em estilo.css.
 */
 :root { --panel-w: 408px; --wide: 1560px; }
@@ -166,41 +166,7 @@ main.app { grid-row: 2; min-height: 0; overflow: hidden; position: relative; }
 .hist-b .cnt { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--active); color: var(--active-ink); font-size: 13px; font-weight: 700; line-height: 20px; text-align: center; }
 .pb-none { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; padding: 6px 6px 6px 16px; border-radius: var(--r); background: var(--surface); color: var(--muted); font-size: 15px; min-height: 56px; }
 
-/* ---------- Narrar ---------- */
 .mesa { display: grid; grid-template-columns: minmax(0, 1fr) var(--panel-w); gap: 12px; height: 100%; padding: 0 var(--gutter-r) 0 var(--gutter); }
-.roteiro { overflow-y: auto; overscroll-behavior: contain; min-width: 0; border-radius: var(--r-l) var(--r-l) 0 0; background: var(--surface); }
-.scene-head { position: relative; padding: 30px clamp(20px, 4vw, 52px) 6px; }
-.scene-head > div:not(.hero) { position: relative; max-width: 46rem; margin: 0 auto; display: grid; gap: 8px; }
-.scene-head.pic { padding-top: clamp(90px, 17vh, 190px); }
-.hero { position: absolute; inset: 0 0 auto; height: calc(clamp(90px, 17vh, 190px) + 96px); background: center 38% / cover no-repeat; -webkit-mask-image: linear-gradient(#000 25%, transparent); mask-image: linear-gradient(#000 25%, transparent); opacity: 0.85; }
-.scene-title { font-family: var(--font-display); font-weight: 560; font-size: clamp(32px, 4vw, 52px); line-height: 1.06; letter-spacing: -0.005em; text-wrap: balance; }
-.scene-meta { color: var(--muted); font-size: 16px; }
-.scene-meta b { color: var(--fg); font-weight: 650; }
-.scene-sum { color: color-mix(in srgb, var(--fg) 82%, var(--muted)); font-size: 19px; line-height: 1.5; text-wrap: pretty; }
-.notas { max-width: calc(46rem + 2 * clamp(20px, 4vw, 52px)); margin: 0 auto; padding: 8px clamp(20px, 4vw, 52px) 64px; }
-details.note { border-top: 1px solid var(--line); }
-details.note summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; cursor: pointer; font: 580 22px/1.25 var(--font-display); }
-details.note summary::-webkit-details-marker { display: none; }
-details.note summary .caret { width: 20px; height: 20px; transition: transform 0.15s; }
-details.note[open] summary .caret { transform: rotate(180deg); }
-.rich { display: grid; gap: 14px; padding: 0 0 26px; font-size: 19px; line-height: 1.62; text-wrap: pretty; }
-.rich ul { padding-left: 1.15em; display: grid; gap: 8px; }
-.rich li::marker { color: var(--muted); }
-.rich strong { font-weight: 720; }
-.rich .empty-hint { padding: 0; }
-.callout { padding: 14px 18px; border-radius: var(--r); background: var(--active-soft); margin-bottom: 14px; }
-.empty-cta { display: grid; gap: 14px; justify-items: start; padding: 18px 0; color: var(--muted); }
-
-/* sons no meio do texto */
-.cue-pill { display: inline-flex; align-items: center; gap: 7px; vertical-align: 1px; min-height: 34px; margin: 1px 2px; padding: 2px 13px 2px 10px; border-radius: 99px; background: var(--surface-3); color: var(--fg); font-size: 16px; font-weight: 650; line-height: 1.2; white-space: nowrap; }
-.cue-pill svg { width: 15px; height: 15px; color: var(--active-text); }
-button.cue-pill:hover { background: color-mix(in srgb, var(--fg) 17%, var(--surface-2)); }
-button.cue-pill:active, .cue-pill.playing, .cue-pill[aria-pressed="true"] { background: var(--active); color: var(--active-ink); }
-.cue-pill[aria-pressed="true"] svg, .cue-pill.playing svg, button.cue-pill:active svg { color: inherit; }
-.cue-pill.miss { color: var(--muted); background: none; outline: 1px dashed var(--line); font-weight: 400; }
-.lamp { flex: none; width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--muted); }
-[aria-pressed="true"] > .lamp { background: currentColor; box-shadow: none; animation: lamp 2.4s ease-in-out infinite; }
-@keyframes lamp { 50% { opacity: 0.45; } }
 
 /* painel de ferramentas */
 .painel { min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); border-radius: var(--r-l) var(--r-l) 0 0; background: var(--surface); overflow: hidden; }
@@ -249,53 +215,10 @@ button.cue-pill:active, .cue-pill.playing, .cue-pill[aria-pressed="true"] { back
 .trk:hover { background: var(--surface-3); }
 .trk[aria-current="true"] { background: var(--surface-3); color: var(--fg); font-weight: 650; }
 .trk-num { font-weight: 400; font-size: 14px; text-align: right; }
-.combo-grid { display: flex; flex-wrap: wrap; gap: 6px; }
-.combo-grid .btn { min-height: 48px; }
-.ambs { display: grid; gap: 4px; }
-.amb { position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; border-radius: var(--r); background: var(--surface-2); padding-right: 14px; }
-.amb-t { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 6px 10px 6px 15px; text-align: left; font-weight: 650; font-size: 16px; line-height: 1.2; min-width: 0; border-radius: var(--r); }
-.amb-t .n { overflow: hidden; text-overflow: ellipsis; }
-.amb-v { opacity: 0.5; }
-.amb:hover .amb-v, .amb-v:focus { opacity: 1; }
-.amb:has([aria-pressed="true"]) { background: var(--active); color: var(--active-ink); }
-.amb:has([aria-pressed="true"]) .amb-v { opacity: 1; --tk: color-mix(in srgb, var(--active-ink) 32%, transparent); }
-.amb:has([aria-pressed="true"]) .amb-v::-webkit-slider-thumb { background: var(--active-ink); }
-.amb:has([aria-pressed="true"]) .amb-v::-moz-range-thumb { background: var(--active-ink); }
-.pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 4px; }
-.pad { position: relative; overflow: hidden; display: grid; align-content: space-between; gap: 6px; min-height: 76px; padding: 11px 12px 9px; border-radius: var(--r); background: var(--surface-2); text-align: left; }
-.pad:hover { background: var(--surface-3); }
-.pad .n { position: relative; font-weight: 650; font-size: 16px; line-height: 1.2; overflow-wrap: break-word; }
-.pad .m { position: relative; font-size: 13px; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; }
-.pad:active { background: var(--surface-3); }
-.pad.playing { color: var(--active-ink); background: color-mix(in srgb, var(--active) 62%, var(--surface-2)); }
-.pad.playing .m { color: inherit; }
-.pad.playing::before { content: ''; position: absolute; inset: 0; background: var(--active); transform-origin: left; animation: pad-run var(--d, 1s) linear both; }
-@keyframes pad-run { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.som-q { min-height: 44px !important; }
 
-/* imagens */
-.now { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 4px 14px; padding: 10px; border-radius: 14px; background: var(--active); color: var(--active-ink); }
-.now img { width: 104px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; display: block; grid-row: 1 / span 2; }
-.now:not(:has(img)) { grid-template-columns: 1fr; padding: 14px; }
-.now-l { display: flex; align-items: center; gap: 6px; font-size: 14px; }
-.now-l svg { width: 16px; height: 16px; }
-.now-c { font-weight: 700; line-height: 1.3; }
-.now-a { font-size: 14px; line-height: 1.35; }
-.now .btn { background: var(--active-ink); color: var(--fg); justify-self: start; }
-:root[data-palette="pergaminho"] .now .btn { color: var(--active); }
-.now-none { color: var(--muted); font-size: 15px; }
 .imgs { display: grid; gap: 14px; }
 .aud { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .aud-l { font-size: 15px; color: var(--muted); margin-right: 4px; }
-.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
-.shot { min-width: 0; }
-.shot-b { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; background: var(--stage); border-radius: var(--r); overflow: hidden; }
-.shot-b img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s; }
-.shot-b:hover img { transform: scale(1.03); }
-.shot.on .shot-b { outline: 3px solid var(--active); outline-offset: 2px; }
-.shot-badge { position: absolute; left: 8px; top: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px 4px 8px; border-radius: 99px; background: var(--active); color: var(--active-ink); font-size: 13px; font-weight: 700; }
-.shot-badge svg { width: 14px; height: 14px; }
-.shot figcaption { padding: 7px 2px 0; font-size: 15px; line-height: 1.3; }
 
 /* adversários */
 .foes { display: grid; gap: 10px; }
@@ -399,87 +322,31 @@ button.cue-pill:active, .cue-pill.playing, .cue-pill[aria-pressed="true"] { back
 .jogo-off h2 { font: 560 32px/1.1 var(--font-display); }
 .jogo-off p { color: var(--muted); }
 .jpane { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; padding: 14px 14px 28px; min-height: 0; }
-.jnotes .jn-t { font: 580 24px/1.15 var(--font-display); margin: 2px 0 10px; }
-.jnotes .rich { font-size: 17px; }
-.jnotes details.note summary { font-size: 19px; min-height: 52px; }
 
-/* ---------- Preparar ---------- */
-.prep { display: grid; grid-template-columns: 284px minmax(0, 1fr); gap: 12px; height: 100%; padding: 0 var(--gutter-r) 0 var(--gutter); }
-.side { overflow-y: auto; overscroll-behavior: contain; padding: 4px 0 32px; display: grid; align-content: start; gap: 8px; }
-.side-h { font-size: 15px; font-weight: 650; color: var(--muted); padding: 6px 10px 0; }
-.scene-list { list-style: none; padding: 0; display: grid; gap: 2px; }
-.scene-item { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 0 12px; width: 100%; padding: 8px; border-radius: var(--r); text-align: left; min-height: 60px; align-items: center; }
-.scene-item:hover { background: var(--surface); }
-.scene-item .num { grid-row: 1 / span 2; width: 52px; height: 44px; border-radius: 8px; background: var(--surface-2) center / cover; display: grid; place-items: center; font: 600 18px var(--font-display); font-variant-numeric: lining-nums; color: var(--muted); }
-.scene-item .num.pic { color: transparent; }
-.scene-item .t { font-weight: 650; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; align-self: end; }
-.scene-item .t:last-child { align-self: center; grid-row: 1 / span 2; }
-.scene-item .k { grid-column: 2; font-size: 14px; color: var(--muted); line-height: 1.35; align-self: start; }
-.scene-item[aria-current="true"] { background: var(--surface-2); }
-.scene-tools { display: flex; padding: 0 0 4px 60px; }
-.arm { display: grid; gap: 8px; margin: 4px 0; padding: 12px 14px; border-radius: 10px; background: var(--hp-soft); font-size: 15px; }
-.add-scene { justify-content: flex-start; background: none; color: var(--muted); padding: 0 12px; }
-.editor { overflow-y: auto; overscroll-behavior: contain; min-width: 0; border-radius: var(--r-l) var(--r-l) 0 0; background: var(--surface); }
-.doc-head { padding: 26px clamp(18px, 3.4vw, 44px) 0; display: grid; gap: 2px; }
-.sec-nav { position: sticky; top: 0; z-index: 3; background: var(--surface); padding: 10px clamp(18px, 3.4vw, 44px) 0; }
-.sec-nav-in { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
-.sec-a { flex: none; min-height: 50px; padding: 0 14px; font-size: 17px; font-weight: 650; color: var(--muted); white-space: nowrap; border-bottom: 3px solid transparent; margin-bottom: -1px; }
-.sec-a:hover { color: var(--fg); }
-.sec-a[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--active); }
-.sec-a .n { font-weight: 400; font-size: 15px; color: var(--muted); margin-left: 3px; }
-.doc { max-width: 72rem; padding: 24px clamp(18px, 3.4vw, 44px) 140px; display: grid; gap: 40px; }
+/* ---------- fichas e formulários ---------- */
 .sec { display: grid; gap: 14px; min-width: 0; }
 .sec-h { display: grid; gap: 3px; }
 .sec h2 { font: 580 24px/1.2 var(--font-display); }
 .sec h3 { font-size: 17px; font-weight: 650; }
-.sub-sec { display: grid; gap: 12px; padding-top: 10px; }
-.title-input { font: 560 clamp(30px, 3.6vw, 44px)/1.12 var(--font-display) !important; padding: 2px 10px 4px !important; margin-left: -11px; width: calc(100% + 11px) !important; background: transparent !important; }
-.title-input:focus { background: var(--surface-2) !important; }
 .facts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
 .facts-grid .span2 { grid-column: auto; }
 .facts-grid.two { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-.note-ed, .trk-ed, .combo-ed, .foe-ed { display: grid; gap: 10px; padding: 10px; border-radius: 14px; background: var(--surface-2); }
+.foe-ed { display: grid; gap: 10px; padding: 10px; border-radius: 14px; background: var(--surface-2); }
 .note-ed-h, .trk-ed-h, .combo-ed-h { display: flex; align-items: center; gap: 4px; }
-.note-ed input[type="text"], .note-ed textarea, .trk-ed input, .combo-ed input[type="text"], .foe-ed input, .foe-ed textarea { background: var(--surface); }
-.trk-ed > .btn { justify-self: start; }
-.note-title, .trk-name, .combo-name { flex: 1; min-width: 0; font-weight: 650; }
-.note-ed .note-title { background: transparent; font: 580 21px var(--font-display); }
-.note-ed textarea.read { font-size: 18px; line-height: 1.6; padding: 14px 16px; }
-.note-bar { display: flex; align-items: center; flex-wrap: wrap; }
-.note-bar .icon-btn { font: 700 18px/1 var(--font-body); }
-.note-bar .icon-btn em { font-weight: 600; }
-.note-bar .btn { background: none; color: var(--muted); font-size: 15px; min-height: 44px; padding: 0 12px; }
-.note-bar .btn:hover, .note-bar .btn.on { background: var(--surface-3); color: var(--fg); }
-.note-bar .sep { flex: 1; }
-.cue-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; padding: 4px 6px 6px; }
-.cue-pick .linkbtn { margin-left: auto; }
 .mini-tools { display: flex; }
-.trk-ed-h .num { color: var(--muted); font-size: 15px; width: 22px; text-align: center; }
 .foe-ed { padding: 14px; gap: 14px; }
 .foe-nums { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
 .warn-t { color: var(--hp); }
 .atk-h, .atk-ed { display: grid; grid-template-columns: minmax(120px, 1.3fr) 78px minmax(90px, 0.8fr) minmax(140px, 1.6fr) 44px; gap: 6px; align-items: center; }
 .atk-h span { font-size: 14px; color: var(--muted); }
 .cues { display: grid; gap: 4px; }
-.cue { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto 44px; align-items: center; gap: 4px 14px; min-height: 54px; padding: 4px; border-radius: var(--r); background: var(--surface-2); }
-.cue .n { font-weight: 650; min-width: 0; overflow-wrap: anywhere; }
-.cue-k, .cue-src { font-size: 15px; color: var(--muted); white-space: nowrap; }
-.cue-k.k-amb { color: var(--active-text); }
 .add-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .add-bar select, .add-bar input[type="text"], .add-bar input[type="search"] { width: auto; flex: 1 1 220px; }
-details.basic summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-size: 15px; color: var(--muted); }
-details.basic summary::-webkit-details-marker { display: none; }
-details.basic .add-bar { padding: 4px 0; }
 .combo-cues { display: flex; flex-wrap: wrap; gap: 6px; }
 .chk { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 0 15px 0 12px; border-radius: 99px; background: var(--surface-3); font-size: 15px; cursor: pointer; }
 .chk input { width: 18px; height: 18px; margin: 0; accent-color: var(--active); }
 .chk:has(input:checked) { background: var(--fg); color: var(--bg); font-weight: 650; }
-.thumbs, .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
-.thumb { display: grid; gap: 6px; min-width: 0; }
-.thumb-img { position: relative; }
-.thumb-img img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r); display: block; background: var(--stage); }
-.thumb-img .icon-btn { position: absolute; top: 6px; right: 6px; background: var(--shade); color: #fff; }
-.thumb-img .icon-btn:hover { background: var(--hp); color: #1A0508; }
+.lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
 /* busca do Spotify */
 .sp-findbox { display: grid; gap: 10px; }
 .sp-find { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -619,11 +486,11 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* ---------- tamanhos ---------- */
-@media (min-width: 1440px) { :root { --panel-w: 460px; } .prep { grid-template-columns: 320px minmax(0, 1fr); } .pads { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); } }
+@media (min-width: 1440px) { :root { --panel-w: 460px; } .pads { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); } }
 @media (max-width: 1320px) { .pb-acts .btn { width: 54px; padding: 0; gap: 0; font-size: 0; } .pb-acts .btn svg { width: 21px; height: 21px; } .hist-b .cnt { position: absolute; top: 4px; right: 4px; font-size: 12px; } }
 @media (max-width: 1240px) { .adv-btn { display: none; } .menu-b .ver { display: inline; } .scene-btn { max-width: 330px; } .bar-in { grid-template-columns: minmax(0, 1fr) auto auto; } }
 @media (max-width: 1080px) { .menu-b .ver { display: none; } .scene-btn { max-width: 190px; } }
-@media (max-width: 1000px) { :root { --panel-w: 344px; } .prep { grid-template-columns: 232px minmax(0, 1fr); } .seg button { padding: 0 12px; } .bar-in { grid-template-columns: minmax(0, 1fr) auto auto; } .dock-in { gap: 10px 14px; } .vol { flex-basis: 110px; } .cd .trk-n { max-width: 9ch; white-space: normal; line-height: 1.15; font-size: 14px; } }
+@media (max-width: 1000px) { :root { --panel-w: 344px; } .seg button { padding: 0 12px; } .bar-in { grid-template-columns: minmax(0, 1fr) auto auto; } .dock-in { gap: 10px 14px; } .vol { flex-basis: 110px; } .cd .trk-n { max-width: 9ch; white-space: normal; line-height: 1.15; font-size: 14px; } }
 @media (max-width: 760px) {
   .bar-in { grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; padding-bottom: 8px; min-height: 56px; }
   .bar-m { grid-column: 1 / -1; grid-row: 2; }
@@ -632,26 +499,12 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
   .scenes .icon-btn { display: none; } .scene-btn { max-width: 52vw; }
   .save span { display: none; } .save { padding: 0 11px; }
   main.app { overflow-y: auto; }
-  .mesa-wrap, .mesa, .prep { display: block; height: auto; }
-  .mesa, .prep { padding: 0; }
-  .roteiro, .editor, .painel, .pbody, .jpane { overflow: visible; border-radius: 0; background: none; }
+  .mesa-wrap, .mesa { display: block; height: auto; }
+  .mesa { padding: 0; }
+  .painel, .jpane { overflow: visible; border-radius: 0; background: none; }
   .partybar { padding-bottom: 8px; } .pf { min-width: 172px; } .pf-m > span:first-child { display: none; } .pb-acts { display: none; }
-  /* no celular o painel vira a tela inteira e as notas entram como a primeira aba */
-  .cena-v { display: flex; flex-direction: column; }
-  .cena-v .painel { display: contents; }
-  .cena-v .ptabs { order: 0; position: sticky; top: 0; z-index: 4; background: var(--bg); padding: 0 var(--gutter) 6px; overflow-x: auto; scrollbar-width: none; }
-  .ptab { padding: 0 12px; } .ptab-notas { display: block; }
-  .cena-v .roteiro { order: 1; } .cena-v .pbody { order: 1; padding: 8px var(--gutter-r) 28px var(--gutter); }
-  .cena-v[data-tab="notas"] .pbody, .cena-v:not([data-tab="notas"]) .roteiro { display: none; }
-  .cena-v[data-tab="notas"] .ptab-som { background: none; color: var(--muted); }
-  .scene-head.pic { padding-top: 120px; } .hero { height: 216px; }
-  .scene-head, .notas { padding-left: var(--gutter); padding-right: var(--gutter-r); }
-  .side { padding: 0 var(--gutter-r) 10px var(--gutter); } .side-h, .scene-tools, .add-scene { display: none; }
-  .scene-list { display: flex; overflow-x: auto; scrollbar-width: none; } .scene-item { width: 200px; }
-  .doc-head, .sec-nav, .doc { padding-left: var(--gutter); padding-right: var(--gutter-r); } .doc-head { padding-top: 8px; } .sec-nav { background: var(--bg); }
   .page { height: auto; overflow: visible; }
   .drop { grid-template-columns: 1fr; } .inline-form { grid-template-columns: 1fr; }
-  .cue { grid-template-columns: 44px minmax(0, 1fr) 44px; } .cue-src { display: none; } .cue-k { grid-column: 2; grid-row: 2; margin-top: -10px; } .cue .icon-btn { grid-row: 1 / span 2; } .cue .icon-btn:last-child { grid-column: 3; }
   .atk-h { display: none; }
   .atk-ed { grid-template-columns: minmax(0, 1fr) 72px 44px; padding-bottom: 10px; }
   .atk-ed .atk-di { grid-column: 1; } .atk-ed .atk-ni { grid-column: 1 / -1; grid-row: 3; } .atk-ed .icon-btn { grid-column: 3; grid-row: 1; }
@@ -661,6 +514,183 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
   .mesa.jogo-v .jogo-slot { height: 62vh; min-height: 340px; padding: 0 var(--gutter-r) 8px var(--gutter); }
   .home .adv-list { grid-template-columns: 1fr; } .home .adv-row:not(.warn):not(:has(input)) { min-height: 176px; }
   .mtoasts { left: var(--gutter); right: var(--gutter-r); width: auto; }
+}
+/* ---------- a página da cena (Preparar e Narrar) ----------
+   Três colunas: o roteiro da aventura, a página da cena e a mesa (ou a estante, em Preparar).
+   Cada tipo de coisa tem a sua cor, em toda parte: som, imagem, adversário e mapa. */
+:root { --k-snd: var(--active-text); --k-img: var(--accent); --k-foe: var(--hp); --k-map: var(--crit); --ink: color-mix(in srgb, var(--bg) 72%, transparent); }
+.k-fx, .k-amb, .k-combo, .k-track { --k: var(--k-snd); } .k-img, .rc-img { --k: var(--k-img); } .k-foe, .rc-foe { --k: var(--k-foe); } .k-map, .rc-map { --k: var(--k-map); } .k-x { --k: var(--muted); }
+main.app { isolation: isolate; }
+.aura { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(90% 70% at 50% -10%, color-mix(in srgb, var(--active) 26%, transparent), transparent 70%); }
+.aura i { position: absolute; inset: -80px; background: center / cover no-repeat; filter: blur(38px) saturate(1.7) brightness(1.05); opacity: 0.7; }
+.aura::after { content: ''; position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--bg) 25%, transparent), color-mix(in srgb, var(--bg) 82%, transparent) 62%); }
+.cena { height: 100%; display: grid; grid-template-columns: 232px minmax(0, 1fr) 336px; }
+.cena > * { min-height: 0; }
+
+/* roteiro da aventura */
+.rail { overflow-y: auto; overscroll-behavior: contain; padding: 14px 10px 24px var(--gutter); scrollbar-width: none; }
+.scene-list { list-style: none; padding: 0; display: grid; gap: 4px; }
+.scene-item { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 12px; align-items: center; width: 100%; min-height: 56px; padding: 6px; border-radius: 12px; text-align: left; color: var(--muted); }
+.scene-item:hover { background: var(--ink); color: var(--fg); }
+.scene-item .num { grid-row: 1 / span 2; width: 44px; height: 44px; border-radius: 9px; display: grid; place-items: center; background: var(--ink) center / cover; border: 1px solid var(--line); font: 600 17px var(--font-display); }
+.scene-item .num.pic { color: transparent; opacity: 0.7; }
+.scene-item .t { font-weight: 650; font-size: 15px; line-height: 1.2; align-self: end; }
+.scene-item .t:last-child { grid-row: 1 / span 2; align-self: center; }
+.scene-item .k { grid-column: 2; align-self: start; font-size: 13px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scene-item[aria-current="true"] { color: var(--fg); }
+.scene-item[aria-current="true"] .num { opacity: 1; border-color: var(--active); box-shadow: 0 0 0 1px var(--active), 0 0 22px -4px var(--active); }
+.moms { list-style: none; margin: 2px 0 10px 27px; padding: 0; border-left: 1px solid var(--line); display: grid; }
+.moms button { position: relative; width: 100%; min-height: 40px; padding: 7px 8px 7px 20px; text-align: left; font-size: 15px; line-height: 1.25; color: var(--muted); border-radius: 0 9px 9px 0; }
+.moms button::before { content: ''; position: absolute; left: -4.5px; top: 50%; width: 8px; height: 8px; translate: 0 -50%; rotate: 45deg; background: var(--bg); border: 1px solid var(--muted); }
+.moms button:hover { color: var(--fg); background: var(--ink); }
+.moms button[aria-current="true"] { color: var(--fg); font-weight: 650; }
+.moms button[aria-current="true"]::before { background: var(--active); border-color: var(--active); box-shadow: 0 0 12px var(--active); }
+.scene-tools { display: flex; margin: -4px 0 8px 22px; }
+.arm { display: grid; gap: 8px; margin: 4px 0 10px; padding: 12px; border-radius: 10px; background: var(--hp-soft); font-size: 15px; }
+.rail-add { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; color: var(--muted); font-weight: 650; border-radius: 12px; margin-top: 6px; } .rail-add:hover { color: var(--fg); background: var(--ink); } .rail-add svg { width: 19px; }
+
+/* a página */
+.pg { overflow-y: auto; overscroll-behavior: contain; position: relative; -webkit-mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 26px), transparent); }
+.pg-in { max-width: 47rem; margin: 0 auto; padding: 30px clamp(18px, 3vw, 40px) 46vh; }
+.edit .pg-in { padding-bottom: 160px; }
+.pg-h { display: grid; gap: 10px; justify-items: center; text-align: center; padding: 14px 0 30px; }
+.pg-t { font: 600 clamp(30px, 3.9vw, 50px)/1.1 var(--font-display); text-wrap: balance; text-shadow: 0 2px 30px var(--bg); }
+.pg-m { font-size: 15px; color: color-mix(in srgb, var(--fg) 72%, var(--muted)); line-height: 1.7; }
+.pg-m i { font-style: normal; font-size: 8px; color: var(--active-text); margin: 0 10px; vertical-align: 2px; }
+.pg-s { max-width: 36rem; font-size: 19px; line-height: 1.5; color: color-mix(in srgb, var(--fg) 88%, var(--muted)); text-wrap: pretty; }
+textarea.pg-t, textarea.pg-s { min-height: 0; text-align: center; background: transparent; padding: 6px 12px; border-radius: 12px; }
+textarea.pg-t { font-size: clamp(28px, 3.4vw, 44px); } textarea.pg-s { max-width: 40rem; }
+textarea.pg-t:hover, textarea.pg-s:hover, textarea.pg-t:focus, textarea.pg-s:focus { background: var(--ink); }
+button.pg-m { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 99px; } button.pg-m svg { width: 16px; margin-left: 10px; opacity: 0.6; } button.pg-m:hover { background: var(--ink); }
+
+/* momentos, ligados por um fio */
+.bts { position: relative; }
+.bts::before { content: ''; position: absolute; left: 7px; top: 16px; bottom: 0; width: 1px; background: linear-gradient(var(--line), var(--line) 85%, transparent); }
+.bt { position: relative; padding: 0 0 38px 38px; }
+.bts > .bt::before { content: ''; position: absolute; left: 1px; top: 11px; width: 13px; height: 13px; rotate: 45deg; background: var(--bg); border: 1.5px solid var(--muted); transition: 0.25s; }
+.bts > .bt.foi::before { background: var(--muted); }
+.bts > .bt.cur::before { background: var(--active); border-color: var(--active); box-shadow: 0 0 0 5px color-mix(in srgb, var(--active) 22%, transparent), 0 0 24px 2px var(--active); }
+.bt-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; margin-bottom: 10px; }
+.bt-h h2 { font: 600 23px/1.2 var(--font-display); }
+.cena:not(.edit) .bt .rich, .cena:not(.edit) .bt-h { transition: opacity 0.25s; } .cena:not(.edit) .bt:not(.cur) .rich { opacity: 0.6; } .cena:not(.edit) .bt:not(.cur) .bt-h { opacity: 0.75; } .cena:not(.edit) .bt:hover .rich { opacity: 1; }
+.bt-go { display: inline-flex; align-items: center; gap: 7px; flex: none; min-height: 44px; padding: 0 16px 0 12px; border-radius: 99px; border: 1px solid var(--active-line); color: var(--active-text); font-weight: 650; font-size: 15px; background: var(--ink); } .bt-go svg { width: 18px; height: 18px; } .bt-go:hover { background: var(--active); color: var(--active-ink); }
+.rich { display: grid; gap: 14px; font-size: 19px; line-height: 1.6; text-wrap: pretty; overflow-wrap: anywhere; }
+.rich ul { padding-left: 1.2em; display: grid; gap: 9px; margin: 0; } .rich li::marker { color: var(--active-text); content: '◆  '; font-size: 9px; } .rich strong { font-weight: 750; }
+.ler { margin: 4px 0; padding: 18px 24px; position: relative; font-size: 21px; line-height: 1.58; border-radius: 4px; background: linear-gradient(100deg, color-mix(in srgb, var(--crit) 15%, var(--ink)), var(--ink)); border: 1px solid color-mix(in srgb, var(--crit) 38%, transparent); outline: 1px solid color-mix(in srgb, var(--crit) 16%, transparent); outline-offset: 3px; display: grid; gap: 10px; }
+.callout { padding: 14px 18px; border-radius: 12px; background: var(--active-soft); border: 1px solid var(--active-line); margin-bottom: 24px; }
+
+/* coisas no meio da frase */
+.cue-pill { display: inline-flex; align-items: center; gap: 7px; vertical-align: 1px; min-height: 34px; margin: 1px 1px; padding: 2px 13px 2px 10px; border-radius: 99px; background: color-mix(in srgb, var(--k) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--k) 45%, transparent); color: var(--fg); font-size: 16px; font-weight: 650; line-height: 1.2; text-align: left; }
+.cue-pill svg { width: 16px; height: 16px; color: var(--k); }
+button.cue-pill:hover { background: color-mix(in srgb, var(--k) 28%, var(--surface)); }
+button.cue-pill:active, .cue-pill.playing, .cue-pill[aria-pressed="true"] { background: var(--k); color: var(--bg); } .cue-pill[aria-pressed="true"] svg, .cue-pill.playing svg, button.cue-pill:active svg { color: inherit; }
+.cue-pill.miss { color: var(--muted); background: none; border: 1px dashed var(--line); font-weight: 400; }
+.pills { display: flex; flex-wrap: wrap; gap: 7px; } .pills .cue-pill { min-height: 42px; margin: 0; padding: 4px 16px 4px 12px; }
+
+/* cartões */
+.rcs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 9px; line-height: 1.3; font-size: 16px; } .rcs.one { grid-template-columns: minmax(0, 1fr); } .rcs.im { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.rc { position: relative; overflow: hidden; min-width: 0; border-radius: 14px; background: var(--ink); border: 1px solid color-mix(in srgb, var(--k) 34%, var(--line)); text-align: left; }
+.rc:not(.rc-img):not(.rc-foe) { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 14px; } .rc > svg, .rc summary > svg { width: 22px; height: 22px; color: var(--k); }
+.rc:hover { border-color: var(--k); }
+.rc-t { min-width: 0; flex: 1; display: grid; gap: 1px; } .rc-t b { font-weight: 700; font-size: 16px; line-height: 1.2; } .rc-t small { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 5px; } .rc-t small svg { width: 15px; height: 15px; }
+.rc-img .pic { display: block; width: 100%; height: clamp(150px, 24vh, 230px); background: var(--stage) center / cover; transition: scale 0.4s; } .rc-img:hover .pic { scale: 1.03; }
+.rc-img .rc-t { position: absolute; inset: auto 0 0; padding: 40px 14px 11px; background: linear-gradient(transparent, rgba(4, 3, 10, 0.88)); color: #fff; } .rc-img .rc-t small { color: rgba(255, 255, 255, 0.8); }
+.rc-img[aria-pressed="true"] { border-color: var(--k); box-shadow: 0 0 0 2px var(--k), 0 0 34px -6px var(--k); } .rc-img[aria-pressed="true"] small { color: var(--k); font-weight: 650; }
+.rc-snd[aria-pressed="true"], .rc-snd.playing { background: var(--active); border-color: var(--active); color: var(--active-ink); box-shadow: 0 0 30px -6px var(--active); } .rc-snd[aria-pressed="true"] > svg, .rc-snd.playing > svg, .rc-snd[aria-pressed="true"] small, .rc-snd.playing small { color: inherit; }
+.eq { display: none; align-items: flex-end; gap: 2px; height: 16px; flex: none; } .eq u { width: 3px; height: 100%; background: currentColor; border-radius: 2px; transform-origin: bottom; animation: eq 1s ease-in-out infinite alternate; } .eq u:nth-child(2) { animation-duration: 0.7s; } .eq u:nth-child(3) { animation-duration: 1.3s; } @keyframes eq { from { transform: scaleY(0.25); } }
+[aria-pressed="true"] > .eq, .playing > .eq { display: flex; }
+.rc-foe summary { list-style: none; display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 8px 14px; cursor: pointer; } .rc-foe summary::-webkit-details-marker { display: none; } .rc-foe summary .caret { color: var(--muted); width: 18px; } .rc-foe[open] summary .caret { rotate: 180deg; }
+.rc-foe .rc-t b { font: 600 18px/1.2 var(--font-display); } .rc-n { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--k); white-space: nowrap; }
+.rc-foe .adv { background: none; border-radius: 0; border-top: 1px solid var(--line); } .rc-foe .adv > header, .rc-foe .adv > .stats { display: none; }
+.solto { margin: 18px 0 0; padding: 24px 0 0 38px; border-top: 1px solid var(--line); display: grid; gap: 12px; } .solto h2 { font: 600 18px var(--font-display); color: var(--muted); } .solto .rcs + .rcs { margin-top: 0; }
+.pg-next { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 104px; margin-top: 44px; padding: 18px 24px; text-align: left; border-radius: 16px; border: 1px solid var(--line); background: var(--ink) center / cover; position: relative; overflow: hidden; } .pg-next::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 90%, transparent), color-mix(in srgb, var(--bg) 40%, transparent)); } .pg-next > * { position: relative; } .pg-next:hover { border-color: var(--active); }
+.pg-next small { display: block; color: var(--muted); font-size: 15px; } .pg-next b { font: 600 23px/1.2 var(--font-display); } .pg-next svg { width: 28px; height: 28px; }
+.fim { margin-top: 44px; text-align: center; font: 600 18px var(--font-display); color: var(--muted); }
+.vazio { display: grid; justify-items: center; gap: 16px; padding: 40px 0; color: var(--muted); }
+
+/* a mesa agora */
+.mesa-p { position: relative; min-width: 0; background: color-mix(in srgb, var(--surface) 86%, transparent); border-left: 1px solid var(--line); }
+.mesa-s { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--gutter-r) 20px 16px; scrollbar-width: none; }
+.mz { padding: 14px 0 16px; display: grid; gap: 10px; } .mz + .mz { border-top: 1px solid var(--line); }
+.mz > h2 { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 30px; font: 600 16px var(--font-display); }
+.tv-l { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin: -6px -8px -6px 0; padding: 0 10px; border-radius: 10px; font: 400 14px var(--font-body); color: var(--muted); } .tv-l:hover { background: var(--surface-2); color: var(--fg); } .tv-l i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); } .tv-l i.on { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+.mon { position: relative; aspect-ratio: 16 / 8.4; border-radius: 12px; overflow: hidden; background: var(--stage) center / cover; border: 1px solid var(--line); display: grid; place-items: center; color: var(--muted); font-size: 14px; }
+.mon span { display: grid; justify-items: center; gap: 4px; } .mon span svg { width: 58px; height: 38px; opacity: 0.5; }
+.mon p { position: absolute; inset: auto 0 0; padding: 26px 104px 11px 12px; color: #fff; font-weight: 650; font-size: 14px; line-height: 1.25; background: linear-gradient(transparent, rgba(4, 3, 10, 0.9)); }
+.mon-x { position: absolute; right: 6px; bottom: 6px; min-height: 40px; padding: 0 13px; border-radius: 9px; background: var(--fg); color: var(--bg); font-weight: 700; font-size: 14px; }
+.tela.on .mon { border-color: var(--k-img); box-shadow: 0 0 0 1px var(--k-img), 0 0 34px -8px var(--k-img); }
+.para { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; } .para button { flex: 1 0 auto; min-height: 40px; padding: 0 9px; border-radius: 9px; font-size: 14px; color: var(--muted); } .para button:hover { background: var(--surface-2); } .para button[aria-pressed="true"] { background: var(--surface-3); color: var(--fg); font-weight: 650; }
+.som .vol { flex: 0 1 140px; min-width: 0; } .som .vol svg { width: 18px; } .som .vol input { height: 30px; }
+.quieto { color: var(--muted); font-size: 14px; }
+.mixr { display: grid; gap: 4px; } .mx { display: grid; grid-template-columns: minmax(0, 1fr) 92px; align-items: center; gap: 12px; padding-right: 12px; border-radius: 11px; background: var(--active-soft); border: 1px solid var(--active-line); }
+.mx-n { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 0 4px 0 12px; font-weight: 650; font-size: 15px; text-align: left; min-width: 0; } .mx-n .eq { color: var(--active-text); } .mx-n span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mixb { display: flex; gap: 8px; } .mz .mixb .btn { flex: 1; font-size: 15px; padding: 0 8px; background: var(--surface-2); } .mixb .btn[aria-pressed="true"] { background: var(--active) !important; } .mixb .btn.back { background: var(--fg) !important; color: var(--bg); } .mixb .btn[data-off] { opacity: 0.5; }
+.mesa-p .c-music, .jpane .c-music { background: none; padding: 0; gap: 6px; } .mesa-p .music { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; } .mesa-p .play { width: 48px; height: 48px; } .mesa-p .m-name { font-size: 16px; } .mesa-p .trk { min-height: 40px; font-size: 15px; } .mesa-p .linkbtn { min-height: 28px; font-size: 14px; }
+.grupo .partybar { padding: 0; display: grid; gap: 8px; } .grupo .pfs { display: grid; gap: 4px; overflow: visible; } .grupo .pf { min-width: 0; max-width: none; background: none; padding: 4px 6px; margin: 0 -6px; min-height: 50px; } .grupo .pf:hover { background: var(--surface-2); }
+.grupo { position: relative; } .grupo .pfs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 14px; } .grupo .pf { grid-template-columns: 34px minmax(0, 1fr); gap: 4px 9px; } .grupo .pf-av, .grupo .pf-av img { width: 34px; height: 34px; } .grupo .pf-m { display: none; } .grupo .pf-n { font-size: 14px; } .grupo .pf-b { grid-auto-flow: row; gap: 4px; } .grupo .pbar-v { font-size: 12px; }
+.grupo .pb-acts { position: absolute; top: 7px; right: -8px; display: flex; } .grupo .pb-acts .btn { width: 44px; min-height: 44px; padding: 0; gap: 0; font-size: 0; background: none; } .grupo .pb-acts .btn:hover { background: var(--surface-2); } .grupo .pb-acts svg { width: 20px; height: 20px; } .grupo .hist-b .cnt { position: absolute; top: 3px; right: 3px; font-size: 12px; }
+.adv .btn.quiet { background: var(--surface-3); } .grupo .pb-none { padding: 0; background: none; font-size: 15px; }
+
+/* Improvisar e a estante */
+.imp { position: absolute; inset: 0; z-index: 3; background: var(--surface); display: flex; flex-direction: column; gap: 10px; padding: 10px var(--gutter-r) 0 16px; } .estante .imp { background: none; }
+.imp-h { display: flex; justify-content: space-between; align-items: center; } .imp-h h2 { font: 600 19px var(--font-display); }
+.tabs2 { display: flex; border-bottom: 1px solid var(--line); } .tabs2 button { flex: 1; min-height: 46px; font-weight: 650; font-size: 15px; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; } .tabs2 button:hover { color: var(--fg); } .tabs2 button[aria-selected="true"] { color: var(--fg); border-color: var(--active); }
+.sh-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 0 30px; display: flex; flex-direction: column; gap: 12px; } .sh-list > * { flex: none; } .sh-list h3 { font-size: 14px; font-weight: 650; color: var(--muted); margin-top: 6px; }
+.sh-list .rcs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; } .sh-list .rcs.one { grid-template-columns: minmax(0, 1fr); } .sh-list .rc-snd { padding: 8px 10px; gap: 9px; } .sh-list .rc-snd .rc-t b { font-size: 15px; overflow-wrap: anywhere; } .sh-list .pic { height: 108px; } .sh-list .rc-img .rc-t { padding: 26px 10px 8px; } .sh-list .rc-img b { font-size: 14px; } .sh-list .rc-img small { font-size: 0; gap: 0; } .sh-list .rc-img small svg { display: none; }
+.dados { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .dados button { min-height: 62px; border-radius: 12px; background: var(--surface-2); font: 600 19px var(--font-display); } .dados button:hover { background: var(--surface-3); } .dado-r { text-align: center; color: var(--muted); } .dado-r b { display: block; font: 600 60px/1.2 var(--font-display); color: var(--fg); }
+.sh-w { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); } .sh-w svg { width: 15px; } .sh-w b { color: var(--active-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh-add { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .sh-add .btn { padding: 0 6px; gap: 6px; font-size: 14px; } .sh-add svg { width: 17px; }
+.sh-l { list-style: none; padding: 0; display: grid; gap: 2px; } .sh-r { display: flex; align-items: center; border-radius: 11px; min-height: 50px; } .sh-r:hover { background: var(--surface-2); }
+.sh-i { width: 44px; display: grid; place-items: center; color: var(--k) !important; flex: none; } .sh-i svg { width: 19px; height: 19px; } .sh-n { flex: 1; min-width: 0; text-align: left; min-height: 48px; padding: 4px 6px; } .sh-n b { display: block; font-weight: 650; font-size: 15px; line-height: 1.2; } .sh-n small { display: block; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sh-p { color: var(--active-text); }
+.sh-im { position: relative; } .sh-im .rc { width: 100%; display: block; } .sh-im > .icon-btn { position: absolute; top: 5px; right: 5px; background: rgba(4, 3, 10, 0.7); color: #fff; }
+.cena-f { display: grid; gap: 14px; } .cena-f .btn { justify-self: start; }
+
+/* escrever */
+.edit .bt { padding-bottom: 4px; } .bt-t { font: 600 22px/1.2 var(--font-display) !important; background: transparent !important; padding: 4px 10px !important; margin-left: -10px; min-height: 44px !important; }
+.bt-x { display: flex; opacity: 0; transition: opacity 0.15s; } .bt:hover .bt-x, .bt.cur .bt-x, .bt-x:has(.danger-fill) { opacity: 1; }
+.ed { min-height: 84px; padding: 12px 14px; margin: 0 -14px; border-radius: 14px; border: 1px solid transparent; outline: none !important; cursor: text; } .ed:hover { border-color: var(--line); } .bt.cur .ed { background: var(--ink); border-color: var(--line); } .ed:focus { border-color: var(--active-line) !important; }
+.ed:has(> p:only-child > br:only-child)::before { content: attr(data-ph); color: var(--muted); height: 0; pointer-events: none; }
+.ed .cue-pill { cursor: default; user-select: none; -webkit-user-select: none; } .ed .novo { animation: novo 0.9s ease-out; } @keyframes novo { from { box-shadow: 0 0 0 6px var(--active); } }
+.ed-c { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 6px 6px 6px 14px; border-radius: 13px; background: color-mix(in srgb, var(--k) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--k) 40%, var(--line)); line-height: 1.3; user-select: none; -webkit-user-select: none; } .ed-c + .ed-c { margin-top: -6px; } .ed-c > svg { width: 22px; height: 22px; color: var(--k); } .ed-c.k-img { padding-left: 6px; } .ed-c .pic { width: 104px; height: 62px; border-radius: 9px; background: var(--stage) center / cover; flex: none; } .ed-c .icon-btn + .icon-btn { margin-left: -14px; }
+.tbar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 4px -8px 0; height: 0; opacity: 0; overflow: hidden; pointer-events: none; } .bt.cur .tbar { height: auto; opacity: 1; pointer-events: auto; }
+.tb { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; min-width: 40px; justify-content: center; padding: 0 9px; border-radius: 10px; color: var(--muted); font-size: 15px; font-weight: 650; } .tb svg { width: 18px; height: 18px; } .tb:hover { background: var(--surface-3); color: var(--fg); } .tbar > i { width: 1px; height: 22px; background: var(--line); margin: 0 5px; }
+.bt-add { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: 2px 0; color: var(--muted); font-size: 15px; font-weight: 650; } .bt-add svg { width: 15px; height: 24px; background: var(--bg); border-radius: 4px; } .bt-add span { padding-left: 13px; opacity: 0; transition: opacity 0.15s; } .bt-add:hover, .bt-add:focus-visible { color: var(--active-text); } .bt-add:hover span, .bt-add:last-child span, .bt-add.show span, .bt-add:focus-visible span { opacity: 1; }
+@media (hover: none) { .bt-add span { opacity: 0.8; } }
+.tpl { margin: 0 0 30px; display: grid; gap: 12px; text-align: center; color: var(--muted); } .tpl > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; } .tpl button { padding: 16px; border-radius: 14px; background: var(--ink); border: 1px solid var(--line); text-align: left; } .tpl button:hover { border-color: var(--active); } .tpl b { display: block; font: 600 18px var(--font-display); color: var(--fg); } .tpl small { font-size: 14px; line-height: 1.4; }
+.slash { position: fixed; z-index: 48; width: 270px; padding: 6px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); box-shadow: var(--lift); display: grid; } .slash button { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 0 11px; border-radius: 9px; text-align: left; font-weight: 650; font-size: 15px; } .slash button svg { width: 18px; height: 18px; color: var(--k); } .slash button:hover, .slash .at { background: var(--surface-3); }
+.sheet-bg { position: fixed; inset: 0; z-index: 40; background: color-mix(in srgb, var(--bg) 65%, transparent); } .sheet { position: fixed; z-index: 41; top: 0; right: 0; bottom: 0; width: min(620px, 100%); background: var(--surface); border-left: 1px solid var(--line); box-shadow: -30px 0 80px rgba(0, 0, 0, 0.5); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); animation: sheet 0.22s ease-out; } @keyframes sheet { from { transform: translateX(40px); opacity: 0; } }
+main.app:has(.sheet) { overflow: visible; z-index: 40; }
+.sheet > header { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px 10px; } .sheet h2 { font: 600 23px var(--font-display); } .sheet-in { overflow-y: auto; padding: 8px 20px 40px; display: grid; gap: 16px; align-content: start; } .sheet-in > .btn { justify-self: start; } .sheet-im { width: 100%; max-height: 46vh; object-fit: contain; border-radius: 12px; background: var(--stage); } .sheet .foe-ed { background: none; padding: 0; } .sheet .foe-ed [data-action="foeUp"], .sheet .foe-ed [data-action="foeDown"], .sheet .atk-h { display: none; } .sheet .foe-ed input, .sheet .foe-ed textarea { background: var(--surface-2); } .sheet .atk-ed { grid-template-columns: minmax(0, 1fr) 72px 110px 44px; padding-bottom: 12px; } .sheet .atk-ed .atk-ni { grid-column: 1 / -1; grid-row: 2; } .sheet .atk-ed .icon-btn { grid-column: 4; grid-row: 1; }
+
+/* navegação da leitura, na barra de baixo */
+.dock-in { justify-content: space-between; } .dock-l { display: flex; align-items: center; gap: 22px; flex: 1 1 0; min-width: 0; } .dock .dock-r { flex: 1 1 0; }
+.bn { display: flex; align-items: center; gap: 6px; } .bn-t { width: 190px; min-width: 0; text-align: center; display: grid; line-height: 1.2; } .bn-t small { font-size: 13px; color: var(--muted); } .bn-t b { font-size: 15px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dock .bn-x { min-width: 134px; background: var(--active); color: var(--active-ink); box-shadow: 0 0 26px -8px var(--active); } .dock .bn-x svg { width: 18px; } .dock .bn-x:disabled { box-shadow: none; background: var(--surface-3); color: var(--fg); }
+.imp-b { border: 1px solid var(--active-line); } .so-cel { display: none; } .tabs2 .x-cel { flex: 0 0 44px; place-items: center; } .x-cel svg { width: 20px; }
+.jogo-side .mz { padding: 0 0 14px; } .jogo-side .bt { padding: 0 0 20px; } .jogo-side .bt-h h2 { font-size: 18px; } .jogo-side .rich { font-size: 17px; gap: 10px; } .jogo-side .ler { font-size: 17px; padding: 12px 14px; }
+.scenes { display: none; } body[data-view="jogo"] .scenes { display: flex; }
+.seg { border: 1px solid var(--line); } .seg button[aria-checked="true"] { background: var(--active); color: var(--active-ink); }
+
+.mesa-p .tracks { display: none; } @media (min-width: 900px) { body[data-view="cena"] .tv-b { display: none; } }
+@media (max-width: 1300px) { .dock .cd .trk-n { font-size: 14px; max-width: 8ch; line-height: 1.1; white-space: normal; } .dock .cd-pip { width: 32px; } .dock-l { gap: 14px; } .adv-btn { display: inline-flex !important; } .bn-t { width: 160px; } }
+@media (min-width: 1440px) { .cena { grid-template-columns: 280px minmax(0, 1fr) 390px; } .pg-in { max-width: 52rem; } }
+@media (max-width: 1100px) { .cena { grid-template-columns: minmax(0, 1fr) 310px; } .rail { display: none; } .scenes, body[data-view="jogo"] .scenes { display: flex; } .bn-t { width: 130px; } .cd .trk-n { max-width: 8ch; white-space: normal; line-height: 1.1; font-size: 14px; } }
+@media (max-width: 1100px) { .adv-btn { display: none !important; } }
+@media (max-width: 760px) { .sheet .atk-ed { grid-template-columns: minmax(0, 1fr) 60px 84px 44px; } .sheet .atk-ed .atk-di { grid-column: auto; } }
+@media (min-width: 761px) and (max-width: 899px) { .dock .bn-t, .dock .cd .trk-n { display: none; } .dock .so-cel { padding: 0 13px; } }
+@media (max-height: 880px) and (min-width: 900px) { .mon { aspect-ratio: 16 / 7; } .mz { padding: 9px 0 11px; gap: 7px; } }
+@media (max-width: 899px) {
+  .cena { grid-template-columns: minmax(0, 1fr); } .so-cel { display: inline-flex; }
+  .mesa-p { position: fixed; z-index: 34; inset: auto 0 0; height: min(78dvh, 700px); border-left: 0; border-top: 1px solid var(--active-line); border-radius: 20px 20px 0 0; overflow: hidden; background: var(--surface); box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.6); transform: translateY(105%); visibility: hidden; transition: transform 0.25s, visibility 0.25s; }
+  body.mesa-on .mesa-p { transform: none; visibility: visible; } .mesa-s { padding-bottom: 90px; } .sh-list { padding-bottom: 90px; }
+  body.mesa-on .dock { z-index: 36; }
+}
+@media (max-width: 760px) {
+  main.app:has(.cena) { overflow: hidden; } .pg-in { padding-top: 14px; } .bt { padding-left: 27px; } .solto { padding-left: 0; } .rich { font-size: 18px; } .ler { font-size: 19px; padding: 14px 16px; } .bt-h h2 { font-size: 20px; }
+  .bt-go { font-size: 0; gap: 0; padding: 0 12px; } .tb span { display: none; } .tb { min-width: 42px; }
+  .dock { padding: 8px var(--gutter-r) calc(8px + env(safe-area-inset-bottom, 0px)) var(--gutter) !important; } .dock-in { display: grid !important; grid-template-columns: minmax(0, 1fr); gap: 8px !important; overflow: visible !important; padding: 0 !important; }
+  .adv-btn { display: none !important; } .scene-btn { max-width: 56vw; }
+  .dock-in { grid-template-columns: minmax(0, 1fr) auto; } .dock-l { display: contents; } .bn { order: -2; grid-column: 1 / -1; } .bn-t { flex: 1; width: auto; } .fear .trk-n { font-size: 15px; } .dock .dock-r { order: 0; grid-column: 2; } body:not([data-view="jogo"]) .dock .dock-r .btn { width: 56px; padding: 0; font-size: 0; gap: 0; } .dock .dock-r .btn svg { width: 22px; height: 22px; } .cd { order: 1; grid-column: 1 / -1; justify-content: space-between; } .dock .cd .trk-n { max-width: none; white-space: nowrap; font-size: 15px; } .dock .cd-pip { width: 44px; height: 34px; }
 }
 </style>
 
@@ -875,7 +905,7 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
   function save() { saveLocal(); sbDirty('adv:' + A.id); }
   const PTABS = [['cena', 'Cena'], ['notas', 'Notas'], ['som', 'Música e sons'], ['imagens', 'Imagens'], ['online', 'Mesa online'], ['visual', 'Aparência'], ['nuvem', 'Nuvem']];
   let ptab = 'cena';
-  let mode = 'mesa', tab = 'notas', revealed = null, audience = ['todos'];
+  let mode = 'mesa', revealed = null, audience = ['todos'];
   const active = {}, levels = {}, fileBuffers = {};
   const main = $('#main'), dock = $('#dock');
 
@@ -1011,7 +1041,7 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
       if (id === A.id) {
         const keepCur = A.cur;
         A = advFrom(data); A.cur = Math.min(keepCur, A.scenes.length - 1); S = A.scenes[A.cur];
-        unreveal(); if (tab === 'adv' && !S.foes.length) tab = 'notas';
+        unreveal();
         sbHydrate(S); renderScenes(); render();
       }
     }
@@ -1262,7 +1292,7 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
         const url = blobUrl[it.path] || (blobUrl[it.path] = URL.createObjectURL(await sbDownload(it.path)));
         if (libPlaying !== id) return;
         const el = new Audio(url); el.setAttribute('playsinline', '');
-        const done = function () { if (libSrc === w) { libSrc = null; libPlaying = null; if (mode === 'lib' || libPick) render(); } };
+        const done = function () { if (libSrc === w) { libSrc = null; libPlaying = null; if (mode === 'lib' || libPick) render(); else shPaint(); } };
         const w = { stop: function () { el.pause(); done(); } };
         el.onended = done; libSrc = w; await el.play();
         render(); return;
@@ -1271,7 +1301,7 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
       if (libPlaying !== id) return;
       const b = ctx.createBufferSource();
       b.buffer = libBuf[it.path]; const pg = ctx.createGain(); pg.gain.value = normGain(b.buffer); b.connect(pg); pg.connect(fxBus);
-      b.onended = function () { if (libSrc === b) { libSrc = null; libPlaying = null; if (mode === 'lib' || libPick) render(); } };
+      b.onended = function () { if (libSrc === b) { libSrc = null; libPlaying = null; if (mode === 'lib' || libPick) render(); else shPaint(); } };
       libSrc = b; b.start();
     } catch (e) { libPlaying = null; toast('Não consegui tocar este som.'); }
     render();
@@ -1282,7 +1312,7 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
     for (const it of LIBR.items) {
       if (it.type === 'img' && !libUrl[it.path]) { try { libUrl[it.path] = URL.createObjectURL(await sbDownload(it.path)); ch = true; } catch (e) { /* ok */ } }
     }
-    if (ch && (mode === 'lib' || libPick)) render();
+    if (ch) { if (mode === 'lib' || libPick) render(); else shPaint(); }
   }
   const libMatch = function (it) { return !libQ || it.name.toLowerCase().indexOf(libQ.toLowerCase()) >= 0; };
   function libRows(forPick) {
@@ -1563,18 +1593,17 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
         const im = key && S.images.filter(function (i) { return (i.path || i.id) === key; })[0];
         if (im) revealed = im.id;
       }
-      if (mode === 'mesa' && tab === 'img') render();
+      if (mode === 'mesa') render();
     } catch (e) { /* ok */ }
   }
   function publish(im) {
     const jobs = [];
     if (campCanShow()) jobs.push(campReveal(im).then(function () { return ''; }, function () { return 'a mesa online'; }));
     if (!jobs.length) return;
-    toast('Enviando para os jogadores…');
     Promise.all(jobs).then(function (bad) {
       bad = bad.filter(Boolean);
-      toast(bad.length ? 'Não consegui enviar a imagem para ' + bad.join(' e ') + '.' : 'Os jogadores já estão vendo.');
-      if (mode === 'mesa' && tab === 'img') render();
+      if (bad.length) toast('Não consegui enviar a imagem para ' + bad.join(' e ') + '.');
+      if (mode === 'mesa') render();
     });
   }
   /* ---------- mesa online (jogadores com conta) e perfil ---------- */
@@ -3132,151 +3161,241 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
       (S.foes.length ? S.foes.map(foeEd).join('') : '<p class="empty-hint">Nenhum adversário nesta cena.</p>') +
       '<button type="button" class="btn quiet add" data-action="foeAdd">' + ICO.plus + '<span>Adicionar adversário</span></button></section>';
   }
+  /* ---------- o roteiro da cena ----------
+     A cena é uma página feita de momentos (S.notes). Dentro do texto de cada momento ficam as coisas que acontecem ali:
+     [[Chuva fina]] (som, clima ou música, pelo nome), [[Imagem: legenda]], [[Adversário: nome]] e [[Mapa]].
+     Preparar e Narrar mostram a MESMA página: numa se escreve, na outra se toca nas coisas.
+     Linha só com [[…]] vira cartão; no meio da frase vira botão; "> " no começo da linha é texto para ler em voz alta. */
   function audText() { return audience.indexOf('todos') >= 0 ? 'todos' : audience.join(', '); }
-  const TABS_ALL = [['notas', 'Notas'], ['adv', 'Adversários'], ['img', 'Imagens']];
   function comboCues(cb) { return (cb.ids || []).map(findCue).filter(Boolean); }
-  function combosHtml() {
-    if (!S.combos.length) return '';
-    return '<section class="c-sec"><h2>Combos</h2><div class="combo-grid">' + S.combos.map(function (cb, ci) {
-      const on = comboCues(cb).some(function (c) { return c.kind === 'amb' && active[c.id]; });
-      return '<button type="button" class="btn quiet" data-action="combo" data-i="' + ci + '" aria-pressed="' + on + '">' + esc(cb.name || 'Combo') + '</button>';
-    }).join('') + '</div></section>';
-  }
-  /* sons dentro das notas: [[Nome]] vira um botão na Mesa (efeito, ambiente, combo ou música da cena, pelo nome) */
-  const CUE_RE = /\[\[([^\[\]\n]{1,60})\]\]/g;
+  const CUE_RE = /\[\[([^\[\]\n]{1,90})\]\]/g;
   const fold = function (x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); };
-  const COMBO_ICO = SV('<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>');
+  const refClean = function (s) { return String(s || '').replace(/[\[\]\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 70); };
+  const refImg = function (im) { return 'Imagem: ' + refClean(im.caption); }, refFoe = function (f) { return 'Adversário: ' + refClean(f.name); };
+  const COMBO_ICO = SV('<path d="M12 3v18M5.500 7v10M18.500 7v10M2.500 10v4M21.500 10v4M8.700 5v14M15.300 5v14"/>');
+  const PIC_ICO = SV('<rect x="3" y="4.500" width="18" height="15" rx="2.500"/><circle cx="8.500" cy="10" r="1.700"/><path d="m4 18 5.500-5 3.500 3 3-2.500 4.500 4"/>');
+  const QUOTE_ICO = SV('<path d="M4 6h16M4 18h10"/><path d="M8 12h12M4 10.500v3"/>');
+  const BOLT_ICO = SV('<path d="M13 2.500 5 13.500h6l-1 8 8-11h-6z"/>');
+  const PEN_ICO = SV('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.500 6.500 4 4"/>');
+  const K_NAME = { fx: 'Efeito', amb: 'Ambiente', combo: 'Clima', track: 'Música' };
+  const K_ICO = { fx: ICO.play, amb: ICO.vol, combo: COMBO_ICO, track: ICO.note, img: PIC_ICO, foe: ICO.foe, map: ICO.map };
   function cueRef(name) {
+    const m = /^\s*(imagem|advers[aá]rio)\s*:\s*(.+)$/i.exec(name);
+    if (m) {
+      const img = /^i/i.test(m[1]), k = fold(refClean(m[2])), L = img ? S.images : S.foes;
+      for (let i = 0; i < L.length; i++) if (fold(refClean(img ? L[i].caption : L[i].name)) === k) return { t: img ? 'img' : 'foe', i: i, id: L[i].id, name: img ? L[i].caption : L[i].name };
+      return null;
+    }
     const k = fold(name);
     if (!k) return null;
     const c = S.cues.filter(function (x) { return fold(label(x)) === k; })[0];
     if (c) return { t: c.kind === 'amb' ? 'amb' : 'fx', id: c.id, name: label(c) };
     for (let i = 0; i < S.combos.length; i++) if (fold(S.combos[i].name) === k) return { t: 'combo', i: i, name: S.combos[i].name };
     for (let i = 0; i < S.tracks.length; i++) if (fold(S.tracks[i].name) === k) return { t: 'track', i: i, name: S.tracks[i].name };
+    if (k === 'mapa') return { t: 'map', name: 'Mapa' };
     return null;
+  }
+  const comboOn = function (cb) { return comboCues(cb).some(function (c) { return c.kind === 'amb' && active[c.id]; }); };
+  /* o que o toque faz: atributos do botão de cada tipo de coisa */
+  function refAct(r) {
+    if (r.t === 'fx') return ' data-action="fx" data-id="' + esc(r.id) + '"';
+    if (r.t === 'amb') return ' data-action="amb" data-id="' + esc(r.id) + '" aria-pressed="' + !!active[r.id] + '"';
+    if (r.t === 'combo') return ' data-action="combo" data-i="' + r.i + '" aria-pressed="' + comboOn(S.combos[r.i]) + '"';
+    if (r.t === 'track') return ' data-action="trackGo" data-i="' + r.i + '" aria-pressed="' + (r.i === S.mi && spPlaying) + '"';
+    if (r.t === 'img') return ' data-action="reveal" data-id="' + esc(r.id) + '" aria-pressed="' + (revealed === r.id) + '"';
+    if (r.t === 'foe') return ' data-action="imp" data-id="adv"';
+    return ' data-action="mode" data-mode="jogo"';
   }
   function cuePill(name) {
     const r = cueRef(name);
-    if (!r) return '<span class="cue-pill miss" title="Nenhum som com esse nome nesta cena">' + ICO.note + esc(name) + '</span>';
-    if (r.t === 'fx') return '<button type="button" class="cue-pill k-fx" data-action="fx" data-id="' + esc(r.id) + '" title="Tocar o efeito">' + ICO.play + esc(r.name) + '</button>';
-    if (r.t === 'amb') return '<button type="button" class="cue-pill k-amb" data-action="amb" data-id="' + esc(r.id) + '" aria-pressed="' + !!active[r.id] + '" title="Ligar ou desligar o ambiente"><span class="lamp" aria-hidden="true"></span>' + esc(r.name) + '</button>';
-    if (r.t === 'combo') {
-      const on = comboCues(S.combos[r.i]).some(function (c) { return c.kind === 'amb' && active[c.id]; });
-      return '<button type="button" class="cue-pill k-combo" data-action="combo" data-i="' + r.i + '" aria-pressed="' + on + '" title="Tocar o combo">' + COMBO_ICO + esc(r.name) + '</button>';
-    }
-    return '<button type="button" class="cue-pill k-trk" data-action="trackGo" data-i="' + r.i + '" aria-pressed="' + (r.i === S.mi && spPlaying) + '" title="Tocar esta música">' + ICO.note + esc(r.name) + '</button>';
+    if (!r) return '<span class="cue-pill miss" title="Não existe nada com esse nome nesta cena">' + esc(name) + '</span>';
+    return '<button type="button" class="cue-pill k-' + r.t + '"' + refAct(r) + '>' + K_ICO[r.t] + esc(r.name) + '</button>';
   }
-  function inlineCue(line) {
+  function inlineCue(line, pill) {
     const names = [];
     const keep = String(line).replace(CUE_RE, function (m, nm) { names.push(nm); return '\u0000' + (names.length - 1) + '\u0000'; });
-    return inline(keep).replace(/\u0000(\d+)\u0000/g, function (m, k) { return cuePill(names[+k]); });
+    return inline(keep).replace(/\u0000(\d+)\u0000/g, function (m, k) { return (typeof pill === 'function' ? pill : cuePill)(names[+k]); });
   }
-  /* no editor da nota: escolher um som da cena e pôr [[Nome]] onde o cursor estava */
-  let noteCuePick = -1;
-  const noteSel = {};
-  function cueChoices() {
-    return S.cues.map(function (c) { return { k: c.kind === 'amb' ? 'amb' : 'fx', name: label(c) }; })
-      .concat(S.combos.filter(function (x) { return String(x.name || '').trim(); }).map(function (x) { return { k: 'combo', name: x.name }; }))
-      .concat(S.tracks.filter(function (x) { return String(x.name || '').trim(); }).map(function (x) { return { k: 'trk', name: x.name }; }));
+  /* separa o texto em blocos: cartões, leitura em voz alta, lista e parágrafo */
+  function blocks(text) {
+    const out = [];
+    String(text || '').split(/\n{2,}/).forEach(function (b) {
+      let last = null;
+      b.split('\n').filter(function (l) { return l.trim(); }).forEach(function (l) {
+        const k = /^\s*(\[\[[^\[\]\n]{1,90}\]\]\s*)+$/.test(l) ? 'cards' : (/^\s*>\s?/.test(l) ? 'read' : (/^\s*-\s+/.test(l) ? 'ul' : 'p'));
+        if (!last || last.k !== k) { last = { k: k, v: [] }; out.push(last); }
+        if (k === 'cards') l.replace(CUE_RE, function (m, nm) { last.v.push(nm); }); else last.v.push(k === 'read' ? l.replace(/^\s*>\s?/, '') : (k === 'ul' ? l.replace(/^\s*-\s+/, '') : l));
+      });
+    });
+    return out;
   }
-  function cuePickHtml(i) {
-    const ch = cueChoices();
-    const ico = { fx: ICO.play, amb: '<span class="lamp" aria-hidden="true"></span>', combo: COMBO_ICO, trk: ICO.note };
-    return '<div class="cue-pick" role="group" aria-label="Inserir um som na nota"><span class="lbl-s">Inserir na nota</span>' +
-      (ch.length ? ch.map(function (c) { return '<button type="button" class="cue-pill k-' + c.k + '" data-action="noteCueIns" data-i="' + i + '" data-name="' + esc(c.name) + '">' + ico[c.k] + esc(c.name) + '</button>'; }).join('')
-        : '<span class="hint">Esta cena ainda não tem sons nem músicas. Adicione mais abaixo, em Música e Sons.</span>') +
-      '<button type="button" class="linkbtn" data-action="noteCueClose">Fechar</button></div>';
-  }
-  function noteCueIns(i, name) {
-    const ta = document.getElementById('f-notes.' + i + '.text');
-    if (!ta || !name) return;
-    const v = ta.value, sel = noteSel[i] || [v.length, v.length];
-    const s0 = Math.min(sel[0], v.length), s1 = Math.max(s0, Math.min(sel[1], v.length));
-    const before = v.slice(0, s0), after = v.slice(s1);
-    const ins = (before && !/\s$/.test(before) ? ' ' : '') + '[[' + name.replace(/[\[\]\n]/g, '') + ']]' + (after && !/^\s/.test(after) ? ' ' : '');
-    ta.value = before + ins + after;
-    const pos = (before + ins).length;
-    noteSel[i] = [pos, pos];
-    ta.dispatchEvent(new Event('input', { bubbles: true }));
-    if (matchMedia('(pointer: fine)').matches) { try { ta.focus({ preventScroll: true }); ta.setSelectionRange(pos, pos); } catch (e) { /* ok */ } }
-  }
-  /* negrito, itálico e lista: marca o trecho selecionado (ou a linha do cursor) sem precisar decorar os sinais */
-  function noteFmt(i, k) {
-    const ta = document.getElementById('f-notes.' + i + '.text');
-    if (!ta) return;
-    const v = ta.value, sel = document.activeElement === ta ? [ta.selectionStart, ta.selectionEnd] : (noteSel[i] || [v.length, v.length]);
-    let a = Math.min(sel[0], v.length), b = Math.max(a, Math.min(sel[1], v.length)), out, p0, p1;
-    if (k === 'l') {
-      a = v.lastIndexOf('\n', a - 1) + 1; const e = v.indexOf('\n', b); b = e < 0 ? v.length : e;
-      const L = v.slice(a, b).split('\n'), on = L.every(function (l) { return /^- /.test(l); });
-      const t = L.map(function (l) { return on ? l.replace(/^- /, '') : (/^- /.test(l) ? l : '- ' + l); }).join('\n');
-      out = v.slice(0, a) + t + v.slice(b); p0 = p1 = a + t.length;
-    } else {
-      const m = k === 'b' ? '**' : '*', t = v.slice(a, b) || (k === 'b' ? 'negrito' : 'itálico');
-      out = v.slice(0, a) + m + t + m + v.slice(b); p0 = a + m.length; p1 = p0 + t.length;
+  function textRefs(t) { const o = []; String(t || '').replace(CUE_RE, function (m, nm) { o.push(nm); }); return o; }
+  const foeOpen = {};
+  function refCard(name) {
+    const r = cueRef(name);
+    if (!r) return '<span class="cue-pill miss" title="Não existe nada com esse nome nesta cena">' + esc(name) + '</span>';
+    if (r.t === 'img') {
+      const im = S.images[r.i], on = revealed === r.id;
+      return '<button type="button" class="rc rc-img"' + refAct(r) + '><span class="pic"' + bgOf(im.src) + '></span><span class="rc-t"><b>' + esc(im.caption || 'Imagem') + '</b><small>' + ICO.eye + (on ? 'Na tela. Toque para esconder' : 'Mostrar aos jogadores') + '</small></span></button>';
     }
-    ta.value = out; noteSel[i] = [p0, p1];
-    ta.dispatchEvent(new Event('input', { bubbles: true }));
-    try { ta.focus({ preventScroll: true }); ta.setSelectionRange(p0, p1); } catch (e) { /* ok */ }
+    if (r.t === 'foe') {
+      const f = S.foes[r.i]; foeSync(f);
+      const st = f.hp ? 'PV ' + (f.hp - f.hpv) + '/' + f.hp : (f.toks.length ? f.toks.filter(function (d) { return !d; }).length + ' de pé' : '');
+      return '<details class="rc rc-foe" data-foe="' + esc(f.id) + '"' + (foeOpen[f.id] ? ' open' : '') + '><summary>' + ICO.foe + '<span class="rc-t"><b>' + esc(f.name || 'Sem nome') + '</b><small>' + esc(f.stats || f.tag || 'Adversário') + '</small></span>' + (st ? '<span class="rc-n">' + st + '</span>' : '') + ICO.caret + '</summary>' + foeCard(f, r.i) + '</details>';
+    }
+    if (r.t === 'map') return '<button type="button" class="rc rc-map"' + refAct(r) + '>' + ICO.map + '<span class="rc-t"><b>Abrir o mapa</b><small>Combate, medidas e névoa</small></span>' + ICO.next + '</button>';
+    return '<button type="button" class="rc rc-snd k-' + r.t + '"' + refAct(r) + '>' + K_ICO[r.t] + '<span class="rc-t"><b>' + esc(r.name) + '</b><small>' + K_NAME[r.t] + '</small></span><i class="eq" aria-hidden="true"><u></u><u></u><u></u></i></button>';
   }
-  function notesHtml() {
-    let h = '';
-    const cd = S.countdown;
-    if (cd && cd.value >= cd.max && cd.done) h += '<p class="callout"><strong>' + esc(cd.name) + ' chegou ao fim.</strong> ' + esc(cd.done) + '</p>';
-    if (!S.notes.length) return h + '<p class="empty-hint">Esta cena ainda não tem notas. Escreva em Preparar.</p>';
-    const allEmpty = S.notes.every(function (n) { return !String(n.text || '').trim(); });
-    return h + S.notes.map(function (n, i) {
-      return '<details class="note" data-note="' + i + '"' + (n.open ? ' open' : '') + '><summary><span>' + esc(n.title || 'Sem título') + '</span>' + ICO.caret + '</summary><div class="rich">' + (String(n.text || '').trim() ? rich(n.text, inlineCue) : '<p class="empty-hint">Nota vazia.</p>') + '</div></details>';
-    }).join('') + (allEmpty ? '<div class="empty-cta"><p>Esta cena ainda não tem texto para narrar.</p><button type="button" class="btn quiet" data-action="goPrep" data-id="sec-notas">Escrever as notas</button></div>' : '');
+  function cardsHtml(names) {
+    const g = { img: '', foe: '', map: '', snd: '' };
+    names.forEach(function (nm) { const r = cueRef(nm); g[r && g[r.t] != null ? r.t : 'snd'] += refCard(nm); });
+    return (g.img ? '<div class="rcs im">' + g.img + '</div>' : '') + (g.snd ? '<div class="rcs">' + g.snd + '</div>' : '') + (g.foe || g.map ? '<div class="rcs one">' + g.foe + g.map + '</div>' : '');
   }
-  function imagesHtml() {
-    const rev = S.images.filter(function (im) { return im.id === revealed; })[0];
-    const dest = campCanShow();
-    const now = rev
-      ? '<div class="now"><img src="' + rev.src + '" alt=""><div><p class="now-l">' + ICO.eye + 'Na tela dos jogadores</p><p class="now-c">' + esc(rev.caption) + '</p><p class="now-a">Para ' + esc(audText()) + (dest ? ', na mesa online' : '. Crie a mesa online, em Jogadores no menu, para mostrar aos jogadores') + '</p></div><button type="button" class="btn sm quiet hide" data-action="hide">Esconder</button></div>'
-      : (campLive && campCanShow() ? '<div class="now"><div><p class="now-l">' + ICO.eye + 'Ainda na tela da mesa online</p><p class="now-c">' + esc(campLive.caption || 'Imagem de outra cena') + '</p></div><button type="button" class="btn sm quiet hide" data-action="hide">Esconder</button></div>' : '<p class="now-none">Os jogadores não estão vendo nenhuma imagem. Toque numa para mostrar.</p>');
-    const aud = !audNames().length ? '' : '<div class="aud" role="group" aria-label="Para quem revelar"><span class="aud-l">Revelar para</span>' + ['todos'].concat(audNames()).map(function (p) {
-      return '<button type="button" class="chip" data-action="aud" data-id="' + esc(p) + '" aria-pressed="' + (audience.indexOf(p) >= 0) + '">' + (p === 'todos' ? 'Todos' : esc(p)) + '</button>';
-    }).join('') + '</div>';
-    const more = '<button type="button" class="btn ghost sm add" data-action="goPrep" data-id="sec-imagens">' + (S.images.length ? 'Editar em Preparar' : ICO.plus + 'Adicionar em Preparar') + '</button>', gallery = S.images.length ? '<div class="gallery">' + S.images.map(function (im) {
-      const on = revealed === im.id;
-      return '<figure class="shot' + (on ? ' on' : '') + '"><button type="button" class="shot-b" data-action="reveal" data-id="' + im.id + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Esconder' : 'Revelar') + ': ' + esc(im.caption) + '"><img src="' + im.src + '" alt="">' + (on ? '<span class="shot-badge">' + ICO.eye + 'Na tela</span>' : '') + '</button><figcaption>' + esc(im.caption) + '</figcaption></figure>';
-    }).join('') + '</div>' : '<p class="empty-hint">Esta cena não tem imagens.</p>';
-    return now + aud + gallery + more;
-  }
-  function consoleHtml(amb, fx) {
-    const ambs = amb.map(function (c) {
-      const on = !!active[c.id];
-      return '<div class="amb"><button type="button" class="amb-t" data-action="amb" data-id="' + c.id + '" aria-pressed="' + on + '"><span class="lamp" aria-hidden="true"></span><span class="n">' + esc(label(c)) + '</span></button>' +
-        '<input type="range" class="amb-v" min="0" max="1" step="0.005" value="' + ambLevel(c) + '" data-vol="' + c.id + '" aria-label="Volume: ' + esc(label(c)) + '"></div>';
+  function beatBody(t) {
+    return blocks(t).map(function (b) {
+      if (b.k === 'cards') return cardsHtml(b.v);
+      if (b.k === 'read') return '<blockquote class="ler">' + b.v.map(function (l) { return '<p>' + inlineCue(l) + '</p>'; }).join('') + '</blockquote>';
+      if (b.k === 'ul') return '<ul>' + b.v.map(function (l) { return '<li>' + inlineCue(l) + '</li>'; }).join('') + '</ul>';
+      return '<p>' + b.v.map(function (l) { return inlineCue(l); }).join('<br>') + '</p>';
     }).join('');
-    const pads = fx.map(function (c) {
-      return '<button type="button" class="pad fx' + '" style="--d:' + Math.min(dur(c), 4) + 's" data-action="fx" data-id="' + c.id + '"><span class="n">' + esc(label(c)) + '</span><span class="m">' + fmtDur(dur(c)) + '</span></button>';
-    }).join('');
-    if (!amb.length && !fx.length) return musicHtml() + combosHtml() + '<section class="c-sec"><h2>Sons</h2><p class="c-empty">Nenhum ambiente ou efeito nesta cena.</p><button type="button" class="btn quiet sm add" data-action="goPrep" data-id="sec-sons">Adicionar sons</button></section>';
-    return musicHtml() + combosHtml() + (amb.length + fx.length > 14 ? '<input type="search" class="som-q" id="som-q" placeholder="Achar um som desta cena" aria-label="Achar um som desta cena" autocomplete="off">' : '') +
-      '<section class="c-sec"><h2>Ambientes</h2>' + (ambs ? '<div class="ambs">' + ambs + '</div>' : '<p class="c-empty">Nenhum ambiente nesta cena.</p>') + '</section>' +
-      '<section class="c-sec"><h2>Efeitos</h2>' + (pads ? '<div class="pads">' + pads + '</div>' : '<p class="c-empty">Nenhum efeito nesta cena.</p>') + '</section>';
   }
+  /* coisas da cena que ainda não estão em nenhum momento */
+  function loose() {
+    const used = {};
+    S.notes.forEach(function (n) { textRefs(n.text).forEach(function (nm) { const r = cueRef(nm); if (r) used[r.t + (r.id != null ? r.id : r.i)] = 1; }); });
+    S.combos.forEach(function (cb, i) { if (used['combo' + i]) comboCues(cb).forEach(function (c) { used[(c.kind === 'amb' ? 'amb' : 'fx') + c.id] = 1; }); });
+    return { img: S.images.filter(function (im) { return !used['img' + im.id]; }).map(refImg), foe: S.foes.filter(function (f) { return !used['foe' + f.id]; }).map(refFoe),
+      snd: S.combos.filter(function (c, i) { return c.name && !used['combo' + i]; }).map(function (c) { return refClean(c.name); }).concat(S.cues.filter(function (c) { return !used[(c.kind === 'amb' ? 'amb' : 'fx') + c.id]; }).map(function (c) { return refClean(label(c)); })) };
+  }
+  let beat = 0;
+  /* "Tocar o momento": o que um momento põe na mesa de uma vez (primeira imagem, ambientes e música) */
+  function beatSet(i) {
+    const n = S.notes[i], o = { img: null, amb: [], combo: [], track: null };
+    if (n) textRefs(n.text).forEach(function (nm) { const r = cueRef(nm); if (!r) return; if (r.t === 'img' && !o.img) o.img = r; if (r.t === 'amb') o.amb.push(r); if (r.t === 'combo') o.combo.push(r); if (r.t === 'track' && !o.track) o.track = r; });
+    o.n = (o.img ? 1 : 0) + o.amb.length + o.combo.length + (o.track ? 1 : 0);
+    return o;
+  }
+  function beatGo(i) {
+    const o = beatSet(i); stopped = null;
+    const want = {}; o.amb.forEach(function (r) { want[r.id] = 1; });
+    o.combo.forEach(function (r) { comboCues(S.combos[r.i]).forEach(function (c) { if (c.kind === 'amb') want[c.id] = 1; }); });
+    if (Object.keys(want).length) { ensure(); Object.keys(active).forEach(function (id) { if (!want[id]) stopAmb(id); }); Object.keys(want).forEach(function (id) { if (!active[id]) toggleAmb(id); }); }
+    if (o.img && revealed !== o.img.id) { revealed = o.img.id; publish(S.images[o.img.i]); tvShowPush(true); }
+    if (o.track && SP.enabled && spStore.get() && spModeGet() !== 'app' && !(S.mi === o.track.i && spPlaying)) { S.mi = o.track.i; spResume = ''; spPlaying = false; save(); if (spParse(mus().url)) spToggle(); }
+    render();
+  }
+  function beatView(n, i) {
+    const o = beatSet(i);
+    return '<section class="bt" data-beat="' + i + '" id="bt-' + i + '"><header class="bt-h"><h2>' + esc(n.title || 'Sem título') + '</h2>' + (o.n > 1 ? '<button type="button" class="bt-go" data-action="beatGo" data-i="' + i + '" title="Mostra a primeira imagem e troca o som para o deste momento">' + BOLT_ICO + 'Montar o clima</button>' : '') + '</header>' +
+      '<div class="rich">' + (String(n.text || '').trim() ? beatBody(n.text) : '<p class="empty-hint">Sem texto.</p>') + '</div></section>';
+  }
+  function headHtml(ed) {
+    const meta = [S.kind, S.when, S.place, S.time, S.budget].filter(Boolean).map(esc).join('<i>◆</i>');
+    return '<header class="pg-h">' + (ed
+      ? '<textarea class="pg-t auto" id="f-title" data-bind="title" rows="1" placeholder="Título da cena" aria-label="Título da cena">' + esc(S.title) + '</textarea><button type="button" class="pg-m" data-action="shTab" data-id="cena">' + (meta || 'Local, momento e duração') + PEN_ICO + '</button><textarea class="pg-s auto" id="f-summary" data-bind="summary" rows="1" aria-label="Resumo" placeholder="O que acontece nesta cena, em uma ou duas linhas">' + esc(S.summary) + '</textarea>'
+      : '<h1 class="pg-t">' + esc(S.title || 'Sem título') + '</h1>' + (meta ? '<p class="pg-m">' + meta + '</p>' : '') + (S.summary ? '<p class="pg-s">' + esc(S.summary) + '</p>' : '')) + '</header>';
+  }
+  function railHtml(ed) {
+    return '<nav class="rail" data-keep="rail" aria-label="Roteiro"><ol class="scene-list" id="scene-list">' + sceneListHtml() + '</ol>' + (ed ? '<button type="button" class="rail-add" data-action="sceneAdd">' + ICO.plus + 'Nova cena</button>' : '') + '</nav>';
+  }
+  function auraHtml() { const p = scenePic(S); return '<div class="aura' + (p ? '' : ' none') + '" aria-hidden="true"><i' + bgOf(p) + '></i></div>'; }
   function renderMesa() {
     if (mesaView === 'jogo') return renderJogo();
-    if (tab !== 'notas' && tab !== 'som' && tab !== 'img' && tab !== 'adv') tab = 'notas';
-    const fx = S.cues.filter(function (c) { return c.kind === 'fx'; });
-    const amb = S.cues.filter(function (c) { return c.kind === 'amb'; });
-    /* tela larga: as notas ficam sempre à vista e o painel mostra a ferramenta; no celular, uma aba de cada vez */
-    const show = tab === 'notas' ? 'som' : tab;
-    const body = show === 'adv' ? '<div class="foes">' + renderAdv() + '</div>' : (show === 'img' ? '<div class="imgs">' + imagesHtml() + '</div>' : '<div class="console">' + consoleHtml(amb, fx) + '</div>');
-    const live = !!(revealed || (campLive && campCanShow())), sounding = Object.keys(active).length > 0 || spPlaying;
-    const tabs = [['notas', 'Notas', '', false], ['som', 'Som', '', sounding && show !== 'som'], ['img', 'Imagens', S.images.length || '', live && show !== 'img'], ['adv', 'Adversários', S.foes.length || '', false]].map(function (t) {
-      return '<button type="button" role="tab" class="ptab ptab-' + t[0] + '" aria-selected="' + (t[0] === 'notas' ? tab === 'notas' : show === t[0]) + '" data-action="tab" data-id="' + t[0] + '">' + t[1] + (t[2] ? '<span class="n">' + t[2] + '</span>' : '') + (t[3] ? '<i class="on" title="' + (t[0] === 'img' ? 'Há uma imagem na tela dos jogadores' : 'Há som tocando') + '"></i>' : '') + '</button>';
-    }).join('');
-    const meta = [S.when, S.place, S.time, S.budget].filter(Boolean).map(esc).join(' · ');
-    const party = partyBarHtml(), pic = scenePic(S);
-    return '<div class="mesa-wrap' + (party ? ' has-party' : '') + '">' + party + '<div class="mesa cena-v" data-tab="' + tab + '"><section class="roteiro" data-keep="roteiro" aria-label="Texto da cena">' +
-      '<header class="scene-head' + (pic ? ' pic' : '') + '">' + (pic ? '<div class="hero" aria-hidden="true"' + bgOf(pic) + '></div>' : '') + '<div><h1 class="scene-title">' + esc(S.title || 'Sem título') + '</h1>' + (S.kind || meta ? '<p class="scene-meta">' + (S.kind ? '<b>' + esc(S.kind) + '</b>' + (meta ? ' · ' : '') : '') + meta + '</p>' : '') + (S.summary ? '<p class="scene-sum">' + esc(S.summary) + '</p>' : '') + '</div></header>' +
-      '<div class="notas">' + notesHtml() + '</div></section>' +
-      '<aside class="painel" aria-label="Ferramentas da cena"><div class="ptabs" role="tablist">' + tabs + '</div><div class="pbody" role="tabpanel" data-keep="p-' + show + '">' + body + '</div></aside></div></div>';
+    const cd = S.countdown, L = loose(), nx = A.scenes[A.cur + 1], none = !S.notes.some(function (n) { return String(n.text || '').trim(); });
+    if (beat >= S.notes.length) beat = 0;
+    const rest = L.img.length || L.foe.length || L.snd.length ? '<section class="solto"><h2>Também nesta cena</h2>' + cardsHtml(L.img.concat(L.foe)) + (L.snd.length ? '<div class="pills">' + L.snd.map(cuePill).join('') + '</div>' : '') + '</section>' : '';
+    return auraHtml() + '<div class="cena">' + railHtml(false) + '<div class="pg" data-keep="roteiro" id="pg">' + '<div class="pg-in">' + headHtml(false) +
+      (cd && cd.value >= cd.max && cd.done ? '<p class="callout"><strong>' + esc(cd.name) + ' chegou ao fim.</strong> ' + esc(cd.done) + '</p>' : '') +
+      (none ? '<div class="vazio"><p>Esta cena ainda não tem texto.</p><button type="button" class="btn primary" data-action="mode" data-mode="prep">' + PEN_ICO + 'Escrever a cena</button></div>' : '<div class="bts">' + S.notes.map(beatView).join('') + '</div>') + rest +
+      (nx ? '<button type="button" class="pg-next" data-action="sceneNext"' + (scenePic(nx) ? bgOf(scenePic(nx)) : '') + '><span><small>Próxima cena</small><b>' + esc(nx.title || 'Sem título') + '</b></span>' + ICO.next + '</button>' : '<p class="fim">Fim da aventura</p>') + '</div></div>' + mesaPanel() + '</div>';
   }
+
+  /* ---------- A mesa: o que os jogadores veem, o que está tocando e como está o grupo ---------- */
+  let imp = null, shQ = '';
+  function telaHtml() {
+    const rev = S.images.filter(function (im) { return im.id === revealed; })[0], liv = !rev && campLive && campCanShow();
+    const names = audNames();
+    return '<section class="mz tela' + (rev || liv ? ' on' : '') + '"><h2>Os jogadores veem' + (sbUser() ? '<button type="button" class="tv-l" data-action="tvOpen"><i' + (tvUp() ? ' class="on"' : '') + '></i>' + (tvUp() ? 'TV ligada' : 'Ligar a TV') + '</button>' : '') + '</h2>' +
+      '<div class="mon"' + (rev ? bgOf(rev.src) : '') + '>' + (rev || liv ? '<p>' + esc(rev ? rev.caption : (campLive.caption || 'Imagem de outra cena')) + '</p><button type="button" class="mon-x" data-action="hide">Esconder</button>' : '<span>' + RAVEN + 'Nenhuma imagem</span>') + '</div>' +
+      (names.length ? '<div class="para" role="group" aria-label="Para quem mostrar">' + ['todos'].concat(names).map(function (p) { return '<button type="button" data-action="aud" data-id="' + esc(p) + '" aria-pressed="' + (audience.indexOf(p) >= 0) + '">' + (p === 'todos' ? 'Todos' : esc(p)) + '</button>'; }).join('') + '</div>' : '') + '</section>';
+  }
+  function mixBtns() {
+    return '<button type="button" class="btn sm" data-action="talk" aria-pressed="' + talking + '" title="Abaixa os ambientes e a música enquanto você fala">' + ICO.talk + (talking ? 'Falando' : 'Vou falar') + '</button>' +
+      (stopped && stopped.length ? '<button type="button" class="btn sm back" data-action="unstop">' + ICO.reset + 'Trazer de volta</button>' : '<button type="button" class="btn sm" data-action="stop"' + (Object.keys(active).length ? '' : ' data-off') + '>' + ICO.stop + 'Silêncio</button>');
+  }
+  function volHtml() { return '<label class="vol" title="Volume dos sons">' + ICO.vol + '<input type="range" id="vol-master" min="0" max="1" step="0.005" value="' + S.vol + '" aria-label="Volume dos sons"></label>'; }
+  function somHtml() {
+    const on = S.cues.filter(function (c) { return active[c.id]; });
+    const chips = S.combos.map(function (cb, i) { return cb.name ? '<button type="button" class="cue-pill k-combo" data-action="combo" data-i="' + i + '" aria-pressed="' + comboOn(cb) + '">' + COMBO_ICO + esc(cb.name) + '</button>' : ''; }).join('');
+    return '<section class="mz som"><h2>Tocando agora' + volHtml() + '</h2>' + (S.tracks.length ? musicHtml() : '') +
+      (on.length ? '<div class="mixr">' + on.map(function (c) { return '<div class="mx"><button type="button" class="mx-n" data-action="amb" data-id="' + c.id + '" aria-pressed="true" title="Desligar"><i class="eq"><u></u><u></u><u></u></i><span>' + esc(label(c)) + '</span></button><input type="range" class="amb-v" min="0" max="1" step="0.005" value="' + ambLevel(c) + '" data-vol="' + c.id + '" aria-label="Volume: ' + esc(label(c)) + '"></div>'; }).join('') + '</div>' : '<p class="quieto">Nenhum ambiente ligado.</p>') +
+      (chips && mesaView === 'jogo' ? '<div class="pills">' + chips + '</div>' : '') + '<div class="mixb" id="mixb">' + mixBtns() + '</div></section>';
+  }
+  function mesaPanel() {
+    return '<aside class="mesa-p" aria-label="A mesa agora"><div class="mesa-s" data-keep="mesa-s">' + telaHtml() + '<section class="mz grupo"><h2>O grupo</h2>' + partyBarHtml() + '</section>' + somHtml() + '</div>' + (imp ? impHtml() : '') + '</aside>';
+  }
+  /* Improvisar: tudo o que existe, com busca, por cima do painel da mesa */
+  const IMP_T = [['snd', 'Sons'], ['img', 'Imagens'], ['adv', 'Inimigos'], ['dado', 'Dados']];
+  let dadoR = null;
+  function qBox(ph) { return '<input type="search" id="sh-q" value="' + esc(shQ) + '" placeholder="' + ph + '" aria-label="' + ph + '" autocomplete="off">'; }
+  const hit = function (s) { const q = fold(shQ); return !q || fold(s).indexOf(q) >= 0; };
+  function impList() {
+    if (imp === 'dado') return '<div class="dados">' + ['1d4', '1d6', '1d8', '1d10', '1d12', '1d20', '1d100', '2d6'].map(function (d) { return '<button type="button" data-action="dado" data-id="' + d + '">' + d.replace(/^1/, '') + '</button>'; }).join('') + '</div>' + (dadoR ? '<p class="dado-r" role="status"><b>' + dadoR.total + '</b>' + esc(dadoR.expr + ' · ' + dadoR.text) + '</p>' : '') + '<p class="hint-s">Só você vê estas rolagens.</p>';
+    if (imp === 'adv') return '<div class="foes">' + renderAdv() + '</div>';
+    if (imp === 'img') {
+      const here = S.images.filter(function (im) { return hit(im.caption); }).map(refImg), lib = LIBR.items.filter(function (x) { return x.type === 'img' && hit(x.name) && !S.images.some(function (i) { return i.lib === x.id; }); });
+      libThumbs();
+      return (here.length ? cardsHtml(here) : '') + (lib.length ? '<h3>Da biblioteca</h3><div class="rcs im">' + lib.map(function (it) { return '<button type="button" class="rc rc-img" data-action="impLib" data-id="' + it.id + '"><span class="pic"' + bgOf(libUrl[it.path]) + '></span><span class="rc-t"><b>' + esc(it.name) + '</b></span></button>'; }).join('') + '</div>' : '') || '<p class="hint">Nada com esse nome.</p>';
+    }
+    const row = function (r) { return '<button type="button" class="rc rc-snd k-' + r.t + '"' + refAct(r) + '>' + K_ICO[r.t] + '<span class="rc-t"><b>' + esc(r.name) + '</b><small>' + K_NAME[r.t] + '</small></span><i class="eq" aria-hidden="true"><u></u><u></u><u></u></i></button>'; };
+    const L = sndRefs().filter(function (r) { return hit(r.name); }), lib = LIBR.items.filter(function (x) { return x.type === 'snd' && hit(x.name) && !S.cues.some(function (c) { return c.lib === x.id; }); });
+    return (L.length ? '<div class="rcs">' + L.map(row).join('') + '</div>' : '') + (lib.length ? '<h3>Da biblioteca</h3><div class="rcs">' + lib.map(function (it) { return '<button type="button" class="rc rc-snd k-' + (it.kind === 'amb' ? 'amb' : 'fx') + '" data-action="impLib" data-id="' + it.id + '">' + K_ICO[it.kind === 'amb' ? 'amb' : 'fx'] + '<span class="rc-t"><b>' + esc(it.name) + '</b><small>' + (it.kind === 'amb' ? 'Ambiente' : 'Efeito') + '</small></span></button>'; }).join('') + '</div>' : '') || '<p class="hint">Nada com esse nome.</p>';
+  }
+  function sndRefs() {
+    return S.tracks.map(function (t, i) { return { t: 'track', i: i, name: t.name }; }).concat(S.combos.map(function (c, i) { return { t: 'combo', i: i, name: c.name }; }), S.cues.map(function (c) { return { t: c.kind === 'amb' ? 'amb' : 'fx', id: c.id, name: label(c) }; })).filter(function (r) { return String(r.name || '').trim(); });
+  }
+  function impHtml() {
+    return '<div class="imp"><div class="imp-h"><h2>Improvisar</h2><button type="button" class="icon-btn" data-action="imp" aria-label="Fechar">' + ICO.x + '</button></div><div class="tabs2" role="tablist">' + IMP_T.map(function (t) { return '<button type="button" role="tab" data-action="imp" data-id="' + t[0] + '" aria-selected="' + (imp === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+      (imp === 'snd' || imp === 'img' ? qBox(imp === 'snd' ? 'Achar um som' : 'Achar uma imagem') : '') + '<div class="sh-list" id="sh-list" data-keep="imp-' + imp + '">' + impList() + '</div></div>';
+  }
+  async function impLib(id) {
+    const it = libFind(id); if (!it) return;
+    if (it.type === 'img') {
+      addLibImage(id, true); const im = S.images[S.images.length - 1];
+      if (!im.src) { toast('Abrindo a imagem…'); await sbHydrate(S); }
+      if (!im.src) { toast('Não consegui baixar esta imagem. Confira a internet.'); return; }
+      revealed = im.id; publish(im); tvShowPush(true); commit(); return;
+    }
+    addLibSound(id, true); const c = findCue('L' + id); commit();
+    if (!fileBuffers[c.id] && !ambUrl[c.id]) { toast('Baixando “' + it.name + '”…'); await sbHydrate(S); }
+    if (c.kind === 'fx') playFx(c); else if (!active[c.id]) toggleAmb(c.id);
+    render();
+  }
+
+  /* acompanha a leitura: o momento que está na altura dos olhos é o atual */
+  function beatPaint() {
+    $$('.bt[data-beat]').forEach(function (e) { const i = +e.dataset.beat; e.classList.toggle('cur', i === beat); e.classList.toggle('foi', i < beat); });
+    $$('.rail [data-action="beat"]').forEach(function (e) { e.setAttribute('aria-current', String(+e.dataset.i === beat)); });
+    const el = $('#bn'); if (el) el.innerHTML = beatNav();
+  }
+  function beatNav() {
+    const n = S.notes.length, nx = S.notes[beat + 1], sc = A.scenes[A.cur + 1];
+    return '<button type="button" class="icon-btn" data-action="beatStep" data-d="-1" aria-label="Momento anterior"' + (beat || A.cur ? '' : ' disabled') + '>' + ICO.up + '</button><span class="bn-t"><small>Momento ' + Math.min(n, beat + 1) + ' de ' + n + '</small><b>' + esc((S.notes[beat] || {}).title || 'Sem título') + '</b></span>' +
+      '<button type="button" class="btn bn-x" data-action="beatStep" data-d="1"' + (nx || sc ? '' : ' disabled') + ' title="' + esc(nx ? nx.title : (sc ? sc.title : '')) + '">' + (nx ? 'Continuar' : (sc ? 'Próxima cena' : 'Fim')) + (nx ? ICO.down : ICO.next) + '</button>';
+  }
+  let beatT = 0, beatLock = 0;
+  function beatWatch() {
+    const pg = $('#pg'); if (!pg || Date.now() < beatLock) return;
+    const line = pg.getBoundingClientRect().top + pg.clientHeight * 0.36; let b = 0;
+    $$('.bt[data-beat]', pg).forEach(function (e) { if (e.getBoundingClientRect().top <= line) b = +e.dataset.beat; });
+    if (b !== beat) { beat = b; beatPaint(); }
+  }
+  function beatTo(i) {
+    const pg = $('#pg'), e = $('#bt-' + i); if (!pg || !e) return;
+    beat = i; beatLock = Date.now() + 700; beatPaint();
+    pg.scrollTo({ top: pg.scrollTop + e.getBoundingClientRect().top - pg.getBoundingClientRect().top - Math.min(110, pg.clientHeight * 0.14), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  document.addEventListener('scroll', function (e) { if (e.target && e.target.id === 'pg' && !beatT) beatT = requestAnimationFrame(function () { beatT = 0; beatWatch(); }); }, true);
 
   /* ---------- vista Jogo: o mapa no lugar das notas, com combate, histórico, ferramentas, som e notas ao lado ---------- */
   let mesaView = lsGet('ht-mesa-view', 'cena') === 'jogo' ? 'jogo' : 'cena';
@@ -3362,15 +3481,14 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
     if (id === 'hist') paintHist();
   }
   function renderJogo() {
-    const fx = S.cues.filter(function (c) { return c.kind === 'fx'; }), amb = S.cues.filter(function (c) { return c.kind === 'amb'; });
     const party = partyBarHtml(), ok = campHere();
-    const T = [['combate', 'Combate'], ['mapa', 'Mapa'], ['som', 'Som'], ['notas', 'Notas'], ['hist', 'Rolagens']];
+    const T = [['combate', 'Combate'], ['mapa', 'Mapa'], ['som', 'Som'], ['notas', 'Roteiro'], ['hist', 'Rolagens']];
     const side = '<aside class="painel jogo-side" aria-label="Combate, mapa, som, notas e rolagens"><div class="ptabs jtabs" role="tablist">' + T.map(function (t) { return '<button type="button" class="ptab" role="tab" data-action="jtab" data-id="' + t[0] + '" aria-selected="' + (jtab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       '<div class="jpane" id="jp-combate" data-keep="jp-combate"' + (jtab === 'combate' ? '' : ' hidden') + '>' + (ok ? '' : '<p class="empty-hint">O combate usa a mesa online.</p>') + '</div>' +
       '<div class="jpane" id="jp-hist" data-keep="jp-hist"' + (jtab === 'hist' ? '' : ' hidden') + '><ul class="feed-list" id="jhist"></ul></div>' +
       '<div class="jpane" id="jp-mapa" data-keep="jp-mapa"' + (jtab === 'mapa' ? '' : ' hidden') + '>' + (ok ? '' : '<p class="empty-hint">Os mapas ficam na mesa online.</p>') + '</div>' +
-      '<div class="jpane" id="jp-som" data-keep="jp-som"' + (jtab === 'som' ? '' : ' hidden') + '><div class="console">' + consoleHtml(amb, fx) + '</div></div>' +
-      '<div class="jpane jnotes" id="jp-notas" data-keep="jp-notas"' + (jtab === 'notas' ? '' : ' hidden') + '><p class="eyebrow">' + esc('Cena ' + (A.cur + 1) + ' de ' + A.scenes.length) + '</p><h2 class="jn-t">' + esc(S.title || 'Sem título') + '</h2>' + notesHtml() + '</div></aside>';
+      '<div class="jpane" id="jp-som" data-keep="jp-som"' + (jtab === 'som' ? '' : ' hidden') + '>' + somHtml().replace(/<div class="mixb"[\s\S]*<\/div><\/section>$/, '</section>') + '<div class="rcs">' + sndRefs().filter(function (r) { return r.t === 'fx' || r.t === 'amb'; }).map(function (r) { return refCard(refClean(r.name)); }).join('') + '</div></div>' +
+      '<div class="jpane jnotes" id="jp-notas" data-keep="jp-notas"' + (jtab === 'notas' ? '' : ' hidden') + '>' + S.notes.map(function (n, i) { return '<section class="bt' + (i === beat ? ' cur' : '') + '"><header class="bt-h"><h2>' + esc(n.title || 'Sem título') + '</h2></header><div class="rich">' + beatBody(n.text) + '</div></section>'; }).join('') + '</div></aside>';
     const stage = ok ? '<div class="jogo-slot" id="jogo-slot"></div>'
       : '<div class="jogo-off"><div><h2>Mapa e combate</h2><p>O mapa, a névoa e o combate são compartilhados com os jogadores pela mesa online desta aventura.</p>' + (sbUser() ? '<button type="button" class="btn primary" data-action="mode" data-mode="online">' + ICO.people + 'Abrir a mesa online</button>' : '<button type="button" class="btn primary" data-action="gateOpen">Entrar na nuvem</button>') + '</div></div>';
     return '<div class="mesa-wrap' + (party ? ' has-party' : '') + '">' + party + '<div class="mesa jogo-v">' + stage + side + '</div></div>';
@@ -3416,10 +3534,11 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
   function sceneListHtml() {
     const n = A.scenes.length;
     return A.scenes.map(function (sc, i) {
-      const cur = i === A.cur;
-      const sub = [sc.kind, sc.place].filter(Boolean).join(', ');
+      const cur = i === A.cur, ed = mode === 'prep';
+      const sub = sc.place || sc.kind || '';
       let h = '<li><button type="button" class="scene-item" data-action="scene" data-i="' + i + '"' + (cur ? ' aria-current="true"' : '') + '>' + sceneThumb(sc, i) + '<span class="t">' + esc(sc.title || 'Sem título') + '</span>' + (sub ? '<span class="k">' + esc(sub) + '</span>' : '') + '</button>';
-      if (cur) {
+      if (cur && sc.notes.length) h += '<ol class="moms">' + sc.notes.map(function (n, k) { return '<li><button type="button" data-action="beat" data-i="' + k + '" aria-current="' + (k === (ed ? edI : beat)) + '">' + esc(n.title || 'Sem título') + '</button></li>'; }).join('') + '</ol>';
+      if (cur && ed) {
         h += '<div class="scene-tools"><button type="button" class="icon-btn sm" data-action="sceneLeft" aria-label="Mover para cima" title="Mover para cima"' + (i === 0 ? ' disabled' : '') + '>' + ICO.up + '</button>' +
           '<button type="button" class="icon-btn sm" data-action="sceneRight" aria-label="Mover para baixo" title="Mover para baixo"' + (i === n - 1 ? ' disabled' : '') + '>' + ICO.down + '</button>' +
           '<button type="button" class="icon-btn sm" data-action="sceneDup" aria-label="Duplicar cena" title="Duplicar">' + ICO.dup + '</button>' +
@@ -3429,103 +3548,299 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
       return h + '</li>';
     }).join('');
   }
-  /* cada parte da cena é uma aba; os atalhos antigos (sec-…) continuam valendo */
-  const PSEC = { 'sec-cena': 'texto', 'sec-notas': 'texto', 'sec-musica': 'som', 'sec-sons': 'som', 'sec-imagens': 'img', 'sec-adv': 'adv', 'sec-contagem': 'cd' };
-  let psec = 'texto';
+  /* ---------- Preparar: a mesma página, escrevível ---------- */
+  let edI = 0, edRange = null, shT = 'snd', sheet = null, noteArm = -1, force = false;
+  function edPill(name) { const r = cueRef(name); return '<span class="cue-pill k-' + (r ? r.t : 'x miss') + '" contenteditable="false" data-ref="' + esc(name) + '">' + (r ? K_ICO[r.t] + esc(r.name) : esc(name)) + '</span>'; }
+  function edCard(name) {
+    const r = cueRef(name), t = r ? r.t : 'x', im = t === 'img' ? S.images[r.i] : null;
+    const key = t === 'img' || t === 'fx' || t === 'amb' ? r.id : (r ? r.i : '');
+    return '<div class="ed-c k-' + t + (r ? '' : ' miss') + '" contenteditable="false" data-ref="' + esc(name) + '">' + (im ? '<span class="pic" data-pic="' + esc(im.id) + '"' + bgOf(im.src) + '></span>' : (K_ICO[t] || '')) + '<span class="rc-t"><b>' + esc(r ? r.name : name) + '</b><small>' + (r ? ({ img: 'Imagem para mostrar', foe: esc(S.foes[r.i] && S.foes[r.i].stats || 'Adversário'), map: 'Abre o mapa desta cena' }[t] || K_NAME[t]) : 'Não existe mais nesta cena') + '</small></span>' +
+      (r && t !== 'map' && t !== 'fx' && t !== 'amb' ? '<button type="button" class="icon-btn" data-action="sheet" data-t="' + t + '" data-id="' + esc(key) + '" aria-label="Editar" title="Editar">' + PEN_ICO + '</button>' : '') + '<button type="button" class="icon-btn" data-action="edRm" aria-label="Tirar do texto" title="Tirar do texto">' + ICO.x + '</button></div>';
+  }
+  function edHtml(t) {
+    const f = function (l) { return inlineCue(l, edPill); };
+    const h = blocks(t).map(function (b) {
+      if (b.k === 'cards') return b.v.map(edCard).join('');
+      if (b.k === 'read') return '<blockquote class="ler">' + b.v.map(f).join('<br>') + '</blockquote>';
+      if (b.k === 'ul') return '<ul>' + b.v.map(function (l) { return '<li>' + f(l) + '</li>'; }).join('') + '</ul>';
+      return '<p>' + b.v.map(f).join('<br>') + '</p>';
+    }).join('');
+    return h.replace(/(<\/div>)$/, '$1<p><br></p>') || '<p><br></p>';
+  }
+  function edInl(n) {
+    let s = '';
+    n.childNodes.forEach(function (c) {
+      if (c.nodeType === 3) { s += c.nodeValue.replace(/\u200b/g, '').replace(/[\u00a0\n]/g, ' '); return; }
+      if (c.nodeType !== 1) return;
+      const g = c.tagName;
+      if (c.dataset.ref) { s += '[[' + c.dataset.ref + ']]'; return; }
+      if (g === 'BR') { s += '\n'; return; }
+      const x = edInl(c), w = c.style && +c.style.fontWeight >= 600 || g === 'B' || g === 'STRONG' ? '**' : (g === 'I' || g === 'EM' || c.style && c.style.fontStyle === 'italic' ? '*' : '');
+      s += w && x.trim() ? x.replace(/^(\s*)([\s\S]*?)(\s*)$/, '$1' + w + '$2' + w + '$3') : x;
+    });
+    return s;
+  }
+  function edText(el) {
+    const out = [], ln = function (s) { return s.split('\n').map(function (x) { return x.replace(/\s+$/, ''); }).join('\n').replace(/^\n+|\n+$/g, ''); };
+    let run = document.createElement('p');
+    const flush = function () { const s = ln(edInl(run)); if (s.trim()) out.push(['p', s]); run = document.createElement('p'); };
+    const walk = function (root) {
+      Array.prototype.slice.call(root.childNodes).forEach(function (c) {
+        const g = c.nodeType === 1 ? c.tagName : '';
+        if (g === 'DIV' && c.dataset.ref) { flush(); out.push(['c', '[[' + c.dataset.ref + ']]']); }
+        else if (g === 'UL' || g === 'OL') { flush(); const L = $$('li', c).map(function (li) { return ln(edInl(li)).replace(/\n+/g, ' '); }).filter(function (x) { return x.trim(); }); if (L.length) out.push(['ul', L.map(function (x) { return '- ' + x; }).join('\n')]); }
+        else if (g === 'BLOCKQUOTE') { flush(); const P = c.querySelector('p, div:not([data-ref])') ? $$('p, div:not([data-ref])', c).map(edInl).join('\n') : edInl(c); const s = ln(P); if (s.trim()) out.push(['q', s.split('\n').filter(function (x) { return x.trim(); }).map(function (x) { return '> ' + x; }).join('\n')]); }
+        else if (g === 'P' || g === 'DIV' || /^H\d$/.test(g)) { flush(); if (c.querySelector('p, ul, ol, blockquote, div')) walk(c); else { const s = ln(edInl(c)); if (s.trim()) out.push(['p', s.replace(/\n{2,}/g, '\n')]); } }
+        else run.appendChild(c.cloneNode(true));
+      });
+      flush();
+    };
+    walk(el);
+    return out.map(function (b, i) { return (i ? (b[0] === 'c' && out[i - 1][0] === 'c' ? '\n' : '\n\n') : '') + b[1]; }).join('');
+  }
+  function edSave(el) { const i = +el.dataset.ed; if (!S.notes[i]) return; S.notes[i].text = edText(el); save(); railPaint(); }
+  function edCur(i) { if (i != null) edI = i; $$('.bt[data-ed-b]').forEach(function (e) { e.classList.toggle('cur', +e.dataset.edB === edI); }); const w = $('#sh-w'); if (w) w.textContent = (S.notes[edI] || {}).title || 'Sem título'; railPaint(); }
+  function railPaint() { $$('.rail [data-action="beat"]').forEach(function (e) { e.setAttribute('aria-current', String(+e.dataset.i === (mode === 'prep' ? edI : beat))); }); }
+  const tbB = function (act, id, ico, t, txt) { return '<button type="button" class="tb" data-ks data-action="' + act + '" data-id="' + id + '" title="' + t + '"' + (txt ? '' : ' aria-label="' + t + '"') + '>' + ico + (txt ? '<span>' + txt + '</span>' : '') + '</button>'; };
+  function beatEd(n, i) {
+    const last = S.notes.length - 1;
+    return '<section class="bt" data-ed-b="' + i + '" id="bt-' + i + '"><header class="bt-h"><input type="text" class="bt-t" id="f-notes.' + i + '.title" data-bind="notes.' + i + '.title" value="' + esc(n.title) + '" placeholder="Nome do momento" aria-label="Nome do momento ' + (i + 1) + '">' +
+      '<span class="bt-x"><button type="button" class="icon-btn" data-action="noteUp" data-i="' + i + '" aria-label="Subir"' + (i ? '' : ' disabled') + '>' + ICO.up + '</button><button type="button" class="icon-btn" data-action="noteDown" data-i="' + i + '" aria-label="Descer"' + (i < last ? '' : ' disabled') + '>' + ICO.down + '</button>' +
+      (noteArm === i ? '<button type="button" class="btn sm danger-fill" data-action="noteDel" data-i="' + i + '">Excluir momento</button>' : '<button type="button" class="icon-btn danger" data-action="noteDel" data-i="' + i + '" aria-label="Excluir momento">' + ICO.trash + '</button>') + '</span></header>' +
+      '<div class="rich ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto do momento ' + (i + 1) + '" data-ed="' + i + '" data-ph="O que você narra ou consulta aqui. Digite / para pôr um som, uma imagem ou um adversário.">' + edHtml(n.text) + '</div>' +
+      '<div class="tbar" role="toolbar" aria-label="Pôr neste momento">' + tbB('shTab', 'snd', ICO.note, 'Pôr um som', 'Som') + tbB('shTab', 'img', PIC_ICO, 'Pôr uma imagem', 'Imagem') + tbB('shTab', 'adv', ICO.foe, 'Pôr um adversário', 'Adversário') + tbB('put', 'Mapa', ICO.map, 'Pôr o mapa', 'Mapa') + '<i></i>' + tbB('edFmt', 'q', QUOTE_ICO, 'Trecho para ler em voz alta', 'Ler em voz alta') + tbB('edFmt', 'b', '<b>B</b>', 'Negrito') + tbB('edFmt', 'i', '<em>I</em>', 'Itálico') + tbB('edFmt', 'l', ICO.list, 'Lista') + '</div></section>' +
+      '<button type="button" class="bt-add" data-action="noteIns" data-i="' + (i + 1) + '">' + ICO.plus + '<span>Novo momento</span></button>';
+  }
+  const TPL = [
+    ['Exploração', [['Chegada', '> O que os personagens veem, ouvem e cheiram ao chegar.'], ['O que dá para fazer', '- Um lugar para investigar\n- Alguém para conversar\n- Um perigo à espera'], ['O que complica', ''], ['Saídas', '- Para onde a cena pode levar']]],
+    ['Investigação', [['O lugar', '> O que se vê logo de cara.'], ['Pistas', '- A pista que todos encontram\n- A que pede um teste\n- A que engana'], ['Quem sabe de algo', ''], ['Se travarem', 'O que acontece se ninguém achar nada.']]],
+    ['Social', [['Quem está aqui', '> A primeira impressão.'], ['O que a pessoa quer', ''], ['O que ela esconde', ''], ['Como termina', '- Se confiarem\n- Se não confiarem']]],
+    ['Combate', [['Antes da luta', '> O instante em que tudo muda.'], ['A luta', '[[Mapa]]'], ['Reviravolta', 'O que muda no meio do combate.'], ['Depois', '- Se vencerem\n- Se fugirem']]]
+  ];
   function renderPrep() {
-    const present = {};
-    S.cues.forEach(function (c) { if (c.src === 'synth') present[c.id] = 1; });
-    const libOpts = Object.keys(LIB).filter(function (k) { return !present[k]; }).map(function (k) {
-      return '<option value="' + k + '">' + esc(LIB[k].label) + ' (' + (LIB[k].kind === 'fx' ? 'efeito' : 'ambiente') + ')</option>';
-    }).join('');
+    const L = loose(), none = S.notes.every(function (n) { return !String(n.text || '').trim(); }) && S.notes.length < 2;
+    if (edI >= S.notes.length) edI = Math.max(0, S.notes.length - 1);
+    const tray = L.img.concat(L.foe, L.snd);
+    return auraHtml() + '<div class="cena edit">' + railHtml(true) + '<div class="pg" data-keep="editor" id="pg"><div class="pg-in">' + headHtml(true) +
+      (none ? '<div class="tpl"><p>Comece com uma estrutura pronta, ou escreva direto abaixo.</p><div>' + TPL.map(function (t, k) { return '<button type="button" data-action="tpl" data-i="' + k + '"><b>' + t[0] + '</b><small>' + t[1].map(function (x) { return x[0]; }).join(', ') + '</small></button>'; }).join('') + '</div></div>' : '') +
+      '<div class="bts">' + (S.notes.length ? '' : '<button type="button" class="bt-add show" data-action="noteIns" data-i="0">' + ICO.plus + '<span>Novo momento</span></button>') + S.notes.map(beatEd).join('') + '</div>' +
+      (tray.length ? '<section class="solto"><h2>Ainda fora do roteiro</h2><p class="hint-s">Toque para pôr no momento em que você está escrevendo.</p><div class="pills">' + tray.map(function (nm) { const r = cueRef(nm); return r ? '<button type="button" class="cue-pill k-' + r.t + '" data-ks data-action="put" data-id="' + esc(nm) + '">' + K_ICO[r.t] + esc(r.name) + '</button>' : ''; }).join('') + '</div></section>' : '') + '</div></div>' + shelfHtml() + '</div>' + sheetHtml() + '<div class="slash" id="slash" hidden></div>';
+  }
+  /* ---------- a estante: tudo o que dá para pôr no texto ---------- */
+  const SH_T = [['snd', 'Sons'], ['img', 'Imagens'], ['adv', 'Inimigos'], ['cena', 'Cena']];
+  function shelfHtml() {
+    return '<aside class="mesa-p estante" aria-label="Estante"><div class="imp"><div class="tabs2" role="tablist">' + SH_T.map(function (t) { return '<button type="button" role="tab" data-ks data-action="shTab" data-id="' + t[0] + '" aria-selected="' + (shT === t[0]) + '">' + t[1] + '</button>'; }).join('') + '<button type="button" class="so-cel x-cel" data-action="mesaOn" aria-label="Fechar">' + ICO.x + '</button></div>' +
+      (shT === 'cena' ? '' : '<p class="sh-w">' + ICO.plus + 'põe em <b id="sh-w">' + esc((S.notes[edI] || {}).title || 'Sem título') + '</b></p>') + (shT === 'snd' || shT === 'img' ? qBox(shT === 'snd' ? 'Achar um som' : 'Achar uma imagem') : '') + '<div class="sh-list" id="sh-list" data-keep="sh-' + shT + '">' + shList() + '</div></div></aside>';
+  }
+  function shRow(o) {
+    return '<li class="sh-r k-' + o.t + '">' + (o.play || '<span class="sh-i">' + K_ICO[o.t] + '</span>') + '<button type="button" class="sh-n" data-ks ' + o.put + '><b>' + esc(o.name) + '</b><small>' + esc(o.sub) + '</small></button>' + (o.ed || '') + '<button type="button" class="icon-btn sh-p" data-ks ' + o.put + ' aria-label="Pôr ' + esc(o.name) + ' no texto">' + ICO.plus + '</button></li>';
+  }
+  function shList() {
+    const edB = function (t, id) { return '<button type="button" class="icon-btn" data-action="sheet" data-t="' + t + '" data-id="' + esc(id) + '" aria-label="Editar">' + PEN_ICO + '</button>'; };
+    if (shT === 'cena') return cenaForm();
+    if (shT === 'adv') return (S.foes.length ? '<ul class="sh-l">' + S.foes.map(function (f, i) { return shRow({ t: 'foe', name: f.name || 'Sem nome', sub: f.stats || f.tag || '', put: 'data-action="put" data-id="' + esc(refFoe(f)) + '"', ed: edB('foe', i) }); }).join('') + '</ul>' : '<p class="hint">Nenhum adversário nesta cena.</p>') + '<button type="button" class="btn quiet" data-action="foeAdd">' + ICO.plus + 'Criar adversário</button>';
+    if (shT === 'img') {
+      libThumbs();
+      const card = function (src, name, put, id) { return '<div class="sh-im"><button type="button" class="rc rc-img" data-ks ' + put + '><span class="pic" data-pic="' + esc(id || '') + '"' + bgOf(src) + '></span><span class="rc-t"><b>' + esc(name || 'Sem legenda') + '</b></span></button>' + (id ? edB('img', id) : '') + '</div>'; };
+      const here = S.images.filter(function (im) { return hit(im.caption); }), lib = LIBR.items.filter(function (x) { return x.type === 'img' && hit(x.name) && !S.images.some(function (i) { return i.lib === x.id; }); });
+      return '<label class="btn quiet file-btn">' + ICO.upload + '<span>Enviar imagens</span><input type="file" id="file-img" accept="image/*" multiple></label>' + (here.length ? '<h3>Nesta cena</h3><div class="rcs im">' + here.map(function (im) { return card(im.src, im.caption, 'data-action="put" data-id="' + esc(refImg(im)) + '"', im.id); }).join('') + '</div>' : '') +
+        (lib.length ? '<h3>Da biblioteca</h3><div class="rcs im">' + lib.map(function (it) { return card(libUrl[it.path], it.name, 'data-action="putNew" data-t="lib" data-id="' + it.id + '"'); }).join('') + '</div>' : '');
+    }
+    const pl = function (id) { return '<button type="button" class="icon-btn sh-i" data-action="cueTest" data-id="' + esc(id) + '" aria-label="Ouvir">' + ICO.play + '</button>'; };
+    const here = sndRefs().filter(function (r) { return hit(r.name); }), lib = LIBR.items.filter(function (x) { return x.type === 'snd' && hit(x.name) && !S.cues.some(function (c) { return c.lib === x.id; }); });
+    const syn = Object.keys(LIB).filter(function (k) { return hit(LIB[k].label) && !S.cues.some(function (c) { return c.src === 'synth' && c.id === k; }); });
+    return '<div class="sh-add"><button type="button" class="btn quiet sm" data-action="trackAdd">' + ICO.note + 'Música</button><button type="button" class="btn quiet sm" data-action="comboAdd" title="Vários sons que ligam juntos com um toque">' + COMBO_ICO + 'Clima</button><label class="btn quiet sm file-btn">' + ICO.upload + '<span>Enviar</span><input type="file" id="file-audio" accept="audio/*" multiple></label>' + (sbUser() ? '' : '<input type="hidden" id="new-kind" value="fx">') + '</div>' +
+      (here.length ? '<h3>Nesta cena</h3><ul class="sh-l">' + here.map(function (r) { const cue = r.t === 'fx' || r.t === 'amb'; return shRow({ t: r.t, name: r.name, sub: K_NAME[r.t], play: cue ? pl(r.id) : '', put: 'data-action="put" data-id="' + esc(refClean(r.name)) + '"', ed: cue ? '<button type="button" class="icon-btn danger" data-action="cueDel" data-id="' + esc(r.id) + '" aria-label="Tirar da cena" title="Tirar da cena">' + ICO.x + '</button>' : edB(r.t, r.i) }); }).join('') + '</ul>' : '') +
+      (lib.length ? '<h3>Da biblioteca</h3><ul class="sh-l">' + lib.map(function (it) { const k = it.kind === 'amb' ? 'amb' : 'fx'; return shRow({ t: k, name: it.name, sub: K_NAME[k] + (it.dur ? ', ' + fmtDur(it.dur) : ''), play: '<button type="button" class="icon-btn sh-i" data-action="libPlay" data-id="' + it.id + '" aria-label="Ouvir">' + (libPlaying === it.id ? ICO.stop : ICO.play) + '</button>', put: 'data-action="putNew" data-t="lib" data-id="' + it.id + '"' }); }).join('') + '</ul>' : '') +
+      (syn.length ? '<h3>Sons básicos</h3><ul class="sh-l">' + syn.map(function (k) { const t = LIB[k].kind === 'fx' ? 'fx' : 'amb'; return shRow({ t: t, name: LIB[k].label, sub: K_NAME[t], put: 'data-action="putNew" data-t="syn" data-id="' + k + '"' }); }).join('') + '</ul>' : '') || '<p class="hint">Nada com esse nome.</p>';
+  }
+  function cenaForm() {
     const kindOpts = KINDS.map(function (k) { return '<option' + (S.kind === k ? ' selected' : '') + '>' + k + '</option>'; }).join('');
-    const side = '<nav class="side" data-keep="side" aria-label="Cenas da aventura"><h2 class="side-h">Cenas</h2><ol class="scene-list" id="scene-list">' + sceneListHtml() + '</ol>' +
-      '<button type="button" class="btn quiet add-scene" data-action="sceneAdd">' + ICO.plus + '<span>Nova cena</span></button></nav>';
-    const secs = [['sec-notas', 'Texto', S.notes.length], ['sec-sons', 'Música e sons', S.tracks.length + S.cues.length], ['sec-imagens', 'Imagens', S.images.length], ['sec-adv', 'Adversários', S.foes.length], ['sec-contagem', 'Contagem', S.countdown ? 1 : 0]];
-    const secNav = '<nav class="sec-nav" aria-label="Partes da cena"><div class="sec-nav-in" role="tablist">' + secs.map(function (s) { return '<button type="button" role="tab" class="sec-a" data-action="jump" data-id="' + s[0] + '" aria-selected="' + (PSEC[s[0]] === psec) + '">' + s[1] + (s[2] ? '<span class="n">' + s[2] + '</span>' : '') + '</button>'; }).join('') + '</div></nav>';
-    const head = '<div class="doc-head"><input type="text" class="title-input" id="f-title" data-bind="title" value="' + esc(S.title) + '" placeholder="Título da cena" aria-label="Título da cena"></div>';
-    const cena = '<section class="sec" id="sec-cena" aria-label="Dados da cena">' +
-      '<div class="facts-grid">' + inp('Local', 'place', S.place, 'Onde acontece') + inp('Momento', 'when', S.when, 'Ex.: Noite 1') +
-      '<div class="field"><label for="f-kind">Tipo</label><select id="f-kind" data-bind="kind">' + kindOpts + '</select></div>' +
-      inp('Duração', 'time', S.time, 'Ex.: 45 min') + inp('Orçamento de combate', 'budget', S.budget).replace('class="field"', 'class="field span2"') + '</div>' +
-      '<div class="field"><label for="f-summary">Resumo</label><textarea id="f-summary" class="read auto" data-bind="summary" rows="2" placeholder="Em duas linhas, o que acontece nesta cena. Aparece no topo de Narrar.">' + esc(S.summary) + '</textarea></div></section>';
-    const notes = S.notes.map(function (n, i) {
-      return '<div class="note-ed"><div class="note-ed-h"><input type="text" class="note-title" id="f-notes.' + i + '.title" data-bind="notes.' + i + '.title" value="' + esc(n.title) + '" placeholder="Título da nota" aria-label="Título da nota ' + (i + 1) + '">' +
-        '<div class="mini-tools"><button type="button" class="icon-btn sm" data-action="noteUp" data-i="' + i + '" aria-label="Subir nota" title="Subir"' + (i === 0 ? ' disabled' : '') + '>' + ICO.up + '</button>' +
-        '<button type="button" class="icon-btn sm" data-action="noteDown" data-i="' + i + '" aria-label="Descer nota" title="Descer"' + (i === S.notes.length - 1 ? ' disabled' : '') + '>' + ICO.down + '</button>' +
-        '<button type="button" class="icon-btn sm danger" data-action="noteDel" data-i="' + i + '" aria-label="Remover nota" title="Remover">' + ICO.trash + '</button></div></div>' +
-        '<textarea class="read auto" id="f-notes.' + i + '.text" data-bind="notes.' + i + '.text" rows="4" aria-label="Texto da nota ' + (i + 1) + '" placeholder="O que você vai narrar ou consultar nesta parte">' + esc(n.text) + '</textarea>' +
-        '<div class="note-bar" role="toolbar" aria-label="Formatar a nota"><button type="button" class="icon-btn" data-action="noteFmt" data-i="' + i + '" data-id="b" aria-label="Negrito" title="Negrito">B</button><button type="button" class="icon-btn" data-action="noteFmt" data-i="' + i + '" data-id="i" aria-label="Itálico" title="Itálico"><em>I</em></button><button type="button" class="icon-btn" data-action="noteFmt" data-i="' + i + '" data-id="l" aria-label="Lista" title="Lista">' + ICO.list + '</button>' +
-        '<button type="button" class="btn' + (noteCuePick === i ? ' on' : '') + '" data-action="noteCueOpen" data-i="' + i + '" aria-expanded="' + (noteCuePick === i) + '">' + ICO.note + 'Pôr um som no texto</button></div>' + (noteCuePick === i ? cuePickHtml(i) : '') + '</div>';
-    }).join('');
-    const notas = '<section class="sec" id="sec-notas"><div class="sec-h"><h2>Notas</h2><p class="hint">Em Narrar, cada nota abre e fecha. Um som posto no texto vira um botão que você toca enquanto lê.</p></div>' +
-      (notes || '<p class="empty-hint">Nenhuma nota ainda.</p>') + '<button type="button" class="btn quiet add" data-action="noteAdd">' + ICO.plus + '<span>Adicionar nota</span></button></section>';
-    const musica = '<section class="sec" id="sec-musica"><div class="sec-h"><h2>Música</h2><p class="hint">Playlist, álbum ou faixa do Spotify, ou vídeo/playlist do YouTube e YouTube Music: busque no Spotify pelo nome ou cole o link. Com mais de uma, você escolhe qual tocar em Narrar.</p></div>' +
-      S.tracks.map(function (t, k) {
-        return '<div class="trk-ed"><div class="trk-ed-h"><span class="num">' + (k + 1) + '</span><input type="text" class="trk-name" id="f-tracks.' + k + '.name" data-bind="tracks.' + k + '.name" value="' + esc(t.name) + '" placeholder="Nome da música" aria-label="Nome da música ' + (k + 1) + '">' +
-          '<button type="button" class="icon-btn sm danger" data-action="trackDel" data-i="' + k + '" aria-label="Remover música" title="Remover">' + ICO.trash + '</button></div>' +
-          '<div class="facts-grid two">' + inp('Link (Spotify ou YouTube)', 'tracks.' + k + '.url', t.url, 'https://open.spotify.com/… ou https://music.youtube.com/…') + inp('Termos de busca', 'tracks.' + k + '.terms', t.terms, 'Para achar parecidas') + '</div>' + spFindHtml(k) + '</div>';
-      }).join('') + '<button type="button" class="btn quiet add" data-action="trackAdd">' + ICO.plus + '<span>Adicionar música</span></button></section>';
-    const cues = S.cues.map(function (c) {
-      return '<div class="cue"><button type="button" class="icon-btn" data-action="cueTest" data-id="' + c.id + '" aria-label="Ouvir ' + esc(label(c)) + '" title="' + (c.kind === 'fx' ? 'Ouvir' : 'Ouvir 4 s') + '">' + ICO.play + '</button>' +
-        '<span class="n">' + esc(label(c)) + '</span><span class="cue-k k-' + c.kind + '">' + (c.kind === 'fx' ? 'Efeito' : 'Ambiente') + '</span><span class="cue-src">' + (c.src === 'file' ? (c.lib ? 'Biblioteca' : 'Arquivo') : 'Sintetizado') + '</span>' +
-        '<button type="button" class="icon-btn danger" data-action="cueDel" data-id="' + c.id + '" aria-label="Remover ' + esc(label(c)) + '" title="Remover">' + ICO.x + '</button></div>';
-    }).join('');
-    const combos = S.combos.map(function (cb, ci) {
-      return '<div class="combo-ed"><div class="combo-ed-h"><input type="text" class="combo-name" id="f-combos.' + ci + '.name" data-bind="combos.' + ci + '.name" value="' + esc(cb.name) + '" aria-label="Nome do combo" placeholder="Nome do combo">' +
-        '<button type="button" class="icon-btn sm danger" data-action="comboDel" data-i="' + ci + '" aria-label="Excluir combo" title="Excluir">' + ICO.trash + '</button></div><div class="combo-cues">' +
-        (S.cues.length ? S.cues.map(function (c) { return '<label class="chk"><input type="checkbox" data-cbx="' + ci + '|' + c.id + '"' + (cb.ids.indexOf(c.id) >= 0 ? ' checked' : '') + '>' + esc(label(c)) + '</label>'; }).join('') : '<p class="hint">Adicione sons à cena primeiro.</p>') + '</div></div>';
-    }).join('');
-    const sons = '<section class="sec" id="sec-sons"><div class="sec-h"><h2>Sons</h2><p class="hint">Ambientes tocam em loop; efeitos tocam uma vez. Os arquivos que você envia vão para a Biblioteca e servem para outras cenas.</p></div>' +
-      (cues ? '<div class="cues">' + cues + '</div>' : '<p class="empty-hint">Nenhum som nesta cena.</p>') +
-      '<div class="add-bar"><button type="button" class="btn primary" data-action="libOpen" data-id="snd">' + ICO.plus + '<span>Adicionar da biblioteca</span></button>' +
-      '<label class="btn quiet file-btn">' + ICO.upload + '<span>Enviar áudio</span><input type="file" id="file-audio" accept="audio/*" multiple></label>' +
-      (sbUser() ? '' : '<select id="new-kind" aria-label="O arquivo enviado será"><option value="fx">como efeito (toca uma vez)</option><option value="amb">como ambiente (em loop)</option></select>') + '</div>' +
-      '<details class="basic"><summary>Sons básicos sintetizados' + ICO.caret + '</summary><div class="add-bar"><select id="add-lib" aria-label="Som básico">' + (libOpts || '<option value="">Todos já estão na cena</option>') + '</select><button type="button" class="btn quiet" data-action="cueAdd"' + (libOpts ? '' : ' disabled') + '>Adicionar</button></div></details>' +
-      '<div class="sub-sec"><h3>Combos</h3><p class="hint">Um combo liga vários sons com um toque: os ambientes entram juntos e os efeitos tocam uma vez.</p>' + combos +
-      '<button type="button" class="btn quiet add" data-action="comboAdd">' + ICO.plus + '<span>Novo combo</span></button></div></section>';
-    const imgs = S.images.map(function (im, i) {
-      return '<figure class="thumb"><div class="thumb-img"><img src="' + im.src + '" alt=""><button type="button" class="icon-btn sm" data-action="imgDel" data-id="' + im.id + '" aria-label="Remover imagem" title="Remover">' + ICO.x + '</button></div>' +
-        '<input type="text" id="f-images.' + i + '.caption" data-bind="images.' + i + '.caption" value="' + esc(im.caption) + '" aria-label="Legenda da imagem ' + (i + 1) + '" placeholder="Legenda"></figure>';
-    }).join('');
-    const imagens = '<section class="sec" id="sec-imagens"><div class="sec-h"><h2>Imagens</h2><p class="hint">Em Narrar, toque numa imagem para mostrar aos jogadores.</p></div>' +
-      (imgs ? '<div class="thumbs">' + imgs + '</div>' : '<p class="empty-hint">Nenhuma imagem nesta cena.</p>') +
-      '<div class="add-bar"><button type="button" class="btn primary" data-action="libOpen" data-id="img">' + ICO.plus + '<span>Adicionar da biblioteca</span></button><label class="btn quiet file-btn">' + ICO.upload + '<span>Enviar imagem</span><input type="file" id="file-img" accept="image/*" multiple></label></div></section>';
-    let contagem = '<section class="sec" id="sec-contagem"><div class="sec-h"><h2>Contagem</h2><p class="hint">Passos que avançam durante a cena, como os toques de um sino ou um relógio de perigo. Aparece na barra de baixo, em Narrar e no Mapa.</p></div>';
+    let h = '<div class="field"><label for="f-kind">Tipo</label><select id="f-kind" data-bind="kind">' + kindOpts + '</select></div>' + inp('Local', 'place', S.place, 'Onde acontece') + inp('Momento', 'when', S.when, 'Ex.: Noite 1') + inp('Duração', 'time', S.time, 'Ex.: 45 min') + inp('Orçamento de combate', 'budget', S.budget) + '<h3>Contagem</h3>';
     if (S.countdown) {
-      const cdCue = ['<option value="">Nenhum</option>'].concat(S.cues.filter(function (c) { return c.kind === 'fx'; }).map(function (c) {
-        return '<option value="' + c.id + '"' + (S.countdown.cue === c.id ? ' selected' : '') + '>' + esc(label(c)) + '</option>';
-      })).join('');
-      const maxOpts = [2, 3, 4, 5, 6, 8].map(function (n) { return '<option value="' + n + '"' + (S.countdown.max === n ? ' selected' : '') + '>' + n + '</option>'; }).join('');
-      contagem += '<div class="facts-grid">' + inp('Nome', 'countdown.name', S.countdown.name) +
-        '<div class="field"><label for="f-countdown.max">Passos</label><select id="f-countdown.max" data-bind="countdown.max">' + maxOpts + '</select></div>' +
-        '<div class="field"><label for="f-countdown.cue">Som ao avançar</label><select id="f-countdown.cue" data-bind="countdown.cue">' + cdCue + '</select></div></div>' +
-        area('Quando chegar ao fim', 'countdown.done', S.countdown.done, 2, 'O que acontece no último passo') +
-        '<button type="button" class="btn ghost danger add" data-action="cdDel">' + ICO.trash + '<span>Remover contagem</span></button>';
-    } else contagem += '<button type="button" class="btn quiet add" data-action="cdAdd">' + ICO.plus + '<span>Adicionar contagem</span></button>';
-    contagem += '</section>';
-    const part = { texto: cena + notas, som: musica + sons, img: imagens, adv: psec === 'adv' ? foesSecHtml() : '', cd: contagem }[psec];
-    return '<div class="prep">' + side + '<div class="editor" data-keep="editor-' + psec + '">' + head + secNav + '<article class="doc" role="tabpanel">' + part + '</article></div></div>';
+      const cdCue = '<option value="">Nenhum</option>' + S.cues.filter(function (c) { return c.kind === 'fx'; }).map(function (c) { return '<option value="' + c.id + '"' + (S.countdown.cue === c.id ? ' selected' : '') + '>' + esc(label(c)) + '</option>'; }).join('');
+      h += inp('Nome', 'countdown.name', S.countdown.name) + '<div class="field"><label for="f-countdown.max">Passos</label><select id="f-countdown.max" data-bind="countdown.max">' + [2, 3, 4, 5, 6, 8].map(function (n) { return '<option value="' + n + '"' + (S.countdown.max === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div>' +
+        '<div class="field"><label for="f-countdown.cue">Som ao avançar</label><select id="f-countdown.cue" data-bind="countdown.cue">' + cdCue + '</select></div>' + area('Quando chegar ao fim', 'countdown.done', S.countdown.done, 2, 'O que acontece no último passo') + '<button type="button" class="btn ghost danger" data-action="cdDel">' + ICO.trash + 'Remover contagem</button>';
+    } else h += '<p class="hint-s">Um relógio de perigo, como os toques de um sino. Fica na barra de baixo durante o jogo.</p><button type="button" class="btn quiet" data-action="cdAdd">' + ICO.plus + 'Criar contagem</button>';
+    return '<div class="cena-f">' + h + '</div>';
+  }
+  /* ficha de uma coisa da cena, aberta por cima da página */
+  function sheetHtml() {
+    if (!sheet) return '';
+    const t = sheet.t, i = t === 'img' ? S.images.findIndex(function (x) { return x.id === sheet.id; }) : +sheet.id;
+    let h = '', ttl = '';
+    if (t === 'foe' && S.foes[i]) { ttl = 'Adversário'; h = '<datalist id="foe-tags">' + FOE_TAGS.map(function (x) { return '<option value="' + x + '"></option>'; }).join('') + '</datalist>' + foeEd(S.foes[i], i); }
+    else if (t === 'track' && S.tracks[i]) {
+      const k = i, tr = S.tracks[i]; ttl = 'Música';
+      h = inp('Nome', 'tracks.' + k + '.name', tr.name, 'Ex.: Tensão crescente') + inp('Link do Spotify ou do YouTube', 'tracks.' + k + '.url', tr.url, 'https://…') + inp('Termos de busca', 'tracks.' + k + '.terms', tr.terms, 'Para achar parecidas') + spFindHtml(k) + '<button type="button" class="btn ghost danger" data-action="trackDel" data-i="' + k + '">' + ICO.trash + 'Remover música</button>';
+    } else if (t === 'combo' && S.combos[i]) {
+      const cb = S.combos[i]; ttl = 'Clima';
+      h = '<p class="hint">Liga vários sons com um toque: os ambientes entram juntos e os efeitos tocam uma vez.</p>' + inp('Nome', 'combos.' + i + '.name', cb.name) + '<div class="combo-cues">' + (S.cues.length ? S.cues.map(function (c) { return '<label class="chk"><input type="checkbox" data-cbx="' + i + '|' + c.id + '"' + (cb.ids.indexOf(c.id) >= 0 ? ' checked' : '') + '>' + esc(label(c)) + '</label>'; }).join('') : '<p class="hint">Ponha sons na cena primeiro.</p>') + '</div><button type="button" class="btn ghost danger" data-action="comboDel" data-i="' + i + '">' + ICO.trash + 'Remover clima</button>';
+    } else if (t === 'img' && S.images[i]) {
+      const im = S.images[i]; ttl = 'Imagem';
+      h = '<img class="sheet-im" src="' + im.src + '" alt="">' + inp('Legenda', 'images.' + i + '.caption', im.caption, 'Os jogadores leem esta legenda') + '<button type="button" class="btn ghost danger" data-action="imgDel" data-id="' + esc(im.id) + '">' + ICO.trash + 'Tirar da cena</button>';
+    } else { sheet = null; return ''; }
+    return '<div class="sheet-bg" data-action="sheetX"></div><section class="sheet" role="dialog" aria-label="' + ttl + '"><header><h2>' + ttl + '</h2><button type="button" class="btn primary sm" data-action="sheetX">Pronto</button></header><div class="sheet-in" data-keep="sheet">' + h + '</div></section>';
+  }
+  /* ---------- pôr coisas no texto ---------- */
+  function edEl(i) { return $('.ed[data-ed="' + (i == null ? edI : i) + '"]'); }
+  function edTop(el, n) { while (n && n.parentNode !== el) n = n.parentNode; return n; }
+  function edPut(name) {
+    const el = edEl(), r0 = cueRef(name); if (!el || !r0) { if (!el) toast('Crie um momento primeiro.'); return; }
+    const card = r0.t === 'img' || r0.t === 'foe' || r0.t === 'map';
+    let r = edRange && el.contains(edRange.startContainer) ? edRange : null;
+    const tmp = document.createElement('div'); tmp.innerHTML = card ? edCard(name) : edPill(name);
+    const nd = tmp.firstChild, empty = function (b) { return b && b.nodeType === 1 && b.tagName === 'P' && !b.textContent.replace(/\u200b/g, '').trim() && !b.querySelector('[data-ref]'); };
+    const nr = document.createRange();
+    if (card) {
+      let at = r ? edTop(el, r.startContainer === el ? el.childNodes[Math.max(0, r.startOffset - 1)] : r.startContainer) : el.lastChild;
+      if (at) at.after(nd); else el.appendChild(nd);
+      if (empty(at)) at.remove();
+      let nx = nd.nextSibling; if (!nx || nx.dataset && nx.dataset.ref) { nx = document.createElement('p'); nx.innerHTML = '<br>'; nd.after(nx); }
+      nr.setStart(nx, 0);
+    } else {
+      if (!r) { let p = el.lastElementChild; if (!p || p.tagName !== 'P') { p = document.createElement('p'); el.appendChild(p); } r = document.createRange(); r.selectNodeContents(p); r.collapse(false); if (p.lastChild && p.lastChild.nodeName === 'BR') p.lastChild.remove(); }
+      else { const p = edTop(el, r.startContainer); if (empty(p)) { p.innerHTML = ''; r.selectNodeContents(p); } }
+      r.deleteContents();
+      const pre = r.startContainer.nodeType === 3 ? r.startContainer.nodeValue.slice(0, r.startOffset) : (r.startContainer.childNodes[r.startOffset - 1] ? 'x' : '');
+      const sp = document.createTextNode('\u00a0'); r.insertNode(sp); r.insertNode(nd); if (pre && !/\s$/.test(pre)) nd.before(document.createTextNode(' '));
+      nr.setStart(sp, 1);
+    }
+    nr.collapse(true); edRange = nr;
+    if (matchMedia('(pointer: fine)').matches) { el.focus({ preventScroll: true }); const s = getSelection(); s.removeAllRanges(); s.addRange(nr); }
+    edSave(el); nd.classList.add('novo'); nd.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    shPaint();
+  }
+  function shPaint() { const l = $('#sh-list'); if (l) l.innerHTML = mode === 'prep' ? shList() : impList(); }
+  const uniq = function (s, L) { s = refClean(s) || 'Sem nome'; let n = 2, o = s; while (L.some(function (x) { return fold(x) === fold(o); })) o = s + ' ' + n++; return o; };
+  function putNew(t, id) {
+    if (t === 'syn') { S.cues.push({ id: id, kind: LIB[id].kind, src: 'synth' }); edPut(LIB[id].label); return; }
+    const it = libFind(id); if (!it) return;
+    if (it.type === 'img') { const nm = uniq(it.name, S.images.map(function (x) { return x.caption; })); addLibImage(id, true); const im = S.images[S.images.length - 1]; im.caption = nm; edPut(refImg(im)); }
+    else { addLibSound(id, true); edPut(refClean(it.name)); }
+    save(); sbHydrate(S);
+  }
+  /* mudar o nome (ou apagar) uma coisa acompanha o texto dos momentos */
+  function refRename(from, to) {
+    if (!from || from === to) return;
+    const k = fold(from);
+    S.notes.forEach(function (n) { n.text = String(n.text || '').replace(CUE_RE, function (m, nm) { return fold(nm) === k ? (to ? '[[' + to + ']]' : '') : m; }); });
+  }
+  const refOfBind = function (p, v) { return /^images\.\d+\.caption$/.test(p) ? 'Imagem: ' + refClean(v) : (/^foes\.\d+\.name$/.test(p) ? 'Adversário: ' + refClean(v) : (/^(tracks|combos)\.\d+\.name$/.test(p) ? refClean(v) : '')); };
+  function edFmt(k) {
+    const el = edEl(); if (!el) return;
+    if (!el.contains(getSelection().anchorNode)) { el.focus(); if (edRange && el.contains(edRange.startContainer)) { const s = getSelection(); s.removeAllRanges(); s.addRange(edRange); } }
+    if (k === 'b') document.execCommand('bold'); else if (k === 'i') document.execCommand('italic'); else if (k === 'l') document.execCommand('insertUnorderedList');
+    else {
+      const sel = getSelection(), b = sel.anchorNode && el.contains(sel.anchorNode) ? edTop(el, sel.anchorNode) : el.lastElementChild;
+      if (!b || b.nodeType !== 1 || b.dataset.ref || b.tagName === 'UL') { toast('Ponha o cursor no parágrafo que você quer ler em voz alta.'); return; }
+      const q = document.createElement(b.tagName === 'BLOCKQUOTE' ? 'p' : 'blockquote'); if (q.tagName === 'BLOCKQUOTE') q.className = 'ler';
+      while (b.firstChild) q.appendChild(b.firstChild); b.replaceWith(q);
+      if (q.tagName === 'BLOCKQUOTE' && !q.nextSibling) { const p = document.createElement('p'); p.innerHTML = '<br>'; q.after(p); }
+      const r = document.createRange(); r.selectNodeContents(q); r.collapse(false); sel.removeAllRanges(); sel.addRange(r);
+    }
+    edSave(el);
+  }
+  /* "/" no texto abre a busca ali mesmo */
+  let slashL = [];
+  function slashClose() { const m = $('#slash'); if (m) m.hidden = true; slashL = []; }
+  function slashTry(el) {
+    const s = getSelection(), n = s.anchorNode;
+    const m = n && n.nodeType === 3 && el.contains(n) ? /(?:^|[\s\u00a0])\/([^\/]{0,24})$/.exec(n.nodeValue.slice(0, s.anchorOffset)) : null, box = $('#slash');
+    if (!m || !box) { slashClose(); return; }
+    const q = fold(m[1]), has = function (x) { return !q || fold(x).indexOf(q) >= 0; };
+    slashL = [{ t: 'map', name: 'Mapa', put: 'Mapa' }].concat(sndRefs().map(function (r) { return { t: r.t, name: r.name, put: refClean(r.name) }; }), S.images.map(function (x) { return { t: 'img', name: x.caption, put: refImg(x) }; }), S.foes.map(function (x) { return { t: 'foe', name: x.name, put: refFoe(x) }; }),
+      LIBR.items.filter(function (x) { return !S.cues.concat(S.images).some(function (c) { return c.lib === x.id; }); }).map(function (x) { return { t: x.type === 'img' ? 'img' : (x.kind === 'amb' ? 'amb' : 'fx'), name: x.name, lib: x.id }; })).filter(function (x) { return x.name && has(x.name); }).slice(0, 7);
+    if (!slashL.length) { box.hidden = true; return; }
+    box.innerHTML = slashL.map(function (x, i) { return '<button type="button" data-ks data-action="slash" data-i="' + i + '" class="k-' + x.t + (i ? '' : ' at') + '">' + K_ICO[x.t] + '<span>' + esc(x.name) + '</span></button>'; }).join('');
+    box.hidden = false;
+    const c = s.getRangeAt(0).getBoundingClientRect(), h = box.offsetHeight, y = c.bottom + 8 + h > innerHeight ? c.top - h - 8 : c.bottom + 8;
+    box.style.left = Math.max(8, Math.min(c.left, innerWidth - box.offsetWidth - 8)) + 'px'; box.style.top = y + 'px';
+  }
+  function slashPick(i) {
+    const x = slashL[i], s = getSelection(), n = s.anchorNode; if (!x) return;
+    if (n && n.nodeType === 3) { const v = n.nodeValue.slice(0, s.anchorOffset), at = v.lastIndexOf('/'); if (at >= 0) { const r = document.createRange(); r.setStart(n, at); r.setEnd(n, s.anchorOffset); r.deleteContents(); edRange = r; } }
+    slashClose(); if (x.lib) putNew('lib', x.lib); else edPut(x.put);
+  }
+  try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) { /* ok */ }
+  document.addEventListener('mousedown', function (e) { if (e.target.closest && e.target.closest('[data-ks]')) e.preventDefault(); });
+  document.addEventListener('selectionchange', function () {
+    if (mode !== 'prep') return;
+    const s = getSelection(); if (!s.rangeCount) return;
+    const n = s.anchorNode, el = n && (n.nodeType === 1 ? n : n.parentNode), ed = el && el.closest && el.closest('.ed');
+    if (ed) { edRange = s.getRangeAt(0).cloneRange(); if (+ed.dataset.ed !== edI) edCur(+ed.dataset.ed); }
+  });
+  document.addEventListener('focusin', function (e) {
+    const t = e.target, b = t.closest && t.closest('[data-ed-b]'); if (b && +b.dataset.edB !== edI) { edRange = null; edCur(+b.dataset.edB); }
+    if (t.getAttribute && t.getAttribute('data-bind')) t._de = refOfBind(t.getAttribute('data-bind'), t.value);
+  });
+  document.addEventListener('change', function (e) { const t = e.target, p = t.getAttribute && t.getAttribute('data-bind'); if (p && t._de) { const nv = refOfBind(p, t.value); if (nv && !/:\s*$/.test(nv)) { refRename(t._de, nv); t._de = nv; commit(); } } });
+  document.addEventListener('input', function (e) {
+    const t = e.target;
+    if (t.id === 'sh-q') { shQ = t.value; shPaint(); return; }
+    if (!t.classList || !t.classList.contains('ed')) return;
+    const n = getSelection().anchorNode, top = n && t.contains(n) ? edTop(t, n) : null;
+    if (top && top.tagName === 'P' && /^-[\s\u00a0]$/.test(top.textContent)) { top.innerHTML = '<br>'; const r = document.createRange(); r.setStart(top, 0); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('insertUnorderedList'); }
+    if (!t.firstChild) t.innerHTML = '<p><br></p>';
+    edSave(t); slashTry(t);
+  });
+  document.addEventListener('paste', function (e) { if (e.target.closest && e.target.closest('.ed')) { e.preventDefault(); const x = (e.clipboardData || window.clipboardData).getData('text/plain'); document.execCommand('insertHTML', false, /\n/.test(x.trim()) ? edHtml(x) : inlineCue(x, edPill)); } });
+  document.addEventListener('keydown', function (e) {
+    const m = $('#slash');
+    if (m && !m.hidden && slashL.length) {
+      const L = $$('button', m), at = L.findIndex(function (b) { return b.classList.contains('at'); });
+      if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); slashPick(at); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); L[at].classList.remove('at'); L[(at + (e.key === 'ArrowDown' ? 1 : L.length - 1)) % L.length].classList.add('at'); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); slashClose(); }
+      return;
+    }
+    if (e.key === 'Escape' && sheet) { sheet = null; commit(); return; }
+    if (e.key === 'Escape' && imp) { imp = null; render(); return; }
+    if (mode === 'mesa' && mesaView === 'cena' && !e.target.closest('input, textarea, select, button, a, summary, [contenteditable]') && (e.key === ' ' || e.key === 'PageDown' || e.key === 'PageUp')) { e.preventDefault(); beatStep(e.key === 'PageUp' ? -1 : 1); }
+  }, true);
+  function beatStep(d) {
+    if (d > 0) { if (beat < S.notes.length - 1) beatTo(beat + 1); else if (A.scenes[A.cur + 1]) setScene(A.cur + 1); }
+    else if (beat > 0) beatTo(beat - 1); else if (A.cur > 0) setScene(A.cur - 1);
+  }
+  /* ações novas do roteiro; devolve true quando tratou */
+  function roteiroAct(a, el, id, i) {
+    if (a === 'beat') { if (mode === 'prep') { edRange = null; edCur(i); const b = $('#bt-' + i); if (b) b.scrollIntoView({ block: 'start', behavior: 'smooth' }); } else beatTo(i); return true; }
+    if (a === 'beatStep') { beatStep(+el.dataset.d); return true; }
+    if (a === 'beatGo') { beatGo(i); return true; }
+    if (a === 'imp') { shQ = ''; imp = id && id !== imp ? id : (id ? imp : null); document.body.classList.toggle('mesa-on', !!imp || document.body.classList.contains('mesa-on') && !!id); render(); return true; }
+    if (a === 'mesaOn') { document.body.classList.toggle('mesa-on'); return true; }
+    if (a === 'impLib') { impLib(id); return true; }
+    if (a === 'dado') { dadoR = rollX(id); shPaint(); return true; }
+    if (a === 'shTab') { shT = id; shQ = ''; if (sheet) { sheet = null; render(); } const p = $('.estante'); if (p) p.outerHTML = shelfHtml(); document.body.classList.add('mesa-on'); return true; }
+    if (a === 'put') { edPut(id); if (innerWidth < 900) document.body.classList.remove('mesa-on'); return true; }
+    if (a === 'putNew') { putNew(el.dataset.t, id); if (innerWidth < 900) document.body.classList.remove('mesa-on'); return true; }
+    if (a === 'slash') { slashPick(i); return true; }
+    if (a === 'edFmt') { edFmt(id); return true; }
+    if (a === 'edRm') { const c = el.closest('[data-ref]'), ed = el.closest('.ed'); c.remove(); edSave(ed); shPaint(); return true; }
+    if (a === 'sheet') { document.body.classList.remove('mesa-on'); sheet = { t: el.dataset.t, id: id }; render(); return true; }
+    if (a === 'sheetX') { sheet = null; spFind = null; commit(); return true; }
+    if (a === 'noteIns') { S.notes.splice(i, 0, { title: '', open: true, text: '' }); edI = i; edRange = null; commit(); const t = document.getElementById('f-notes.' + i + '.title'); if (t) t.focus(); return true; }
+    if (a === 'tpl') { S.kind = TPL[i][0]; S.notes = TPL[i][1].map(function (x) { return { title: x[0], open: true, text: x[1] }; }); edI = 0; commit(); return true; }
+    if (a === 'noteDel' && noteArm !== i) { noteArm = i; render(); return true; }
+    return false;
   }
 
   function renderDock() {
     tvConnect();
-    const cd = S.countdown;
+    const cd = S.countdown, jogo = mesaView === 'jogo';
     let cdh = '';
     if (cd) {
       let p = '';
       for (let i = 0; i < cd.max; i++) p += '<button type="button" class="cd-pip' + (i < cd.value ? ' on' : '') + '" data-action="pip" data-key="cd" data-i="' + i + '" aria-pressed="' + (i < cd.value) + '" aria-label="' + esc(cd.name) + ': ' + (i + 1) + ' de ' + cd.max + '"></button>';
-      cdh = '<div class="trk-g cd' + (cd.value >= cd.max ? ' done' : '') + '" role="group" aria-label="' + esc(cd.name) + '"><span class="trk-n">' + esc(cd.name) + '</span><span class="cd-pips">' + p + '</span>' +
-        '<button type="button" class="icon-btn sm" data-action="cdReset" aria-label="Zerar ' + esc(cd.name) + '" title="Zerar">' + ICO.reset + '</button></div>';
+      cdh = '<div class="trk-g cd' + (cd.value >= cd.max ? ' done' : '') + '" role="group" aria-label="' + esc(cd.name) + '"><span class="trk-n">' + esc(cd.name) + '</span><span class="cd-pips">' + p + '</span>' + (cd.value ? '<button type="button" class="icon-btn sm" data-action="cdReset" aria-label="Zerar ' + esc(cd.name) + '" title="Zerar">' + ICO.reset + '</button>' : '') + '</div>';
     }
     const showFear = !(CAMP && campFor === A.id && CAMP.system && CAMP.system !== 'daggerheart');
-    dock.innerHTML = '<div class="dock-in">' + (showFear ? '<div class="trk-g fear" role="group" aria-label="Medo do Mestre"><span class="trk-n">Medo</span>' +
+    dock.innerHTML = '<div class="dock-in"><div class="dock-l">' + (showFear ? '<div class="trk-g fear" role="group" aria-label="Medo do Mestre"><span class="trk-n">Medo</span>' +
       '<button type="button" class="rnd" data-action="fear" data-d="-1" aria-label="Gastar um Medo">−</button><output class="fear-v" aria-live="polite">' + S.fear + '</output>' +
-      '<button type="button" class="rnd" data-action="fear" data-d="1" aria-label="Ganhar um Medo">+</button></div>' : '') + cdh +
-      '<div class="spm-slot" id="spm-slot">' + spMiniHtml() + '</div>' +
-      '<div class="dock-r"><label class="vol" title="Volume dos sons">' + ICO.vol + '<span class="lbl-s">Volume dos sons</span><input type="range" id="vol-master" min="0" max="1" step="0.005" value="' + S.vol + '" aria-label="Volume dos sons"></label>' +
-      '<button type="button" class="btn" data-action="talk" aria-pressed="' + talking + '" title="Abaixa os ambientes e a música enquanto você fala">' + ICO.talk + (talking ? 'Falando…' : 'Falando') + '</button>' +
-      (stopped && stopped.length ? '<button type="button" class="btn back" data-action="unstop" title="Religa os ambientes que você acabou de parar">' + ICO.reset + 'Trazer de volta</button>' : '<button type="button" class="btn" data-action="stop" title="Para todos os ambientes e efeitos">' + ICO.stop + 'Parar sons</button>') + '</div></div>';
+      '<button type="button" class="rnd" data-action="fear" data-d="1" aria-label="Ganhar um Medo">+</button></div>' : '') + cdh + '</div>' +
+      (jogo ? '<div class="spm-slot" id="spm-slot">' + spMiniHtml() + '</div><div class="dock-r mixb" id="mixb">' + mixBtns() + '</div>'
+        : '<div class="bn" id="bn" role="group" aria-label="Momento da cena">' + beatNav() + '</div><div class="dock-r"><button type="button" class="btn so-cel" data-action="mesaOn">' + ICO.people + 'A mesa</button><button type="button" class="btn imp-b" data-action="imp" data-id="' + (imp || 'snd') + '" aria-pressed="' + !!imp + '">' + BOLT_ICO + 'Improvisar</button></div>') + '</div>';
+    if (!jogo) { const m = $('#mixb'); if (m) m.innerHTML = mixBtns(); }
   }
   /* "Parar sons" guarda o que estava tocando; por 30 s, ou até outro som ser ligado, dá para trazer tudo de volta */
   let stopped = null, stoppedT = null;
@@ -3559,8 +3874,8 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
   const pathInUse = function (p) { return A.scenes.some(function (sc) { return sc.images.concat(sc.cues).some(function (x) { return x.path === p; }); }); };
   function carry(next) { stopped = null; next.fear = S.fear; next.vol = S.vol; }
   function afterSceneChange() {
-    noteCuePick = -1;
-    unreveal(); if (tab === 'adv' && !S.foes.length) tab = 'notas';
+    beat = 0; edI = 0; edRange = null; sheet = null; imp = null; noteArm = -1;
+    unreveal();
     armDel = false;
     resetScroll = true; sbHydrate(S); render();
   }
@@ -3598,7 +3913,7 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
     stopAll();
     const fear = S ? S.fear : 0, vol = S ? S.vol : 0.92;
     A = advFrom(saved); S = A.scenes[A.cur]; S.fear = fear; S.vol = vol;
-    IDX.cur = id; saveIdx(); tab = 'notas'; afterSceneChange();
+    IDX.cur = id; saveIdx(); afterSceneChange();
     return true;
   }
   function advCreate(name) {
@@ -3706,7 +4021,14 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
   let resetScroll = false;
   function autoGrow(t) { if (!t || !t.classList.contains('auto')) return; t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
   function render() {
-    document.body.setAttribute('data-mode', mode);
+    /* baixou um arquivo enquanto você escreve: atualiza a estante e as figuras, sem mexer no texto */
+    const foc = document.activeElement;
+    if (mode === 'prep' && !force && foc && $('.cena.edit') && foc.closest('.cena.edit, .sheet') && foc.matches('.ed, input, textarea')) {
+      if (foc.id !== 'sh-q') shPaint();
+      $$('[data-pic]').forEach(function (e) { const im = S.images.filter(function (x) { return x.id === e.dataset.pic; })[0]; if (im && im.src && !e.style.backgroundImage) e.style.backgroundImage = 'url("' + im.src + '")'; });
+      return;
+    }
+    document.body.setAttribute('data-mode', mode); document.body.setAttribute('data-view', mode === 'mesa' ? mesaView : mode);
     const keep = {};
     if (!resetScroll) $$('[data-keep]').forEach(function (el) { keep[el.getAttribute('data-keep')] = el.scrollTop; });
     const mainTop = main.scrollTop;
@@ -3719,12 +4041,13 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
     if (keepQ) { const f = $('#lib-q'); if (f) { f.focus(); const n = f.value.length; f.setSelectionRange(n, n); } }
     dock.hidden = mode !== 'mesa';
     if (mode === 'mesa') renderDock();
-    if (mode === 'prep') setTimeout(function () { scenePics(function () { const sl = $('#scene-list'); if (sl) sl.innerHTML = sceneListHtml(); }); }, 400);
+    if (mode === 'prep' || mode === 'mesa') setTimeout(function () { scenePics(function () { const sl = $('#scene-list'); if (sl) sl.innerHTML = sceneListHtml(); }); }, 400);
     $$('textarea.auto', main).forEach(autoGrow);
+    if (mode === 'prep') edCur(); else if (mode === 'mesa') beatPaint();
     jogoAttach();
     jogoScene();
   }
-  function commit() { save(); render(); }
+  function commit() { save(); const f = force; force = true; render(); force = f; }
 
   /* ---------- arquivos ---------- */
   function readFile(f) { return new Promise(function (res, rej) { const r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsDataURL(f); }); }
@@ -3750,23 +4073,26 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
     if (t) { tstOut(t); return; }
     if (histIsOpen() && !e.target.closest('#mhist') && !e.target.closest('#histbtn')) histClose();
   });
+  document.addEventListener('click', function () { force = true; setTimeout(function () { force = false; }, 0); }, true);
   document.addEventListener('click', function (e) {
     const el = e.target.closest('[data-action]');
     if (!el) return;
     const a = el.getAttribute('data-action'), id = el.getAttribute('data-id'), i = Number(el.getAttribute('data-i'));
     if (pop && a !== 'menu' && a !== 'scenesPop') { pop = null; renderPop(); }
+    if (a !== 'noteDel') noteArm = -1;
+    if (roteiroAct(a, el, id, i)) return;
+    if (a === 'mode' || a === 'scene' || a === 'sheet') document.body.classList.remove('mesa-on');
     if (a === 'menu') { pop = pop && pop.type === 'menu' ? null : { type: 'menu' }; renderPop(); return; }
     if (a === 'scenesPop') { pop = pop && pop.type === 'scenes' ? null : { type: 'scenes' }; renderPop(); return; }
     if (a === 'scenePrev') { setScene(A.cur - 1); return; }
     if (a === 'sceneNext') { setScene(A.cur + 1); return; }
-    if (a === 'goPrep') { if (mode !== 'prep') resetScroll = true; mode = 'prep'; psec = PSEC[id] || psec; render(); return; }
-    if (a === 'jump') { psec = PSEC[id] || 'texto'; render(); return; }
+    if (a === 'goPrep') { if (mode !== 'prep') resetScroll = true; mode = 'prep'; shT = id === 'sec-adv' ? 'adv' : (id === 'sec-imagens' ? 'img' : 'snd'); render(); return; }
     if (a === 'mode' && (el.getAttribute('data-mode') === 'jogo' || el.getAttribute('data-mode') === 'mesa')) { const v = el.getAttribute('data-mode') === 'jogo' ? 'jogo' : 'cena'; libStop(); libDelArm = null; campCred = null; campPwArm = null; if (mode !== 'mesa' || mesaView !== v) resetScroll = true; mode = 'mesa'; mesaView = v; lsSet('ht-mesa-view', v); if (v === 'jogo' && (CAMP === undefined || campFor !== A.id) && !campBusy) campLoad().then(function () { if (mode === 'mesa') render(); }); render(); return; }
     if (a === 'jtab') { jogoTab(id); return; }
     if (a === 'mode') { const m = el.getAttribute('data-mode'); libStop(); libDelArm = null; if (m !== 'online') { campCred = null; campPwArm = null; } if (m !== mode) resetScroll = true; mode = m; if (mode === 'online' && (CAMP === undefined || campFor !== A.id) && !campBusy) campLoad(); render(); return; }
     if (a === 'fear') { S.fear = Math.max(0, Math.min(12, S.fear + Number(el.getAttribute('data-d')))); save(); renderDock(); return; }
-    if (a === 'trackAdd') { spFind = null; S.tracks.push({ name: '', terms: '', url: '' }); S.mi = S.tracks.length - 1; commit(); return; }
-    if (a === 'trackDel') { spFind = null; S.tracks.splice(i, 1); S.mi = Math.max(0, Math.min(S.mi, S.tracks.length - 1)); spResume = ''; commit(); return; }
+    if (a === 'trackAdd') { spFind = null; S.tracks.push({ name: uniq('Nova música', S.tracks.map(function (x) { return x.name; })), terms: '', url: '' }); S.mi = S.tracks.length - 1; sheet = { t: 'track', id: S.mi }; commit(); const nf = document.getElementById('f-tracks.' + S.mi + '.name'); if (nf) { nf.focus(); nf.select(); } return; }
+    if (a === 'trackDel') { spFind = null; sheet = null; refRename(refClean(S.tracks[i].name), ''); S.tracks.splice(i, 1); S.mi = Math.max(0, Math.min(S.mi, S.tracks.length - 1)); spResume = ''; commit(); return; }
     if (a === 'spFindOpen') {
       const t = S.tracks[i], q = t ? (String(t.terms || '').trim() || String(t.name || '').trim()).replace(/[·•|,;]+/g, ' ').replace(/\s+/g, ' ').trim() : '';
       if (q && SP.enabled && spStore.get()) spSearchRun(i, q); else { spReq++; spFind = { k: i, q: q, res: null, err: '', busy: false }; render(); }
@@ -3793,8 +4119,8 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
       if (SP.enabled && spModeGet() !== 'app' && spStore.get() && spParse(mus().url)) spToggle();
       return;
     }
-    if (a === 'comboAdd') { S.combos.push({ id: uid(), name: 'Combo ' + (S.combos.length + 1), ids: [] }); commit(); return; }
-    if (a === 'comboDel') { S.combos.splice(i, 1); commit(); return; }
+    if (a === 'comboAdd') { S.combos.push({ id: uid(), name: uniq('Clima', S.combos.map(function (x) { return x.name; })), ids: [] }); sheet = { t: 'combo', id: S.combos.length - 1 }; commit(); return; }
+    if (a === 'comboDel') { sheet = null; refRename(refClean(S.combos[i].name), ''); S.combos.splice(i, 1); commit(); return; }
     if (a === 'combo') {
       const cb = S.combos[i];
       if (!cb) return;
@@ -3828,7 +4154,7 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
       commit(); return;
     }
     if (a === 'cdReset') { S.countdown.value = 0; commit(); return; }
-    if (a !== 'foeDel' && foeDelArm >= 0) { foeDelArm = -1; if (mode === 'prep' && a !== 'jump') render(); }
+    if (a !== 'foeDel' && foeDelArm >= 0) { foeDelArm = -1; if (mode === 'prep') render(); }
     if (a === 'foePip' || a === 'foeTok' || a === 'foeRe' || a === 'foeHp') {
       const f = S.foes[i], k = Number(el.getAttribute('data-k'));
       if (!f) return;
@@ -3853,11 +4179,11 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
       Object.keys(foeLast).forEach(function (k) { delete foeLast[k]; });
       commit(); toast('Adversários de volta ao começo da cena.'); return;
     }
-    if (a === 'foeAdd') { S.foes.push(foeNew()); commit(); const t = document.getElementById('f-foes.' + (S.foes.length - 1) + '.name'); if (t) { t.focus(); t.select(); } return; }
-    if (a === 'foeDel') { if (foeDelArm !== i) { foeDelArm = i; render(); return; } foeDelArm = -1; S.foes.splice(i, 1); commit(); return; }
+    if (a === 'foeAdd') { const nf = foeNew(); nf.name = uniq(nf.name, S.foes.map(function (x) { return x.name; })); S.foes.push(nf); sheet = { t: 'foe', id: S.foes.length - 1 }; commit(); const t = document.getElementById('f-foes.' + (S.foes.length - 1) + '.name'); if (t) { t.focus(); t.select(); } return; }
+    if (a === 'foeDel') { if (foeDelArm !== i) { foeDelArm = i; render(); return; } foeDelArm = -1; sheet = null; refRename(refFoe(S.foes[i]), ''); S.foes.splice(i, 1); commit(); return; }
     if (a === 'foeUp' && i > 0) { const f = S.foes.splice(i, 1)[0]; S.foes.splice(i - 1, 0, f); commit(); return; }
     if (a === 'foeDown' && i < S.foes.length - 1) { const f = S.foes.splice(i, 1)[0]; S.foes.splice(i + 1, 0, f); commit(); return; }
-    if (a === 'foeDup') { const c = JSON.parse(JSON.stringify(S.foes[i])); c.id = uid(); c.name = (c.name || 'Adversário') + ' (cópia)'; S.foes.splice(i + 1, 0, c); commit(); return; }
+    if (a === 'foeDup') { const c = JSON.parse(JSON.stringify(S.foes[i])); c.id = uid(); c.name = (c.name || 'Adversário') + ' (cópia)'; S.foes.splice(i + 1, 0, c); if (sheet) sheet = { t: 'foe', id: i + 1 }; commit(); return; }
     if (a === 'atkAdd') { S.foes[i].atks.push({ n: '', b: 0, dmg: '', note: '' }); commit(); return; }
     if (a === 'atkDel') { S.foes[i].atks.splice(Number(el.getAttribute('data-k')), 1); commit(); return; }
     if (a === 'reveal') {
@@ -3875,7 +4201,6 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
     if (a === 'spMode') { spModeSet(id); spFailed = false; spMsg = ''; render(); return; }
     if (a === 'spOut') { spStore.clear(); spPlaying = false; render(); return; }
     if (a === 'palette') { if (id) document.documentElement.setAttribute('data-palette', id); else document.documentElement.removeAttribute('data-palette'); try { localStorage.setItem('cdm-palette', id); } catch (e) { /* sem armazenamento */ } if (tvUp()) tvSend({ t: 'pal', v: id || '' }); render(); return; }
-    if (a === 'tab') { tab = id; render(); return; }
     if (a === 'hide') { unreveal(); render(); return; }
     if (a === 'aud') {
       if (id === 'todos') audience = ['todos'];
@@ -3889,14 +4214,9 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
       tvShowPush(true);
       render(); return;
     }
-    if (a === 'noteAdd') { S.notes.push({ title: 'Nova nota', open: true, text: '' }); commit(); return; }
-    if (a === 'noteDel') { noteCuePick = -1; S.notes.splice(i, 1); commit(); return; }
-    if (a === 'noteCueOpen') { noteCuePick = noteCuePick === i ? -1 : i; render(); return; }
-    if (a === 'noteFmt') { noteFmt(i, id); return; }
-    if (a === 'noteCueClose') { noteCuePick = -1; render(); return; }
-    if (a === 'noteCueIns') { noteCueIns(i, el.getAttribute('data-name')); return; }
-    if (a === 'noteUp' && i > 0) { noteCuePick = -1; const n = S.notes.splice(i, 1)[0]; S.notes.splice(i - 1, 0, n); commit(); return; }
-    if (a === 'noteDown' && i < S.notes.length - 1) { noteCuePick = -1; const n = S.notes.splice(i, 1)[0]; S.notes.splice(i + 1, 0, n); commit(); return; }
+    if (a === 'noteDel') { noteArm = -1; S.notes.splice(i, 1); edRange = null; commit(); return; }
+    if (a === 'noteUp' && i > 0) { edI = i - 1; edRange = null; const n = S.notes.splice(i, 1)[0]; S.notes.splice(i - 1, 0, n); commit(); return; }
+    if (a === 'noteDown' && i < S.notes.length - 1) { edI = i + 1; edRange = null; const n = S.notes.splice(i, 1)[0]; S.notes.splice(i + 1, 0, n); commit(); return; }
     if (a === 'libTab') { libTab = id; libQ = ''; libDelArm = null; if (libPick) libPick.type = id; render(); return; }
     if (a === 'fsPlay') { fsPreview(id); return; }
     if (a === 'fsSave') { fsSave(id); return; }
@@ -3918,7 +4238,7 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
       else if (!active[id]) { toggleAmb(id); setTimeout(function () { stopAmb(id); }, 4000); }
       return;
     }
-    if (a === 'cueDel') { const gc = findCue(id); stopAmb(id); S.cues = S.cues.filter(function (c) { return c.id !== id; }); if (gc && gc.path && !gc.lib && !pathInUse(gc.path)) sbRemove(gc.path); delete fileBuffers[id]; commit(); return; }
+    if (a === 'cueDel') { const gc = findCue(id); stopAmb(id); if (gc) refRename(refClean(label(gc)), ''); S.cues = S.cues.filter(function (c) { return c.id !== id; }); if (gc && gc.path && !gc.lib && !pathInUse(gc.path)) sbRemove(gc.path); delete fileBuffers[id]; commit(); return; }
     if (a === 'cueAdd') {
       const k = $('#add-lib').value;
       if (k && LIB[k]) { S.cues.push({ id: k, kind: LIB[k].kind, src: 'synth' }); commit(); }
@@ -3978,7 +4298,7 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
     if (a === 'sbExport') { sbExport(); return; }
     if (a === 'sbCloud') { sbResolve(true); return; }
     if (a === 'sbLocal') { sbResolve(false); return; }
-    if (a === 'imgDel') { const gone = S.images.filter(function (im) { return im.id === id; })[0]; S.images = S.images.filter(function (im) { return im.id !== id; }); if (gone && gone.path && !gone.lib && !pathInUse(gone.path)) sbRemove(gone.path); if (revealed === id) revealed = null; commit(); return; }
+    if (a === 'imgDel') { const gone = S.images.filter(function (im) { return im.id === id; })[0]; sheet = null; if (gone) refRename(refImg(gone), ''); S.images = S.images.filter(function (im) { return im.id !== id; }); if (gone && gone.path && !gone.lib && !pathInUse(gone.path)) sbRemove(gone.path); if (revealed === id) revealed = null; commit(); return; }
   });
 
   let libNameT = null;
@@ -3993,7 +4313,6 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
   document.addEventListener('input', function (e) {
     const t = e.target;
     if (t.tagName === 'TEXTAREA') autoGrow(t);
-    if (t.id === 'som-q') { const q = fold(t.value); $$('.console .amb, .console .pad').forEach(function (el) { el.hidden = !!q && fold(el.querySelector('.n').textContent).indexOf(q) < 0; }); return; }
     if (t.id === 'fs-q') { fsQ = t.value; return; }
     if (t.id === 'sp-q') { if (spFind) spFind.q = t.value; return; }
     if (t.id === 'lib-q') { libQ = t.value; if (libPick) { const b = $('.pick-body'); if (b) b.innerHTML = libRows(true); } else { const keep = t.selectionStart; render(); } return; }
@@ -4120,18 +4439,7 @@ body[data-mode="mesa"] .toast { bottom: calc(80px + env(safe-area-inset-bottom, 
     else if (e.key === 'Escape' && dlg) { dlg = null; renderDlg(); }
   });
 
-  /* guarda onde o cursor estava em cada nota, para inserir o som ali */
-  document.addEventListener('focusout', function (e) {
-    const t = e.target, b = t && t.getAttribute && t.getAttribute('data-bind'), m = b && b.match(/^notes\.(\d+)\.text$/);
-    if (m) noteSel[+m[1]] = [t.selectionStart, t.selectionEnd];
-  });
-  document.addEventListener('toggle', function (e) {
-    const d = e.target;
-    if (d && d.matches && d.matches('details.note')) {
-      const n = S.notes[Number(d.getAttribute('data-note'))];
-      if (n && n.open !== d.open) { n.open = d.open; save(); }
-    }
-  }, true);
+  document.addEventListener('toggle', function (e) { const d = e.target; if (d && d.matches && d.matches('details[data-foe]')) foeOpen[d.dataset.foe] = d.open; }, true);
 
   document.addEventListener('pointerdown', function (e) {
     if (!pop) return;
