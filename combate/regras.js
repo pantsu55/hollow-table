@@ -219,6 +219,13 @@ var MAGIAS = {
   'arma-magica': { nome: 'Arma Mágica', en: 'Magic Weapon', circ: 2, tempo: 'bonus', alcance: 5, alvo: 'aliado', conc: 1, rod: 600, apoio: 'armaMagica', mais: 1 },
   'invisibilidade': { nome: 'Invisibilidade', en: 'Invisibility', circ: 2, tempo: 'acao', alcance: 5, alvo: 'aliados', max: 1, conc: 1, rod: 600, efeito: 'invisivel', apoio: 'invisivel' },
   'ver-invisibilidade': { nome: 'Ver Invisibilidade', en: 'See Invisibility', circ: 2, tempo: 'acao', alcance: 0, alvo: 'si', rod: 600, efeito: 'verInv' },
+  /* etapa 8, 3ª parte */
+  'nublar': { rod: 10, nome: 'Nublar', en: 'Blur', circ: 2, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, efeito: 'nublar' },
+  'visao-escuro': { nome: 'Visão no Escuro', en: 'Darkvision', circ: 2, tempo: 'acao', alcance: 5, alvo: 'aliado', rod: 4800, efeito: 'visaoEscuro' },
+  'golpe-marcador': { rod: 10, nome: 'Golpe Marcador', en: 'Branding Smite', circ: 2, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, proxGolpe: { arma: 'qualquer', dano: '2d6', tipo: 'radiante', efeito: 'marca' } },
+  'cravo-mental': { nome: 'Cravo Mental', en: 'Mind Spike', circ: 2, tempo: 'acao', alcance: 60, alvo: 'inimigo', salv: 'sab', metade: 1, dano: '3d8', tipo: 'psíquico', fxP: 'arcano_hit', fxTinta: '#ffb0e8' },
+  'raio-enfraquecimento': { rod: 10, nome: 'Raio do Enfraquecimento', en: 'Ray of Enfeeblement', circ: 2, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', conc: 1, semDano: 1, tiro: 'magia', impacto: 'arcano_hit', enfraquece: 'con' },
+  'teia': { rod: 600, nome: 'Teia', en: 'Web', circ: 2, tempo: 'acao', alcance: 60, alvo: 'ponto', area: { forma: 'cubo', tam: 20, de: 'ponto' }, salv: 'des', conc: 1, zona: 'teia' },
   'faca-gelo': { nome: 'Faca de Gelo', en: 'Ice Knife', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '1d10', tipo: 'perfurante', tiro: 'gelo', impacto: 'gelo_hit', explode: { dano: '2d6', tipo: 'frio', salv: 'des' } }
 };
 Object.keys(MAGIAS).forEach(function (k) { MAGIAS[k].id = k });

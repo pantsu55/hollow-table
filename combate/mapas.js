@@ -238,5 +238,27 @@ var MAPAS = {
       'Maga: Invisibilidade no Guerreiro (toque, concentração): ele ataca com vantagem e é atacado com desvantagem, e a invisibilidade acaba assim que ele ataca ou conjura uma magia. No 3º círculo, mais um aliado.',
       'Maga: Ver Invisibilidade em si mesma e depois olhe o Guerreiro invisível: os ataques contra ele e os dela não perdem nem ganham pela invisibilidade.',
       'Perder a concentração (Pele de Árvore, Arma Mágica, Invisibilidade) desfaz o efeito. Descanso longo (ficha completa) desfaz o Auxílio.']
+  },
+  etapa8c: {
+    id: 'etapa8c', nome: 'Etapa 8 · Magias de 2º círculo (3ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Uma maga e um paladino com Nublar, Visão no Escuro, Cravo Mental, Raio do Enfraquecimento, Teia e Golpe Marcador, contra dois goblins, um arqueiro e um zumbi.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['nublar', 'visao-escuro', 'cravo-mental', 'raio-enfraquecimento', 'teia', 'passo-nebuloso'] } },
+      { id: 'zarek', n: 'Paladino', x: 4, z: 6, f: [1, 0], cfg: { cls: 'paladino', sub: 'devocao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Paladino' },
+        fi: { magias: ['golpe-marcador', 'favor-divino'] } },
+      { id: 'goblin', n: 'Goblin A', x: 6, z: 6, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 8, z: 4, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin arqueiro', x: 11, z: 8, f: [0, 1] },
+      { id: 'zumbi', n: 'Zumbi', x: 10, z: 3, f: [0, 1] }],
+    testes: [
+      'Maga: Nublar em si (concentração, 1 minuto): quem depende da visão ataca com desvantagem; criaturas com percepção às cegas não sofrem.',
+      'Maga: Visão no Escuro num aliado (toque, 8 horas): enxerga a 18 m na penumbra e no escuro (ligue Noite nas Opções).',
+      'Maga: Cravo Mental (60 pés, Sabedoria): 3d8 psíquico, metade se passar; mais 1d8 por círculo acima do 2º.',
+      'Maga: Raio do Enfraquecimento (ataque à distância, concentração): o alvo causa metade do dano nos ataques com arma que usam Força; Constituição no fim de cada turno dele para acabar.',
+      'Maga: Teia num cubo de 6 m: Destreza ou impedido; terreno difícil; o preso usa a ação num teste de Força para se soltar (o fogo ainda não queima a teia).',
+      'Paladino: Golpe Marcador (ação bônus, concentração): o próximo acerto com arma causa +2d6 radiante e marca o alvo, que não se beneficia de invisibilidade.']
   }
 };
