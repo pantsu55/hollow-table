@@ -46,7 +46,6 @@ A bateria leva perto de uma hora, e um programa deixado em segundo plano pode se
 - `original.html`: o motor do mapa (three.js r128); `folhas.js` + `sheets.json`: sprites; `fx/`: efeitos; `icones.js`: ícones.
 - `pecas/`, `pecas.py`, `miniatura.js`: peças do editor de miniatura do app e o montador dos bonecos (etapa 5b).
 - `c_*.py`: cenários de teste (`c_acao_base.py` e `c_cond_base.py` são as bases).
-- `ref5e.py`: consulta compacta às magias como estão no 5etools (referência do plano para dúvidas de regra). Ex.: `python3 ref5e.py "Shatter" "Hold Person"` ou `python3 ref5e.py --circulo 2`. Baixa uma vez do espelho público do 5etools no jsDelivr (o 5e.tools em si fica atrás de verificação anti-robô) e guarda em /tmp/ref5e_cache; não grava nada no repositório. Uma magia sai em cerca de 10 linhas.
 
 ## Guia técnico (leia antes de mexer)
 
@@ -233,6 +232,7 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - Dano no fim do turno do alvo (`gat.quando: 'fim'`): quando o efeito nasce no turno do próprio alvo (`dur.pula`, ex.: Flecha Ácida em ação preparada), `gatilhos` não conta o fim do turno em curso, igual à duração (`contaDur`); só vale no fim do próximo turno. Limite conhecido: o efeito `flechaAcida` é um só por criatura, então duas Flechas Ácidas no mesmo alvo antes do fim do turno dele valem só a última (o livro soma as duas).
 - Mapa de teste `etapa8a`; cenários `c_mapa_etapa8a*.py`.
 - 2ª parte (apoio): `mg.apoio` leva a magia para `APOIO[...]` em jogo.js (chamado em `conjurar0` antes dos lugares): `auxilio`, `restaura`, `armaMagica` e `invisivel`; Pele de Árvore e Ver Invisibilidade passam pelo caminho genérico dos `efeitos`. A lista de alvos de várias magias de aliados chega em `ponto` (`listaApoio`).
+- Opções → Invisíveis (`verInvis`, localStorage `vila.invis`, desligado por padrão): em `mostraU`, a criatura invisível (sem estar escondida) some da tela, exceto para quem tem a vez e para os aliados dela, que a veem pontilhada; ligado, todos a veem pontilhada. Só muda o desenho: a regra (`ve`, `vistoPor`, `vantagemDe`) não depende do interruptor. Cenários `c_invisiveis` e `c_invisiveis_tela`.
   - Auxílio (`ef.auxilio = {fonte, pv, dur}`, 8 horas = 4800 rodadas, sem concentração): `recalcPV` soma `ef.auxilio.pv` ao máximo; ao conjurar, o máximo e os PV atuais sobem `pv` (caído com 0 PV volta a si, como em `cura`); `tiraEf` e o descanso longo acabam com ele (o máximo volta e os PV atuais não passam dele). Mais forte vale: `alvosValidos` aceita quem tem um Auxílio menor (`MAIS_CIRCULO.auxilio`: 5 + 5 por círculo acima do 2º), e o menor sai antes do novo.
   - Restauração Menor (`mg.restaura`): `restauraveis(o, mg)` lista cego, surdo, paralisado, envenenado e doente (o cego de quem foi engolido não conta); com mais de um, `escolheOpcaoR`; `tiraEf` cuida da concentração de quem causou (Imobilizar Pessoa).
   - Pele de Árvore (`ef.peleArvore`, concentração, 1 hora): `ca(u)` = o maior entre a CA de sempre (com Escudo Arcano, Escudo da Fé...) e 16.
