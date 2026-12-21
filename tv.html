@@ -6,87 +6,82 @@
 <meta name="robots" content="noindex">
 <title>Hollow Table · Tela da mesa</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Cinzel:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>try { var pl = localStorage.getItem('cdm-palette'); if (pl) document.documentElement.setAttribute('data-palette', pl); } catch (e) { /* sem armazenamento */ }</script>
+<link rel="stylesheet" href="estilo.css?v=1">
 <style>
 /*
   Tela da mesa: a página que fica na TV. Não tem nada do Mestre: só descanso, a imagem revelada
   e o mapa como os jogadores veem. O som (efeitos e ambientes) toca aqui por comando do app do Mestre.
   Tudo é dimensionado em vmin para ler de longe, com margem para TVs que cortam as bordas.
+  As cores acompanham a paleta escolhida no app do Mestre.
 */
-:root {
-  color-scheme: dark;
-  --bg: #04030A; --surface: #131122; --surface-2: #1B1830; --fg: #E9E6F7; --muted: #9D97BB; --line: #2B2745;
-  --accent: #5EE1F5; --accent-ink: #031219; --active: #8B7BFF; --ok: #6EE0A8; --warn: #F2C078;
-  --display: 'Cinzel', 'Trajan Pro', Georgia, serif; --body: 'Atkinson Hyperlegible', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
-  --safe: max(3vmin, 16px);
-}
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
+:root { --safe: max(3.4vmin, 16px); }
 html, body { height: 100%; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: clamp(16px, 2.2vmin, 30px)/1.5 var(--body); overflow: hidden; }
+body { margin: 0; background: var(--stage); color: var(--fg); font: clamp(16px, 2.3vmin, 32px)/1.5 var(--font-body); overflow: hidden; }
 body.idle-cursor { cursor: none; }
-button, input { font: inherit; color: inherit; }
-button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+:focus-visible { outline: 4px solid var(--fg); outline-offset: 4px; }
 
-/* telas de entrada (login e ligar) */
-.gate { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: var(--safe) max(var(--safe), env(safe-area-inset-right, 0px)) var(--safe) max(var(--safe), env(safe-area-inset-left, 0px)); background: radial-gradient(90vmin 70vmin at 50% 30%, rgba(139, 123, 255, 0.16), transparent 70%), var(--bg); overflow: auto; }
-.card { width: min(34em, 100%); display: grid; gap: 0.9em; justify-items: center; text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: 1em; padding: 1.6em 1.4em; }
-.card img { width: 4.2em; height: 4.2em; border-radius: 0.9em; }
-.card h1 { margin: 0; font: 600 1.5em var(--display); letter-spacing: 0.05em; text-wrap: balance; }
-.card p { margin: 0; color: var(--muted); text-wrap: pretty; }
-.card form { width: 100%; display: grid; gap: 0.7em; text-align: left; }
-.card label { display: grid; gap: 0.25em; font-size: 0.85em; color: var(--muted); }
-.card input { width: 100%; min-height: 2.9em; padding: 0 0.8em; border-radius: 0.6em; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
-.big { min-height: 3.2em; padding: 0 1.6em; border: 0; border-radius: 0.8em; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 1.05em; }
+/* entrada (login e ligar) */
+.gate { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: var(--safe); background: var(--bg); overflow: auto; }
+.card { width: min(30em, 100%); display: grid; gap: 1.1em; justify-items: center; text-align: center; }
+.card img { width: 6.4em; height: 6.4em; border-radius: 1.5em; }
+.card h1 { font: 560 2.4em/1.1 var(--font-display); text-wrap: balance; }
+.card p { color: var(--muted); text-wrap: pretty; }
+.card form { width: 100%; display: grid; gap: 0.8em; text-align: left; }
+.card label { display: grid; gap: 0.25em; font-size: 0.9em; color: var(--muted); }
+.card input { width: 100%; min-height: 3em; padding: 0 0.9em; border-radius: 0.6em; border: 2px solid transparent; background: var(--surface-2); color: var(--fg); }
+.card input:focus { outline: none; border-color: var(--active); }
+.big { min-height: 3.6em; padding: 0 2em; border: 0; border-radius: 0.9em; background: var(--active); color: var(--active-ink); font-weight: 700; font-size: 1.15em; }
 .big:disabled { opacity: 0.6; }
-.err { color: var(--warn); min-height: 1.5em; }
-.steps { margin: 0; padding-left: 1.2em; text-align: left; color: var(--muted); display: grid; gap: 0.3em; }
+.quit { background: none; border: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 0.2em; min-height: 2.8em; }
+.err { color: var(--warn-c) !important; min-height: 1.5em; }
+.steps { padding-left: 1.2em; text-align: left; color: var(--muted); display: grid; gap: 0.35em; }
 
-/* camadas da tela */
-.layer { position: fixed; inset: 0; opacity: 0; visibility: hidden; transition: opacity 0.7s ease, visibility 0s linear 0.7s; }
-.layer.on { opacity: 1; visibility: visible; transition: opacity 0.7s ease, visibility 0s; }
-@media (prefers-reduced-motion: reduce) { .layer, .layer.on { transition: none; } }
-#idle { display: grid; place-items: center; background: radial-gradient(80vmin 60vmin at 50% 42%, rgba(139, 123, 255, 0.14), transparent 70%), radial-gradient(60vmin 50vmin at 50% 60%, rgba(94, 225, 245, 0.05), transparent 70%), var(--bg); }
-.idle-in { display: grid; justify-items: center; gap: 2.2vmin; text-align: center; padding: var(--safe); animation: drift 90s ease-in-out infinite alternate; }
-.idle-in img { width: 20vmin; height: 20vmin; border-radius: 4.4vmin; box-shadow: 0 0 12vmin -3vmin rgba(139, 123, 255, 0.7); }
-.idle-in h1 { margin: 0; font: 600 6.4vmin/1.15 var(--display); letter-spacing: 0.06em; text-wrap: balance; max-width: 22ch; }
-.idle-in p { margin: 0; font: 500 2.3vmin var(--mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+/* camadas */
+.layer { position: fixed; inset: 0; opacity: 0; visibility: hidden; transition: opacity 0.9s ease, visibility 0s linear 0.9s; }
+.layer.on { opacity: 1; visibility: visible; transition: opacity 0.9s ease, visibility 0s; }
+
+/* descanso: a lua do ícone, grande, atrás do nome; com o grupo, as placas dos personagens */
+#idle { display: grid; place-items: center; background: var(--bg); overflow: hidden; }
+#idle::before { content: ''; position: absolute; width: 74vmin; height: 74vmin; border-radius: 50%; left: 50%; top: 50%; translate: -50% -50%; background: radial-gradient(circle at 36% 30%, color-mix(in srgb, var(--active) 34%, var(--surface-2)), var(--surface) 72%); animation: drift 90s ease-in-out infinite alternate; }
+.idle-in { position: relative; display: grid; justify-items: center; gap: 2vmin; text-align: center; padding: var(--safe); }
+.idle-in img { display: none; }
+.idle-in h1 { font: 560 10vmin/1.04 var(--font-display); text-wrap: balance; max-width: 14ch; }
+.idle-in p { font-size: 2.8vmin; color: var(--muted); }
 .party { display: none; }
-#idle.has-party { grid-template-rows: auto 1fr; place-items: stretch; }
-#idle.has-party .idle-in { grid-auto-flow: column; justify-content: center; align-items: center; gap: 2vmin; padding: calc(var(--safe) + 1vmin) var(--safe) 0; animation: none; }
-#idle.has-party .idle-in img { width: 6vmin; height: 6vmin; border-radius: 1.4vmin; box-shadow: 0 0 5vmin -1.5vmin rgba(139, 123, 255, 0.7); }
-#idle.has-party .idle-in h1 { font-size: 4vmin; max-width: none; }
+#idle.has-party { grid-template-rows: auto minmax(0, 1fr); place-items: stretch; }
+#idle.has-party::before { left: 100%; top: 0; width: 96vmin; height: 96vmin; }
+#idle.has-party .idle-in { justify-items: start; padding: calc(var(--safe) + 1vmin) calc(var(--safe) + 2vw) 0; }
+#idle.has-party .idle-in h1 { font-size: 6.4vmin; max-width: none; }
 #idle.has-party .idle-in p { display: none; }
-#idle.has-party .party { display: flex; justify-content: center; align-items: center; gap: min(2.4vw, 3.4vmin); padding: 3vmin max(var(--safe), 4vw) calc(var(--safe) + 5vmin); min-height: 0; animation: drift 90s ease-in-out infinite alternate; }
-.pc { position: relative; flex: 0 1 var(--pw, 19vw); aspect-ratio: 9 / 16; max-height: 100%; min-width: 0; border-radius: 2.2vmin; overflow: hidden; background: linear-gradient(160deg, #241f44, #100e1f 70%); border: 0.25vmin solid rgba(139, 123, 255, 0.45); box-shadow: 0 3vmin 8vmin -3vmin rgba(0, 0, 0, 0.9), 0 0 9vmin -4vmin rgba(139, 123, 255, 0.7); }
+#idle.has-party .party { position: relative; display: flex; align-items: stretch; gap: min(1.4vw, 2.2vmin); padding: 3.4vmin calc(var(--safe) + 2vw) calc(var(--safe) + 2vmin); min-height: 0; }
+.pc { position: relative; flex: 1 1 0; max-width: 46vmin; min-width: 0; border-radius: 2.2vmin; overflow: hidden; background: var(--surface-2); }
 .pc img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; opacity: 0; transition: opacity 0.6s; }
 .pc img.ok { opacity: 1; }
 .pc.has .pc-i { display: none; }
-.pc .pc-i { position: absolute; inset: 0 0 22% 0; display: grid; place-items: center; font: 600 min(11vmin, calc(var(--pw, 19vw) * 0.5)) var(--display); color: rgba(139, 123, 255, 0.55); letter-spacing: 0.04em; }
-.pc .pc-t { position: absolute; left: 0; right: 0; bottom: 0; padding: 7vmin 1.6vmin 1.8vmin; text-align: center; background: linear-gradient(transparent, rgba(6, 5, 14, 0.82) 45%, rgba(6, 5, 14, 0.96)); }
-.pc .pc-n { display: block; font: 600 min(3.1vmin, calc(var(--pw, 19vw) * 0.15)) / 1.15 var(--display); letter-spacing: 0.05em; text-wrap: balance; overflow-wrap: anywhere; }
-.pc .pc-s { display: block; margin-top: 0.7vmin; font: 500 min(1.6vmin, calc(var(--pw, 19vw) * 0.078)) var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (prefers-reduced-motion: reduce) { #idle.has-party .party { animation: none; } }
+.pc .pc-i { position: absolute; inset: 0 0 24% 0; display: grid; place-items: center; font: 560 min(17vmin, calc(var(--pw, 19vw) * 0.62)) / 1 var(--font-display); color: color-mix(in srgb, var(--active) 45%, var(--surface-2)); }
+.pc .pc-t { position: absolute; left: 0; right: 0; bottom: 0; padding: 2.4vmin 2.2vmin 2.4vmin; }
+.pc.has .pc-t { padding-top: 11vmin; background: linear-gradient(transparent, rgba(4, 3, 10, 0.88) 62%); color: #F2EFFA; }
+.pc .pc-n { display: block; font: 580 min(4.2vmin, calc(var(--pw, 19vw) * 0.17)) / 1.08 var(--font-display); text-wrap: balance; overflow-wrap: anywhere; }
+.pc .pc-s { display: block; margin-top: 0.7vmin; font-size: min(2.2vmin, calc(var(--pw, 19vw) * 0.09)); line-height: 1.3; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc.has .pc-s { color: rgba(242, 239, 250, 0.75); }
 @keyframes drift { from { transform: translate(-1.5vmin, -1vmin); } to { transform: translate(1.5vmin, 1vmin); } }
-@media (prefers-reduced-motion: reduce) { .idle-in { animation: none; } }
-#img { display: grid; place-items: center; background: var(--bg); }
+
+/* imagem revelada: ocupa tudo; a legenda entra sobre um degradê, como no cinema */
+#img { background: var(--stage); }
 #img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-#img figcaption { position: absolute; left: 50%; bottom: var(--safe); transform: translateX(-50%); max-width: min(86vw, 40em); padding: 0.5em 1.1em; border-radius: 0.7em; background: rgba(4, 3, 10, 0.78); border: 1px solid var(--line); font: 600 3vmin/1.3 var(--display); letter-spacing: 0.04em; text-align: center; text-wrap: balance; }
-#map { background: var(--bg); }
-#map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); }
+#img figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 14vmin calc(var(--safe) + 2vw) calc(var(--safe) + 1vmin); background: linear-gradient(transparent, rgba(4, 3, 10, 0.86)); color: #F4F1FB; font: 560 5vmin/1.15 var(--font-display); text-align: center; text-wrap: balance; }
+#map { background: var(--stage); }
+#map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--stage); }
 
 /* canto: estado da ligação e menu */
-.status { position: fixed; left: var(--safe); bottom: var(--safe); z-index: 10; display: flex; align-items: center; gap: 0.6em; padding: 0.35em 0.8em; border-radius: 99px; background: rgba(19, 17, 34, 0.86); border: 1px solid var(--line); font: 500 max(12px, 1.7vmin) var(--mono); letter-spacing: 0.04em; color: var(--muted); transition: opacity 0.6s; }
-.status i { width: 0.7em; height: 0.7em; border-radius: 50%; background: var(--warn); }
-.status.ok i { background: var(--ok); box-shadow: 0 0 0.8em var(--ok); }
+.status { position: fixed; left: var(--safe); bottom: var(--safe); z-index: 10; display: flex; align-items: center; gap: 0.6em; padding: 0.5em 1em; border-radius: 0.7em; background: var(--surface-2); font-size: max(14px, 2vmin); color: var(--fg); transition: opacity 0.6s; }
+.status i { width: 0.7em; height: 0.7em; border-radius: 50%; background: var(--warn-c); }
+.status.ok i { background: var(--ok); }
 .status.quiet { opacity: 0; }
 .menu { position: fixed; right: var(--safe); top: var(--safe); z-index: 12; display: flex; gap: 0.5em; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
 .menu.show, .menu:focus-within { opacity: 1; pointer-events: auto; }
-.menu button { min-height: 2.8em; padding: 0 1em; border-radius: 0.7em; border: 1px solid var(--line); background: rgba(19, 17, 34, 0.92); font-size: max(14px, 1.9vmin); }
-.menu button:hover { border-color: var(--accent); }
+.menu button { min-height: 3em; padding: 0 1.2em; border-radius: 0.7em; border: 0; background: var(--surface-3); color: var(--fg); font-weight: 650; font-size: max(15px, 2vmin); }
 </style>
 </head>
 <body>
@@ -109,8 +104,8 @@ button { cursor: pointer; }
     <h1>Tela da mesa</h1>
     <p id="start-who"></p>
     <button type="button" class="big" id="start-btn">Ligar a tela e o som</button>
-    <ol class="steps"><li>Aperte o botão acima (OK no controle).</li><li>No iPad, abra a Mesa e toque em <b>TV</b> no rodapé.</li></ol>
-    <button type="button" id="out-btn" style="background:none;border:0;color:var(--muted);text-decoration:underline;min-height:2.6em">Sair desta conta</button>
+    <ol class="steps"><li>Aperte o botão acima (OK no controle).</li><li>No iPad, o botão <b>TV</b>, no topo do app, acende quando esta tela liga.</li></ol>
+    <button type="button" class="quit" id="out-btn">Sair desta conta</button>
   </div>
 </div>
 
@@ -392,6 +387,12 @@ button { cursor: pointer; }
     } catch (e) { send({ t: 'tested', how: how, ok: false, err: String(e && e.message ? e.message : e).slice(0, 90) }); say('O teste de som falhou.'); }
   }
 
+  function paleta(v) {
+    v = /^[a-z]{0,20}$/.test(v || '') ? (v || '') : '';
+    const set = function (d) { try { if (v) d.setAttribute('data-palette', v); else d.removeAttribute('data-palette'); } catch (e) { /* ok */ } };
+    set(document.documentElement); try { localStorage.setItem('cdm-palette', v); } catch (e) { /* sem armazenamento */ }
+    const f = document.querySelector('#map iframe'); try { if (f) set(f.contentDocument.documentElement); } catch (e) { /* carrega depois, já com a paleta guardada */ }
+  }
   /* ---------- camadas: descanso, imagem e mapa ---------- */
   let imgFor = '', imgUrl = {};
   function layers() {
@@ -528,7 +529,9 @@ button { cursor: pointer; }
     const was = Date.now() - lastGm < 60000;
     lastGm = Date.now();
     if (!was) { quietAt = Date.now(); status(); }
-    if (m.t === 'sync') applySync(m);
+    /* a TV usa a paleta do app do Mestre (o mapa, que é outra página, recebe junto) */
+    if (m.t === 'pal') paleta(m.v);
+    if (m.t === 'sync') { if (typeof m.pal === 'string') paleta(m.pal); applySync(m); }
     else if (m.t === 'fx') playFx(m.path);
     else if (m.t === 'amb') { if (m.on) ambOn(m.id, m.path, m.level); else ambOff(m.id); }
     else if (m.t === 'lvl') ambLevel(m.id, m.level);

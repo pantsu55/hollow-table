@@ -1,0 +1,327 @@
+/* Hollow Table · base visual comum: app do Mestre, página do jogador, TV e as telas que abrem por cima (mapa, criador).
+   Regras do desenho:
+   1. Cor cheia (--active) só no que está LIGADO ou NA MESA agora, e no botão principal da tela. O resto é neutro.
+   2. Títulos em Texturina; todo o resto em Atkinson Hyperlegible Next. Nada de caixa-alta espaçada.
+   3. Profundidade por tom de superfície, sem brilho em volta das coisas.
+   4. Alvo de toque de 44 px. Texto nunca abaixo de 13 px.
+   Mudou este arquivo? Suba o ?v= em index.html, jogar.html e tv.html. */
+@font-face { font-family: 'Texturina'; src: url(fontes/texturina.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Atkinson Next'; src: url(fontes/atkinson.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Atkinson Next'; src: url(fontes/atkinson-italico.woff2) format('woff2'); font-weight: 200 800; font-style: italic; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --bg: #0B0A12;
+  --surface: #14121F;
+  --surface-2: #1D1A2C;
+  --fg: #ECE9F6;
+  --muted: #A5A0BC;
+  --line: #2C2840;
+  --accent: #5EE1F5;
+  --accent-ink: #031219;
+  --accent-soft: #12303B;
+  --active: #9587FF;
+  --active-ink: #0A0720;
+  --hp: #F27A86;
+  --fear: #E474BE;
+  --ok: #6EE0A8;
+  --stage: #050409;
+}
+/* paleta alternativa: ouro sombrio (preto e grafite com dourado) */
+:root[data-palette="ouro"] {
+  color-scheme: dark;
+  --bg: #0A0A0B;
+  --surface: #141415;
+  --surface-2: #1D1D1F;
+  --fg: #EFEBE1;
+  --muted: #A59F90;
+  --line: #2E2D2A;
+  --accent: #F1CF7A;
+  --accent-ink: #151003;
+  --accent-soft: #2E2511;
+  --active: #E0AC45;
+  --active-ink: #140E02;
+  --hp: #E8695E;
+  --fear: #D9708A;
+  --ok: #8CCB8F;
+  --stage: #050505;
+}
+
+/* paletas extras */
+:root[data-palette="sangue"] {
+  color-scheme: dark;
+  --bg: #0D0708;
+  --surface: #180D0F;
+  --surface-2: #221418;
+  --fg: #F0E6E0;
+  --muted: #B09A97;
+  --line: #3A2024;
+  --accent: #E9DCC8;
+  --accent-ink: #1A1008;
+  --accent-soft: #352D2B;
+  --active: #D63A4E;
+  --active-ink: #FFFFFF;
+  --hp: #FF6F61;
+  --fear: #E87FA0;
+  --ok: #8CCB8F;
+  --stage: #050203;
+}
+:root[data-palette="floresta"] {
+  color-scheme: dark;
+  --bg: #070D0A;
+  --surface: #0F1914;
+  --surface-2: #16241D;
+  --fg: #E4EFE6;
+  --muted: #8FA89A;
+  --line: #1F3329;
+  --accent: #C9E265;
+  --accent-ink: #121A02;
+  --accent-soft: #2A331A;
+  --active: #4FD18B;
+  --active-ink: #04150C;
+  --hp: #F27A6B;
+  --fear: #D98CC0;
+  --ok: #4FD18B;
+  --stage: #030705;
+}
+:root[data-palette="abismo"] {
+  color-scheme: dark;
+  --bg: #050A13;
+  --surface: #0C1524;
+  --surface-2: #122036;
+  --fg: #E3ECFA;
+  --muted: #8DA0BD;
+  --line: #1E2F4A;
+  --accent: #5EE6D0;
+  --accent-ink: #02181A;
+  --accent-soft: #153235;
+  --active: #4B93FF;
+  --active-ink: #021022;
+  --hp: #F2766F;
+  --fear: #C98CF0;
+  --ok: #5EE6A8;
+  --stage: #02050B;
+}
+:root[data-palette="necromante"] {
+  color-scheme: dark;
+  --bg: #09090E;
+  --surface: #12121A;
+  --surface-2: #1A1A25;
+  --fg: #E9EAF2;
+  --muted: #9C9DB3;
+  --line: #2A2A3B;
+  --accent: #B67BFF;
+  --accent-ink: #0F0620;
+  --accent-soft: #281E39;
+  --active: #A8F03C;
+  --active-ink: #0C1403;
+  --hp: #FF6F7D;
+  --fear: #E070C8;
+  --ok: #A8F03C;
+  --stage: #040408;
+}
+:root[data-palette="brasa"] {
+  color-scheme: dark;
+  --bg: #0E0805;
+  --surface: #1A100A;
+  --surface-2: #251710;
+  --fg: #F5EBE2;
+  --muted: #B39C8B;
+  --line: #3B2418;
+  --accent: #FFC65C;
+  --accent-ink: #1E1200;
+  --accent-soft: #392A15;
+  --active: #FF7A2F;
+  --active-ink: #1A0A00;
+  --hp: #F2584B;
+  --fear: #E07A9A;
+  --ok: #9BD17B;
+  --stage: #070302;
+}
+:root[data-palette="gelo"] {
+  color-scheme: dark;
+  --bg: #060A10;
+  --surface: #0D141D;
+  --surface-2: #141E2B;
+  --fg: #E8F1F8;
+  --muted: #92A5B8;
+  --line: #223142;
+  --accent: #E9F5FF;
+  --accent-ink: #07131C;
+  --accent-soft: #2F343B;
+  --active: #8ED2FF;
+  --active-ink: #03131F;
+  --hp: #F27A7A;
+  --fear: #C79BF0;
+  --ok: #7FE0B5;
+  --stage: #03060A;
+}
+:root[data-palette="veneno"] {
+  color-scheme: dark;
+  --bg: #0C0610;
+  --surface: #170B1E;
+  --surface-2: #211128;
+  --fg: #F5E9F7;
+  --muted: #B496BB;
+  --line: #3A1F45;
+  --accent: #4BF0C8;
+  --accent-ink: #02170F;
+  --accent-soft: #173031;
+  --active: #F04BD8;
+  --active-ink: #1A0316;
+  --hp: #FF6B7A;
+  --fear: #FF8AE0;
+  --ok: #4BF0C8;
+  --stage: #05020A;
+}
+:root[data-palette="pergaminho"] {
+  color-scheme: light;
+  --bg: #EDE2CB;
+  --surface: #F7EEDA;
+  --surface-2: #EFE3C8;
+  --fg: #2B1F12;
+  --muted: #6B5A44;
+  --line: #D3C3A2;
+  --accent: #8E2B1B;
+  --accent-ink: #FFF4E6;
+  --accent-soft: #DFC7B1;
+  --active: #7A3E17;
+  --active-ink: #FFF6EA;
+  --hp: #A62E24;
+  --fear: #8C2F63;
+  --ok: #2F6B3A;
+  --stage: #0A0705;
+}
+:root[data-palette="aco"] {
+  color-scheme: dark;
+  --bg: #0B0C0E;
+  --surface: #141619;
+  --surface-2: #1C1F23;
+  --fg: #ECEEF1;
+  --muted: #9AA1AB;
+  --line: #2B3037;
+  --accent: #9DB7E8;
+  --accent-ink: #0A1220;
+  --accent-soft: #252B35;
+  --active: #D5DAE2;
+  --active-ink: #0B0C0E;
+  --hp: #F07A7A;
+  --fear: #D9A0E0;
+  --ok: #8FD3A6;
+  --stage: #050607;
+}
+:root[data-palette="crepusculo"] {
+  color-scheme: dark;
+  --bg: #0F0A14;
+  --surface: #1A1222;
+  --surface-2: #251A30;
+  --fg: #F5EAF0;
+  --muted: #B59BAE;
+  --line: #3D2848;
+  --accent: #FFB86B;
+  --accent-ink: #1F1000;
+  --accent-soft: #3A2924;
+  --active: #FF6B9D;
+  --active-ink: #1C0610;
+  --hp: #FF6F6F;
+  --fear: #FF8AB8;
+  --ok: #8EE0A8;
+  --stage: #070309;
+}
+
+
+/* tons derivados (valem para todas as paletas) */
+:root {
+  --surface-3: color-mix(in srgb, var(--fg) 9%, var(--surface-2));
+  --active-soft: color-mix(in srgb, var(--active) 17%, var(--surface));
+  --active-line: color-mix(in srgb, var(--active) 60%, var(--line));
+  --active-text: color-mix(in srgb, var(--active) 72%, var(--fg));
+  --hp-soft: color-mix(in srgb, var(--hp) 15%, var(--surface));
+  --shade: rgba(4, 3, 10, 0.62);
+  --lift: 0 18px 50px -18px rgba(0, 0, 0, 0.75);
+  --crit: #F5C66B;
+  --warn-c: #FFB86B;
+  --r-s: 8px; --r: 12px; --r-l: 18px;
+  --font-display: 'Texturina', 'Palatino Linotype', Georgia, serif;
+  --font-body: 'Atkinson Next', 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --gutter: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+  /* nomes usados pela página do jogador, pelo mapa e pelo criador */
+  --bad: var(--hp); --hot: var(--warn-c); --serif: var(--font-display); --font: var(--font-body);
+  --mono: var(--font-body); --font-mono: var(--font-body);
+}
+:root[data-palette="pergaminho"] { --crit: #A36A00; --warn-c: #B45A12; --lift: 0 18px 40px -20px rgba(60, 40, 10, 0.45); }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: default; }
+h1, h2, h3, h4, p, figure, ul, ol { margin: 0; }
+img { max-width: 100%; }
+svg { flex: none; }
+:focus-visible { outline: 3px solid var(--active); outline-offset: 2px; }
+::selection { background: var(--active); color: var(--active-ink); }
+
+/* nuvem: ícone discreto; o ponto diz o estado e o rastro só corre enquanto está gravando */
+.cloud { position: relative; isolation: isolate; display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; padding: 0; border: 0; border-radius: var(--r); background: none; color: var(--muted); }
+.cloud:hover { background: var(--surface-2); color: var(--fg); }
+.cloud .face { display: none; }
+.cloud > svg { position: relative; z-index: 3; width: 22px; height: 22px; }
+.cloud .dot { position: absolute; z-index: 4; top: 8px; right: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 2px var(--bg); transition: background 0.4s; }
+.cloud > svg.trail { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 1.8; pointer-events: none; overflow: hidden; }
+.cloud .trail g { opacity: 0; transition: opacity 0.8s ease; }
+.cloud .trail path { stroke: var(--active); }
+.cloud .trail .fast path { animation: cloud-run 1.25s linear var(--pf, 0s) infinite; }
+.cloud[data-st="out"] .dot { display: none; }
+.cloud[data-st="ok"] .dot, .cloud[data-cl="ok"] .dot { background: var(--ok); }
+.cloud[data-st="busy"] .trail .fast, .cloud[data-cl="busy"] .trail .fast { opacity: 1; }
+.cloud[data-st="busy"] .dot, .cloud[data-cl="busy"] .dot { background: var(--active); }
+.cloud[data-st="off"], .cloud[data-st="err"], .cloud[data-st="conflict"], .cloud[data-cl="off"], .cloud[data-cl="err"] { color: var(--warn-c); }
+.cloud[data-st="off"] .dot, .cloud[data-st="err"] .dot, .cloud[data-st="conflict"] .dot, .cloud[data-cl="off"] .dot, .cloud[data-cl="err"] .dot { background: var(--warn-c); }
+@keyframes cloud-run { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -158.372; } }
+
+/* avisos de 20 s: rolagens e itens */
+.tst { display: grid; grid-template-rows: 1fr; margin-top: 8px; pointer-events: auto; cursor: pointer; animation: tst-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); transition: grid-template-rows 0.4s ease, margin 0.4s ease, opacity 0.35s ease, transform 0.4s ease; }
+.tst.out { grid-template-rows: 0fr; margin-top: 0; opacity: 0; pointer-events: none; }
+.tst-w { min-height: 0; overflow: hidden; border-radius: 14px; }
+.tst-c { --tc: var(--fg); position: relative; overflow: hidden; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 0 12px; align-items: center; padding: 10px 16px 12px 10px; border-radius: 14px; background: var(--surface-3); border: 1px solid color-mix(in srgb, var(--fg) 14%, var(--line)); }
+.tst.t-good .tst-c { --tc: var(--ok); } .tst.t-bad .tst-c { --tc: var(--hp); } .tst.t-hot .tst-c { --tc: var(--warn-c); }
+.tst-av { width: 40px; height: 40px; border-radius: 10px; background: var(--bg); display: grid; place-items: center; overflow: hidden; color: var(--muted); }
+.tst-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tst-av svg { width: 21px; height: 21px; }
+.tst-av .ini { font: 600 16px var(--font-display); }
+.tst-x { min-width: 0; display: grid; gap: 1px; }
+.tst-who { font-weight: 700; font-size: 15px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tst-who small { font-weight: 400; font-size: 13px; color: var(--muted); margin-left: 6px; }
+.tst-l { font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+.tst-l em { font-style: normal; font-weight: 700; color: var(--tc); }
+.tst-d { font-size: 13px; line-height: 1.35; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tst-n { font: 600 34px/1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; color: var(--tc); }
+.tst.crit .tst-c { --tc: var(--crit); background: color-mix(in srgb, var(--crit) 14%, var(--surface-2)); border-color: var(--crit); }
+.tst.fumble .tst-c { background: color-mix(in srgb, var(--hp) 14%, var(--surface-2)); border-color: var(--hp); }
+.tst-t { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--muted); transform-origin: left center; animation: tst-time var(--tt, 20s) linear forwards; opacity: 0.6; }
+@keyframes tst-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes tst-time { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* barras de vida e afins, nos quadros do grupo */
+.pbar, .pb { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px; font-size: 13px; line-height: 1; color: var(--muted); --bc: var(--ok); }
+.pbar.low, .pb.low, .pbar.st, .pb.st { --bc: var(--warn-c); } .pbar.hp.crit, .pb.hp.crit { --bc: var(--hp); } .pbar.fp, .pb.fp { --bc: var(--accent); }
+.pbar-t, .pb-t { position: relative; height: 7px; border-radius: 9px; background: var(--surface-3); overflow: hidden; }
+.pbar-t i, .pb-t i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--bc); transition: width 0.6s ease; }
+.pbar-s, .pb-s { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; }
+.pbar-s i, .pb-s i { height: 7px; border-radius: 2px; background: var(--surface-3); }
+.pbar-s i.f, .pb-s i.f { background: var(--bc); }
+.pbar-v, .pb-v { color: var(--fg); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pbar-v small, .pb-v small { color: var(--accent); font-size: inherit; margin-left: 3px; }
+.pf-hope { display: inline-flex; align-items: center; gap: 3px; color: var(--ok); }
+.pf-hope i { display: none; }
+.pf-hope::before { content: ''; width: 8px; height: 8px; transform: rotate(45deg); background: var(--ok); border-radius: 1px; margin-right: 2px; }
+.pf-hope b { font-size: 13px; line-height: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  .cloud .trail .fast path { animation: cloud-run 1.25s linear var(--pf, 0s) infinite !important; }
+  .tst-t { animation: tst-time var(--tt, 20s) linear forwards !important; }
+}

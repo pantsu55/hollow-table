@@ -7,15 +7,14 @@
 <meta http-equiv="refresh" content="3; url=jogar.html">
 <title>Hollow Table · Jogador</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="stylesheet" href="estilo.css?v=1">
 <style>
-:root { color-scheme: dark; --bg: #0A0912; --surface: #131122; --line: #2A2645; --fg: #E9E6F7; --muted: #9A95B8; --accent: #5EE1F5; --accent-ink: #031219; }
-* { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--fg); font: 17px/1.5 'Atkinson Hyperlegible', system-ui, sans-serif; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
-main { width: min(420px, 100%); display: grid; gap: 14px; justify-items: center; text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 28px 22px; }
-img { width: 64px; height: 64px; border-radius: 14px; }
-h1 { margin: 0; font: 600 22px Cinzel, Georgia, serif; letter-spacing: 0.04em; }
-p { margin: 0; color: var(--muted); }
-a { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 700; text-decoration: none; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--fg); font: 17px/1.5 var(--font-body); padding: 24px; }
+main { width: min(420px, 100%); display: grid; gap: 16px; justify-items: center; text-align: center; }
+main img { width: 104px; height: 104px; border-radius: 26px; }
+h1 { font: 560 40px/1.1 var(--font-display); }
+p { color: var(--muted); }
+a { display: inline-flex; align-items: center; min-height: 50px; padding: 0 24px; border-radius: 12px; background: var(--active); color: var(--active-ink); font-weight: 650; text-decoration: none; }
 </style>
 </head>
 <body>

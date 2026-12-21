@@ -43,6 +43,18 @@ Nada daqui vai ao ar sem o Gabriel aprovar.
 - `supabase/migrations`: SQL das tabelas (campaigns, docs, pdocs, items, maps, map_objs, combats, rolls, shows,
   presence, members…), todas com RLS.
 
+## Desenho (redesenho de 12/2026, ramo `app-visual`)
+
+- `estilo.css` é a base das três páginas: fontes (em `fontes/`, sem Google Fonts), paletas, avisos, barras de vida. Mudou: suba o `?v=`.
+- Regra da cor: `--active` cheia só no que está ligado ou na mesa agora e no botão principal. Seleção é neutra (`--fg` ou `--surface-3`).
+- Títulos em Texturina (`--font-display`), resto em Atkinson Next. Sem caixa-alta espaçada, sem brilho, texto a partir de 13 px, toque de 44 px.
+- A Texturina do repositório tem os algarismos alinhados no lugar dos antigos (feito com fontTools).
+- Mestre: Preparar (abas, `psec`), Narrar (`tab`; notas sempre à vista, painel ao lado) e Mapa (`mesaView === 'jogo'`).
+- Jogador: a ficha tem o modo de jogo (`playDH`, `play5e`, `playG`) e o de edição (`shEdit`).
+- `dev/falso.js` + `dev/falso-dados.js` são um banco falso dentro do navegador (login, tabelas, arquivos, TV).
+  `python3 dev/telas.py . pasta` fotografa todas as telas; `python3 dev/t_visual.py .` testa o que mudou de comportamento.
+  `python3 dev/previa.py pasta` monta a prévia (as três páginas lado a lado com o banco falso).
+
 ## Armadilhas conhecidas
 
 - **Som em dois lugares.** Tudo que mexe em som precisa funcionar no aparelho do Mestre e na TV (com "Som na TV" ligado):
