@@ -215,5 +215,28 @@ var MAPAS = {
       'Maga: Cegueira/Surdez num goblin: falhando em Constituição, o jogo pergunta se ele fica cego ou surdo (uma escolha por alvo que falhou); dura 1 minuto, sem concentração, e ele repete a salvaguarda no fim de cada turno. No 3º círculo, dois alvos, sem limite de distância entre eles (só o alcance de 9 m da Maga).',
       'Maga ou Clérigo: Imobilizar Pessoa num goblin (Sabedoria): paralisado, repete a salvaguarda no fim de cada turno. No Zumbi não dá (só humanoides). No 3º círculo, dois goblins.',
       'Perder a concentração (Imobilizar Pessoa) solta quem estava paralisado.']
+  },
+  etapa8b: {
+    id: 'etapa8b', nome: 'Etapa 8 · Magias de 2º círculo (2ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Uma maga, um clérigo e um guerreiro com as magias de apoio do 2º círculo (Auxílio, Restauração Menor, Pele de Árvore, Arma Mágica, Invisibilidade, Ver Invisibilidade), contra dois goblins, um arqueiro e um zumbi.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['invisibilidade', 'ver-invisibilidade', 'arma-magica', 'passo-nebuloso'] } },
+      { id: 'pip', n: 'Clérigo', x: 3, z: 7, f: [1, 0], fi: { magias: ['auxilio', 'restauracao-menor', 'pele-arvore', 'arma-magica', 'bencao', 'chama-sagrada'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 4, z: 6, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 6, z: 6, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 8, z: 4, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin arqueiro', x: 11, z: 8, f: [0, 1] },
+      { id: 'zumbi', n: 'Zumbi', x: 10, z: 3, f: [0, 1] }],
+    testes: [
+      'Clérigo: Auxílio no Guerreiro, na Maga e nele mesmo (até 3 aliados a 9 m): cada um ganha 5 PV máximos e 5 PV atuais por 8 horas. No 3º círculo são +10. Um aliado caído com 0 PV volta a si.',
+      'Clérigo: Restauração Menor num aliado cego, surdo, paralisado, envenenado ou doente (o mestre põe a condição pela ficha completa, bloco Mesa): escolha o que desfazer quando houver mais de uma.',
+      'Clérigo: Pele de Árvore (toque, concentração): a CA do alvo nunca fica abaixo de 16, mesmo de armadura leve ou sem armadura; quem já tem mais de 16 não muda.',
+      'Maga ou Clérigo: Arma Mágica (ação bônus, toque, concentração) numa arma comum do Guerreiro: +1 no ataque e no dano (no 4º círculo +2). Armas que já são mágicas não recebem.',
+      'Maga: Invisibilidade no Guerreiro (toque, concentração): ele ataca com vantagem e é atacado com desvantagem, e a invisibilidade acaba assim que ele ataca ou conjura uma magia. No 3º círculo, mais um aliado.',
+      'Maga: Ver Invisibilidade em si mesma e depois olhe o Guerreiro invisível: os ataques contra ele e os dela não perdem nem ganham pela invisibilidade.',
+      'Perder a concentração (Pele de Árvore, Arma Mágica, Invisibilidade) desfaz o efeito. Descanso longo (ficha completa) desfaz o Auxílio.']
   }
 };

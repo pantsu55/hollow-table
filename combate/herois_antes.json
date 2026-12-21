@@ -376,6 +376,7 @@
   },
   "discipuloVida": 1,
   "magias": [
+   "auxilio",
    "badalar",
    "bencao",
    "chama-sagrada",
@@ -386,7 +387,8 @@
    "palavra",
    "palavra-massa",
    "poupar",
-   "raio-guia"
+   "raio-guia",
+   "restauracao-menor"
   ],
   "recursos": {
    "pocao": 1,

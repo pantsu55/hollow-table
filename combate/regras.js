@@ -212,6 +212,13 @@ var MAGIAS = {
   'chamuscador': { nome: 'Chamuscador de Aganazzar', en: "Aganazzar's Scorcher", circ: 2, tempo: 'acao', alcance: 30, alvo: 'direcao', area: { forma: 'linha', tam: 30, larg: 5, de: 'si' }, salv: 'des', metade: 1, dano: '3d8', tipo: 'fogo', fx: 'fogo_hit' },
   'bolas-neve': { nome: 'Enxame de Bolas de Neve de Snilloc', en: "Snilloc's Snowball Swarm", circ: 2, tempo: 'acao', alcance: 90, alvo: 'ponto', area: { forma: 'esfera', tam: 5, de: 'ponto' }, salv: 'des', metade: 1, dano: '3d6', tipo: 'frio', fx: 'gelo_hit' },
   'cegueira-surdez': { nome: 'Cegueira/Surdez', en: 'Blindness/Deafness', ck: 'blindness-deafness', circ: 2, tempo: 'acao', alcance: 30, alvo: 'inimigo', alvos: 1, salv: 'con', condAlvo: { k: 'cego', opcoes: ['cego', 'surdo'], repete: 1, rod: 10, fx: 'nevoa', tinta: '#5a4a78' } },
+  /* etapa 8, 2ª parte: apoio (jogo.js: APOIO, ca, bonusAtaque, ve, fimInvis) */
+  'auxilio': { nome: 'Auxílio', en: 'Aid', circ: 2, tempo: 'acao', alcance: 30, alvo: 'aliados', max: 3, apoio: 'auxilio', pv: 5, rod: 4800 },
+  'restauracao-menor': { nome: 'Restauração Menor', en: 'Lesser Restoration', circ: 2, tempo: 'acao', alcance: 5, alvo: 'aliado', apoio: 'restaura', restaura: ['cego', 'surdo', 'paralisado', 'envenenado', 'doente'] },
+  'pele-arvore': { nome: 'Pele de Árvore', en: 'Barkskin', ck: 'barkskin', circ: 2, tempo: 'acao', alcance: 5, alvo: 'aliado', conc: 1, rod: 600, efeito: 'peleArvore' },
+  'arma-magica': { nome: 'Arma Mágica', en: 'Magic Weapon', circ: 2, tempo: 'bonus', alcance: 5, alvo: 'aliado', conc: 1, rod: 600, apoio: 'armaMagica', mais: 1 },
+  'invisibilidade': { nome: 'Invisibilidade', en: 'Invisibility', circ: 2, tempo: 'acao', alcance: 5, alvo: 'aliados', max: 1, conc: 1, rod: 600, efeito: 'invisivel', apoio: 'invisivel' },
+  'ver-invisibilidade': { nome: 'Ver Invisibilidade', en: 'See Invisibility', circ: 2, tempo: 'acao', alcance: 0, alvo: 'si', rod: 600, efeito: 'verInv' },
   'faca-gelo': { nome: 'Faca de Gelo', en: 'Ice Knife', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '1d10', tipo: 'perfurante', tiro: 'gelo', impacto: 'gelo_hit', explode: { dano: '2d6', tipo: 'frio', salv: 'des' } }
 };
 Object.keys(MAGIAS).forEach(function (k) { MAGIAS[k].id = k });
