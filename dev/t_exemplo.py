@@ -11,6 +11,7 @@ with servidor(RAIZ) as base, sync_playwright() as p:
     for w, h, nome in [(1200, 900, 'pc'), (1180, 820, 'ipad'), (390, 844, 'cel')]:
         pg = b.new_page(viewport={'width': w, 'height': h})
         erros = abrir_mesa(pg, base)
+        if nome == 'cel': pg.locator('.ptab-som').click()   # no celular os sons ficam na aba Som
         pg.get_by_role('button', name='Chuva fina').first.click()
         pg.wait_for_timeout(700)
         ligado = pg.get_by_role('button', name='Chuva fina').first.get_attribute('aria-pressed')
