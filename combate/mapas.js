@@ -280,5 +280,25 @@ var MAPAS = {
       'Maga: Nuvem de Adagas (concentração): 4d4 cortante a quem está na área ao conjurar, ao entrar e ao começar o turno nela.',
       'Maga: Raio de Lua (concentração): 2d10 radiante, Constituição, metade se passar, ao conjurar, ao entrar e ao começar o turno (ainda sem mover o raio).',
       'Maga: Chicote Mental (Inteligência): 3d6 psíquico; o alvo fica sem reação e escolhe só movimento, ação ou ação bônus no próximo turno.']
+  },
+  etapa8e: {
+    id: 'etapa8e', nome: 'Etapa 8 · Magias de 2º círculo (5ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Uma maga e um guerreiro com Arma Espiritual, Lâmina Flamejante, Esfera Flamejante, Imagem Espelhada e Escuridão, contra dois goblins, um arqueiro e um zumbi.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['arma-espiritual', 'lamina-flamejante', 'esfera-flamejante', 'imagem-espelhada', 'escuridao'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 4, z: 6, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 6, z: 6, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 8, z: 4, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin arqueiro', x: 11, z: 8, f: [0, 1] },
+      { id: 'zumbi', n: 'Zumbi', x: 10, z: 3, f: [0, 1] }],
+    testes: [
+      'Maga: Arma Espiritual (ação bônus, 1 minuto, sem concentração): aparece a até 18 m e ataca quem estiver a 1,5 m; nos turnos seguintes, anda 6 m e ataca de novo com a ação bônus.',
+      'Maga: Lâmina Flamejante (ação bônus, concentração): depois, a ação ataca com ela (3d6 de fogo) e ela ilumina em volta.',
+      'Maga: Esfera Flamejante (concentração): quem terminar o turno a 1,5 m faz Destreza (2d6); com a ação bônus, role a esfera até 9 m, inclusive sobre alguém.',
+      'Maga: Imagem Espelhada: três imagens; ataques podem acertar uma delas em vez da maga.',
+      'Maga: Escuridão (concentração): raio de 4,5 m que nem a visão no escuro atravessa.']
   }
 };

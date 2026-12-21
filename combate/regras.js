@@ -232,6 +232,11 @@ var MAGIAS = {
   'nuvem-adagas': { rod: 10, nome: 'Nuvem de Adagas', en: 'Cloud of Daggers', circ: 2, tempo: 'acao', alcance: 60, alvo: 'ponto', area: { forma: 'cubo', tam: 5, de: 'ponto' }, dano: '4d4', tipo: 'cortante', conc: 1, zona: 'adagas' },
   'raio-lua': { rod: 10, nome: 'Raio de Lua', en: 'Moonbeam', circ: 2, tempo: 'acao', alcance: 120, alvo: 'ponto', area: { forma: 'cilindro', tam: 5, de: 'ponto' }, salv: 'con', metade: 1, dano: '2d10', tipo: 'radiante', conc: 1, zona: 'lua' },
   'chicote-mental': { nome: 'Chicote Mental de Tasha', en: "Tasha's Mind Whip", circ: 2, tempo: 'acao', alcance: 90, alvo: 'inimigo', alvos: 1, perto: 30, salv: 'int', metade: 1, dano: '3d6', tipo: 'psíquico', falha: 'chicote', fxS: ['arcano_hit', '#ffb0e8'] },
+  'arma-espiritual': { rod: 10, nome: 'Arma Espiritual', en: 'Spiritual Weapon', circ: 2, tempo: 'bonus', alcance: 60, alvo: 'lugar', lugar: 'armaesp', dano: '1d8', tipo: 'energia' },
+  'lamina-flamejante': { rod: 100, nome: 'Lâmina Flamejante', en: 'Flame Blade', circ: 2, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, apoio: 'lamina', efeito: 'laminaFogo', dano: '3d6', tipo: 'fogo' },
+  'esfera-flamejante': { rod: 10, nome: 'Esfera Flamejante', en: 'Flaming Sphere', circ: 2, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'esfera', conc: 1, salv: 'des', dano: '2d6', tipo: 'fogo' },
+  'imagem-espelhada': { rod: 10, nome: 'Imagem Espelhada', en: 'Mirror Image', circ: 2, tempo: 'acao', alcance: 0, alvo: 'si', apoio: 'espelho', efeito: 'espelho' },
+  'escuridao': { rod: 100, nome: 'Escuridão', en: 'Darkness', circ: 2, tempo: 'acao', alcance: 60, alvo: 'ponto', raio: 15, conc: 1, zona: 'treva' },
   'faca-gelo': { nome: 'Faca de Gelo', en: 'Ice Knife', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '1d10', tipo: 'perfurante', tiro: 'gelo', impacto: 'gelo_hit', explode: { dano: '2d6', tipo: 'frio', salv: 'des' } }
 };
 Object.keys(MAGIAS).forEach(function (k) { MAGIAS[k].id = k });
