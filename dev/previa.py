@@ -54,6 +54,7 @@ main { position: relative; min-height: 0; overflow: hidden; } .q { position: abs
 <nav><div class="g" id="gv"><button data-v="antes">Antes</button><button data-v="depois">Depois</button><button data-v="lado">Lado a lado</button></div><div class="g" id="gt"><button data-t="mestre">Mestre</button><button data-t="jogar">Jogador</button><button data-t="tv">TV</button></div><button id="zero">Recomeçar</button></nav>
 <main id="m"><b class="r" id="ra">Antes</b><b class="r" id="rd">Depois</b></main>
 <script>{
+/* dados de uma prévia mais velha não servem nesta */ try { if (localStorage.getItem('previa') !== '2') { localStorage.clear(); indexedDB.deleteDatabase('falso-arq'); indexedDB.deleteDatabase('antes-arq'); localStorage.setItem('previa', '2'); } } catch (e) {}
 let v = 'depois', t = 'mestre'; const m = document.getElementById('m'), F = {}, S = { mestre: [1180, 820], jogar: [390, 844], tv: [1600, 900] };
 const get = (a, b) => F[a + b] || (F[a + b] = (() => { const q = document.createElement('div'); q.className = 'q'; const f = document.createElement('iframe'); f.src = a + '/' + b + '.html'; f.allow = 'autoplay; fullscreen'; f.title = (a === 'antes' ? 'Antes: ' : 'Depois: ') + b; q.append(f); m.append(q); return q; })());
 const put = (q, x, y, w, h, vw, vh) => { const k = w / vw, f = q.firstChild; q.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; f.style.cssText = `width:${vw}px;height:${vh}px;transform:scale(${k})`; q.classList.add('on'); };
