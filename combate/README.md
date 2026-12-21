@@ -46,6 +46,7 @@ A bateria leva perto de uma hora, e um programa deixado em segundo plano pode se
 - `original.html`: o motor do mapa (three.js r128); `folhas.js` + `sheets.json`: sprites; `fx/`: efeitos; `icones.js`: ícones.
 - `pecas/`, `pecas.py`, `miniatura.js`: peças do editor de miniatura do app e o montador dos bonecos (etapa 5b).
 - `c_*.py`: cenários de teste (`c_acao_base.py` e `c_cond_base.py` são as bases).
+- `ref5e.py`: consulta compacta às magias como estão no 5etools (referência do plano para dúvidas de regra). Ex.: `python3 ref5e.py "Shatter" "Hold Person"` ou `python3 ref5e.py --circulo 2`. Baixa uma vez do espelho público do 5etools no jsDelivr (o 5e.tools em si fica atrás de verificação anti-robô) e guarda em /tmp/ref5e_cache; não grava nada no repositório. Uma magia sai em cerca de 10 linhas.
 
 ## Guia técnico (leia antes de mexer)
 
