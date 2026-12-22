@@ -2,7 +2,7 @@
 import json
 def confere(nome, tem, quer): print(('   ok ' if tem==quer else 'ERR ')+nome+': '+repr(tem)+('' if tem==quer else ' devia ser '+repr(quer)))
 ev=pg.evaluate
-confere('a tela aparece com os mapas', ev("[].map.call(document.querySelectorAll('#inicio [data-m]'),function(b){return b.dataset.m})"), ['vila','etapa6','etapa7','etapa7f','etapa7g','etapa8a','etapa8b','etapa8c','etapa8d','etapa8e'])
+confere('a tela aparece com os mapas', ev("[].map.call(document.querySelectorAll('#inicio [data-m]'),function(b){return b.dataset.m})"), ['vila','etapa6','etapa7','etapa7f','etapa7g','etapa8a','etapa8b','etapa8c','etapa8d','etapa8e','etapa8f'])
 confere('o jogo ainda não começou', ev("!!window.__G"), False)
 pg.locator('#stage').screenshot(path='/tmp/vila/ui/inicio.png')
 pg.click('#inicio [data-m=etapa6]'); pg.wait_for_timeout(2500)

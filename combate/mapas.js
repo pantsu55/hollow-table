@@ -300,5 +300,25 @@ var MAPAS = {
       'Maga: Esfera Flamejante (concentração): quem terminar o turno a 1,5 m faz Destreza (2d6); com a ação bônus, role a esfera até 9 m, inclusive sobre alguém.',
       'Maga: Imagem Espelhada: três imagens; ataques podem acertar uma delas em vez da maga.',
       'Maga: Escuridão (concentração): raio de 4,5 m que nem a visão no escuro atravessa.']
+  },
+  etapa8f: {
+    id: 'etapa8f', nome: 'Etapa 8 · Magias de 2º círculo (6ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Uma maga, um clérigo e um guerreiro com Sopro do Dragão, Crescer Espinhos, Silêncio e Vínculo de Proteção, contra dois goblins, um arqueiro e um zumbi.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['sopro-dragao', 'crescer-espinhos', 'onda-trovejante', 'bola-fogo'] } },
+      { id: 'pip', n: 'Clérigo', x: 3, z: 7, f: [1, 0], fi: { magias: ['silencio', 'vinculo-protecao', 'bencao'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 4, z: 6, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 8, z: 3, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 10, z: 7, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin arqueiro', x: 12, z: 8, f: [0, 1] },
+      { id: 'zumbi', n: 'Zumbi', x: 10, z: 3, f: [0, 1] }],
+    testes: [
+      'Maga: Sopro do Dragão no Guerreiro (ação bônus, concentração): escolha o tipo; depois ele exala um cone de 4,5 m com a ação (3d6, Destreza para metade).',
+      'Maga: Crescer Espinhos (concentração): terreno difícil num raio de 6 m; quem anda ali sofre 2d4 perfurante a cada 1,5 m, e quem é empurrado também.',
+      'Clérigo: Silêncio (concentração): esfera de 6 m; quem está dentro fica surdo, é imune a trovejante e não consegue conjurar magia com componente verbal.',
+      'Clérigo: Vínculo de Proteção no Guerreiro (toque, 1 hora): +1 na CA e nas salvaguardas, resistência a todo dano; o Clérigo sofre o mesmo dano. Acaba a mais de 18 m ou se o Clérigo cair.']
   }
 };

@@ -237,6 +237,11 @@ var MAGIAS = {
   'esfera-flamejante': { rod: 10, nome: 'Esfera Flamejante', en: 'Flaming Sphere', circ: 2, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'esfera', conc: 1, salv: 'des', dano: '2d6', tipo: 'fogo' },
   'imagem-espelhada': { rod: 10, nome: 'Imagem Espelhada', en: 'Mirror Image', circ: 2, tempo: 'acao', alcance: 0, alvo: 'si', apoio: 'espelho', efeito: 'espelho' },
   'escuridao': { rod: 100, nome: 'Escuridão', en: 'Darkness', circ: 2, tempo: 'acao', alcance: 60, alvo: 'ponto', raio: 15, conc: 1, zona: 'treva' },
+  'crescer-espinhos': { rod: 100, nome: 'Crescer Espinhos', en: 'Spike Growth', circ: 2, tempo: 'acao', alcance: 150, alvo: 'ponto', raio: 20, dano: '2d4', tipo: 'perfurante', conc: 1, zona: 'espinhos' },
+  'silencio': { rod: 100, nome: 'Silêncio', en: 'Silence', circ: 2, tempo: 'acao', alcance: 120, alvo: 'ponto', raio: 20, conc: 1, zona: 'silencio' },
+  'vinculo-protecao': { rod: 600, nome: 'Vínculo de Proteção', en: 'Warding Bond', circ: 2, tempo: 'acao', alcance: 5, alvo: 'aliado', efeito: 'vinculo', apoio: 'vinculo' },
+  'sopro-dragao': { rod: 10, nome: 'Sopro do Dragão', en: "Dragon's Breath", circ: 2, tempo: 'bonus', alcance: 5, alvo: 'aliado', conc: 1, efeito: 'sopro', apoio: 'sopro', dano: '3d6' },
+  'sopro-exala': { nome: 'Sopro do Dragão (exalar)', en: 'Dragon Breath (exhale)', circ: 0, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 15, de: 'si' }, salv: 'des', metade: 1, sopro: 1 },
   'faca-gelo': { nome: 'Faca de Gelo', en: 'Ice Knife', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '1d10', tipo: 'perfurante', tiro: 'gelo', impacto: 'gelo_hit', explode: { dano: '2d6', tipo: 'frio', salv: 'des' } }
 };
 Object.keys(MAGIAS).forEach(function (k) { MAGIAS[k].id = k });
@@ -312,7 +317,7 @@ function caminhos(u, info, ocup, W, H) {
       var fogo = tb.fogo && !u.voa ? 1 : 0;   /* casa em chamas: dá para passar, mas queima (1d10) */
       /* corrida para o salto: casas andadas a pé logo antes (nadar, escalar e rastejar zeram) */
       var run = tb.agua || ta.agua || teste || u.rasteja || u.voa ? 0 : Math.min(2, c.run + (diag && c.p ? 2 : 1));
-      var n = { x: nx, z: nz, p: np, custo: custo, testes: c.testes + (teste ? 1 : 0), fogo: c.fogo + fogo, queda: c.queda + queda, diag: c.diag + (diag ? 1 : 0), run: run, ant: c, passo: { teste: teste, queda: queda, fogo: fogo, custo: base + extra, aliado: aliado } };
+      var n = { x: nx, z: nz, p: np, custo: custo, testes: c.testes + (teste ? 1 : 0), fogo: c.fogo + fogo, queda: c.queda + queda, diag: c.diag + (diag ? 1 : 0), run: run, ant: c, passo: { teste: teste, queda: queda, fogo: fogo, custo: base + extra, aliado: aliado, d5: diag ? (c.p ? 2 : 1) : 1 } };
       var kk = chave(nx, nz, np, n.testes, n.fogo, n.run), b = best[kk];
       if (!b || n.custo < b.custo || (n.custo === b.custo && n.diag < b.diag)) { best[kk] = n; fila.push(n) }
     }
