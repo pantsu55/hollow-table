@@ -160,7 +160,7 @@ var MAGIAS = {
   'perdicao': { rod: 10, nome: 'Perdição', en: 'Bane', circ: 1, tempo: 'acao', alcance: 30, alvo: 'inimigo', alvos: 3, salv: 'car', conc: 1, efeito: 'perdicao' },
   /* etapa 7, 2ª parte: condições por salvaguarda (condAlvo), Heroísmo e Faca de Gelo */
   'causar-medo': { rod: 10, nome: 'Causar Medo', en: 'Cause Fear', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', alvos: 1, salv: 'sab', conc: 1, condAlvo: { k: 'amedrontado', repete: 1, imunes: ['mortoVivo', 'constructo'] } },
-  'riso-historico': { rod: 10, nome: 'Riso Histérico de Tasha', en: "Tasha's Hideous Laughter", circ: 1, tempo: 'acao', alcance: 30, alvo: 'inimigo', salv: 'sab', conc: 1, condAlvo: { k: 'incapacitado', caido: 1, repete: 1, danoRepete: 1, intMin: 5, riso: 1 } },
+  'riso-historico': { rod: 10, nome: 'Riso Histérico de Tasha', en: "Tasha's Hideous Laughter", ck: 'hideous-laughter', circ: 1, tempo: 'acao', alcance: 30, alvo: 'inimigo', salv: 'sab', conc: 1, condAlvo: { k: 'incapacitado', caido: 1, repete: 1, danoRepete: 1, intMin: 5, riso: 1 } },
   'enfeiticar': { nome: 'Enfeitiçar Pessoa', en: 'Charm Person', circ: 1, tempo: 'acao', alcance: 30, alvo: 'inimigo', alvos: 1, soHumanoide: 1, salv: 'sab', condAlvo: { k: 'enfeiticado', vantagemLuta: 1, quebraDano: 1, horas: 1 } },
   'heroismo': { rod: 10, nome: 'Heroísmo', en: 'Heroism', circ: 1, tempo: 'acao', alcance: 5, alvo: 'aliados', max: 1, conc: 1, efeito: 'heroismo' },
   /* etapa 7, 3ª parte: o próximo acerto com arma (proxGolpe: arma corpo|dist|qualquer, dano extra, efeito), Golpe do Zéfiro e Bruxaria */
@@ -227,7 +227,7 @@ var MAGIAS = {
   'raio-enfraquecimento': { rod: 10, nome: 'Raio do Enfraquecimento', en: 'Ray of Enfeeblement', circ: 2, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', conc: 1, semDano: 1, tiro: 'magia', impacto: 'arcano_hit', enfraquece: 'con' },
   'teia': { rod: 600, nome: 'Teia', en: 'Web', circ: 2, tempo: 'acao', alcance: 60, alvo: 'ponto', area: { forma: 'cubo', tam: 20, de: 'ponto' }, salv: 'des', conc: 1, zona: 'teia' },
   /* etapa 8, 4ª parte */
-  'aumentar-reduzir': { rod: 10, nome: 'Aumentar/Reduzir', en: 'Enlarge/Reduce', circ: 2, tempo: 'acao', alcance: 30, alvo: 'aliado', ambos: 1, conc: 1, efeito: 'aumentado', apoio: 'aumenta' },
+  'aumentar-reduzir': { rod: 10, nome: 'Aumentar/Reduzir', en: 'Enlarge/Reduce', ck: 'enlarge-reduce', circ: 2, tempo: 'acao', alcance: 30, alvo: 'aliado', ambos: 1, conc: 1, efeito: 'aumentado', apoio: 'aumenta' },
   'protecao-veneno': { nome: 'Proteção contra Veneno', en: 'Protection from Poison', circ: 2, tempo: 'acao', alcance: 5, alvo: 'aliado', rod: 600, efeito: 'protVeneno', apoio: 'protVeneno' },
   'nuvem-adagas': { rod: 10, nome: 'Nuvem de Adagas', en: 'Cloud of Daggers', circ: 2, tempo: 'acao', alcance: 60, alvo: 'ponto', area: { forma: 'cubo', tam: 5, de: 'ponto' }, dano: '4d4', tipo: 'cortante', conc: 1, zona: 'adagas' },
   'raio-lua': { rod: 10, nome: 'Raio de Lua', en: 'Moonbeam', circ: 2, tempo: 'acao', alcance: 120, alvo: 'ponto', area: { forma: 'cilindro', tam: 5, de: 'ponto' }, salv: 'con', metade: 1, dano: '2d10', tipo: 'radiante', conc: 1, zona: 'lua' },
@@ -241,7 +241,7 @@ var MAGIAS = {
   'silencio': { rod: 100, nome: 'Silêncio', en: 'Silence', circ: 2, tempo: 'acao', alcance: 120, alvo: 'ponto', raio: 20, conc: 1, zona: 'silencio' },
   'vinculo-protecao': { rod: 600, nome: 'Vínculo de Proteção', en: 'Warding Bond', circ: 2, tempo: 'acao', alcance: 5, alvo: 'aliado', efeito: 'vinculo', apoio: 'vinculo' },
   'sopro-dragao': { rod: 10, nome: 'Sopro do Dragão', en: "Dragon's Breath", circ: 2, tempo: 'bonus', alcance: 5, alvo: 'aliado', conc: 1, efeito: 'sopro', apoio: 'sopro', dano: '3d6' },
-  'sopro-exala': { nome: 'Sopro do Dragão (exalar)', en: 'Dragon Breath (exhale)', circ: 0, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 15, de: 'si' }, salv: 'des', metade: 1, sopro: 1 },
+  'sopro-exala': { interna: 1, nome: 'Sopro do Dragão (exalar)', en: 'Dragon Breath (exhale)', circ: 0, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 15, de: 'si' }, salv: 'des', metade: 1, sopro: 1 },
   'faca-gelo': { nome: 'Faca de Gelo', en: 'Ice Knife', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '1d10', tipo: 'perfurante', tiro: 'gelo', impacto: 'gelo_hit', explode: { dano: '2d6', tipo: 'frio', salv: 'des' } }
 };
 Object.keys(MAGIAS).forEach(function (k) { MAGIAS[k].id = k });

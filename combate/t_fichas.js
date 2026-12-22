@@ -45,6 +45,19 @@ caso({ cls: 'patrulheiro', race: 'humano', sr: 'padrao', lvl: 1 }, { espacos: un
 caso({ cls: 'artifice', race: 'humano', sr: 'padrao', lvl: 5 }, { espacos: { 1: 4, 2: 2 } });
 caso({ cls: 'guerreiro', sub: 'eldritch', race: 'humano', sr: 'padrao', lvl: 5 }, { espacos: { 1: 3 } });
 caso({ cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 1 }, { pv: 12, arma: ['Espada Longa', 5, '1d8+3'] });
+/* revisão de 22/12/2026: cada magia do combate acha a sua no catálogo do criador pela chave do AUTO (slug do nome em inglês ou ck),
+   no mesmo círculo e com o mesmo tempo de conjuração. Sem isso a ficha feita no criador não recebe a magia, o card fica sem
+   texto e o Silêncio não sabe se ela é verbal (Riso Histérico de Tasha e Aumentar/Reduzir estavam assim) */
+var TEMPO_CAT = { acao: '1 ação', bonus: '1 ação bônus', reacao: '1 reação' };
+Object.keys(R5.MAGIAS).forEach(function (id) {
+  var mg = R5.MAGIAS[id]; if (mg.interna) return;
+  var k = Object.keys(F.AUTO).filter(function (x) { return F.AUTO[x] === id })[0], c = k && CRIADOR5.IX.sp[k];
+  if (!c) { erros.push('magia ' + id + ' (' + mg.en + ') não está no catálogo do criador: falta ck em R5.MAGIAS'); return }
+  eq('catálogo ' + id + ' círculo', c[2], mg.circ);
+  if (TEMPO_CAT[mg.tempo]) eq('catálogo ' + id + ' tempo', c[4], TEMPO_CAT[mg.tempo]);
+});
+eq('bardo do criador com Riso Histérico de Tasha', F.cria({ cls: 'bardo', race: 'humano', sr: 'padrao', lvl: 1, magias: ['hideous-laughter'] }).magias.indexOf('riso-historico') >= 0, true);
+eq('feiticeiro do criador com Aumentar/Reduzir', F.cria({ cls: 'feiticeiro', race: 'humano', sr: 'padrao', lvl: 3, magias: ['enlarge-reduce'] }).magias.indexOf('aumentar-reduzir') >= 0, true);
 console.log(tot + ' fichas, ' + n + ' contas conferidas');
 if (erros.length) { console.log('ERR ' + erros.length + ' problemas'); erros.slice(0, 40).forEach(function (e) { console.log('ERR ' + e) }); process.exit(1) }
 console.log('fichas ok');
