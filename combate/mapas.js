@@ -218,7 +218,7 @@ var MAPAS = {
   },
   etapa8b: {
     id: 'etapa8b', nome: 'Etapa 8 · Magias de 2º círculo (2ª parte)', cols: 14, rows: 10, luz: 'dia',
-    desc: 'Uma maga, um clérigo e um guerreiro com as magias de apoio do 2º círculo (Auxílio, Restauração Menor, Pele de Árvore, Arma Mágica, Invisibilidade, Ver o Invisível), contra dois goblins, um arqueiro e um zumbi.',
+    desc: 'Uma maga, um clérigo e um guerreiro com as magias de apoio do 2º círculo (Auxílio, Restauração Menor, Pele de Árvore, Arma Mágica, Invisibilidade, Ver Invisibilidade), contra dois goblins, um arqueiro e um zumbi.',
     monta: function (a) {
       a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
     },
@@ -236,12 +236,12 @@ var MAPAS = {
       'Clérigo: Pele de Árvore (toque, concentração): a CA do alvo nunca fica abaixo de 16, mesmo de armadura leve ou sem armadura; quem já tem mais de 16 não muda.',
       'Maga ou Clérigo: Arma Mágica (ação bônus, toque, concentração) numa arma comum do Guerreiro: +1 no ataque e no dano (no 4º círculo +2). Armas que já são mágicas não recebem.',
       'Maga: Invisibilidade no Guerreiro (toque, concentração): ele ataca com vantagem e é atacado com desvantagem, e a invisibilidade acaba assim que ele ataca ou conjura uma magia. No 3º círculo, mais um aliado.',
-      'Maga: Ver o Invisível em si mesma: um inimigo invisível (o mestre põe a condição pela ficha completa, bloco Mesa) aparece pontilhado para os heróis, e a invisibilidade dele não vale contra ela; para os outros ainda vale.',
+      'Maga: Ver Invisibilidade em si mesma e depois olhe o Guerreiro invisível: os ataques contra ele e os dela não perdem nem ganham pela invisibilidade.',
       'Perder a concentração (Pele de Árvore, Arma Mágica, Invisibilidade) desfaz o efeito. Descanso longo (ficha completa) desfaz o Auxílio.']
   },
   etapa8c: {
     id: 'etapa8c', nome: 'Etapa 8 · Magias de 2º círculo (3ª parte)', cols: 14, rows: 10, luz: 'dia',
-    desc: 'Uma maga e um paladino com Nublar, Visão no Escuro, Agulha Mental, Raio do Enfraquecimento, Teia e Destruição Marcante, contra dois goblins, um arqueiro e um zumbi.',
+    desc: 'Uma maga e um paladino com Nublar, Visão no Escuro, Cravo Mental, Raio do Enfraquecimento, Teia e Golpe Marcador, contra dois goblins, um arqueiro e um zumbi.',
     monta: function (a) {
       a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
     },
@@ -256,14 +256,14 @@ var MAPAS = {
     testes: [
       'Maga: Nublar em si (concentração, 1 minuto): quem depende da visão ataca com desvantagem; criaturas com percepção às cegas não sofrem.',
       'Maga: Visão no Escuro num aliado (toque, 8 horas): enxerga a 18 m na penumbra e no escuro (ligue Noite nas Opções).',
-      'Maga: Agulha Mental num goblin (18 m, Sabedoria, concentração de até 1 hora): 3d8 psíquico, metade se passar; mais 1d8 por círculo acima do 2º. Falhando, ela sabe sempre onde ele está: ele não consegue se esconder e, invisível, aparece pontilhado e a invisibilidade não vale contra ela.',
+      'Maga: Cravo Mental (60 pés, Sabedoria): 3d8 psíquico, metade se passar; mais 1d8 por círculo acima do 2º.',
       'Maga: Raio do Enfraquecimento (ataque à distância, concentração): o alvo causa metade do dano nos ataques com arma que usam Força; Constituição no fim de cada turno dele para acabar.',
-      'Maga: Teia num cubo de 6 m (concentração): ao conjurar ninguém fica preso; quem começa o turno na teia, ou entra nela no próprio turno, faz Destreza ou fica impedido. Terreno difícil; o preso usa a ação num teste de Força para se soltar (sozinho, o goblin também tenta). O fogo ainda não queima a teia.',
-      'Paladino: Destruição Marcante (ação bônus, concentração): o próximo acerto com arma causa +2d6 radiante e marca o alvo, que não se beneficia de invisibilidade e emite penumbra a 1,5 m (ligue Noite nas Opções).']
+      'Maga: Teia num cubo de 6 m: Destreza ou impedido; terreno difícil; o preso usa a ação num teste de Força para se soltar (o fogo ainda não queima a teia).',
+      'Paladino: Golpe Marcador (ação bônus, concentração): o próximo acerto com arma causa +2d6 radiante e marca o alvo, que não se beneficia de invisibilidade.']
   },
   etapa8d: {
     id: 'etapa8d', nome: 'Etapa 8 · Magias de 2º círculo (4ª parte)', cols: 14, rows: 10, luz: 'dia',
-    desc: 'Uma maga e um guerreiro com Aumentar/Reduzir, Proteção contra Veneno, Nuvem de Adagas, Raio Lunar e Chicote Mental, contra dois goblins, um arqueiro e um zumbi.',
+    desc: 'Uma maga e um guerreiro com Aumentar/Reduzir, Proteção contra Veneno, Nuvem de Adagas, Raio de Lua e Chicote Mental, contra dois goblins, um arqueiro e um zumbi.',
     monta: function (a) {
       a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
     },
@@ -276,10 +276,10 @@ var MAPAS = {
       { id: 'zumbi', n: 'Zumbi', x: 10, z: 3, f: [0, 1] }],
     testes: [
       'Maga: Aumentar em um aliado (concentração): +1d4 de dano com arma e vantagem em testes e salvaguardas de Força; Reduzir num inimigo (Constituição): -1d4 de dano (mínimo 1) e desvantagem.',
-      'Maga: Proteção contra Veneno (toque, 1 hora): tira o envenenado, dá resistência a dano de veneno e vantagem para não ficar envenenado.',
-      'Maga: Nuvem de Adagas (concentração): 4d4 cortante a quem está na área ao conjurar, ao entrar (a primeira vez no turno) e ao começar o turno nela.',
-      'Maga: Raio Lunar (concentração): 2d10 radiante, Constituição, metade se passar, ao conjurar, ao entrar e ao começar o turno; ilumina em penumbra (ligue Noite nas Opções). Ainda sem mover o raio.',
-      'Maga: Chicote Mental (Inteligência): 3d6 psíquico; o alvo fica sem reação e, no próximo turno, escolhe só uma coisa: mover, agir ou usar a ação bônus.']
+      'Maga: Proteção contra Veneno (toque, 1 hora): tira o envenenado e dá resistência a dano de veneno.',
+      'Maga: Nuvem de Adagas (concentração): 4d4 cortante a quem está na área ao conjurar, ao entrar e ao começar o turno nela.',
+      'Maga: Raio de Lua (concentração): 2d10 radiante, Constituição, metade se passar, ao conjurar, ao entrar e ao começar o turno (ainda sem mover o raio).',
+      'Maga: Chicote Mental (Inteligência): 3d6 psíquico; o alvo fica sem reação e escolhe só movimento, ação ou ação bônus no próximo turno.']
   },
   etapa8e: {
     id: 'etapa8e', nome: 'Etapa 8 · Magias de 2º círculo (5ª parte)', cols: 14, rows: 10, luz: 'dia',
@@ -323,27 +323,37 @@ var MAPAS = {
   },
   etapa8g: {
     id: 'etapa8g', nome: 'Etapa 8 · Magias de 2º círculo (7ª parte)', cols: 14, rows: 10, luz: 'dia',
-    desc: 'Uma maga e um guerreiro no alto de uma torre de 6 m e uma ladina no chão, com Passos sem Pegadas, Aprimorar Habilidade e Prender à Terra, contra dois goblins, um zumbi e um corvo que voa. Atrás da fila de caixotes dá para se esconder.',
+    desc: 'Uma maga, uma ladina e um guerreiro com Passos sem Pegadas, Aprimorar Habilidade e Prender à Terra, contra dois goblins e um zumbi (ponha um Corvo em Opções → Pôr criatura para testar o voo).',
     monta: function (a) {
       a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
-      a.area(3, 0, 4, 2, function () { return a.tile(9, 'stoneTop', [{ to: 0, m: 'rock' }, { to: 2, m: 'dirt' }, { to: 99, m: 'towerWall' }], { tower: 1 }) });   /* torre de 6 m: a maior queda que a Graça do Gato evita */
-      a.area(5, 4, 5, 8, function () { return a.tile(4, 'crateTop', a.CAIXOTE) });   /* fila de caixotes empilhados: esconderijo com uma ponta dentro dos 9 m da Maga e a outra fora */
     },
     def: [
-      { id: 'ilyra', n: 'Maga', x: 3, z: 1, f: [1, 0], fi: { magias: ['passos-sem-pegadas', 'aprimorar-habilidade', 'prender-terra', 'onda-trovejante'] } },
-      { id: 'vesh', n: 'Ladina', x: 4, z: 5, f: [1, 0] },
-      { id: 'zarek', n: 'Guerreiro', x: 4, z: 1, f: [1, 0] },
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['passos-sem-pegadas', 'aprimorar-habilidade', 'prender-terra', 'onda-trovejante'] } },
+      { id: 'senna', n: 'Ladina', x: 3, z: 7, f: [1, 0] },
+      { id: 'zarek', n: 'Guerreiro', x: 4, z: 6, f: [1, 0] },
       { id: 'goblin', n: 'Goblin A', x: 9, z: 3, f: [0, 1] },
       { id: 'goblin', n: 'Goblin B', x: 10, z: 7, f: [0, 1] },
       { id: 'zumbi', n: 'Zumbi', x: 10, z: 5, f: [0, 1] }],
-    inicio: function (a) { a.criatura('cr_raven', 8, 5, 'b') },   /* Prender à Terra precisa de quem voe */
     testes: [
-      'Ladina: Esconder atrás dos caixotes, onde ela começa (a Furtividade aparece no botão). Maga: Passos sem Pegadas (concentração, 1 hora): o botão da Ladina ganha +10, e o registro mostra o +10 com o nome da magia.',
-      'Ladina: na outra ponta dos caixotes, a mais de 9 m da Maga, o +10 some; ele volta quando a Maga chega perto (a aura anda com ela).',
-      'Guerreiro: descer da torre andando (queda de 6 m): 2d6 e fica caído. Volte a jogada (Opções → Jogada).',
-      'Maga: Aprimorar Habilidade no Guerreiro (toque), Graça do Gato: a prévia do caminho diz queda sem dano, e ele desce da torre de pé, sem dano. No 3º círculo, a Maga e o Guerreiro juntos.',
-      'Maga: Aprimorar Habilidade, Força do Touro no Guerreiro: Agarrar ou Empurrar um goblin mostra a chance já com a vantagem, e o registro mostra os dois dados e o motivo.',
-      'Maga: Aprimorar Habilidade, Resistência do Urso: 2d6 PV temporários, que acabam com a magia. Sabedoria da Coruja: vantagem em Procurar e Percepção passiva +5 (mais difícil se esconder de quem a recebeu).',
-      'Maga: Prender à Terra no Corvo (90 m, Força, concentração de 1 minuto): falhando, ele perde o voo, desce e só anda 3 m; acabando a concentração (outra magia de concentração, por exemplo), volta a voar.']
+      'Maga: Passos sem Pegadas (concentração, 1 hora): +10 em Furtividade para ela e para os aliados a até 9 m. Ladina: Esconder-se com e sem o bônus (afaste-a mais de 9 m da Maga e compare).',
+      'Maga: Aprimorar Habilidade na Ladina ou no Guerreiro (toque): escolha o benefício. Graça do Gato: vantagem em Destreza e sem dano numa queda de até 6 m; Resistência do Urso: 2d6 PV temporários; os outros dão vantagem no atributo.',
+      'Opções → Pôr criatura: um Corvo contra os heróis. Maga: Prender à Terra nele (Força, concentração): se falhar, o voo some e ele desce; ao acabar a concentração, volta a voar.',
+      'Aprimorar Habilidade é o primeiro teste de vantagem em testes de atributo: use Agarrar ou Empurrar com a Força do Touro, ou procurar alguém escondido com a Sabedoria da Coruja.']
+  },
+  etapa8h: {
+    id: 'etapa8h', nome: 'Etapa 8 · Altitude e Levitação', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Criaturas voadoras ficam de fato no ar (corvo, morcego), com a sombra no chão, e a Levitação ergue alguém 6 m de verdade: quem está no chão não o alcança no corpo a corpo.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['levitacao', 'prender-terra', 'voo', 'onda-trovejante'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 4, z: 6, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin', x: 9, z: 6, f: [0, 1] },
+      { id: 'zumbi', n: 'Zumbi', x: 10, z: 8, f: [0, 1] }],
+    testes: [
+      'Opções → Pôr criatura: um Corvo (ou Morcego, Coruja) contra os heróis. Ele voa a uns 1,2 m do chão, balançando de leve, com a sombra no chão embaixo dele. A Maga: Prender à Terra nele (Força): se falhar, ele desce devagar; ao acabar a concentração, sobe de novo.',
+      'Maga: Levitação no Goblin (Constituição, concentração): ele sobe 6 m, fica parado e o Guerreiro não o alcança no corpo a corpo. Na Maga: ela sobe e desce gastando movimento. Em quem levita, fogo, espinhos e terreno difícil do chão não pegam.',
+      'Com a ação, a Maga muda a altitude de outra criatura (até 6 m por vez). Quando a concentração acaba, a criatura desce flutuando, sem dano.']
   }
 };
