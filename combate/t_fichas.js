@@ -49,13 +49,26 @@ caso({ cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 1 },
    no mesmo círculo e com o mesmo tempo de conjuração. Sem isso a ficha feita no criador não recebe a magia, o card fica sem
    texto e o Silêncio não sabe se ela é verbal (Riso Histérico de Tasha e Aumentar/Reduzir estavam assim) */
 var TEMPO_CAT = { acao: '1 ação', bonus: '1 ação bônus', reacao: '1 reação' };
+var RODADAS = { '1 rodada': 1, '1 minuto': 10, '10 minutos': 100, '1 hora': 600, '8 horas': 4800, '24 horas': 14400 };
 Object.keys(R5.MAGIAS).forEach(function (id) {
   var mg = R5.MAGIAS[id]; if (mg.interna) return;
   var k = Object.keys(F.AUTO).filter(function (x) { return F.AUTO[x] === id })[0], c = k && CRIADOR5.IX.sp[k];
   if (!c) { erros.push('magia ' + id + ' (' + mg.en + ') não está no catálogo do criador: falta ck em R5.MAGIAS'); return }
   eq('catálogo ' + id + ' círculo', c[2], mg.circ);
   if (TEMPO_CAT[mg.tempo]) eq('catálogo ' + id + ' tempo', c[4], TEMPO_CAT[mg.tempo]);
+  /* revisão de 23/12/2026: o nome que o jogador vê na luta é o do criador, e concentração, prazo e alcance são os do catálogo */
+  eq('catálogo ' + id + ' nome', mg.nome, c[1].replace(/ \([^)]*\)$/, ''));
+  eq('catálogo ' + id + ' concentração', !!mg.conc, /C/.test(c[8]));
+  if ((mg.conc || mg.rod) && id !== 'golpe-certeiro') eq('catálogo ' + id + ' prazo em rodadas', mg.rod, RODADAS[c[7]]);   /* Golpe Certeiro: o próprio efeito acaba no fim do turno seguinte */
+  var mt = /^([\d,]+) m$/.exec(c[5]), alvo = /^(inimigo|aliados?|ponto|lugar|casa)$/.test(mg.alvo);
+  if (mt && alvo) eq('catálogo ' + id + ' alcance', mg.alcance, Math.round(parseFloat(mt[1].replace(',', '.')) / 0.3));
+  if (c[5] === 'Toque' && alvo) eq('catálogo ' + id + ' toque', mg.alcance, 5);
 });
+/* efeitos visuais: todo nome usado no jogo e nas magias existe em fx/meta.json (um nome errado não dá erro, só não aparece: a Teia estava assim) */
+var fs0 = require('fs'), META = JSON.parse(fs0.readFileSync(__dirname + '/fx/meta.json', 'utf8')), JOGO = fs0.readFileSync(__dirname + '/jogo.js', 'utf8'), usados = {};
+(JOGO.match(/\bfx\('[a-z_]+'/g) || []).forEach(function (x) { usados[x.slice(4, -1)] = 'jogo.js' });
+Object.keys(R5.MAGIAS).forEach(function (id) { var m = R5.MAGIAS[id]; [m.fx, m.fxP, m.fxChao, m.impacto, m.fxS && m.fxS[0], m.condAlvo && m.condAlvo.fx].forEach(function (x) { if (x) usados[x] = 'magia ' + id }) });
+Object.keys(usados).forEach(function (x) { eq('efeito visual ' + x + ' (' + usados[x] + ')', !!META[x], true) });
 eq('bardo do criador com Riso Histérico de Tasha', F.cria({ cls: 'bardo', race: 'humano', sr: 'padrao', lvl: 1, magias: ['hideous-laughter'] }).magias.indexOf('riso-historico') >= 0, true);
 eq('feiticeiro do criador com Aumentar/Reduzir', F.cria({ cls: 'feiticeiro', race: 'humano', sr: 'padrao', lvl: 3, magias: ['enlarge-reduce'] }).magias.indexOf('aumentar-reduzir') >= 0, true);
 console.log(tot + ' fichas, ' + n + ' contas conferidas');

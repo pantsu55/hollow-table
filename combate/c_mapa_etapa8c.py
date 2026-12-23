@@ -1,5 +1,5 @@
-# Mapa de teste da etapa 8 (magias de 2º círculo, 3ª parte): Nublar, Visão no Escuro, Cravo Mental, Raio do Enfraquecimento, Teia
-# e Golpe Marcador
+# Mapa de teste da etapa 8 (magias de 2º círculo, 3ª parte): Nublar, Visão no Escuro, Agulha Mental, Raio do Enfraquecimento, Teia
+# e Destruição Marcante
 exec(open('/tmp/vila/c_acao_base.py').read())
 N={'Maga':0,'Paladino':1,'Goblin A':2,'Goblin B':3,'Goblin arqueiro':4,'Zumbi':5}
 def hp(n): return U(n)['hp']
@@ -26,6 +26,7 @@ def mg(quem,id,circ=0):
     r=G("var m=G.mgDe(G.U[%d],%s);return {pv:m.pv,mais:m.mais,max:m.max,conc:m.conc,alcance:m.alcance,tempo:m.tempo,rod:m.rod}"%(N[quem],json.dumps(id)))
     G("G.U[%d].circEsc=null"%N[quem]); return r
 def conc(n): return U(n)['conc']
+def fila(): return ev('window.__fila?__fila.length:0')   # quantos d20 marcados ainda não saíram (prova de que ninguém rolou)
 def slots(): G("G.U[0].slots={1:4,2:9,3:3,4:2};G.U[0].slotsMax={1:4,2:9,3:3,4:2};G.U[1].slots={1:4,2:9,3:3,4:2};G.U[1].slotsMax={1:4,2:9,3:3,4:2}")
 def validos(quem,id): return G("return G.alvosValidos(G.U[%d],{tipo:'magia',id:%s}).map(function(o){return o.name})"%(N[quem],json.dumps(id)))
 def ca(n): return G("return G.ca(G.U[%d])"%N[n])
@@ -55,10 +56,10 @@ confere('mas não ataca o Paladino com desvantagem', vant('Goblin A','Paladino')
 G("G.U[2].ef.cego={fonte:G.U[0]}")
 confere('um atacante cego já tem desvantagem; Nublar não soma de novo', vant('Goblin A','Maga'), -1)
 G("G.U[2].ef={}")
-conj('Maga','cravo-mental','Goblin A'); confere('Cravo Mental pede concentração: troca a do Nublar', ('nublar' in ef('Maga'),conc('Maga')), (False,'cravo-mental'))
+conj('Maga','cravo-mental','Goblin A'); confere('Agulha Mental pede concentração: troca a do Nublar', ('nublar' in ef('Maga'),conc('Maga')), (False,'cravo-mental'))
 G("G.fimConc(G.U[0],'perde a concentração')")
 G('G.U[2].ef={}')
-confere('sem a concentração, o Cravo Mental acaba', (conc('Maga'),),(None,))
+confere('sem a concentração, a Agulha Mental acaba', conc('Maga'), None)
 confere('sem o efeito, volta ao normal', vant('Goblin A','Maga'), 0)
 volta()
 
@@ -75,9 +76,9 @@ confere('a Maga não ganha nada (o que já tinha de elfa continua)', G("return G
 G("G.trocaLuzBat('dia')")
 volta()
 
-# ---------------- Cravo Mental ----------------
+# ---------------- Agulha Mental ----------------
 m=mg('Maga','cravo-mental')
-confere('Cravo Mental: 60 pés, ação, concentração de 1 hora', (m['alcance'],m['tempo'],m['conc'],m['rod']), (60,'acao',1,600))
+confere('Agulha Mental: 60 pés, ação, concentração de 1 hora', (m['alcance'],m['tempo'],m['conc'],m['rod']), (60,'acao',1,600))
 G("G.U[0].circEsc=null")
 d20(5); faces(6,6,6); h0=hp('Goblin B'); novo('Goblin B',100); conj('Maga','cravo-mental','Goblin B'); semfaces()
 confere('Sabedoria falha: 3d8 psíquico (6+6+6 = 18)', 100-hp('Goblin B'), 18)
@@ -103,7 +104,19 @@ confere('contra o Paladino, a invisibilidade dele ainda dá vantagem', vant('Gob
 G("G.U[3].ef.escondido={cd:30,x:8,z:6}")
 confere('escondido e rastreado: não fica oculto para o lado da Maga', G("return G.ocultoDe(G.U[3],'a')"), False)
 G("delete G.U[3].ef.escondido")
-confere('esconder-se: a Maga conta como quem o vê claramente', G("return G.vistoPor(G.U[3]).map(function(o){return o.name}).indexOf('Maga')>=0"), True)
+# na tela: "Invisíveis: Somem" (padrão) esconde o invisível dos heróis, mas não quem a Maga rastreia
+vez('Maga'); confere('na vez da Maga, o goblin invisível e rastreado aparece pontilhado (ela sabe onde ele está)', G("return G.mostraU(G.U[3])"), 1)
+G("G.fimConc(G.U[0],'solta');G.checaVisao()"); confere('sem o rastreio, o goblin invisível some da tela dos heróis', G("return G.mostraU(G.U[3])"), 0)
+# esconder-se de verdade: ninguém o vê (os dois heróis cegos), só a Maga sabe onde ele está
+G("delete G.U[3].ef.invisivel"); d20(5); faces(6,6,6); conj('Maga','cravo-mental','Goblin B'); semfaces()
+G("G.U[0].ef.cego={fonte:G.U[3]};G.U[1].ef.cego={fonte:G.U[3]}")
+d20(20); limpa(); Ga("await G.esconder(G.U[3])")
+confere('rastreado, não consegue se esconder nem de quem está cega, e o registro diz por quê', ('escondido' in ef('Goblin B'),logtem('Agulha Mental'),fila()), (False,True,1))
+confere('o botão Esconder também explica', 'Agulha Mental' in (G("return G.motivoEsconder(G.U[3])") or ''), True)
+G("G.fimConc(G.U[0],'solta')"); d20(20); Ga("await G.esconder(G.U[3])")
+confere('sem a magia, com os dois cegos, ele se esconde', 'escondido' in ef('Goblin B'), True)
+G("delete G.U[3].ef.escondido;delete G.U[0].ef.cego;delete G.U[1].ef.cego;G.U[3].ef.invisivel={fonte:G.U[3],mag:1}")
+d20(5); faces(6,6,6); conj('Maga','cravo-mental','Goblin B'); semfaces()
 G("G.fimConc(G.U[0],'solta a concentração')")
 confere('sem a concentração o rastreio acaba (e a invisibilidade volta a valer)', (ef('Goblin B'),G("return G.ve(G.U[0],G.U[3])")), (['invisivel'],False))
 G("G.U[3].ef.escondido={cd:30,x:8,z:6}")
@@ -133,38 +146,54 @@ volta()
 G("G.U[0].circEsc=null")
 m=mg('Maga','teia')
 confere('Teia: 60 pés, concentração, cubo de 6 m', (m['alcance'],m['conc'],m['rod']), (60,1,600))
-poe('Goblin A',7,6); poe('Goblin B',8,6); poe('Zumbi',12,3)
-d20(4,4); conj('Maga','teia',None,[7,6])
-confere('Teia ao conjurar não tem salvaguarda (livro): ninguém fica preso na hora', (ef('Goblin A'),ef('Goblin B')), ([],[]))
-confere('terreno difícil sob a teia', G("return G.infoCasa(7,6).dificil"), True)
+def longe():
+    volta()
+    for n,(x,z) in {'Maga':(1,1),'Paladino':(1,2),'Goblin A':(7,6),'Goblin B':(11,6),'Goblin arqueiro':(12,1),'Zumbi':(12,3)}.items(): poe(n,x,z)
+longe(); d20(4,4); limpa(); conj('Maga','teia',None,[7,6])   # cubo de 6 m: casas 6 a 9 por 5 a 8
+confere('conjurar a Teia em cima de alguém não pede salvaguarda (livro): nenhum d20 rolado, ninguém preso', (fila(),ef('Goblin A')), (2,[]))
+confere('são 16 casas de terreno difícil', (G("return G.magico().filter(function(a){return a.tipo==='teia'}).length"),G("return G.infoCasa(9,8).dificil"),G("return G.infoCasa(10,8).dificil")), (16,True,False))
+confere('os fios aparecem no chão das 16 casas', G("return G.magico().filter(function(a){return a.tipo==='teia'&&a.mesh&&a.mesh.parent}).length"), 16)
 confere('a Maga concentra', conc('Maga'), 'teia')
-confere('fora da área não há teia', G("return !!G.magicoEm('teia',12,3)"), False)
-# começar o turno na teia: Destreza contra a CD da Maga
-d20(4); Ga("r=await G.teiaSalva(G.U[2],G.magicoEm('teia',7,6),'começa o turno na')")
-confere('Goblin A começa o turno na teia e falha na Destreza: fica impedido, com o aviso de soltar da teia', (ef('Goblin A'),G("return G.U[2].ef.impedido.vinhas.teia")), (['impedido'],1))
-confere('o preso entra nos alvos da concentração', G("return G.U[0].conc.alvos.indexOf(G.U[2])>=0"), True)
-d20(4); Ga("r=await G.teiaSalva(G.U[2],G.magicoEm('teia',7,6),'começa o turno na')")
-confere('uma salvaguarda por turno: a segunda chamada no mesmo turno não rola nada', G("return G.U[2].teiaTk!==undefined"), True)
-d20(20); G("G.U[3].turnoNum=5"); Ga("r=await G.teiaSalva(G.U[3],G.magicoEm('teia',8,6),'entra na')")
-confere('Goblin B passa na Destreza: continua livre', ef('Goblin B'), [])
-# sair da teia solta
-G("var g=G.U[2];g.x=g.px=12;g.z=g.pz=8;G.checaVisao()")
-confere('empurrado para fora da teia, o preso fica livre', ef('Goblin A'), [])
-poe('Goblin A',7,6)
-G("G.U[0].conc.alvos=[]")
-d20(4); G("G.U[2].turnoNum=9"); Ga("r=await G.teiaSalva(G.U[2],G.magicoEm('teia',7,6),'entra na')")
-confere('entrar na teia e falhar prende de novo', ef('Goblin A'), ['impedido'])
-# começo do turno de verdade (inicioDeTurno chama teiaSalva)
-tiraP=G("G.tiraEf(G.U[2],'impedido');G.U[2].teiaTk=null;return 1")
-d20(4); ev("__G.vez('Goblin A')"); espera(900)
-confere('no começo do turno dele na teia, o Goblin A rola Destreza sozinho e fica preso', ef('Goblin A'), ['impedido'])
-G("G.fimConc(G.U[0],'solta a concentração')")
-confere('sem concentração: a teia some, o preso se solta e o terreno volta ao normal', (ef('Goblin A'),G("return !!G.magicoEm('teia',7,6)"),G("return G.infoCasa(7,6).dificil")), ([],False,False))
+confere('a teia obscurece levemente a área: Percepção passiva do Paladino -5 contra quem está nela', G("return G.ppDe(G.U[1],G.U[3])-G.ppDe(G.U[1],G.U[2])"), 5)
+# começar o turno na teia
+d20(4); vez('Goblin A')
+confere('começa o turno na teia, falha na Destreza: impedido, sem deslocamento, com a ação livre para se soltar', (ef('Goblin A'),U('Goblin A')['mov'],item('Soltar da teia')[0]), (['impedido'],0,True))
+# soltar-se com a ação: a teia continua mesmo sem ninguém preso
+d20(20); escolhe('Soltar da teia'); pronto()
+confere('Força 20: solto, com o deslocamento do turno de volta; a teia e a concentração continuam', (ef('Goblin A'),U('Goblin A')['mov'],conc('Maga'),G("return !!G.magicoEm('teia',7,6)")), ([],6,'teia',True))
+d20(1); toca(8,6); pronto()
+confere('andar de uma casa da teia para outra não é entrar: nenhuma salvaguarda', (fila(),ef('Goblin A'),(U('Goblin A')['x'],U('Goblin A')['z'])), (1,[],(8,6)))
+# entrar andando
+longe(); conj('Maga','teia',None,[7,6]); d20(3); vez('Goblin B'); confere('fora da teia, o turno começa sem salvaguarda', fila(), 1)
+toca(9,6); pronto(); espera(200)
+confere('entra na teia andando e falha: para na primeira casa e fica impedido', ((U('Goblin B')['x'],U('Goblin B')['z']),ef('Goblin B'),U('Goblin B')['mov']<=0), ((9,6),['impedido'],True))
+longe(); conj('Maga','teia',None,[7,6]); poe('Goblin B',10,6); vez('Goblin B'); d20(20,3); toca(9,6); pronto()
+confere('entra e passa: continua livre', (ef('Goblin B'),fila()), ([],1))
+toca(10,6); pronto(); toca(9,6); pronto()
+confere('sai e entra de novo no mesmo turno: o livro não diz "pela primeira vez", faz outra salvaguarda (e falha)', (ef('Goblin B'),fila()), (['impedido'],0))
+# empurrado: de fora para dentro no turno de outro não rola; de dentro para fora solta
+Ga("await G.moveForcado(G.U[3],10,6,null)")
+confere('empurrado para fora da teia, fica livre', ef('Goblin B'), [])
+d20(1); vez('Paladino'); Ga("await G.moveForcado(G.U[3],9,6,null)")
+confere('empurrado para dentro no turno de outra criatura: só no começo do turno dele', (ef('Goblin B'),fila()), ([],1))
+# teleporte no próprio turno também é entrar
+longe(); poe('Maga',4,5); conj('Maga','teia',None,[7,6]); vez('Maga'); d20(2); conj('Maga','passo-nebuloso',None,[8,7])
+confere('Passo Nebuloso para dentro da teia, no próprio turno: Destreza', (fila(),ef('Maga')), (0,['impedido']))
+# fim da concentração no turno do preso: solta e devolve o deslocamento
+longe(); conj('Maga','teia',None,[7,6]); d20(4); vez('Goblin A')
+confere('preso no começo do turno', (ef('Goblin A'),U('Goblin A')['mov']), (['impedido'],0))
+limpa(); G("G.fimConc(G.U[0],'perde a concentração')")
+confere('sem concentração: a teia some, o preso se solta, anda neste turno e o terreno volta ao normal', (ef('Goblin A'),U('Goblin A')['mov'],G("return !!G.magicoEm('teia',7,6)"),G("return G.infoCasa(7,6).dificil"),logtem('A teia se desfaz')), ([],6,False,False,True))
+# a IA: preso e sem ninguém ao alcance, usa a ação para se soltar em vez de ficar parado
+longe(); poe('Zumbi',8,7); conj('Maga','teia',None,[7,6]); d20(2); vez('Zumbi')
+confere('o Zumbi começa preso', ef('Zumbi'), ['impedido'])
+d20(20); Ga("await G.iaTurno(G.U[5])")
+confere('sozinho (IA), o Zumbi gasta a ação na Força, se solta e anda', ('impedido' in ef('Zumbi'),U('Zumbi')['acao'],(U('Zumbi')['x'],U('Zumbi')['z'])!=(8,7)), (False,False,True))
 volta()
 
-# ---------------- Golpe Marcador ----------------
+# ---------------- Destruição Marcante ----------------
 m=mg('Paladino','golpe-marcador')
-confere('Golpe Marcador: ação bônus, concentração, 1 minuto', (m['tempo'],m['conc'],m['rod']), ('bonus',1,10))
+confere('Destruição Marcante: ação bônus, concentração, 1 minuto', (m['tempo'],m['conc'],m['rod']), ('bonus',1,10))
 poe('Goblin A',5,6)
 G("G.U[0].conc=null")
 conj('Paladino','golpe-marcador')
@@ -178,4 +207,10 @@ confere('Goblin A invisível mas marcado: o Paladino não perde nem ganha pela i
 confere('o goblin marcado e invisível aparece na tela (não some do mestre)', G("return G.mostraU(G.U[2])"), 2)
 G("G.fimConc(G.U[1],'perde a concentração')")
 confere('sem a concentração, a marca acaba', 'brilha' in ef('Goblin A'), False)
+# penumbra de 1,5 m (livro): de noite, o marcado e a casa ao lado ficam em penumbra
+G("G.trocaLuzBat('noite')"); poe('Goblin A',9,6)
+confere('de noite, longe de luz, escuro', ev('[__G.nivelLuz(9,6),__G.nivelLuz(10,6)]'), [0,0])
+G("G.U[2].ef.brilha={fonte:G.U[1]}")
+confere('marcado: penumbra nele e a 1,5 m, escuro a 3 m', ev('[__G.nivelLuz(9,6),__G.nivelLuz(10,6),__G.nivelLuz(11,6)]'), [1,1,0])
+G("G.trocaLuzBat('dia')")
 volta()

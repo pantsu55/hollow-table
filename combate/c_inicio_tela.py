@@ -4,6 +4,15 @@ def confere(nome, tem, quer): print(('   ok ' if tem==quer else 'ERR ')+nome+': 
 ev=pg.evaluate
 confere('a tela aparece com os mapas', ev("[].map.call(document.querySelectorAll('#inicio [data-m]'),function(b){return b.dataset.m})"), ['vila','etapa6','etapa7','etapa7f','etapa7g','etapa8a','etapa8b','etapa8c','etapa8d','etapa8e','etapa8f','etapa8g'])
 confere('o jogo ainda não começou', ev("!!window.__G"), False)
+# a lista cresce a cada etapa: cada botão tem que caber o próprio texto (a lista rola), sem um cobrir o outro
+def lista():
+    return ev("""(function(){var L=[].slice.call(document.querySelectorAll('#inicio [data-m]')),q=L.map(function(b){return b.getBoundingClientRect()}),p=document.querySelector('#inicio .opcoes');
+     p.scrollTop=1e6;var u=L[L.length-1].getBoundingClientRect(),v=p.getBoundingClientRect(),r=[L.filter(function(b){return b.scrollHeight>b.clientHeight+1}).length,q.filter(function(b,i){return i&&b.top<q[i-1].bottom}).length,u.bottom<=v.bottom+1&&v.bottom<=innerHeight];p.scrollTop=0;return r})()""")
+for w,h in ((1200,900),(1180,820),(390,844)):
+    pg.set_viewport_size({'width':w,'height':h}); pg.wait_for_timeout(300)
+    confere('%dx%d: nenhum texto vaza do botão, nenhum botão cobre outro, e dá para rolar até o último mapa'%(w,h), lista(), [0,0,True])
+    pg.screenshot(path='/tmp/vila/ui/inicio_%d.png'%w)
+pg.set_viewport_size({'width':1200,'height':900}); pg.wait_for_timeout(300)
 pg.locator('#stage').screenshot(path='/tmp/vila/ui/inicio.png')
 pg.click('#inicio [data-m=etapa6]'); pg.wait_for_timeout(2500)
 confere('escolher abre o mapa de teste', ev("!!window.__G&&!document.getElementById('inicio')"), True)

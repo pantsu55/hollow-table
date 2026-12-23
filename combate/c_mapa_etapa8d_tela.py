@@ -1,4 +1,4 @@
-# Etapa 8 (4ª parte): telas conferidas em 1200x900, 1180x820 e 390x844 (foto.py): Aumentar, Proteção contra Veneno, Nuvem de Adagas, Raio de Lua, Chicote Mental e o card da magia
+# Etapa 8 (4ª parte): telas conferidas em 1200x900, 1180x820 e 390x844 (foto.py): Aumentar, Proteção contra Veneno, Nuvem de Adagas, Raio Lunar, Chicote Mental e o card da magia
 exec(open('/tmp/vila/c_acao_base.py').read())
 N={'Maga':0,'Guerreiro':1,'Goblin A':2,'Goblin B':3,'Goblin arqueiro':4,'Zumbi':5}
 TAM=ev("window.innerWidth")

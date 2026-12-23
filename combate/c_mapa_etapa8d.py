@@ -1,4 +1,4 @@
-# Mapa de teste da etapa 8 (magias de 2º círculo, 3ª parte): Aumentar/Reduzir, Proteção contra Veneno, Nuvem de Adagas, Raio de Lua
+# Mapa de teste da etapa 8 (magias de 2º círculo, 3ª parte): Aumentar/Reduzir, Proteção contra Veneno, Nuvem de Adagas, Raio Lunar
 # e Chicote Mental
 exec(open('/tmp/vila/c_acao_base.py').read())
 N={'Maga':0,'Guerreiro':1,'Goblin A':2,'Goblin B':3,'Goblin arqueiro':4,'Zumbi':5}
@@ -9,7 +9,7 @@ def limpa(): ev('window.__LOG=[]')
 def novo(n,v=80): G("var g=G.U[%d];g.morto=false;g.hp=g.hpMax=%d;g.spr.visible=true;g.ef={};g.reacao=true;g.conc=null;G.orderBar()"%(N[n],v))
 def reset(n):
     """herói limpo: sem efeitos, PV cheios, reação livre, sem concentração"""
-    G("var g=G.U[%d];g.morto=false;g.hp=g.hpMax=g.fi.pv;g.mortes={s:0,f:0};g.ef={};g.reacao=true;g.conc=null;g.acao=true;g.bonus=true;G.orderBar();G.painel(g)"%N[n])
+    G("var g=G.U[%d];if(g.conc)G.fimConc(g,null);g.morto=false;g.hp=g.hpMax=g.fi.pv;g.mortes={s:0,f:0};g.ef={};g.reacao=true;g.conc=null;g.acao=true;g.bonus=true;G.orderBar();G.painel(g)"%N[n])
 def faces(*v):
     ev("(function(){window.__faces=%s;if(!R5._rolar){R5._rolar=R5.rolar;R5.rolar=function(e,c){var r=R5._rolar(e,c);if(window.__faces&&__faces.length){var t=0;r.faces.forEach(function(f){if(__faces.length)f.v=__faces.shift();t+=f.v});r.total=t+R5.expr(e).mod}return r}}})()"%json.dumps(list(v)))
 def semfaces(): ev('window.__faces=[]')
@@ -32,6 +32,7 @@ def ca(n): return G("return G.ca(G.U[%d])"%N[n])
 def atq(quem,alvo,i=0):
     return Ga("r=await G.atacar(G.U[%d],G.U[%d],G.U[%d].fi.armas[%d]);r={acerto:r.acerto,dano:r.dano,crit:r.crit}"%(N[quem],N[alvo],N[quem],i))
 def vant(a,b,i=0): return G("var x=G.U[%d];return G.vantagemDe(x,G.U[%d],x.fi.armas[%d],false).v"%(N[a],N[b],i))
+def fila(): return ev('window.__fila?__fila.length:0')
 confere('elenco', G("return G.U.map(function(u){return u.name})"), list(N.keys()))
 confere('as magias da etapa estão na ficha da Maga', G("return G.U[0].fi.magias"), ['aumentar-reduzir','protecao-veneno','nuvem-adagas','raio-lua','chicote-mental'])
 slots()
@@ -89,43 +90,49 @@ h0=hp('Guerreiro'); Ga("await G.dano(G.U[1],10,'veneno',G.U[2])")
 confere('dano de veneno pela metade (10 → 5)', h0-hp('Guerreiro'), 5)
 h0=hp('Guerreiro'); Ga("await G.dano(G.U[1],10,'radiante',G.U[2])")
 confere('dano radiante continua inteiro', h0-hp('Guerreiro'), 10)
+# vantagem para não ficar envenenado (Raio Nauseante): dois dados na Constituição, fica o maior
+poe('Guerreiro',5,5); G("G.U[0].fi.magias.push('raio-nauseante')"); d20(18,[2,19]); conj('Maga','raio-nauseante','Guerreiro')
+confere('Raio Nauseante acerta, mas a salvaguarda tem vantagem (2 e 19): não fica envenenado', ('envenenado' in ef('Guerreiro'),logtem('Proteção contra Veneno')), (False,True))
 volta()
 
 # ---------------- Nuvem de Adagas ----------------
 m=mg('Maga','nuvem-adagas')
 confere('Nuvem de Adagas: 60 pés, concentração, 1 minuto', (m['alcance'],m['conc'],m['rod']), (60,1,10))
-poe('Goblin A',6,6); poe('Goblin B',8,4)
-novo('Goblin A',200); novo('Goblin B',200)
-faces(4,4,4,4); conj('Maga','nuvem-adagas',None,[6,6]); semfaces()
-confere('ao conjurar, quem está na área leva 4d4 cortante (16)', 200-hp('Goblin A'), 16)
-confere('quem está fora não leva nada, e a Maga concentra', (hp('Goblin B'),conc('Maga')), (200,'nuvem-adagas'))
-confere('a nuvem ocupa a casa', G("return !!G.magicoEm('adagas',6,6)"), True)
-faces(4,4,4,4); Ga("await G.tocaZona(G.U[2],'está na')"); semfaces()
-confere('no mesmo turno não leva de novo', 200-hp('Goblin A'), 16)
-faces(2,2,2,2); Ga("await G.tocaZona(G.U[2],'começa o turno na')"); semfaces()
-confere('ao começar o turno na nuvem, leva de novo (+8)', 200-hp('Goblin A'), 24)
-G("G.U[3].x=6;G.U[3].z=6")
-faces(1,1,1,1); Ga("await G.tocaZona(G.U[3],'entra na')"); semfaces()
-confere('quem entra na nuvem leva 4d4 (4)', 200-hp('Goblin B'), 4)
+def cena():
+    volta()   # reset() encerra a concentração: a zona de antes sai do mapa
+    for n,(x,z) in {'Maga':(1,1),'Guerreiro':(1,3),'Goblin A':(6,6),'Goblin B':(8,6),'Goblin arqueiro':(12,1),'Zumbi':(12,3)}.items(): poe(n,x,z)
+    novo('Goblin A',200); novo('Goblin B',200)
+# (o dano na hora de conjurar é pergunta em aberto com o Gabriel: o texto do livro só fere quem entra ou começa o turno na área)
+cena(); faces(4,4,4,4); conj('Maga','nuvem-adagas',None,[6,6])
+confere('ao conjurar, quem está na área leva 4d4 cortante (16); quem está fora, nada', (200-hp('Goblin A'),200-hp('Goblin B')), (16,0))
+confere('a Maga concentra, e a nuvem ocupa a casa', (conc('Maga'),G("return !!G.magicoEm('adagas',6,6)")), ('nuvem-adagas',True))
+faces(2,2,2,2); vez('Goblin A'); semfaces()
+confere('no começo do turno dele na nuvem, 4d4 de novo (+8)', 200-hp('Goblin A'), 24)
+poe('Goblin A',12,8); faces(1,1,1,1,1,1,1,1); vez('Goblin B'); toca(7,6); pronto(); confere('ao lado da nuvem, nada', hp('Goblin B'), 200)
+toca(6,6); pronto()
+confere('quem entra andando leva 4d4 (4)', 200-hp('Goblin B'), 4)
+toca(7,6); pronto(); toca(6,6); pronto(); semfaces()
+confere('entrar de novo no mesmo turno não fere outra vez ("a primeira vez no turno")', 200-hp('Goblin B'), 4)
+cena(); poe('Goblin B',7,6); poe('Goblin A',12,8); conj('Maga','nuvem-adagas',None,[6,6]); vez('Guerreiro'); faces(2,2,2,2); Ga("await G.moveForcado(G.U[3],6,6,null)"); semfaces()
+confere('empurrado para dentro no turno de outro: entra e leva 4d4 (8)', 200-hp('Goblin B'), 8)
 G("G.fimConc(G.U[0],'perde a concentração')")
 confere('sem a concentração, a nuvem some', G("return !!G.magicoEm('adagas',6,6)"), False)
-volta()
-poe('Goblin A',6,6); novo('Goblin A',200)
-faces(1,1,1,1,1,1); conj('Maga','nuvem-adagas',None,[6,6],3); semfaces()
+cena(); faces(1,1,1,1,1,1); conj('Maga','nuvem-adagas',None,[6,6],3); semfaces()
 confere('no 3º círculo, 6d4 (6)', 200-hp('Goblin A'), 6)
 volta()
 
-# ---------------- Raio de Lua ----------------
+# ---------------- Raio Lunar ----------------
 m=mg('Maga','raio-lua')
-confere('Raio de Lua: 120 pés, concentração, 1 minuto', (m['alcance'],m['conc'],m['rod']), (120,1,10))
-poe('Goblin A',6,6); novo('Goblin A',200)
-d20(5); faces(5,5); conj('Maga','raio-lua',None,[6,6]); semfaces()
-confere('Constituição falha: 2d10 radiante inteiro (10)', 200-hp('Goblin A'), 10)
-confere('a Maga concentra e a luz ocupa a casa', (conc('Maga'),G("return !!G.magicoEm('lua',6,6)")), ('raio-lua',True))
-novo('Goblin A',200); G("G.fimConc(G.U[0],'perde a concentração')")
+confere('Raio Lunar: 120 pés, concentração, 1 minuto', (m['alcance'],m['conc'],m['rod']), (120,1,10))
+cena(); d20(5); faces(5,5); conj('Maga','raio-lua',None,[6,6]); semfaces()
+confere('ao conjurar, Constituição falha: 2d10 radiante inteiro (10)', (200-hp('Goblin A'),fila()), (10,0))
+confere('a Maga concentra, e a luz ocupa a casa', (conc('Maga'),G("return !!G.magicoEm('lua',6,6)")), ('raio-lua',True))
+novo('Goblin A',200); d20(20); faces(5,5); vez('Goblin A'); semfaces()
+confere('começa o turno na luz e passa na Constituição: metade (5)', (200-hp('Goblin A'),fila()), (5,0))
+G("G.trocaLuzBat('noite')")
+confere('de noite, a luz do raio é penumbra (só no cilindro)', ev('[__G.nivelLuz(6,6),__G.nivelLuz(6,9)]'), [1,0])
+G("G.trocaLuzBat('dia');G.fimConc(G.U[0],'perde a concentração')")
 confere('sem a concentração, o raio acaba', G("return !!G.magicoEm('lua',6,6)"), False)
-d20(20); faces(5,5); conj('Maga','raio-lua',None,[6,6]); semfaces()
-confere('Constituição passa: metade (5)', 200-hp('Goblin A'), 5)
 volta()
 
 # ---------------- Chicote Mental ----------------
@@ -141,6 +148,10 @@ confere('escolheu mover: perde a ação e a ação bônus, mantém o movimento',
 G("G.U[2].acao=true;G.U[2].bonus=true;G.U[2].mov=6")
 ordem('acao'); Ga("await G.escolheChicote(G.U[2])")
 confere('escolheu agir: perde o movimento e a ação bônus', G("return [G.U[2].acao,G.U[2].bonus,G.U[2].mov]"), [True,False,0])
+# no turno de verdade, com a pergunta no começo dele
+for esc,quer in (('acao',[True,False,0]),('mover',[False,False,6]),('bonus',[False,True,0])):
+    ordem(esc); G("G.U[2].ef.chicote={fonte:G.U[0],dur:{n:1,u:G.U[2],quando:'fim'}}"); vez('Goblin A')
+    confere('no turno de verdade, escolheu '+esc+': ação, ação bônus e casas', G("return [G.U[2].acao,G.U[2].bonus,G.U[2].mov]"), quer)
 volta()
 poe('Goblin A',6,6); novo('Goblin A',200)
 d20(20); faces(3,3,3); conj('Maga','chicote-mental','Goblin A'); semfaces()

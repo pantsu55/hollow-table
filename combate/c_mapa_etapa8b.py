@@ -1,5 +1,5 @@
 # Mapa de teste da etapa 8 (magias de 2º círculo, 2ª parte): Auxílio, Restauração Menor, Pele de Árvore, Arma Mágica,
-# Invisibilidade e Ver Invisibilidade
+# Invisibilidade e Ver o Invisível
 exec(open('/tmp/vila/c_acao_base.py').read())
 N={'Maga':0,'Clérigo':1,'Guerreiro':2,'Goblin A':3,'Goblin B':4,'Goblin arqueiro':5,'Zumbi':6}
 def hp(n): return U(n)['hp']
@@ -210,9 +210,9 @@ d20(15); r=atq('Clérigo','Goblin A')
 confere('o ataque de outro aliado não acaba a invisibilidade do Guerreiro', 'invisivel' in ef('Guerreiro'), True)
 G("G.fimConc(G.U[0],'perde a concentração')")
 
-# ---------------- Ver Invisibilidade ----------------
+# ---------------- Ver o Invisível ----------------
 for n in ('Maga','Clérigo','Guerreiro'): reset(n)
-confere('Ver Invisibilidade: pessoal, 1 hora, sem concentração', (mg('Maga','ver-invisibilidade')['alcance'],mg('Maga','ver-invisibilidade')['rod'],mg('Maga','ver-invisibilidade')['conc']), (0,600,None))
+confere('Ver o Invisível: pessoal, 1 hora, sem concentração', (mg('Maga','ver-invisibilidade')['alcance'],mg('Maga','ver-invisibilidade')['rod'],mg('Maga','ver-invisibilidade')['conc']), (0,600,None))
 G("G.U[0].acao=true"); conj('Maga','ver-invisibilidade')
 confere('a Maga enxerga o invisível; não concentra e o efeito dura 600 rodadas', ('verInv' in ef('Maga'),conc('Maga'),G("return G.U[0].ef.verInv.dur.n")), (True,None,600))
 G("G.poeEf(G.U[3],'invisivel',{})")
@@ -220,6 +220,20 @@ confere('o Goblin A invisível: a Maga o vê, o Clérigo não', (G("return G.ve(
 confere('a Maga ataca o goblin invisível sem desvantagem; o Clérigo, com', (vant('Maga','Goblin A'),vant('Clérigo','Goblin A')), (0,-1))
 confere('o goblin invisível ataca a Maga sem vantagem (ela o vê) e o Clérigo com vantagem', (vant('Goblin A','Maga'),vant('Goblin A','Clérigo')), (0,1))
 confere('quem enxerga o invisível conta como quem o vê (para esconder-se)', G("return G.vistoPor(G.U[3]).map(function(o){return o.name})"), ['Maga'])
+# na tela ("Invisíveis: Somem", o padrão): quem os heróis enxergam aparece pontilhado; sem ninguém que o veja, some
+vez('Maga'); confere('o goblin invisível aparece pontilhado na vez da Maga, que o enxerga', G("return G.mostraU(G.U[3])"), 1)
+vez('Clérigo'); confere('e também na vez de um aliado dela (a tela é a mesma para o grupo)', G("return G.mostraU(G.U[3])"), 1)
+G("delete G.U[0].ef.verInv"); confere('sem a magia, ele some da tela dos heróis', G("return G.mostraU(G.U[3])"), 0)
+G("G.U[0].ef.verInv={fonte:G.U[0],dur:{n:600,u:G.U[0],quando:'inicio'}}")
+# enxergar o invisível não é enxergar na névoa: aí falta ver o alvo, e o ataque tem desvantagem
+G("G.NUVENS().push({x:G.U[3].x,z:G.U[3].z,raio:5,fim:9999,dono:G.U[3],nevoa:1,teste:1})")
+confere('goblin invisível dentro da névoa: a Maga com Ver o Invisível não o vê e ataca com desvantagem', (G("return G.ve(G.U[0],G.U[3])"),vant('Maga','Goblin A')), (False,-1))
+G("var L=G.NUVENS();for(var i=L.length-1;i>=0;i--)if(L[i].teste)L.splice(i,1)")
+# Fogo das Fadas: contornado, não aproveita ser invisível para se esconder nem some da tela
+G("delete G.U[0].ef.verInv"); confere('invisível, sem ninguém que o veja, pode se esconder à vista', G("return G.vistoPor(G.U[3]).length"), 0)
+G("G.U[3].ef.fadas={fonte:G.U[0]}")
+confere('invisível e contornado pelo Fogo das Fadas: todos o veem, e aparece normal na tela', (G("return G.vistoPor(G.U[3]).length")>0,G("return G.mostraU(G.U[3])")), (True,2))
+G("delete G.U[3].ef.fadas;G.U[0].ef.verInv={fonte:G.U[0],dur:{n:600,u:G.U[0],quando:'inicio'}}")
 confere('a ficha explica', G("return G.descEf(G.U[0],'verInv')"), 'Enxerga criaturas e objetos invisíveis como se fossem visíveis (1 hora).')
 G("G.U[3].ef={}")
 
@@ -228,7 +242,7 @@ for n in ('Maga','Clérigo','Guerreiro'): reset(n)
 slots(); vez('Clérigo')
 confere('menu do Clérigo', [item(x)[0] for x in ('Auxílio','Restauração Menor','Pele de Árvore','Arma Mágica')], [True,False,True,True])
 poe('Maga',3,5); vez('Maga')
-confere('menu da Maga', [item(x)[0] for x in ('Invisibilidade','Ver Invisibilidade','Arma Mágica')], [True,True,True])
+confere('menu da Maga', [item(x)[0] for x in ('Invisibilidade','Ver o Invisível','Arma Mágica')], [True,True,True])
 G("G.cardMagia(G.U[0],'invisibilidade','',true)"); espera(200)
 confere('o card da Invisibilidade mostra o resumo', 'invisível' in ev("(document.querySelector('.mgc')||{textContent:''}).textContent"), True)
 print('c_mapa_etapa8b: fim')
