@@ -1,0 +1,20 @@
+# Etapa 8 (7ª parte): telas (foto.py): Passos sem Pegadas, Aprimorar Habilidade, Prender à Terra, Teia (turno na teia) e Cravo Mental
+exec(open('/tmp/vila/c_acao_base.py').read())
+N={'Maga':0,'Ladina':1,'Guerreiro':2,'Goblin A':3,'Goblin B':4,'Zumbi':5}
+TAM=ev("window.innerWidth")
+def conj(quem,id,alvo=None,ponto=None,circ=0):
+    G("G.U[%d].circEsc=%s"%(N[quem],"{id:%s,c:%d}"%(json.dumps(id),circ) if circ else "null"))
+    Ga("await G.conjurar(G.U[%d],%s,%s,%s,null)"%(N[quem],json.dumps(id),'G.U[%d]'%N[alvo] if alvo else 'null',json.dumps(ponto) if ponto else 'null'))
+def ordem(*o): ev("window.__opcaoR=%s"%json.dumps(list(o)))
+def foto(nome): pg.screenshot(path='/tmp/vila/ui/%s_%d.png'%(nome,TAM))
+ev("__G.rapido()")
+G("G.U[0].slots={1:4,2:9,3:3};G.U[0].reacao=true")
+vez('Maga')
+conj('Maga','passos-sem-pegadas'); espera(900); G("G.painel(G.U[1])"); foto('e8g_passos')
+G("G.fimConc(G.U[0],'solta')")
+ordem('des'); Ga("await G.conjurar(G.U[0],'aprimorar-habilidade',G.U[2],[G.U[2]],null)"); espera(900); G("G.painel(G.U[2])"); foto('e8g_aprimorar')
+G("G.fimConc(G.U[0],'solta')")
+ev("__G.poeCriatura('cr_raven',7,5,'b')"); espera(500)
+d20(3); conj('Maga','prender-terra','Goblin A'); G("G.fimConc(G.U[0],'solta')")
+d20(3); Ga("await G.conjurar(G.U[0],'prender-terra',G.U[6],null,null)"); espera(1200); G("G.painel(G.U[6])"); foto('e8g_terra')
+print('fotos feitas', TAM)

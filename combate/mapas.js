@@ -320,5 +320,24 @@ var MAPAS = {
       'Maga: Crescer Espinhos (concentração): terreno difícil num raio de 6 m; quem anda ali sofre 2d4 perfurante a cada 1,5 m, e quem é empurrado também.',
       'Clérigo: Silêncio (concentração): esfera de 6 m; quem está dentro fica surdo, é imune a trovejante e não consegue conjurar magia com componente verbal.',
       'Clérigo: Vínculo de Proteção no Guerreiro (toque, 1 hora): +1 na CA e nas salvaguardas, resistência a todo dano; o Clérigo sofre o mesmo dano. Acaba a mais de 18 m ou se o Clérigo cair.']
+  },
+  etapa8g: {
+    id: 'etapa8g', nome: 'Etapa 8 · Magias de 2º círculo (7ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Uma maga, uma ladina e um guerreiro com Passos sem Pegadas, Aprimorar Habilidade e Prender à Terra, contra dois goblins e um zumbi (ponha um Corvo em Opções → Pôr criatura para testar o voo).',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['passos-sem-pegadas', 'aprimorar-habilidade', 'prender-terra', 'onda-trovejante'] } },
+      { id: 'senna', n: 'Ladina', x: 3, z: 7, f: [1, 0] },
+      { id: 'zarek', n: 'Guerreiro', x: 4, z: 6, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 9, z: 3, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 10, z: 7, f: [0, 1] },
+      { id: 'zumbi', n: 'Zumbi', x: 10, z: 5, f: [0, 1] }],
+    testes: [
+      'Maga: Passos sem Pegadas (concentração, 1 hora): +10 em Furtividade para ela e para os aliados a até 9 m. Ladina: Esconder-se com e sem o bônus (afaste-a mais de 9 m da Maga e compare).',
+      'Maga: Aprimorar Habilidade na Ladina ou no Guerreiro (toque): escolha o benefício. Graça do Gato: vantagem em Destreza e sem dano numa queda de até 6 m; Resistência do Urso: 2d6 PV temporários; os outros dão vantagem no atributo.',
+      'Opções → Pôr criatura: um Corvo contra os heróis. Maga: Prender à Terra nele (Força, concentração): se falhar, o voo some e ele desce; ao acabar a concentração, volta a voar.',
+      'Aprimorar Habilidade é o primeiro teste de vantagem em testes de atributo: use Agarrar ou Empurrar com a Força do Touro, ou procurar alguém escondido com a Sabedoria da Coruja.']
   }
 };

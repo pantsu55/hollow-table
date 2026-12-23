@@ -20,7 +20,7 @@ TESTES += ['c_magias12', 'c_magias13', 'c_mapa_etapa7_imagem', 'c_mapa_etapa7_co
 TESTES += ['c_mapa_etapa7f_formacao']   # etapa 7, 12ª parte: Armadilha (preparação com pergunta ao mestre, gatilho, Arcanismo)
 TESTES += ['c_mapa_etapa7g_formacao']   # etapa 7, 13ª parte: Encontrar Familiar (forma na preparação, turno próprio, toque pelo familiar)
 TESTES += ['c_mapa_etapa8a', 'c_mapa_etapa8a_tela']   # etapa 8, 1ª parte: Raio Ardente, Flecha Ácida, Despedaçar, Chamuscador, Bolas de Neve, Cegueira/Surdez, Imobilizar Pessoa
-TESTES += ['c_mapa_etapa8b', 'c_mapa_etapa8b_tela', 'c_invisiveis', 'c_invisiveis_tela', 'c_mapa_etapa8c', 'c_mapa_etapa8c_tela', 'c_mapa_etapa8d', 'c_mapa_etapa8d_tela', 'c_mapa_etapa8e', 'c_mapa_etapa8e_tela', 'c_mapa_etapa8f', 'c_mapa_etapa8f_tela', 'c_mapa_etapa8f_revisao']   # etapa 8, 2ª parte: Auxílio, Restauração Menor, Pele de Árvore, Arma Mágica, Invisibilidade, Ver Invisibilidade
+TESTES += ['c_mapa_etapa8b', 'c_mapa_etapa8b_tela', 'c_invisiveis', 'c_invisiveis_tela', 'c_mapa_etapa8c', 'c_mapa_etapa8c_tela', 'c_mapa_etapa8d', 'c_mapa_etapa8d_tela', 'c_mapa_etapa8e', 'c_mapa_etapa8e_tela', 'c_mapa_etapa8f', 'c_mapa_etapa8f_tela', 'c_mapa_etapa8f_revisao', 'c_mapa_etapa8g', 'c_mapa_etapa8g_tela']   # etapa 8, 2ª parte: Auxílio, Restauração Menor, Pele de Árvore, Arma Mágica, Invisibilidade, Ver Invisibilidade
 extra = [t for t in sys.argv[1:] if t not in TESTES]  # cenários novos da etapa (nomes sem .py)
 falhas = []
 # contas das fichas, sem navegador: os 5 heróis e todas as combinações de raça, classe, subclasse e nível
