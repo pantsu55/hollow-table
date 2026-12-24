@@ -92,6 +92,7 @@ function area(f, o, p, W, H) {
   for (x = 0; x < W; x++) for (z = 0; z < H; z++) {
     var vx = x - o.x, vz = z - o.z, ao = vx * dx + vz * dz, la = Math.abs(vx * dz - vz * dx);
     if (ao <= E || ao > n + E) continue;
+    if (f.forma === 'linha' && f.larg === 10) { var pv = vx * dz - vz * dx; if (pv <= E && pv >= -1 - E) out.push([x, z]); continue }   /* 3 m de largura: duas casas (a da linha e a ao lado) */
     if (la <= (f.forma === 'cone' ? ao / 2 : meia) + E) out.push([x, z]);
   }
   return out;
