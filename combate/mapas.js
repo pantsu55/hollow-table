@@ -430,5 +430,21 @@ var MAPAS = {
       'Maga: Alterar-se: garras (ataque de 1d6 mágico, +1) ou guelras (nada no deslocamento normal). Troque com a ação.',
       'Maga: Força Fantasmagórica no Goblin (Inteligência): escolha se é uma ameaça; ele sofre 1d6 no começo de cada turno seu. No turno dele, Examinar a ilusão (Investigação) acaba com ela. Não pega o Zumbi.',
       'Chama Contínua: toque num aliado ou em si; um objeto ganha uma chama que ilumina como tocha e não apaga. Troque a luz para Noite em Opções.']
+  },
+  etapa8m: {
+    id: 'etapa8m', nome: 'Etapa 8 · Magias de 2º círculo (12ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Uma maga com Invocar Fera e um guerreiro, contra dois goblins.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['invocar-fera', 'onda-trovejante'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 4, z: 6, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 9, z: 4, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 10, z: 7, f: [0, 1] }],
+    testes: [
+      'Maga: Invocar Fera numa casa livre (até 27 m) e escolha terra (lobo: escala, vantagem com aliado junto do alvo) ou ar (águia: voa, sai sem ataque de oportunidade).',
+      'A fera age logo depois da Maga e você a controla. Some se cair a 0 PV ou se a Maga perder a concentração (1 hora).',
+      'Com um espaço de 4º círculo, ela ganha PV, CA, dano e um segundo ataque.']
   }
 };
