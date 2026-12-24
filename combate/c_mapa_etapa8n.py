@@ -118,7 +118,7 @@ volta()
 
 # 6) chama da tocha: Queimar a teia com a interação livre
 d20(20); conj('Maga','teia',None,[7,6]); poe('Guerreiro',5,6)
-G("G.U[1].rec.tocha=2;G.acendeLuz(G.U[1],'tocha')"); vez('Guerreiro')
+G("G.U[1].rec.tocha=2;G.acendeLuz(G.U[1],'tocha');G.fimDaOrdem(G.U[1])"); vez('Guerreiro')   # no fim da ordem: a vez dele não vira a rodada (o caixote do passo 5 ainda queima)
 qi=item('Queimar a teia')
 confere('com a tocha acesa e uma casa de teia a 1,5 m, o item aparece e vale a interação livre', (qi[0],U('Guerreiro')['acao']), (True,True))
 ev("__G.escolhe('Queimar a teia')"); espera(200)

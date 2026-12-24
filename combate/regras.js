@@ -185,6 +185,8 @@ var MAGIAS = {
   'fogo-fadas': { rod: 10, nome: 'Fogo das Fadas', en: 'Faerie Fire', circ: 1, tempo: 'acao', alcance: 60, alvo: 'ponto', area: { forma: 'cubo', tam: 20, de: 'ponto' }, salv: 'des', conc: 1, zona: 'fadas', ignoraCob: 1 },
   'nevoa-obscurecente': { rod: 600, nome: 'Névoa Obscurecente', en: 'Fog Cloud', circ: 1, tempo: 'acao', alcance: 120, alvo: 'ponto', raio: 20, conc: 1, zona: 'nevoa' },
   /* etapa 7, 7ª parte: Comando, Santuário, Spray de Cores, Amizade Animal, Salto e Proteção contra o Bem e o Mal */
+  'esquentar-metal': { rod: 10, nome: 'Esquentar Metal', en: 'Heat Metal', ck: 'heat-metal', circ: 2, tempo: 'acao', alcance: 60, alvo: 'inimigo', alvos: 1, conc: 1, dano: '2d8', tipo: 'fogo', metal: 1 },
+  'sugestao': { rod: 4800, nome: 'Sugestão', en: 'Suggestion', circ: 2, tempo: 'acao', alcance: 30, alvo: 'inimigo', alvos: 1, salv: 'sab', conc: 1, sugestao: 1 },
   'comando': { nome: 'Comando', en: 'Command', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', alvos: 1, perto: 30, salv: 'sab', comando: 1 },
   'santuario': { nome: 'Santuário', en: 'Sanctuary', circ: 1, tempo: 'bonus', alcance: 30, alvo: 'aliado', efeito: 'santuario' },
   'spray-cores': { nome: 'Spray de Cores', en: 'Color Spray', circ: 1, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 15, de: 'si' }, spray: '6d10' },
@@ -378,10 +380,25 @@ function caminhos(u, info, ocup, W, H) {
   for (var k in out) { var p = k.split(','), oc = ocup(+p[0], +p[1]); if (oc && oc !== u) delete out[k] }   /* não termina em casa ocupada */
   return out;
 }
+/* etiquetas de material (decisão do Gabriel, 24/12/2026): cada arma e armadura diz de que é feita; as magias que afetam um material
+   (Esquentar Metal) conferem sozinhas o que o alvo carrega. Só as armas de fabricação (as da lista do criador) têm material */
+var ARMA_NAO_METAL = { 'bordão': 'madeira', 'clava': 'madeira', 'clava grande': 'madeira', 'arco curto': 'madeira', 'arco longo': 'madeira', 'besta': 'madeira', 'zarabatana': 'madeira', 'funda': 'couro', 'chicote': 'couro', 'rede': 'corda' };
+function materialArma(nome) {
+  var n = String(nome || '').toLowerCase();
+  for (var k in ARMA_NAO_METAL) if (n === k || n.indexOf(k + ' ') === 0 || n.indexOf(k + ',') === 0) return ARMA_NAO_METAL[k];
+  return 'metal';
+}
+function materialArmadura(nome) {
+  var n = String(nome || '').toLowerCase();
+  if (/acolchoada/.test(n)) return 'tecido';
+  if (/couro|gibão|peles/.test(n)) return 'couro';
+  if (/madeira/.test(n)) return 'madeira';
+  return 'metal';
+}
 function rota(no) { var r = []; while (no && no.ant) { r.unshift(no); no = no.ant } return r }
 
 return { d: d, mod: mod, sinal: sinal, expr: expr, textoExpr: textoExpr, rolar: rolar, d20: d20, chance: chance, m: m,
   FICHAS: FICHAS, MAGIAS: MAGIAS, ATR: ATR, NOME_ATR: NOME_ATR, PE_CASA: PE_CASA, PE_NIVEL: PE_NIVEL,
-  dist: dist, distPes: distPes, distPes3: distPes3, adjacente: adjacente, cdEscalada: cdEscalada, caminhos: caminhos, rota: rota };
+  dist: dist, distPes: distPes, distPes3: distPes3, adjacente: adjacente, cdEscalada: cdEscalada, caminhos: caminhos, rota: rota, materialArma: materialArma, materialArmadura: materialArmadura };
 })();
 if (typeof module !== 'undefined') module.exports = R5;

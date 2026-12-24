@@ -463,5 +463,21 @@ var MAPAS = {
       'Maga: Raio Lunar numa casa; no turno seguinte use Mover o raio (ação, até 18 m): quem entra na luz faz Constituição; quem já estava e continua não repete.',
       'Maga: Teia num cubo de 6 m e depois Raio Ardente ou Mãos Flamejantes em alguém dentro dela: a teia pega fogo, queima por uma rodada e some; quem começa o turno nela sofre 2d4 de fogo e os presos se soltam.',
       'Guerreiro: Acender tocha e Queimar a teia a 1,5 m (interação livre); o fogo passa às casas de teia vizinhas na rodada seguinte, e o caixote em chamas ao lado da teia também a acende.']
+  },
+  etapa8o: {
+    id: 'etapa8o', nome: 'Etapa 8 · Magias de 2º círculo (14ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Uma maga com Esquentar Metal e Sugestão, um guerreiro, um goblin de cota de malha e cimitarra e outro só com bordão.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['esquentar-metal', 'sugestao', 'comando'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 4, z: 6, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 9, z: 4, f: [0, 1], fi: { vestes: { arm: { nome: 'Cota de malha', ct: 'pesada', mat: 'metal' } } } },
+      { id: 'goblin', n: 'Goblin B', x: 10, z: 7, f: [0, 1], fi: { armas: [{ id: 'bordao', nome: 'Bordão', alcance: 5, ataque: 4, dano: '1d6+2', tipo: 'contundente', anim: 'corpo' }] } }],
+    testes: [
+      'Maga: Esquentar Metal no Goblin A (cota de malha e cimitarra): escolha o objeto; 2d8 de fogo e Constituição; arma cai, armadura dá desvantagem. Ação bônus: Esquentar de novo.',
+      'Maga: o Goblin B (só bordão, de madeira) não aparece como alvo do Esquentar Metal.',
+      'Maga: Sugestão no Goblin A (Sabedoria): a ordem vale em todo turno dele até a concentração acabar ou ele ser machucado pela Maga ou aliados.']
   }
 };

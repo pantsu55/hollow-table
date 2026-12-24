@@ -172,6 +172,7 @@ function ataqueDe(it, o) {
   if (arr) a.arremesso = arr;
   if (arr || (alvoDist && /arremesso/.test(prop))) a.consome = 1;     /* arremessada, vai para o chão */
   if (corpo && /(^|, )leve(,|$)/.test(prop)) a.leve = 1;
+  if (w) a.material = R5.materialArma(d.src || it.name);
   a.qtd = o.qtd[it.name] || 1;
   /* dano da outra mão (ação bônus): sem o modificador de atributo, a não ser negativo ou com o estilo Duas Armas */
   var off = mag + (o.estilos['duas-armas'] || md < 0 ? md : 0); a.danoOff = dd + (off ? (off > 0 ? '+' : '') + off : '');
@@ -298,6 +299,8 @@ function combatente(f, op) {
   if (op.vis) fi.vis = op.vis;
   /* armadura vestida (o escudo não conta): Armadura Arcana só vale em quem está sem armadura */
   if (f.items.some(function (i) { return i.kind === 'armadura' && (i.data || {}).ct !== 'escudo' })) fi.armadura = 1;
+  var vArm = f.items.filter(function (i) { return i.kind === 'armadura' && (i.data || {}).ct !== 'escudo' })[0];
+  if (vArm) fi.vestes = { arm: { nome: vArm.nome || vArm.name, ct: (vArm.data || {}).ct, mat: R5.materialArmadura(vArm.name) } };
   if (op.armaduraArcana) { fi.ca = Math.max(fi.ca, 13 + mods.des + (escudo ? 2 : 0)); fi.armaduraArcanaJa = 1 }
   if (op.fixo) Object.assign(fi, copia(op.fixo));
   fi.salvBonus = {}; R5.ATR.forEach(function (a) { fi.salvBonus[a] = mods[a] + (sh.sv[a] ? prof : 0) });
