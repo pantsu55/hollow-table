@@ -481,5 +481,22 @@ var MAPAS = {
       'Maga: Esquentar Metal no Goblin A (cota de malha e cimitarra): escolha o objeto; 2d8 de fogo e Constituição; arma cai, armadura dá desvantagem. Nos turnos seguintes, ação bônus: Esquentar de novo.',
       'Maga: o Goblin B (só bordão, de madeira) não aparece como alvo do Esquentar Metal.',
       'Maga: Sugestão no Goblin A (Sabedoria): a ordem vale em todo turno dele até a concentração acabar ou ele ser machucado pela Maga ou aliados.']
+  },
+  etapa9a: {
+    id: 'etapa9a', nome: 'Etapa 9 · Magias de 3º círculo (1ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Uma maga com Relâmpago, Destruição Cegante, Proteção contra Energia, Contramágica e Raio Ardente, um guerreiro e dois goblins (um deles conjura).',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['relampago', 'destruicao-cegante', 'protecao-energia', 'contramagica', 'raio-ardente'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 4, z: 6, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 9, z: 4, f: [0, 1], fi: { magias: ['raio-ardente'], conjurador: { atr: 'int', cd: 12, ataque: 4 } } },
+      { id: 'goblin', n: 'Goblin B', x: 10, z: 7, f: [0, 1], fi: { magias: ['contramagica'], conjurador: { atr: 'sab', cd: 12, ataque: 4 } } }],
+    testes: [
+      'Maga: Relâmpago numa direção (linha de 30 m, Destreza, 8d6 elétrico, metade se passar): só quem está na linha é atingido.',
+      'Maga: Destruição Cegante e depois um golpe de cajado: +3d8 radiante e Constituição ou cego (repete no fim do turno dele).',
+      'Maga: Proteção contra Energia no Guerreiro (escolha o tipo): resistência só a esse tipo.',
+      'Goblin B (Contramágica) anula as magias da Maga; a Maga (Contramágica, na pergunta de reação) anula o Raio Ardente do Goblin A.']
   }
 };

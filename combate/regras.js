@@ -187,6 +187,11 @@ var MAGIAS = {
   /* etapa 7, 7ª parte: Comando, Santuário, Spray de Cores, Amizade Animal, Salto e Proteção contra o Bem e o Mal */
   'esquentar-metal': { rod: 10, nome: 'Esquentar Metal', en: 'Heat Metal', ck: 'heat-metal', circ: 2, tempo: 'acao', alcance: 60, alvo: 'inimigo', alvos: 1, conc: 1, dano: '2d8', tipo: 'fogo', metal: 1 },
   'sugestao': { rod: 4800, nome: 'Sugestão', en: 'Suggestion', circ: 2, tempo: 'acao', alcance: 30, alvo: 'inimigo', alvos: 1, salv: 'sab', conc: 1, sugestao: 1 },
+  /* etapa 9 (magias de 3º círculo), 1ª parte */
+  'relampago': { nome: 'Relâmpago', en: 'Lightning Bolt', circ: 3, tempo: 'acao', alcance: 100, alvo: 'direcao', area: { forma: 'linha', tam: 100, larg: 5, de: 'si' }, salv: 'des', metade: 1, dano: '8d6', tipo: 'elétrico', fx: 'choque' },
+  'destruicao-cegante': { rod: 10, nome: 'Destruição Cegante', en: 'Blinding Smite', circ: 3, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, proxGolpe: { arma: 'corpo', dano: '3d8', tipo: 'radiante', efeito: 'cego' } },
+  'protecao-energia': { rod: 600, nome: 'Proteção contra Energia', en: 'Protection from Energy', circ: 3, tempo: 'acao', alcance: 5, alvo: 'aliado', conc: 1, efeito: 'protEnergia', apoio: 'protEnergia' },
+  'contramagica': { nome: 'Contramágica', en: 'Counterspell', circ: 3, tempo: 'reacao', alcance: 60, alvo: 'si', efeito: 'contramagica' },
   'comando': { nome: 'Comando', en: 'Command', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', alvos: 1, perto: 30, salv: 'sab', comando: 1 },
   'santuario': { nome: 'Santuário', en: 'Sanctuary', circ: 1, tempo: 'bonus', alcance: 30, alvo: 'aliado', efeito: 'santuario' },
   'spray-cores': { nome: 'Spray de Cores', en: 'Color Spray', circ: 1, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 15, de: 'si' }, spray: '6d10' },
