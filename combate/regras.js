@@ -248,6 +248,9 @@ var MAGIAS = {
   'levitacao': { rod: 100, nome: 'Levitação', en: 'Levitate', circ: 2, tempo: 'acao', alcance: 60, alvo: 'aliado', ambos: 1, salv: 'con', conc: 1, efeito: 'levita', apoio: 'levita' },
   'espirito-curativo': { rod: 10, nome: 'Espírito Curativo', en: 'Healing Spirit', circ: 2, tempo: 'bonus', alcance: 60, alvo: 'lugar', lugar: 'espirito', conc: 1, dadoCura: '1d6' },
   'redemoinho-poeira': { rod: 10, nome: 'Redemoinho de Poeira', en: 'Dust Devil', circ: 2, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'redemoinho', conc: 1, salv: 'for', dano: '1d8', tipo: 'contundente' },
+  'garra-terrena': { rod: 10, nome: 'Garra Terrena de Maximilian', en: "Maximilian's Earthen Grasp", circ: 2, tempo: 'acao', alcance: 30, alvo: 'lugar', lugar: 'garra', conc: 1, salv: 'for', dano: '2d6', tipo: 'contundente' },
+  'lamina-sombria': { rod: 10, nome: 'Lâmina Sombria', en: 'Shadow Blade', circ: 2, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, apoio: 'sombria', efeito: 'laminaSombria', dano: '2d8', tipo: 'psíquico' },
+  'vento-protetor': { rod: 100, nome: 'Vento Protetor', en: 'Warding Wind', circ: 2, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, apoio: 'ventoProt', efeito: 'ventoProt' },
   'lufada-vento': { rod: 10, nome: 'Lufada de Vento', en: 'Gust of Wind', circ: 2, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'linha', tam: 60, larg: 10, de: 'si' }, salv: 'for', conc: 1, zona: 'vento' },
   'prender-terra': { rod: 10, nome: 'Prender à Terra', en: 'Earthbind', circ: 2, tempo: 'acao', alcance: 300, alvo: 'inimigo', salv: 'for', conc: 1, apoio: 'terra', efeito: 'terrenado' },
   'faca-gelo': { nome: 'Faca de Gelo', en: 'Ice Knife', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '1d10', tipo: 'perfurante', tiro: 'gelo', impacto: 'gelo_hit', explode: { dano: '2d6', tipo: 'frio', salv: 'des' } }

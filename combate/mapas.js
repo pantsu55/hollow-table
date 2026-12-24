@@ -379,5 +379,22 @@ var MAPAS = {
       'Clérigo (bônus): Espírito Curativo numa casa a até 18 m: quem entrar nela (ou começar o turno ali) recupera 1d6, até 1 + modificador de Sabedoria curas (no mínimo 2). Machuque o Guerreiro e ande com ele até lá. O Zumbi não é curado. Com a ação bônus, mova o espírito até 9 m.',
       'Maga: Redemoinho de Poeira (Força, concentração): quem termina o turno a 1,5 m dele sofre 1d8 e, se falhar, vai 3 m para longe. Mova-o com a ação bônus.',
       'Maga: Lufada de Vento numa direção: quem começa o turno na linha (18 m por 3 m) faz Força ou é empurrado 4,5 m; andar contra o vento custa o dobro; a direção muda com a ação bônus; apaga tochas e dispersa névoa.']
+  },
+  etapa8j: {
+    id: 'etapa8j', nome: 'Etapa 8 · Magias de 2º círculo (9ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Uma maga e um guerreiro com Garra Terrena, Lâmina Sombria e Vento Protetor, contra dois goblins arqueiros e um zumbi.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['garra-terrena', 'lamina-sombria', 'vento-protetor', 'onda-trovejante'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 3, z: 7, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 9, z: 3, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 10, z: 7, f: [0, 1] },
+      { id: 'zumbi', n: 'Zumbi', x: 8, z: 5, f: [0, 1] }],
+    testes: [
+      'Maga: Garra Terrena numa casa livre junto do Zumbi (até 9 m): Força ou 2d6 e impedido. Nos turnos seguintes, com a ação: esmagar, agarrar outra criatura ou mover a garra. Quem está preso usa a ação para se soltar.',
+      'Maga (ação bônus): Lâmina Sombria, uma espada de 2d8 psíquico que também se arremessa. Mude a luz para Noite em Opções: ela ataca com vantagem. Arremessada, desfaz-se; depois do turno, a ação bônus a traz de volta.',
+      'Maga: Vento Protetor (3 m em volta, anda junto): os tiros dos goblins contra quem está dentro têm desvantagem; entrar custa o dobro; quem está dentro fica surdo; apaga tochas e velas.']
   }
 };
