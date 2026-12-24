@@ -396,5 +396,23 @@ var MAPAS = {
       'Maga: Garra Terrena numa casa livre junto do Zumbi (até 9 m): Força ou 2d6 e impedido. Nos turnos seguintes, com a ação: esmagar, agarrar outra criatura ou mover a garra. Quem está preso usa a ação para se soltar.',
       'Maga (ação bônus): Lâmina Sombria, uma espada de 2d8 psíquico que também se arremessa. Mude a luz para Noite em Opções: ela ataca com vantagem. Arremessada, desfaz-se; depois do turno, a ação bônus a traz de volta.',
       'Maga: Vento Protetor (3 m em volta, anda junto): os tiros dos goblins contra quem está dentro têm desvantagem; entrar custa o dobro; quem está dentro fica surdo; apaga tochas e velas.']
+  },
+  etapa8k: {
+    id: 'etapa8k', nome: 'Etapa 8 · Magias de 2º círculo (10ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Uma maga e um clérigo com Coroa da Loucura, Acalmar Emoções e Pirotecnia, contra goblins e um guerreiro amigo.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['coroa-loucura', 'pirotecnia', 'onda-trovejante'] } },
+      { id: 'pip', n: 'Clérigo', x: 3, z: 7, f: [1, 0], fi: { magias: ['acalmar-emocoes', 'bencao'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 4, z: 6, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 9, z: 4, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 10, z: 4, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 10, z: 7, f: [0, 1] }],
+    testes: [
+      'Maga: Coroa da Loucura num Goblin ao lado de outro (Sabedoria): no começo do turno dele, escolha quem ele ataca. Nos seus turnos, use a ação em Manter a coroa, ou a magia acaba.',
+      'Clérigo: Acalmar Emoções sobre os goblins (6 m, Carisma): quem falha fica indiferente e não ataca os heróis até ser ferido ou ver um amigo ferido. Aliados amedrontados ou enfeitiçados têm isso suspenso.',
+      'Maga: Pirotecnia numa tocha (o Clérigo acende a dele, ou Opções → fogo): fogos cegam a até 3 m, ou fumaça densa de 6 m que o vento dispersa.']
   }
 };
