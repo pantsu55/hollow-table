@@ -1,0 +1,67 @@
+# Mapa de teste da etapa 8 (11ª parte): Alterar-se, Chama Contínua e Força Fantasmagórica
+exec(open('/tmp/vila/c_acao_base.py').read())
+N={'Maga':0,'Clérigo':1,'Goblin A':2,'Zumbi':3}
+def hp(n): return U(n)['hp']
+def novo(n,v=100): G("var g=G.U[%d];g.morto=false;g.hp=g.hpMax=%d;g.pvt=0;g.spr.visible=true;g.ef={};g.reacao=true;g.conc=null;g.acao=true;g.bonus=true;g.mov=20;g.luzes=[];G.orderBar()"%(N[n],v))
+def conj(quem,id,alvo=None):
+    Ga("await G.conjurar(G.U[%d],%s,%s,null,null)"%(N[quem],json.dumps(id),'G.U[%d]'%N[alvo] if alvo else 'null')); pronto()
+def mg(quem,id): return G("var m=G.mgDe(G.U[%d],%s);return {tempo:m.tempo,alcance:m.alcance,conc:!!m.conc,rod:m.rod||0}"%(N[quem],json.dumps(id)))
+def opcao(*v): ev('window.__opcaoR=%s'%json.dumps(list(v)))
+def volta():
+    for n in N: G("if(G.U[%d].conc)G.fimConc(G.U[%d],'limpa')"%(N[n],N[n]))
+    for n,(x,z) in {'Maga':(3,5),'Clérigo':(3,8),'Goblin A':(8,4),'Zumbi':(9,7)}.items():
+        novo(n); poe(n,x,z)
+    G("G.U[0].slots={1:4,2:9};G.U[1].slots={1:4,2:9};window.__LOG=[]")
+def arma(n,id): return G("return G.U[%d].fi.armas.filter(function(a){return a.id===%s})[0]||null"%(N[n],json.dumps(id)))
+confere('elenco', G("return G.U.map(function(u){return u.name})"), list(N.keys()))
+ev("__G.rapido()")
+volta()
+
+# ================= Alterar-se =================
+confere('Alterar-se: ação, pessoal, concentração, 1 hora', mg('Maga','alterar-se'), {'tempo':'acao','alcance':0,'conc':True,'rod':600})
+vez('Maga'); opcao('garras'); conj('Maga','alterar-se')
+f=G("return {f:R5.mod(G.U[0].fi.atr.for),p:G.U[0].fi.prof}")
+a=arma('Maga','garras')
+confere('garras: ataque Força + proficiência + 1', a['ataque'], f['f']+f['p']+1)
+confere('garras: 1d6 + Força + 1, mágicas, sem ocupar mão', (a['dano'],a['mag'],a['desarmado']), ('1d6' if f['f']+1==0 else '1d6%+d'%(f['f']+1),1,1))
+confere('o menu oferece Trocar de forma', (vez('Maga'), item('Trocar de forma') is not None)[1], True)
+d0=G("return G.U[0].fi.nado||0")
+opcao('aqua'); Ga("await G.escolheForma(G.U[0])"); pronto()
+confere('guelras: nada no deslocamento e perde as garras', (G("return G.U[0].fi.nado"),arma('Maga','garras')), (G("return G.U[0].fi.desloc"),None))
+G("G.fimConc(G.U[0],'teste')")
+confere('sem concentração volta ao normal', (G("return G.U[0].fi.nado||0"),arma('Maga','garras'),'alterar' in ef('Maga')), (d0,None,False))
+vez('Maga'); G("window.__f=G.fotoJogada()"); opcao('garras'); conj('Maga','alterar-se'); G("window.__f2=G.fotoJogada();G.poeFoto(window.__f)")
+confere('desfazer tira as garras', arma('Maga','garras'), None)
+G("G.poeFoto(window.__f2)")
+confere('refazer devolve as garras', arma('Maga','garras') is not None, True)
+
+# ================= Chama Contínua =================
+volta()
+confere('Chama Contínua: ação, toque, sem concentração', mg('Clérigo','chama-continua'), {'tempo':'acao','alcance':5,'conc':False,'rod':0})
+vez('Clérigo'); G("G.trocaLuzBat('noite')"); poe('Clérigo',3,6); l0=G("return G.luzPara({x:0,z:0,fi:{},ef:{}},4,6)")
+conj('Clérigo','chama-continua','Maga')
+confere('a Maga carrega a chama, sem ocupar mão', (G("return G.U[0].luzes.map(function(l){return l.tipo})"), G("return G.maosLivres(G.U[0])")), (['continua'],2))
+confere('ela ilumina como uma tocha', G("return G.luzPara({x:0,z:0,fi:{},ef:{}},4,5)"), 2)
+G("G.ventoApaga(null,[[G.U[0].x,G.U[0].z]],true)")
+confere('o vento não apaga', G("return G.U[0].luzes.length"), 1)
+G("G.trocaLuzBat('dia')")
+
+# ================= Força Fantasmagórica =================
+volta()
+confere('Força: ação, 18 m, concentração, 1 minuto', mg('Maga','forca-fantasma'), {'tempo':'acao','alcance':60,'conc':True,'rod':10})
+vez('Maga'); d20(2); opcao(1); conj('Maga','forca-fantasma','Goblin A')
+confere('o Goblin fica com a ilusão e a Maga concentra', ('fantasma' in ef('Goblin A'),U('Maga')['conc']), (True,'forca-fantasma'))
+confere('não fere no turno em que conjurou', hp('Goblin A'), 100)
+vez('Maga')
+confere('no turno seguinte da Maga fere 1d6', 94<=hp('Goblin A')<=99, True)
+vez('Goblin A')
+confere('o alvo pode examinar', (item('Examinar a ilusão') or [None])[0], True)
+d20(1); Ga("await G.examinaIlusao(G.U[2])"); pronto()
+confere('falhando, continua', 'fantasma' in ef('Goblin A'), True)
+d20(20); Ga("await G.examinaIlusao(G.U[2])"); pronto()
+confere('passando, a magia acaba', ('fantasma' in ef('Goblin A'),U('Maga')['conc']), (False,None))
+volta(); vez('Maga'); d20(2); opcao(0); conj('Maga','forca-fantasma','Goblin A'); vez('Maga')
+confere('só ilusão não fere', hp('Goblin A'), 100)
+volta(); vez('Maga'); conj('Maga','forca-fantasma','Zumbi')
+confere('morto-vivo é imune', 'fantasma' in ef('Zumbi'), False)
+pronto()

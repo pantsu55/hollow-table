@@ -414,5 +414,21 @@ var MAPAS = {
       'Maga: Coroa da Loucura num Goblin ao lado de outro (Sabedoria): no começo do turno dele, escolha quem ele ataca. Nos seus turnos, use a ação em Manter a coroa, ou a magia acaba.',
       'Clérigo: Acalmar Emoções sobre os goblins (6 m, Carisma): quem falha fica indiferente e não ataca os heróis até ser ferido ou ver um amigo ferido. Aliados amedrontados ou enfeitiçados têm isso suspenso.',
       'Maga: Pirotecnia numa tocha (o Clérigo acende a dele, ou Opções → fogo): fogos cegam a até 3 m, ou fumaça densa de 6 m que o vento dispersa.']
+  },
+  etapa8l: {
+    id: 'etapa8l', nome: 'Etapa 8 · Magias de 2º círculo (11ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Uma maga e um clérigo com Alterar-se, Chama Contínua e Força Fantasmagórica, contra goblins e um zumbi.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['alterar-se', 'forca-fantasma', 'chama-continua', 'onda-trovejante'] } },
+      { id: 'pip', n: 'Clérigo', x: 3, z: 7, f: [1, 0], fi: { magias: ['chama-continua', 'bencao'] } },
+      { id: 'goblin', n: 'Goblin A', x: 8, z: 4, f: [0, 1] },
+      { id: 'zumbi', n: 'Zumbi', x: 9, z: 6, f: [0, 1] }],
+    testes: [
+      'Maga: Alterar-se: garras (ataque de 1d6 mágico, +1) ou guelras (nada no deslocamento normal). Troque com a ação.',
+      'Maga: Força Fantasmagórica no Goblin (Inteligência): escolha se é uma ameaça; ele sofre 1d6 no começo de cada turno seu. No turno dele, Examinar a ilusão (Investigação) acaba com ela. Não pega o Zumbi.',
+      'Chama Contínua: toque num aliado ou em si; um objeto ganha uma chama que ilumina como tocha e não apaga. Troque a luz para Noite em Opções.']
   }
 };
