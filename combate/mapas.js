@@ -367,6 +367,7 @@ var MAPAS = {
     desc: 'Uma maga, um clérigo e um guerreiro com Espírito Curativo, Redemoinho de Poeira e Lufada de Vento, contra dois goblins e um zumbi.',
     monta: function (a) {
       a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+      a.area(6, 1, 9, 2, function () { return a.tile(1, 'dirtTop') });   /* terra solta: o redemoinho que passa por ela levanta a nuvem de poeira */
     },
     def: [
       { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['redemoinho-poeira', 'lufada-vento', 'espirito-curativo', 'onda-trovejante'] } },
@@ -376,9 +377,9 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin B', x: 10, z: 7, f: [0, 1] },
       { id: 'zumbi', n: 'Zumbi', x: 10, z: 5, f: [0, 1] }],
     testes: [
-      'Clérigo (bônus): Espírito Curativo numa casa a até 18 m: quem entrar nela (ou começar o turno ali) recupera 1d6, até 1 + modificador de Sabedoria curas (no mínimo 2). Machuque o Guerreiro e ande com ele até lá. O Zumbi não é curado. Com a ação bônus, mova o espírito até 9 m.',
-      'Maga: Redemoinho de Poeira (Força, concentração): quem termina o turno a 1,5 m dele sofre 1d8 e, se falhar, vai 3 m para longe. Mova-o com a ação bônus.',
-      'Maga: Lufada de Vento numa direção: quem começa o turno na linha (18 m por 3 m) faz Força ou é empurrado 4,5 m; andar contra o vento custa o dobro; a direção muda com a ação bônus; apaga tochas e dispersa névoa.']
+      'Clérigo (bônus): Espírito Curativo numa casa a até 18 m: quem entrar nela (ou começar o turno ali) recupera 1d6, até 1 + modificador de Sabedoria curas (no mínimo 2). Machuque o Guerreiro e ande com ele até lá; caído ali, ele levanta no começo do turno. Os inimigos não são curados. Com a ação bônus, mova o espírito até 9 m.',
+      'Maga: Redemoinho de Poeira (Força, concentração): quem termina o turno a 1,5 m dele sofre 1d8 e, se falhar, vai 3 m para longe. Mova-o com a ação bônus; passando pela terra solta (a faixa marrom), ele levanta uma nuvem de poeira que tapa a visão até o seu próximo turno.',
+      'Maga: Lufada de Vento numa direção: quem começa o turno na linha (18 m por 3 m) faz Força ou é empurrado 4,5 m; andar contra o vento custa o dobro; entrar na linha andando não pede nada; a direção muda com a ação bônus; apaga tochas (a lanterna, metade das vezes) e dispersa névoa.']
   },
   etapa8j: {
     id: 'etapa8j', nome: 'Etapa 8 · Magias de 2º círculo (9ª parte)', cols: 14, rows: 10, luz: 'dia',
@@ -433,9 +434,10 @@ var MAPAS = {
   },
   etapa8m: {
     id: 'etapa8m', nome: 'Etapa 8 · Magias de 2º círculo (12ª parte)', cols: 14, rows: 10, luz: 'dia',
-    desc: 'Uma maga com Invocar Fera e um guerreiro, contra dois goblins.',
+    desc: 'Uma maga com Invocar Fera e um guerreiro, contra dois goblins, com um lago para a fera da água.',
     monta: function (a) {
       a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+      a.area(5, 0, 8, 2, function () { return a.tile(-0.6, 'water', a.AGUA, { walk: false, water: true }) });
     },
     def: [
       { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['invocar-fera', 'onda-trovejante'] } },
@@ -443,7 +445,7 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin A', x: 9, z: 4, f: [0, 1] },
       { id: 'goblin', n: 'Goblin B', x: 10, z: 7, f: [0, 1] }],
     testes: [
-      'Maga: Invocar Fera numa casa livre (até 27 m) e escolha terra (lobo: escala, vantagem com aliado junto do alvo) ou ar (águia: voa, sai sem ataque de oportunidade).',
+      'Maga: Invocar Fera numa casa livre (até 27 m) e escolha terra (lobo: escala, vantagem com aliado junto do alvo), ar (águia: voa, sai sem ataque de oportunidade, menos PV) ou água (tubarão: nada, vantagem com aliado junto do alvo). Numa casa do lago, só ar ou água.',
       'A fera age logo depois da Maga e você a controla. Some se cair a 0 PV ou se a Maga perder a concentração (1 hora).',
       'Com um espaço de 4º círculo, ela ganha PV, CA, dano e um segundo ataque.']
   },
@@ -476,7 +478,7 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin A', x: 9, z: 4, f: [0, 1], fi: { vestes: { arm: { nome: 'Cota de malha', ct: 'pesada', mat: 'metal' } } } },
       { id: 'goblin', n: 'Goblin B', x: 10, z: 7, f: [0, 1], fi: { armas: [{ id: 'bordao', nome: 'Bordão', alcance: 5, ataque: 4, dano: '1d6+2', tipo: 'contundente', anim: 'corpo' }] } }],
     testes: [
-      'Maga: Esquentar Metal no Goblin A (cota de malha e cimitarra): escolha o objeto; 2d8 de fogo e Constituição; arma cai, armadura dá desvantagem. Ação bônus: Esquentar de novo.',
+      'Maga: Esquentar Metal no Goblin A (cota de malha e cimitarra): escolha o objeto; 2d8 de fogo e Constituição; arma cai, armadura dá desvantagem. Nos turnos seguintes, ação bônus: Esquentar de novo.',
       'Maga: o Goblin B (só bordão, de madeira) não aparece como alvo do Esquentar Metal.',
       'Maga: Sugestão no Goblin A (Sabedoria): a ordem vale em todo turno dele até a concentração acabar ou ele ser machucado pela Maga ou aliados.']
   }

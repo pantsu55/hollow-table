@@ -48,12 +48,13 @@ opcao(1); d20(1); faces(3,3); conj('Maga','esquentar-metal','Goblin A')
 confere('2d8 de fogo na armadura (6)', hp('Goblin A'), 194)
 confere('armadura não se larga: fica queimado (desvantagem)', ef('Goblin A'), ['metalQuente','queimado'])
 confere('desvantagem nos testes de habilidade', G("return G.motivosTeste(G.U[2],'for').neg"), ['Metal em brasa'])
-mi=it('Esquentar de novo'); confere('Esquentar de novo habilitado (ação bônus)', mi[0], True)
-d20(20); faces(2,2); G("G.U[0].bonus=true"); Ga("await G.queimaMetal(G.U[0],G.U[2],false)")
-confere('segunda queimadura: mais 4 (passou na Constituição) e continua queimado', (hp('Goblin A'),ef('Goblin A')), (190,['metalQuente','queimado']))
-# a desvantagem acaba no começo do próximo turno de quem conjurou
-vez('Guerreiro'); vez('Maga')
+mi=it('Esquentar de novo'); confere('no turno em que conjurou, ainda não ("on each of your subsequent turns")', (mi[0],'próximo turno' in mi[2]), (False,True))
+vez('Maga')
 confere('a desvantagem acabou no começo do turno da Maga', ef('Goblin A'), ['metalQuente'])
+mi=it('Esquentar de novo'); confere('no turno seguinte, Esquentar de novo habilitado (ação bônus)', mi[0], True)
+d20(20); faces(2,2); ev("__G.escolhe('Esquentar de novo')"); pronto()
+confere('gastou a ação bônus', U('Maga')['bonus'], False)
+confere('segunda queimadura: mais 4 (passou na Constituição) e fica queimado de novo', (hp('Goblin A'),ef('Goblin A')), (190,['metalQuente','queimado']))
 # acabar a concentração tira o efeito
 G("G.fimConc(G.U[0],'t')"); confere('sem concentração, o metal esfria', ef('Goblin A'), [])
 # 3) alvo sem metal: a magia se perde sem efeito

@@ -247,7 +247,7 @@ var MAGIAS = {
   /* etapa 8, 7ª parte */
   'passos-sem-pegadas': { rod: 600, nome: 'Passos sem Pegadas', en: 'Pass without Trace', circ: 2, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, efeito: 'passosSP', apoio: 'passosSP' },
   'aprimorar-habilidade': { rod: 600, nome: 'Aprimorar Habilidade', en: 'Enhance Ability', circ: 2, tempo: 'acao', alcance: 5, alvo: 'aliados', max: 1, conc: 1, efeito: 'aprimorado', apoio: 'aprimora' },
-  'levitacao': { rod: 100, nome: 'Levitação', en: 'Levitate', circ: 2, tempo: 'acao', alcance: 60, alvo: 'aliado', ambos: 1, salv: 'con', conc: 1, efeito: 'levita', apoio: 'levita' },
+  'levitacao': { rod: 100, nome: 'Levitação', en: 'Levitate', circ: 2, tempo: 'acao', alcance: 60, alvo: 'aliado', ambos: 1, maxTam: 'M', salv: 'con', conc: 1, efeito: 'levita', apoio: 'levita' },
   'espirito-curativo': { rod: 10, nome: 'Espírito Curativo', en: 'Healing Spirit', circ: 2, tempo: 'bonus', alcance: 60, alvo: 'lugar', lugar: 'espirito', conc: 1, dadoCura: '1d6' },
   'redemoinho-poeira': { rod: 10, nome: 'Redemoinho de Poeira', en: 'Dust Devil', circ: 2, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'redemoinho', conc: 1, salv: 'for', dano: '1d8', tipo: 'contundente' },
   'garra-terrena': { rod: 10, nome: 'Garra Terrena de Maximilian', en: "Maximilian's Earthen Grasp", circ: 2, tempo: 'acao', alcance: 30, alvo: 'lugar', lugar: 'garra', conc: 1, salv: 'for', dano: '2d6', tipo: 'contundente' },
@@ -319,19 +319,20 @@ function caminhos(u, info, ocup, W, H) {
          conta como terreno difícil (Livro do Jogador 2014; não soma com outro terreno difícil) */
       var o = ocup(nx, nz), ot = o ? (o.time || o.team) : null; if (o && ot !== u.time) continue;
       var aliado = !!o;
-      var base = diag ? (c.p ? 2 : 1) : 1, np = diag ? 1 - c.p : c.p, teste = null, queda = 0, extra = 0;
-      if (u.voa) { if (aliado) base *= 2; if (u.vento && base === (diag ? (c.p ? 2 : 1) : 1) && u.vento(c.x, c.z, nx, nz)) base *= 2 }
+      var un = diag ? (c.p ? 2 : 1) : 1, base = un, np = diag ? 1 - c.p : c.p, teste = null, queda = 0, extra = 0;
+      var dif = aliado || !!(u.dificil && u.dificil(nx, nz));   /* u.dificil: terreno difícil que vale até para quem voa (Vento Protetor) */
+      if (u.voa) { if (dif) base *= 2 }
       else {
         if (tb.agua && !u.nada) base *= 2;
-        else if (tb.dificil || aliado) base *= 2;
-        if (u.vento && base === (diag ? (c.p ? 2 : 1) : 1) && u.vento(c.x, c.z, nx, nz)) base *= 2;   /* Lufada de Vento: andar na direção de quem sopra custa o dobro (não soma com terreno difícil) */
-        if (u.rasteja) base += diag ? (c.p ? 2 : 1) : 1;   /* caído: cada casa custa mais uma */
+        else if (tb.dificil || dif) base *= 2;
+        if (u.rasteja) base += un;   /* caído: cada casa custa mais uma */
         var dh = tb.h - ta.h;
         if (dh > 1 + 1e-6) {
           if (!u.aranha && !u.ladra) extra = Math.ceil(dh * PE_NIVEL / PE_CASA - 1e-6);
           if (!u.aranha) teste = { per: 'atletismo', cd: cdEscalada(dh), niv: dh };
         } else if (dh < -3 - 1e-6) queda = Math.floor(-dh * PE_NIVEL / 10 + 1e-6);
       }
+      if (u.vento && u.vento(c.x, c.z, nx, nz)) base += un;   /* Lufada de Vento: 2 pés para cada pé na direção de quem sopra; não é terreno difícil, então soma com ele (como rastejar) */
       var custo = c.custo + base + extra; if (custo > u.mov) continue;
       /* dois deslocamentos (a pé e nadando): na água vale o limite do nado, fora dela o da caminhada */
       if (u.lim && !u.voa && custo > (tb.agua ? u.lim.agua : u.lim.terra)) continue;

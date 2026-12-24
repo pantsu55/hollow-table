@@ -14,5 +14,5 @@ vez('Maga'); G("G.U[0].acao=true;G.U[0].magiaAcao=false")
 Ga("await G.conjurar(G.U[0],'teia',null,[7,6],null)"); espera(1200)
 G("var a=G.U[2];a.x=a.px=7;a.z=a.pz=6;G.checaVisao()")
 Ga("await G.dano(G.U[2],3,'fogo',G.U[0])"); espera(1500); foto('e8n_teia')
-G("G.proxRodada()"); espera(1500); foto('e8n_teia2')
+G("G.proxRodada()"); vez('Maga'); espera(1500); foto('e8n_teia2')   # uma rodada depois, na vez de quem acendeu: a casa some e o fogo passa às vizinhas
 print('fotos feitas', TAM)

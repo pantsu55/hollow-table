@@ -59,13 +59,10 @@ novo('Guerreiro'); poe('Guerreiro',5,7)
 u0=G("return G.magico().filter(function(a){return a.tipo==='espirito'})[0].usos")
 cura('Guerreiro','começa')
 confere('quem está inteiro não gasta um uso', G("return G.magico().filter(function(a){return a.tipo==='espirito'})[0].usos"), u0)
-# morto-vivo
-G("G.U[5].hp=3"); poe('Zumbi',5,7); cura('Zumbi','entra')
-confere('o Zumbi (morto-vivo) não é curado', hp('Zumbi'), 3)
-confere('o registro explica', logtem('não cura'), True)
-poe('Zumbi',10,9)
-# fora da vista de quem conjurou: não cura
-G("G.U[4].hp=1;G.U[4].ef.cego=0")
+# fora da vista de quem conjurou: não cura (o livro pede "uma criatura que você possa ver")
+G("G.U[2].hp=5;G.U[1].ef.cego={};G.magico().filter(function(a){return a.tipo==='espirito'})[0].vez=new Map()"); cura('Guerreiro','entra')
+confere('com o Clérigo cego, o Guerreiro não é curado', hp('Guerreiro'), 5)
+G("delete G.U[1].ef.cego")
 # acabou os usos: o espírito some e a magia acaba
 G("G.magico().filter(function(a){return a.tipo==='espirito'})[0].usos=1;G.U[2].hp=5"); poe('Guerreiro',5,7); G("G.magico().filter(function(a){return a.tipo==='espirito'})[0].vez=new Map()")
 faces(2); cura('Guerreiro','começa'); semfaces()
@@ -139,8 +136,9 @@ cc=G("var c=G.caminhosDe(G.U[2]);return [c['7,5'],c['9,5'],c['7,3']].map(functio
 confere('andar 1 casa na direção de quem conjurou custa 2; para longe, 1; fora da linha, 1 (7,3 é 2 casas na diagonal)', cc[:2], [2,1])
 # apaga chama e dispersa névoa
 G("G.luzChao.push({tipo:'vela',x:6,z:5});G.luzChao.push({tipo:'lanterna',x:6,z:6});G.luzChao.push({tipo:'vela',x:6,z:2})")
+ev("R5._d=R5.d;R5.d=function(n){return n===2?2:R5._d(n)}")   # a lanterna tem 50% de chance de apagar: aqui, aguenta (c_mapa_etapa8i_revisao testa a outra metade)
 G("G.ventoApaga(G.magico().filter(function(a){return a.tipo==='vento'})[0])")
-confere('apaga a vela na linha, mantém a lanterna e a vela fora da linha', G("return G.luzChao.map(function(c){return c.tipo+c.z})"), ['lanterna6','vela2'])
+confere('apaga a vela na linha, mantém a lanterna que aguentou e a vela fora da linha', G("return G.luzChao.map(function(c){return c.tipo+c.z})"), ['lanterna6','vela2'])
 # mudar a direção
 a=G("var a=G.magico().filter(function(a){return a.tipo==='vento'})[0];a.v=[0,1];return G.ventoCels(a)")
 confere('mudando a direção, a linha vai para o sul', (min(q[1] for q in a),max(q[1] for q in a)), (6,9))
