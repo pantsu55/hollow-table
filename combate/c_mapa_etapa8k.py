@@ -49,6 +49,14 @@ confere('ferido, a calma dele acaba, e a do amigo que viu também', ('calmo' in 
 G("G.fimConc(G.U[1],'teste')")
 confere('acabando a magia, o medo volta', 'amedrontado' in ef('Guerreiro'), True)
 
+# ataque que erra também acaba com a calma; medo cuja origem acabou não volta
+volta(); G("G.U[2].ef.amedrontado={fonte:G.U[5],conc:true};G.U[5].conc={magia:'medo',efeito:'amedrontado',alvos:[G.U[2]]}"); poe('Guerreiro',8,5)
+turno('Clérigo'); d20(2,2); conj('Clérigo','acalmar-emocoes',None,[9,4])
+d20(1); Ga("await G.atacar(G.U[2],G.U[3],G.U[2].fi.armas[0])"); pronto()
+confere('atacado (mesmo errando), a calma acaba', 'calmo' in ef('Goblin A'), False)
+G("G.U[5].conc=null"); G("G.fimConc(G.U[1],'teste')")
+confere('o medo de uma magia que já acabou não volta', 'amedrontado' in ef('Guerreiro'), False)
+
 # ================= Pirotecnia =================
 volta()
 confere('Pirotecnia: ação, 18 m', mg('Maga','pirotecnia'), {'tempo':'acao','alcance':60,'conc':False,'rod':0})

@@ -548,7 +548,7 @@ function fimConc(u,motivo){var c=u.conc;if(!c)return;u.conc=null;if(c.invocado)t
 function saiEfeito(u,k,e){if(!e)return;
  if(k==='laminaSombria')tiraLamina(u);
  if(k==='alterar')alteraFicha(u,'');
- if(k==='calmo'&&e.guardado)Object.keys(e.guardado).forEach(function(kk){if(!u.ef[kk]){u.ef[kk]=e.guardado[kk];log('<b>'+u.name+'</b> volta a ficar '+nomeEf(u,kk)+': a calma acabou.')}});
+ if(k==='calmo'&&e.guardado)Object.keys(e.guardado).forEach(function(kk){var g=e.guardado[kk],gc=g.conc&&g.fonte&&g.fonte.conc;if(g.conc&&!(gc&&gc.alvos.indexOf(u)>=0))return;if(!u.ef[kk]){u.ef[kk]=e.guardado[kk];log('<b>'+u.name+'</b> volta a ficar '+nomeEf(u,kk)+': a calma acabou.')}});
  if(k==='ventoProt')checaVisao();
  if(k==='levita'&&e.alt>0&&!u.morto&&u.hp>0)log('<b>'+u.name+'</b> desce flutuando suavemente até o chão (a Levitação acabou): sem dano.');
  if(k==='aprimorado'&&e.pvtDe&&u.pvtDe===e.pvtDe&&u.pvt>0){u.pvt=0;u.pvtDe=null;log('Os PV temporários de Aprimorar Habilidade de <b>'+u.name+'</b> acabam.')}
@@ -645,6 +645,7 @@ function poeEf(u,k,e,mudo){
  var antes=casas(u),c=B5.cond(k);e=Object.assign({},e||{});var fa=k==='agarrado'&&e.fonte,antesF=fa?casas(fa):0;if(e.dur){e.dur=Object.assign({quando:'inicio',n:1},e.dur);if(e.dur.u===ativo)e.dur.pula=e.dur.quando}
  if(k==='terrenado'){var t0=u.ef.terrenado;e.voo=u.ef.voo||(t0&&t0.voo)||null;delete u.ef.voo}   /* depois de medir o deslocamento (antes): no turno dele, o que sobrava do voo também sai */
  u.ef[k]=e;if(fa)mudaMov(fa,antesF);
+ if(k!=='calmo'&&u.ef.calmo&&u.ef.calmo.ind&&fe&&fe!==u&&fe.team!==u.team&&(EF_MAL[k]||(c&&c.mal)))tiraEf(u,'calmo','<b>'+u.name+'</b> é afetad'+oa(u)+' por uma magia: a calma acaba.');
  if(c&&c.cai&&!u.ef.caido)u.ef.caido={};
  if(c&&c.incap&&u.conc)fimConc(u,'perde a concentração');
  if(k==='exaustao')recalcPV(u);
@@ -745,6 +746,7 @@ function bonusAtaque(u,arma){return (arma.magia?(arma.atk!=null?arma.atk:u.fi.co
 function somaTipos(ps){var o={},L=[];ps.forEach(function(p){if(!o[p.tipo]){o[p.tipo]={tipo:p.tipo,q:0};L.push(o[p.tipo])}o[p.tipo].q+=p.q});return L}
 async function atacar(u,alvo,arma,opt){
  opt=opt||{};var po=opt.de||u;
+ if(alvo!==u&&alvo.ef.calmo&&alvo.ef.calmo.ind&&alvo.team!==u.team)tiraEf(alvo,'calmo','<b>'+alvo.name+'</b> é atacad'+oa(alvo)+': a calma acaba.');
  /* Santuário: atacar acaba o de quem ataca; atacar um protegido pede Sabedoria antes (falhando, outro alvo ou perde o ataque) */
  if(alvo.ef.santuario&&alvo!==u){var nvS=await santuarioAtaque(u,alvo,arma);if(!nvS)return {acerto:false,perdido:true};alvo=nvS}
  if(alvo!==u)fimSantuario(u,'ataca');
@@ -1368,7 +1370,7 @@ await gatilhos(u,'inicio');if(u.hp<=0||u.morto){agenda(function(){return proximo
  if(!u.morto){await tocaZona(u,'começa o turno na');if(u.hp<=0||u.morto){agenda(function(){return proximoTurno(u)},700);return}}
  if(!u.morto){await ventoToca(u,'começa o turno na');if(u.hp<=0||u.morto){agenda(function(){return proximoTurno(u)},700);return}}
  if(!u.morto)await espiritoCura(u,'começa')
- if(!u.morto&&u.hp>0){await fantasmaFere(u);if(u.hp<=0||u.morto){agenda(function(){return proximoTurno(u)},700);return}}
+ if(!u.morto&&u.hp>0){await fantasmaFere(u);if(fimDeJogo())return;if(u.hp<=0||u.morto){agenda(function(){return proximoTurno(u)},700);return}}
  u.mov=casas(u);
  await recarrega(u);if(u.gruda){await drena(u);if(fimDeJogo())return}if(u.engolido){await digere(u);if(fimDeJogo())return}
  if(u.ef.dormindo){log(u.name+' está dormindo.');agenda(function(){return proximoTurno(u)},1000);return}
@@ -1378,7 +1380,7 @@ await gatilhos(u,'inicio');if(u.hp<=0||u.morto){agenda(function(){return proximo
  if(u.ef.chicote)await escolheChicote(u);
  if(u.ef.detectaMagia)sentirMagia(u,false);if(u.ef.detectaBM)sentirBM(u,false);if(naChuva(u.x,u.z))molha(u,'a chuva');
  if(u.ef.comandado){var fimC=await cumpreComando(u);if(fimC||u.morto||u.hp<=0){agenda(function(){return proximoTurno(u)},700);return}}
- await coroaAtaca(u);if(u.morto||u.hp<=0){agenda(function(){return proximoTurno(u)},700);return}
+ await coroaAtaca(u);if(fimDeJogo())return;if(u.morto||u.hp<=0){agenda(function(){return proximoTurno(u)},700);return}
  busy=false;menu();
  if(auto&&u.team==='b')agenda(function(){return ia(u)},600);
 }
@@ -2037,7 +2039,7 @@ async function ia(u){
 }
 function fora(u){return u.hp<=0||u.morto||!podeAgir(u)}
 function temFuga(u){var b=u.fi.bonus||[];return b.some(function(k){return /^(agil|astuta)_(desengajar|esconder)$/.test(k)})}
-function iaVisiveis(u){return inimigos(u).filter(function(o){return o.hp>0&&!ocultoDe(o,u.team)})}
+function iaVisiveis(u){return inimigos(u).filter(function(o){return o.hp>0&&!ocultoDe(o,u.team)&&!indiferente(u,o)})}
 function iaArma(u,alvo){var lista=u.fi.armas.filter(function(a){return alcanca(u,alvo,a)});if(!lista.length)return null;
  /* Teia: de longe, prende antes de morder */
  var tw=lista.filter(function(a){return a.teia})[0];if(tw&&!R5.adjacente(u,alvo,altura(u),altura(alvo)))return tw;lista=lista.filter(function(a){return !a.teia})||lista;if(!lista.length)return tw||null;var corpo=lista.filter(function(a){return !a.distancia})[0];return corpo&&R5.adjacente(u,alvo,altura(u),altura(alvo))?corpo:lista[0]}
@@ -2057,6 +2059,7 @@ async function iaTurno(u){
  if(!podeAgir(u))return;
  if(u.dentroDe&&u.mov>=1)saiDoCorpo(u);
  if(u.subterraneo){if(podeSairTerra(u))saiTerra(u);else return}
+ if(u.ef.fantasma&&u.ef.fantasma.ameaca&&u.acao&&!iaAlvo(u)){u.acao=false;await examinaIlusao(u);if(u.morto||u.hp<=0)return}
  /* engolido: cego, ataca quem o engoliu (corpo a corpo) */
  if(u.engolidoPor){var en=u.engolidoPor;while(podeAtacar(u)&&!en.morto&&!fora(u)){var ae2=u.fi.armas.filter(function(a){return alcanca(u,en,a)})[0]||(alcanca(u,en,desarmadoDe(u))?desarmadoDe(u):null);if(!ae2)break;consomeAtaque(u,ae2);await atacar(u,en,ae2)}return}
  if(u.fi.tinta&&u.rec.tinta>0&&u.acao&&M[u.x][u.z].water&&u.hp<=u.hpMax/2){gastaAcao(u);soltaTinta(u)}   /* polvo ferido: solta a tinta e segue o turno sem a ação */
@@ -3638,7 +3641,7 @@ async function examinaIlusao(u){var e=u.ef.fantasma;if(!e)return;var b=perDe(u,'
 /* Alterar-se: muda a própria ficha (arma natural ou nado); refeito do efeito depois de desfazer uma jogada, como a Lâmina Sombria */
 function alteraFicha(u,modo){var base='nadoBase' in u.fi?u.fi.nadoBase:u.fi.nado,fi=Object.assign({},u.fi,{armas:u.fi.armas.filter(function(w){return w.id!=='garras'}),nado:base,nadoBase:base});
  if(modo==='aqua')fi.nado=Math.max(base||0,fi.desloc);
- if(modo==='garras'){var f=R5.mod(fi.atr.for),mel=fi.armas.filter(function(a){return !a.distancia&&a.anim})[0];fi.armas=[{id:'garras',nome:'Armas naturais',alcance:5,ataque:(fi.prof||0)+f+1,dano:'1d6'+(f+1>0?'+'+(f+1):f+1<0?String(f+1):''),tipo:'cortante',anim:(mel||fi.armas[0]||{}).anim,desarmado:1,mag:1}].concat(fi.armas)}
+ if(modo==='garras'){var f=R5.mod(fi.atr.for),mel=fi.armas.filter(function(a){return !a.distancia&&a.anim})[0];fi.armas=fi.armas.concat([{id:'garras',nome:'Armas naturais',alcance:5,ataque:(fi.prof||0)+f+1,dano:'1d6'+(f+1>0?'+'+(f+1):f+1<0?String(f+1):''),tipo:'cortante',anim:(mel||fi.armas[0]||{}).anim,desarmado:1,mag:1}])}
  u.fi=fi}
 var FORMAS_ALT={aqua:{rot:'Adaptação aquática (nadar)',ic:'recua',txt:'guelras e membranas: respira na água e nada no deslocamento normal'},garras:{rot:'Armas naturais (1d6, +1)',ic:'espada',txt:'garras: ataque desarmado de 1d6, mágico, com +1'},rosto:{rot:'Mudar a aparência',ic:'olho',txt:'muda de rosto e voz (só narrativa)'}};
 async function escolheForma(u){var at=u.ef.alterar&&u.ef.alterar.modo;var k=await escolheOpcaoR('Alterar-se','Que forma?',Object.keys(FORMAS_ALT).filter(function(k){return k!==at}).map(function(k){return {v:k,rot:FORMAS_ALT[k].rot,ic:FORMAS_ALT[k].ic}}));
@@ -3647,7 +3650,7 @@ async function escolheForma(u){var at=u.ef.alterar&&u.ef.alterar.modo;var k=awai
 function fichaFera(forma,nv,ataque){var ar=forma==='ar',pv=(ar?20:30)+5*(nv-2),n=Math.floor(nv/2),b=R5.CRIATURAS[ar?'cr_eagle':'cr_wolf'];
  var f={nome:'Fera Espiritual',classe:'Fera pequena · espírito '+(ar?'do ar':'da terra'),tam:'P',pv:pv,dv:'',ca:11+nv,desloc:30,atr:{for:18,des:11,con:16,int:4,sab:14,car:5},prof:2,salv:[],ini:0,nd:0,fem:1,fera:1,escuro:60,ppSrd:12,
   per:{atletismo:4,acrobacia:0,furtividade:0,percepcao:2},tracos:[ar?'rasante':'matilha'],armas:[{id:'garrada',nome:'Garrada',ataque:ataque,anim:(b&&b.armas[0]||{}).anim||'corpo',alcance:5,dano:'1d8+'+(4+nv),tipo:'perfurante',mag:1}],extra:n};
- if(n>1){f.multi=[];for(var i=0;i<n;i++)f.multi.push('garrada')}if(ar)f.voo=60;else f.escalada=30;return f}
+ f.salvBonus={};R5.ATR.forEach(function(a){f.salvBonus[a]=R5.mod(f.atr[a])});f.pp=12;if(n>1){f.multi=[];for(var i=0;i<n;i++)f.multi.push('garrada')}if(ar)f.voo=60;else f.escalada=30;return f}
 /* a fera some (0 PV ou fim da concentração): fica fora da batalha, sem sair da lista, como o familiar */
 function tiraInvocado(f,motivo){if(!f||f.fora)return;f.hp=0;f.morto=true;f.fora=true;if(f.conc)fimConc(f,null);f.spr.visible=false;if(f.sh)f.sh.visible=false;log('<b>'+f.name+'</b> '+(motivo||'se desfaz')+'.');checaAgarres();checaVisao();orderBar();if(ativo===f)agenda(function(){return proximoTurno(f)},500)}
 function itensSustentados(u,L,acaoOk,semA){
