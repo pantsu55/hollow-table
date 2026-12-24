@@ -498,5 +498,22 @@ var MAPAS = {
       'Maga: Destruição Cegante e depois um golpe de cajado: +3d8 radiante e Constituição ou cego (repete no fim do turno dele).',
       'Maga: Proteção contra Energia no Guerreiro (escolha o tipo): resistência só a esse tipo.',
       'Goblin B (Contramágica) anula as magias da Maga; a Maga (Contramágica, na pergunta de reação) anula o Raio Ardente do Goblin A.']
+  },
+  etapa9b: {
+    id: 'etapa9b', nome: 'Etapa 9 · Magias de 3º círculo (2ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Uma maga com Lentidão, Medo e Padrão Hipnótico, um guerreiro e três goblins (um com tocha).',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['lentidao', 'medo', 'padrao-hipnotico'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 4, z: 6, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 8, z: 4, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 9, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 10, z: 7, f: [0, 1] }],
+    testes: [
+      'Maga: Lentidão em até 6 alvos (Sabedoria): metade do deslocamento, −2 na CA e na Destreza, sem reações e só uma ação ou ação bônus por turno.',
+      'Maga: Medo num cone de 9 m (Sabedoria): quem falha larga o que segura, fica amedrontado e foge de quem conjurou a cada turno.',
+      'Maga: Padrão Hipnótico num cubo de 9 m: quem falha fica enfeitiçado, incapacitado e sem andar; dano ou o item "Sacudir" (ação, adjacente) acorda.']
   }
 };
