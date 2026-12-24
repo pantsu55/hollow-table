@@ -1,0 +1,132 @@
+# Mapa de teste da etapa 8 (13ª parte): mover o Raio Lunar com a ação; a Teia que queima (fogo na casa, magia de fogo, chama de tocha, 2d4, uma rodada)
+exec(open('/tmp/vila/c_acao_base.py').read())
+N={'Maga':0,'Guerreiro':1,'Goblin A':2,'Goblin B':3}
+def hp(n): return U(n)['hp']
+def novo(n,v=200): G("var g=G.U[%d];g.morto=false;g.hp=g.hpMax=%d;g.spr.visible=true;g.ef={};g.reacao=true;g.conc=null;G.orderBar()"%(N[n],v))
+def reset(n): G("var g=G.U[%d];if(g.conc)G.fimConc(g,null);g.morto=false;g.hp=g.hpMax=g.fi.pv;g.mortes={s:0,f:0};g.ef={};g.reacao=true;g.conc=null;g.acao=true;g.bonus=true;g.interacao=true;g.luzes=[];G.orderBar();G.painel(g)"%N[n])
+def faces(*v):
+    ev("(function(){window.__faces=%s;if(!R5._rolar){R5._rolar=R5.rolar;R5.rolar=function(e,c){var r=R5._rolar(e,c);if(window.__faces&&__faces.length){var t=0;r.faces.forEach(function(f){if(__faces.length)f.v=__faces.shift();t+=f.v});r.total=t+R5.expr(e).mod}return r}}})()"%json.dumps(list(v)))
+def semfaces(): ev('window.__faces=[]')
+def conj(quem,id,alvo=None,ponto=None,circ=0):
+    G("G.U[%d].circEsc=%s"%(N[quem],"{id:%s,c:%d}"%(json.dumps(id),circ) if circ else "null"))
+    Ga("await G.conjurar(G.U[%d],%s,%s,%s,null)"%(N[quem],json.dumps(id),'G.U[%d]'%N[alvo] if alvo else 'null',json.dumps(ponto) if ponto else 'null'))
+def fila(): return ev('window.__fila?__fila.length:0')
+def slots(): G("G.U[0].slots={1:4,2:9,3:3,4:2};G.U[0].slotsMax={1:4,2:9,3:3,4:2}")
+def volta():
+    for n in ('Maga','Guerreiro'): reset(n)
+    for n in ('Goblin A','Goblin B'): novo(n)
+    G("G.magico().slice().forEach(function(a){if(a.tipo==='teia'||a.zd){G.magico().splice(G.magico().indexOf(a),1);if(a.mesh)a.mesh.parent&&a.mesh.parent.remove(a.mesh);if(a.chamas)a.chamas.forEach(function(h){h&&h.para&&h.para()})}})")
+    for n,(x,z) in {'Maga':(3,5),'Guerreiro':(4,6),'Goblin A':(11,2),'Goblin B':(12,8)}.items(): poe(n,x,z)
+    ev("window.__LOG=[]"); slots()
+def luas(): return G("return G.magico().filter(function(a){return a.tipo==='lua'}).map(function(a){return a.x+','+a.z}).sort()")
+def teias(): return G("return G.magico().filter(function(a){return a.tipo==='teia'}).length")
+def queimando(): return G("return G.magico().filter(function(a){return a.tipo==='teia'&&a.queima}).map(function(a){return a.x+','+a.z}).sort()")
+def logtem(t): return any(t in l for l in ev('window.__LOG'))
+confere('elenco', G("return G.U.map(function(u){return u.name})"), list(N.keys()))
+confere('as magias da etapa estão na ficha da Maga', G("return G.U[0].fi.magias"), ['raio-lua','teia','raio-ardente','maos-flamejantes'])
+volta()
+
+# ---------------- Mover o Raio Lunar ----------------
+d20(20); faces(5,5); conj('Maga','raio-lua',None,[6,6])
+confere('Raio Lunar conjurado: 9 casas de luz e o centro guardado', (len(luas()),G("return G.U[0].conc.centro")), (9,[6,6]))
+vez('Maga')
+mi=item('Mover o raio')
+confere('o menu tem Mover o raio (ação) habilitado', (mi[0],G("return G.luaCasas(G.U[0]).length>0")), (True,True))
+confere('as casas do movimento: a do centro não entra e as que estão a mais de 18 m não aparecem', G("var c=G.luaCasas(G.U[0]);return [c.indexOf('6,6')<0,c.indexOf('7,6')>=0,c.indexOf('13,6')>=0]"), [True,True,True])
+G("G.U[0].conc.centro=[0,0]"); confere('com o raio num canto (0,0), a casa a 12 casas (18 m) alcança e a de 13 não', G("var c=G.luaCasas(G.U[0]);return [c.indexOf('12,0')>=0,c.indexOf('13,0')>=0,c.indexOf('12,9')>=0]"), [True,False,False])
+G("G.U[0].conc.centro=[6,6]")
+# goblins dentro do alcance novo; um já está no raio
+poe('Goblin A',9,6); poe('Goblin B',6,7)
+# Goblin B já estava na luz: continua nela depois do movimento (7,6 é vizinha) e não leva dano de novo
+G("var l=G.magico().filter(function(a){return a.tipo==='lua'})[0];l.pegou.set(G.U[3],'x')")   # (o mapa pegou de B é de outro turno)
+d20(5); faces(5,5)
+Ga("await G.moveLua(G.U[0],8,6)")
+confere('o raio andou: a luz está em volta de (8,6) e não de (6,6)', (G("return !!G.magicoEm('lua',8,6)"),G("return !!G.magicoEm('lua',5,5)"),len(luas())), (True,False,9))
+confere('Goblin A entrou na luz: Constituição falhou, 2d10 radiante (10)', (200-hp('Goblin A'),fila()), (10,0))
+confere('Goblin B (a 1 casa, fora do novo cilindro) não levou nada', 200-hp('Goblin B'), 0)
+confere('o centro novo e a concentração continuam', (G("return G.U[0].conc.centro"),U('Maga')['conc']), ([8,6],'raio-lua'))
+# quem já estava na luz e continua nela não repete; sair e voltar no mesmo turno também não
+poe('Goblin B',13,9); d20(5); faces(5,5); Ga("await G.moveLua(G.U[0],9,6)")
+confere('Goblin A continua na luz (ao mover 1 casa): sem dano novo', 200-hp('Goblin A'), 10)
+Ga("await G.moveLua(G.U[0],5,6)"); d20(5); faces(5,5); Ga("await G.moveLua(G.U[0],9,6)")
+confere('sair e voltar no mesmo turno: o dano é uma vez por turno', 200-hp('Goblin A'), 10)
+# um goblin que não estava entra de verdade
+d20(20); faces(4,4); poe('Goblin B',12,6); ev("window.__LOG=[]"); Ga("await G.moveLua(G.U[0],11,6)")
+confere('Goblin B entra pela primeira vez: passou na Constituição, metade (4)', (200-hp('Goblin B'),fila()), (4,0))
+# o raio nunca entra na água nem em árvore: a casa do centro tem que ser chão (conferido pelas casas oferecidas)
+confere('toda casa oferecida é chão livre', G("return G.luaCasas(G.U[0]).every(function(k){var p=k.split(',');return G.infoCasa(+p[0],+p[1]).andar&&!G.infoCasa(+p[0],+p[1]).agua})"), True)
+# a luz acompanha (de noite o cilindro é penumbra)
+G("G.trocaLuzBat('noite')")
+confere('de noite a penumbra acompanha o raio (11,6) e some do lugar antigo', ev('[__G.nivelLuz(11,6),__G.nivelLuz(6,6)]'), [1,0])
+G("G.trocaLuzBat('dia')")
+G("G.fimConc(G.U[0],'perde a concentração')")
+confere('sem a concentração, o raio some e o item também', (len(luas()),G("return G.luaCasas(G.U[0]).length")), (0,0))
+volta()
+
+# ---------------- gasta a ação ----------------
+d20(20); faces(1,1); conj('Maga','raio-lua',None,[6,6]); vez('Maga')
+G("G.U[0].acao=true")
+ev("__G.escolhe('Mover o raio')"); espera(200)
+confere('Mover o raio abre a escolha da casa no mapa', (ev("__G.estado().modo"),G("return G.modo().nome")), ('casa','Raio Lunar'))
+toca(9,6); pronto()
+confere('tocar a casa move o raio e gasta a ação', (luas()[0].split(',')[0] in ('8','9','10'),U('Maga')['acao'],G("return G.U[0].conc.centro")), (True,False,[9,6]))
+confere('sem ação, o item aparece apagado', item('Mover o raio')[0], False)
+volta()
+
+# ---------------- Teia que queima ----------------
+d20(20); conj('Maga','teia',None,[7,6])   # cubo de 6 m: casas 6 a 9 por 5 a 8
+confere('a teia ocupa 16 casas, nenhuma em chamas', (teias(),queimando()), (16,[]))
+poe('Goblin A',7,6); G("var a=G.U[2];a.ef.impedido={fonte:G.U[0],conc:true,vinhas:{cd:13,so:1,teia:1}};G.U[0].conc.alvos.push(a)")
+confere('Goblin A está preso na teia', 'impedido' in ef('Goblin A'), True)
+# 1) dano de fogo em quem está na teia expõe só a casa dele
+Ga("await G.dano(G.U[2],3,'fogo',G.U[0])")
+confere('fogo em Goblin A: só a casa (7,6) pega fogo', queimando(), ['7,6'])
+confere('as chamas aparecem (3 sprites na casa)', G("var a=G.magicoEm('teia',7,6);return a.chamas&&a.chamas.length"), 3)
+confere('o registro avisa', logtem('A teia pega fogo'), True)
+# 2) quem começa o turno na teia em chamas: 2d4 de fogo e, preso, não faz a salvaguarda da teia
+novo('Goblin A'); G("var a=G.U[2];a.ef.impedido={fonte:G.U[0],conc:true,vinhas:{cd:13,so:1,teia:1}}"); faces(3,2); d20(20); G("G.fimDaOrdem(G.U[2])"); r0=ev("__G.estado().rodada"); vez('Goblin A'); semfaces()
+confere('o turno do goblin não virou a rodada (a ordem foi acertada)', ev("__G.estado().rodada"), r0)
+confere('começa o turno na teia em chamas: 2d4 = 5 de fogo', 200-hp('Goblin A'), 5)
+confere('ainda preso (a teia só some na rodada seguinte)', 'impedido' in ef('Goblin A'), True)
+# 3) na rodada seguinte a casa queimada some, o fogo passa às vizinhas e Goblin A se solta
+G("G.proxRodada()")
+confere('uma rodada depois: a casa (7,6) virou cinza e as 8 vizinhas pegaram fogo', (G("return !!G.magicoEm('teia',7,6)"),len(queimando()),teias()), (False,8,15))
+confere('Goblin A se solta quando a teia dele queima', 'impedido' in ef('Goblin A'), False)
+G("G.proxRodada()")
+confere('mais uma rodada: as 8 queimadas somem e as outras 7 pegam fogo (de dentro para fora)', (teias(),len(queimando())), (7,7))
+G("G.proxRodada()")
+confere('e na seguinte não sobra teia; a concentração continua com a Maga', (teias(),U('Maga')['conc']), (0,'teia'))
+volta()
+
+# 4) magia de fogo em área: só as casas da área
+d20(20); conj('Maga','teia',None,[7,6]); poe('Maga',4,6); poe('Guerreiro',4,8)
+cone=G("var mg=G.mgDe(G.U[0],'maos-flamejantes');return G.celulas(G.U[0],mg,[7,6]).map(function(c){return c[0]+','+c[1]}).sort()")
+web=G("return G.magico().filter(function(a){return a.tipo==='teia'}).map(function(a){return a.x+','+a.z}).sort()")
+esperado=sorted(set(cone)&set(web))
+d20(20); faces(3,3,3); conj('Maga','maos-flamejantes',None,[7,6])
+confere('Mãos Flamejantes: pegam fogo as casas de teia que estão no cone (e só elas)', (queimando(),len(esperado)>0), (esperado,True))
+volta()
+
+# 5) o fogo do mapa ao lado (o caixote em (10,6) encosta nas casas (9,5), (9,6) e (9,7))
+d20(20); conj('Maga','teia',None,[7,6])
+confere('o caixote pega fogo e a teia ainda não (só vizinha)', (G("return G.acende(10,6)"),queimando()), (True,[]))
+G("G.proxRodada()")
+confere('na rodada seguinte as três casas de teia ao lado do fogo pegam fogo', queimando(), ['9,5','9,6','9,7'])
+G("G.proxRodada()")
+confere('e a rodada depois o fogo passa de casa em casa (as três somem, as vizinhas pegam)', (G("return !!G.magicoEm('teia',9,6)"),'8,6' in queimando()), (False,True))
+volta()
+
+# 6) chama da tocha: Queimar a teia com a interação livre
+d20(20); conj('Maga','teia',None,[7,6]); poe('Guerreiro',5,6)
+G("G.U[1].rec.tocha=2;G.acendeLuz(G.U[1],'tocha')"); vez('Guerreiro')
+qi=item('Queimar a teia')
+confere('com a tocha acesa e uma casa de teia a 1,5 m, o item aparece e vale a interação livre', (qi[0],U('Guerreiro')['acao']), (True,True))
+ev("__G.escolhe('Queimar a teia')"); espera(200)
+confere('abre a escolha da casa', (ev("__G.estado().modo"),G("return G.modo().nome")), ('casa','Queimar a teia'))
+toca(6,6); pronto()
+confere('a casa tocada pega fogo e a ação não é gasta', (queimando(),U('Guerreiro')['acao']), (['6,6'],True))
+confere('a interação foi gasta: o item some', item('Queimar a teia') in (None,[False,'',''],[False]) or item('Queimar a teia')[0]==False, True)
+# sem chama aberta não há o item
+volta(); d20(20); conj('Maga','teia',None,[7,6]); poe('Guerreiro',5,6); vez('Guerreiro')
+confere('sem chama aberta, o item não aparece', 'Queimar a teia' in json.dumps(ev('__G.menu()'),ensure_ascii=False), False)
+print('sem erros')

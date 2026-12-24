@@ -446,5 +446,22 @@ var MAPAS = {
       'Maga: Invocar Fera numa casa livre (até 27 m) e escolha terra (lobo: escala, vantagem com aliado junto do alvo) ou ar (águia: voa, sai sem ataque de oportunidade).',
       'A fera age logo depois da Maga e você a controla. Some se cair a 0 PV ou se a Maga perder a concentração (1 hora).',
       'Com um espaço de 4º círculo, ela ganha PV, CA, dano e um segundo ataque.']
+  },
+  etapa8n: {
+    id: 'etapa8n', nome: 'Etapa 8 · Magias de 2º círculo (13ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Uma maga com Raio Lunar, Teia, Raio Ardente e Mãos Flamejantes, um guerreiro e dois goblins.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+      a.T_(10, 6, a.tile(2, 'crateTop', a.CAIXOTE));                  /* um caixote ao lado da teia: o fogo dele chega às casas vizinhas */
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['raio-lua', 'teia', 'raio-ardente', 'maos-flamejantes'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 4, z: 6, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 9, z: 4, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 10, z: 7, f: [0, 1] }],
+    testes: [
+      'Maga: Raio Lunar numa casa; no turno seguinte use Mover o raio (ação, até 18 m): quem entra na luz faz Constituição; quem já estava e continua não repete.',
+      'Maga: Teia num cubo de 6 m e depois Raio Ardente ou Mãos Flamejantes em alguém dentro dela: a teia pega fogo, queima por uma rodada e some; quem começa o turno nela sofre 2d4 de fogo e os presos se soltam.',
+      'Guerreiro: Acender tocha e Queimar a teia a 1,5 m (interação livre); o fogo passa às casas de teia vizinhas na rodada seguinte, e o caixote em chamas ao lado da teia também a acende.']
   }
 };
