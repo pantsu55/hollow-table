@@ -602,5 +602,23 @@ var MAPAS = {
       'Maga: Convocar Relâmpago: um raio ao conjurar e o item "Chamar o raio" com a ação nos turnos seguintes.',
       'Maga: Meteoros Diminutos de Melf: o item "Lançar meteoros" (ação bônus) manda 1 ou 2 a um ponto.',
       'Maga: Imagem Maior: a mesma ilusão da Imagem Silenciosa, a 36 m.']
+  },
+  etapa9h: {
+    id: 'etapa9h', nome: 'Etapa 9 · Magias de 3º círculo (8ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Uma maga com Tempestade de Granizo, Sinal de Esperança, Fortaleza do Intelecto e Flecha Relâmpago, um guerreiro com arco e três goblins.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['tempestade-granizo', 'sinal-esperanca', 'fortaleza-intelecto', 'flecha-relampago'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 2, z: 5, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 5, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 9, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 9, z: 7, f: [0, 1] }],
+    testes: [
+      'Maga: Tempestade de Granizo (raio de 12 m): terreno difícil; quem entra ou começa o turno faz Destreza ou cai; quem começa o turno concentrado faz Constituição.',
+      'Maga: Sinal de Esperança em até 6 aliados: vantagem em Sabedoria e contra a morte, e toda cura sai no máximo.',
+      'Maga: Fortaleza do Intelecto: resistência a dano psíquico e vantagem em Inteligência, Sabedoria e Carisma.',
+      'Guerreiro (com a magia da Maga em si, pelo teste): Flecha Relâmpago, o próximo tiro vira 4d8 elétrico e o clarão fere quem está a 3 m do alvo.']
   }
 };
