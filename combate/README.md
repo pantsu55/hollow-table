@@ -329,6 +329,7 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 
 - Paladino: Cura pelas Mãos (`curaMaos`), Destruição Divina (`destruicaoDivina`, pergunta depois do acerto corpo a corpo) e Canalizar Divindade dos nove juramentos no `paladinoMenu`; Golpe Guiado e Repreender os Violentos são reações. O dado do juramento fica em `fi.jura` (não em `fi.juramento`, que já é do criador).
 - Patrulheiro: as marcas das subclasses saem do `fichas.js` (`fi.horda`, `fi.gigantesMata`, `fi.emboscador`, `fi.presa`, `fi.feericoD`, `fi.enxame`); os dados extras entram no golpe em `golpePatrulheiro`, as presas e o Destruidor de Hordas no `patrulheiroMenu`, o Matador de Gigantes como duas reações.
+- Companheiros (`fichaCompanheiro`, `poeCompanheiro`): o lobo entra em `rolaIniciativa` e age logo depois do dono; o drake é invocado pelo menu. Só atacam pelo item Comandar.
 
 ### Voltar e refazer a jogada (pedido do Gabriel, 14/12/2026)
 - Botões ◂ Voltar e Refazer ▸ nas Opções (linha Jogada). `marcaJogada()` guarda uma foto em `JOG` (até 120) sempre que o jogo para esperando o jogador: no fim de `acao()` e em `menu()` (começo de turno, ações livres). Fotos iguais não repetem; uma jogada nova depois de voltar apaga o que dava para refazer.

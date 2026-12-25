@@ -905,5 +905,21 @@ var MAPAS = {
       'Sombrio: no primeiro turno anda mais e tem um ataque a mais.',
       'Horizonte e Matador: marque com a ação bônus e ataque.',
       'Feérico: dano psíquico extra sozinho. Enxame: o jogo pergunta o que o enxame faz.']
+  },
+  etapa12c: {
+    id: 'etapa12c', nome: 'Etapa 12 · Paladino e Patrulheiro (3ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Companheiros: o lobo do Mestre das Feras e o drake do Guardião Dracônico.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Feras', x: 3, z: 2, f: [1, 0], cfg: { cls: 'patrulheiro', sub: 'bestial', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Feras' } },
+      { id: 'zarek', n: 'Drake', x: 3, z: 6, f: [1, 0], cfg: { cls: 'patrulheiro', sub: 'dragao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Drake' } },
+      { id: 'goblin', n: 'Goblin A', x: 5, z: 2, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 5, z: 6, f: [0, 1] }],
+    testes: [
+      'O lobo já começa ao lado do patrulheiro e age logo depois dele. Na vez dele, só anda e se defende.',
+      'Na vez do patrulheiro, "Comandar: Mordida" troca um ataque pelo ataque do lobo.',
+      'O drake é invocado com a ação e ataca quando comandado com a ação bônus.']
   }
 };

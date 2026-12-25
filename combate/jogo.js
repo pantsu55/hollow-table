@@ -1676,9 +1676,25 @@ function escolheCasaObjeto(){var p=null,pedeEra=!$('#pede').hidden;$('#pede').hi
   if(v)poeObjeto(v[0],v[1]);if(prep){prepPinta();return}if(ativo&&!busy){if(pedeEra&&modo)$('#pede').hidden=false;if(modo)entraModo(modo);else menu()}}
  pontoR={toca:function(kk){var t=kk.t||(kk.u?[kk.u.x,kk.u.z]:null);if(t&&casaObjetoOk(t[0],t[1])){p=t;desenha()}}};reageFim=function(x){if(x===false)fim(null);else if(p)fim(p)};desenha()}
 function agenda(fn,ms){busy=true;agendados++;desenhaMenu();setTimeout(function(){agendados--;Promise.resolve().then(fn).catch(function(e){console.error(e);log('Erro: '+e.message)})},ms||0)}
+/* etapa 12: companheiro do patrulheiro (Mestre das Feras: lobo; Guardião Dracônico: drake de fogo). Age logo depois do dono e só ataca por comando */
+function fichaCompanheiro(c){var pb=c.pb;
+ if(c.k==='fera'){var f=JSON.parse(JSON.stringify(R5.CRIATURAS.cr_wolf));f.ca+=pb;f.pv=Math.max(f.pv,4*c.nv);f.armas.forEach(function(a){a.ataque+=pb;a.dano=a.dano+'+'+pb});return f}
+ var at={for:16,des:12,con:15,int:8,sab:14,car:8};
+ return {nome:'Drake',classe:'Dragão médio · companheiro',tam:'M',pv:5+5*c.nv,dv:'',ca:14+pb,desloc:40,atr:at,prof:pb,salv:['des','sab'],salvBonus:{for:3,des:1+pb,con:2,int:-1,sab:2+pb,car:-1},ini:1,pp:12,per:{percepcao:2+pb},imunidades:['fogo'],bonus:[],multi:[],
+  armas:[{id:'mordidaDrake',nome:'Mordida',alcance:5,ataque:3+pb,dano:'1d6+'+pb,tipo:'perfurante',anim:'corpo'}],time:'a',nd:0,extra:1}}
+function companheiroDe(u){var c=u.compU;return c&&!c.morto&&c.hp>0&&U.indexOf(c)>=0?c:null}
+function poeCompanheiro(u,depois){var fi=fichaCompanheiro(u.fi.companheiro),k=u.fi.companheiro.k==='fera'?'cr_wolf':'drake';
+ var best=null;for(var x=0;x<V.COLS;x++)for(var z=0;z<V.ROWS;z++){if(!casaLivreCriatura(fi,x,z))continue;var d=R5.dist(u.x,u.z,x,z);if(!best||d<best[2])best=[x,z,d]}
+ if(!best)return null;var c=poeCriatura(k,best[0],best[1],u.team,{ficha:fi,nome:fi.nome+' de '+u.name,semIni:!depois,depoisDe:depois?u:null});if(!c)return null;
+ c.companheiroDe=u;c.cls='Companheiro de '+u.name;u.compU=c;olhar(c,u);return c}
+function tiraCompanheiro(dono){var f=dono.compU;dono.compU=null;if(!f)return;var i=U.indexOf(f);if(i<0)return;var j=ORDEM.indexOf(f);if(j>=0){if(j<turnoI)turnoI--;ORDEM.splice(j,1)}
+ scene.remove(f.spr);scene.remove(f.sh);U.splice(i,1);U.forEach(function(o,n){o.i=n});checaVisao();orderBar()}
+function companheirosNaOrdem(){ORDEM.filter(function(c){return c.companheiroDe}).forEach(function(c){var d=c.companheiroDe;if(ORDEM.indexOf(d)<0)return;ORDEM.splice(ORDEM.indexOf(c),1);c.ini=d.ini;c.iniD=d.iniD;ORDEM.splice(ORDEM.indexOf(d)+1,0,c)})}
 function rolaIniciativa(){
+ U.slice().forEach(function(u){if(u.fi.companheiro&&u.fi.companheiro.k==='fera'&&!companheiroDe(u))poeCompanheiro(u)});
  U.forEach(function(u){var r=R5.d(20);u.ini=r+u.fi.ini;u.iniD=r});
  ORDEM=U.slice().sort(function(a,b){return b.ini-a.ini||b.fi.atr.des-a.fi.atr.des});
+ companheirosNaOrdem();
  log('<b>Iniciativa</b> (d20 + Destreza): '+ORDEM.map(function(u){return u.name+' '+u.ini}).join(' · '));
 }
 async function proximoTurno(esperado){
@@ -2632,11 +2648,15 @@ var MORTO_FIEND=function(o){return o.fi.mortoVivo||o.fi.corruptor},FADA_FIEND=fu
 function gigante(o){return o.fi.tam==='G'||o.fi.tam==='E'||!!o.ef.aumentado&&o.fi.tam==='M'}
 /* etapa 12: Patrulheiro (presas como ação bônus e Destruidor de Hordas) */
 function hordaAlvos(u){var h=u.hordaDe;if(!h)return [];return inimigos(u).filter(function(o){return o!==h.alvo&&R5.adjacente(o,h.alvo,altura(o),altura(h.alvo))&&alcanca(u,o,h.arma)})}
-function patrulheiroMenu(u,L,item){var pr=u.fi.presa;
+function patrulheiroMenu(u,L,item,sec){var pr=u.fi.presa,cp=u.fi.companheiro;
+ if(cp){var c=companheiroDe(u),fera=cp.k==='fera';
+  if(c){var al=inimigos(c).filter(function(o){return o.hp>0&&!ocultoDe(o,c.team)&&alcanca(c,o,c.fi.armas[0])}),pode=podeAgir(u)&&podeAgir(c)&&(fera?u.ataquesRest>0||u.acao||u.acaoExtra:u.bonus);
+   L.push(item('Comandar: '+c.fi.armas[0].nome,fera?'gasta um ataque':'ação bônus',pode&&al.length>0,function(){entraModo({tipo:'alvo',nome:'Comandar ataque',alvos:al,msg:'Quem '+c.name+' ataca?',prevDe:function(t){return t.name},faz:function(t){if(fera)consomeAtaque(u,null);else u.bonus=false;acao(async function(){olhar(c,t);log('<b>'+u.name+'</b> manda '+c.name+' atacar.');await atacar(c,t,c.fi.armas[0],{titulo:c.name+' · comando de '+u.name})})}})},al.length?'O companheiro ataca quem está ao lado dele.':'Nenhum inimigo ao alcance do companheiro.',{sec:sec}))}
+  else if(!fera)L.push(item('Invocar Drake','uma vez por descanso',u.acao&&!u.drakeUsado,function(){gastaAcao(u);u.drakeUsado=true;acao(async function(){var d=poeCompanheiro(u,true);if(d){fx('luz_hit',peito(d),{tinta:'#ff9a50'});log('<b>'+u.name+'</b> invoca o drake.')}painel(u);menu()})},'Ação: o drake aparece ao seu lado e age logo depois de você.',{sec:sec}))}
  if(pr){var nome=pr.k==='planar'?'Guerreiro Planar':'Presa do Matador',al=inimigos(u).filter(function(o){return o.hp>0&&!ocultoDe(o,u.team)&&R5.distPes3(u,o,altura(u),altura(o))<=(pr.k==='planar'?30:60)&&ve(u,o)});
-  L.push(item(nome,pr.k==='planar'?'próximo acerto: força +'+pr.d:'+'+pr.d+' uma vez por turno',u.bonus&&podeAgir(u)&&al.length>0,function(){entraModo({tipo:'alvo',nome:nome,alvos:al,msg:'Marcar quem?',prevDe:function(t){return t.name},faz:function(t){u.bonus=false;u.ef.presa={alvo:t,turno:0};olhar(u,t);fx('luz_hit',peito(t),{tinta:pr.k==='planar'?'#b0a0ff':'#ff9080'});log('<b>'+u.name+'</b> marca '+t.name+' ('+nome+').');painel(u);menu()}})},'Ação bônus: marca uma criatura.',{}))}
+  L.push(item(nome,pr.k==='planar'?'próximo acerto: força +'+pr.d:'+'+pr.d+' uma vez por turno',u.bonus&&podeAgir(u)&&al.length>0,function(){entraModo({tipo:'alvo',nome:nome,alvos:al,msg:'Marcar quem?',prevDe:function(t){return t.name},faz:function(t){u.bonus=false;u.ef.presa={alvo:t,turno:0};olhar(u,t);fx('luz_hit',peito(t),{tinta:pr.k==='planar'?'#b0a0ff':'#ff9080'});log('<b>'+u.name+'</b> marca '+t.name+' ('+nome+').');painel(u);menu()}})},'Ação bônus: marca uma criatura.',{sec:sec}))}
  if(u.fi.horda){var hs=u===ativo&&!u.hordaUsada?hordaAlvos(u):[];
-  L.push(item('Destruidor de Hordas','outro ataque ao lado do alvo',podeAgir(u)&&hs.length>0,function(){entraModo({tipo:'alvo',nome:'Destruidor de Hordas',alvos:hs,msg:'Atacar quem?',prevDe:function(t){return t.name},faz:function(t){var a=u.hordaDe.arma;u.hordaUsada=true;acao(async function(){await atacar(u,t,a,{titulo:u.name+' · Destruidor de Hordas'})})}})},'Uma vez por turno, depois de atacar: outro ataque com a mesma arma contra quem está a 1,5 m do primeiro alvo.',{}))}}
+  L.push(item('Destruidor de Hordas','outro ataque ao lado do alvo',podeAgir(u)&&hs.length>0,function(){entraModo({tipo:'alvo',nome:'Destruidor de Hordas',alvos:hs,msg:'Atacar quem?',prevDe:function(t){return t.name},faz:function(t){var a=u.hordaDe.arma;u.hordaUsada=true;acao(async function(){await atacar(u,t,a,{titulo:u.name+' · Destruidor de Hordas'})})}})},'Uma vez por turno, depois de atacar: outro ataque com a mesma arma contra quem está a 1,5 m do primeiro alvo.',{sec:sec}))}}
 function paladinoMenu(u,L,item,sec,acaoOk,semA){var j=u.fi.jura,pode=podeAgir(u),semB='A ação bônus já foi usada neste turno.';
  var fer=U.filter(function(o){return o.team===u.team&&!o.morto&&o.hp<o.hpMax&&(o===u||R5.adjacente(u,o,altura(u),altura(o)))});
  L.push(item('Cura pelas Mãos',u.rec.maos+' PV na reserva',acaoOk&&u.rec.maos>0&&fer.length>0,function(){entraModo({tipo:'alvo',nome:'Cura pelas Mãos',alvos:fer,msg:'Quem (toque)?',prevDe:function(t){return 'até '+Math.min(u.rec.maos,t.hpMax-t.hp)+' PV'},faz:function(t){acao(async function(){var max=Math.min(u.rec.maos,t.hpMax-t.hp),ops=[{v:max,rot:max+' PV'}].concat([5,10,15].filter(function(n){return n<max}).map(function(n){return {v:n,rot:n+' PV'}}));var n=await escolheOpcaoR('Cura pelas Mãos','Quantos PV gastar?',ops);if(!n)return;gastaAcao(u);curaMaos(u,t,n);menu()})}})},!acaoOk?semA:u.rec.maos<1?'Reserva vazia.':fer.length?'Ação: cura quem está a 1,5 m.':'Ninguém ferido a 1,5 m.',{sec:sec,custo:'a',ic:'cura'}));
@@ -2946,9 +2966,9 @@ function paginaPrincipal(u){lentoLimita(u);
  /* ataques: um item por arma; no Ataque Extra o contador mostra quantos faltam */
  var semA0='A ação já foi usada neste turno.';
  u.fi.armas.forEach(function(a){
-  var pode=podeAtacar(u),semMaos=!maosOk(u,a),tem=temArma(u,a),alc=a.distancia||a.arremesso,perto=tem&&alvosValidos(u,{tipo:'arma',arma:a}).length,longe=tem&&!perto&&!a.distancia&&inimigos(u).some(function(o){return o.hp>0&&!ocultoDe(o,u.team)&&aproxima(u,o,a)}),semVis=tem&&!perto&&alc&&inimigos(u).some(function(o){return o.hp>0&&!ocultoDe(o,u.team)&&R5.distPes3(u,o,altura(u),altura(o))<=alc[1]&&!linhaDeVisao(u,o)});
+  var pode=!u.companheiroDe&&podeAtacar(u),semMaos=!maosOk(u,a),tem=temArma(u,a),alc=a.distancia||a.arremesso,perto=tem&&alvosValidos(u,{tipo:'arma',arma:a}).length,longe=tem&&!perto&&!a.distancia&&inimigos(u).some(function(o){return o.hp>0&&!ocultoDe(o,u.team)&&aproxima(u,o,a)}),semVis=tem&&!perto&&alc&&inimigos(u).some(function(o){return o.hp>0&&!ocultoDe(o,u.team)&&R5.distPes3(u,o,altura(u),altura(o))<=alc[1]&&!linhaDeVisao(u,o)});
   var cont=n>1&&!(a.recarga&&!(u.ataquesRest>0))&&(u.ataquesRest>0||u.acao)?(u.ataquesRest>0?u.ataquesRest:n)+'/'+n:'';
-  var motivo=!pode?(soUmAtaque(u)?'Lentidão: só um ataque por turno.':semA0):semMaos?motivoMaos(u,a):u.gruda?'Grudad'+oa(u)+' em '+u.gruda.alvo.name+': não ataca (drena o sangue no começo do turno).':a.volta&&!u.carga[a.id]?'Recarregando: volta com '+a.volta+' ou 6 no d6 do começo do turno.':!tem?'Já foi arremessada: pegue de volta do chão.':(perto||longe)?'':semVis?'Sem linha de visão: os inimigos ao alcance estão atrás de cobertura.':'Nenhum inimigo ao alcance ('+(a.distancia?R5.m(a.distancia[1])+', com desvantagem depois de '+R5.m(a.distancia[0]):R5.m(a.alcance)+(a.arremesso?'; arremessando, '+R5.m(a.arremesso[1]):''))+').';
+  var motivo=u.companheiroDe?'Só ataca quando '+u.companheiroDe.name+' manda.':!pode?(soUmAtaque(u)?'Lentidão: só um ataque por turno.':semA0):semMaos?motivoMaos(u,a):u.gruda?'Grudad'+oa(u)+' em '+u.gruda.alvo.name+': não ataca (drena o sangue no começo do turno).':a.volta&&!u.carga[a.id]?'Recarregando: volta com '+a.volta+' ou 6 no d6 do começo do turno.':!tem?'Já foi arremessada: pegue de volta do chão.':(perto||longe)?'':semVis?'Sem linha de visão: os inimigos ao alcance estão atrás de cobertura.':'Nenhum inimigo ao alcance ('+(a.distancia?R5.m(a.distancia[1])+', com desvantagem depois de '+R5.m(a.distancia[0]):R5.m(a.alcance)+(a.arremesso?'; arremessando, '+R5.m(a.arremesso[1]):''))+').';
   var am=porMaos(u,a);L.push(item(a.nome,R5.sinal(a.ataque)+' · '+(a.teia?'impede':am.dano)+(am.umaMao?' (uma mão)':'')+(a.consome?' · ×'+(u.qtd[a.id]||0):'')+(a.volta?' · recarga '+a.volta+'–6':''),pode&&!motivo&&!!(perto||longe),function(){entraModo({tipo:'arma',arma:a})},
    motivo||(R5.sinal(a.ataque)+' para acertar, '+(a.teia?'e quem é atingido fica impedido pela teia (romper: Força CD '+a.teia.cd+'); depois de usar, volta com '+a.volta+' ou 6 no d6 do começo do turno':am.dano+' '+a.tipo)+(am.umaMao?' (versátil com uma mão: a outra está ocupada)':'')+(a.distancia?'; alcance '+R5.m(a.distancia[0])+' (até '+R5.m(a.distancia[1])+' com desvantagem)':'')+(a.arremesso?'; arremessa a '+R5.m(a.arremesso[0])+' (até '+R5.m(a.arremesso[1])+' com desvantagem), e ela fica no chão':'')+'.'+(longe?' Toque num inimigo e '+u.name+' chega perto para atacar.':'')),
    {sec:'Ataques',custo:'a',cont:cont,arma:a}))});
@@ -2995,7 +3015,7 @@ function paginaPrincipal(u){lentoLimita(u);
  if(u.fi.monge)monkMenu(u,L,item,sec);
  ladinoMenu(u,L,item,sec,acaoOk,semA);
  if(u.fi.maos!=null||u.rec.maos!=null)paladinoMenu(u,L,item,sec,acaoOk,semA);
- if(u.fi.presa||u.fi.horda)patrulheiroMenu(u,L,item);
+ if(u.fi.presa||u.fi.horda||u.fi.companheiro)patrulheiroMenu(u,L,item,sec);
  if(u.fi.psi){var tl=teleAlvos(u),semP=!(u.rec.psi>0)?'Sem dados psiônicos.':'';
   var armP=!!u.ef.golpePsi;L.push(item('Golpe Psíquico',armP?'armado · toque para guardar':'1d'+u.fi.psi.dado+'+'+u.fi.psi.mod+' · '+u.rec.psi+' dados',armP||(!semP&&!u.psiUsado),function(){if(armP)delete u.ef.golpePsi;else u.ef.golpePsi={};painel(u);menu()},armP?'O próximo acerto com arma soma a energia.':semP||(u.psiUsado?'Só uma vez por turno.':'No próximo acerto com arma, dano de energia extra. Gasta um dado só ao acertar.'),{sec:sec,custo:'',ic:'magia'}));
   var gasta=u.rec.psiTele>0?'grátis':'um dado';L.push(item('Movimento Telecinético','9 m · '+gasta,(u.acao||u.acaoExtra)&&tl.length>0&&(u.rec.psiTele>0||u.rec.psi>0),function(){entraModo({tipo:'alvo',nome:'Movimento Telecinético',alvos:tl,msg:'Escolha o aliado.',prevDe:function(){return 'move até 9 m'},faz:function(t){acao(function(){return telecinese(u,t)})}})},!(u.acao||u.acaoExtra)?'A ação já foi usada neste turno.':!tl.length?'Nenhum aliado a 9 m para mover.':'Ação: move um aliado até 9 m.',{sec:sec,custo:'a',ic:'recua'}));
@@ -3671,7 +3691,7 @@ $('#upanel').onclick=function(){abreFicha(this._u)};$('#tpanel').onclick=functio
 /* ======================================================= trocar personagem (a tela está em troca.js)
    cfg: raça, classe, nível e escolhas (FICHA5); null = volta o herói de exemplo. Entra no lugar da
    unidade, na mesma casa e na mesma iniciativa, com tudo cheio. */
-function trocaUnidade(u,cfg){zeraJogadas();
+function trocaUnidade(u,cfg){zeraJogadas();tiraCompanheiro(u);
  if(busy)return false;var fi=cfg?FICHA5.cria(cfg):FICHA5.heroi(u.slot),era=u.name;
  if(MAPA.def)u.cfg=cfg;else{if(cfg)GRUPO[u.slot]=cfg;else delete GRUPO[u.slot];guardaGrupo()}   /* o grupo guardado é o da vila; no mapa de teste, a troca vale só para esta batalha */
  MAGICO.filter(function(a){return a.tipo==='armadilha'&&a.dono===u}).forEach(function(a){if(a.preso)soltaArmadilha(a.preso);else tiraUm(a)});tiraFamiliar(u);limpaEfeitosDe(u);U.forEach(function(o){if(o.conc){var tinha=o.conc.alvos.length;o.conc.alvos=o.conc.alvos.filter(function(a){return a!==u});if(tinha&&!o.conc.alvos.length&&!o.conc.zona)o.conc=null}});
@@ -3681,6 +3701,7 @@ function trocaUnidade(u,cfg){zeraJogadas();
  u.reacao=true;tocar(u,'idle');u.mat.map=u.tx.idle.DL[0];iniciaQtd(u);CHAO=CHAO.filter(function(c){return c.dono!==u});cacheCam={k:'',c:null};visV++;
  if(u===ativo){modo=null;livrePend=null;rearma=null;limpaMarcas();u.mov=casas(u);u.acao=true;u.bonus=true;u.ataquesRest=0;u.acaoExtra=false;u.atqTurno=0;u.furtivoUsado=false;u.colossoUsado=false;u.furiaDivinaUsada=false;u.ancestraisUsado=false;u.tiroUsado=false;u.psiUsado=false;u.giganteUsado=false;u.mordidaUsada=false;u.garraExtra=false;u.magiaBonus=false;u.magiaAcao=false}
  log('<b>'+u.name+'</b> ('+u.cls+') entra'+(era!==u.name?' no lugar de '+era:' na batalha')+'.');
+ if(u.fi.companheiro&&u.fi.companheiro.k==='fera'&&!prep&&ORDEM.length)poeCompanheiro(u,true);
  orderBar();if(ativo){painel(ativo);menu()}checaVisao();if(prep){painel(u);prepPinta()}return true}
 var troca=TROCA5({U:U,heroisU:function(){return U.filter(function(o){return o.team==='a'&&!o.criatura})},grupo:MAPA.def?null:GRUPO,ocupado:function(){return busy},troca:trocaUnidade,FOLHAS:FOLHAS,retrato:function(vis){return retrato({F:FOLHAS[vis]},24,2)},retratoMini:function(cfg,fi){return retrato({F:folhaDe(null,cfg,fi)},24,2)},fundo:fundoF,painel:fichaC,fecha:fechaFicha,ic:ic,
  abre:function(){fichaDe=null;abreOpc(false);fundoF.hidden=false;dica.hidden=true}});
@@ -4991,7 +5012,7 @@ V.msg.style.display='none';requestAnimationFrame(frame);arranjo();if(document.fo
 /* Emboscada (manobra): quem a tem pode somar um dado de superioridade à iniciativa */
 async function emboscadaIni(){var L=ORDEM.filter(function(u){return u.team==='a'&&u.fi.manobras&&u.fi.manobras.indexOf('emboscada')>=0&&u.rec.superioridade>0});
  for(var i=0;i<L.length;i++){var u=L[i],r=await escolheOpcaoR('Emboscada','Iniciativa de '+u.name+': '+u.ini+'. Somar um dado de superioridade (d'+dadoDe(u)+')?',[{v:'sim',rot:'Somar'},{v:'nao',rot:'Guardar'}]);if(r!=='sim')continue;var d=R5.d(dadoDe(u));u.rec.superioridade--;u.ini+=d;log('<b>'+u.name+'</b> usa Emboscada: +'+d+' na iniciativa ('+u.ini+').')}
- ORDEM.sort(function(a,b){return b.ini-a.ini||b.fi.atr.des-a.fi.atr.des});orderBar()}
+ ORDEM.sort(function(a,b){return b.ini-a.ini||b.fi.atr.des-a.fi.atr.des});companheirosNaOrdem();orderBar()}
 function comecaBatalha(){rolaIniciativa();orderBar();
  (async function(){busy=true;await emboscadaIni();await mostra({titulo:'Iniciativa',linhas:ORDEM.slice(0,10).map(function(u){return {rot:u.name,chips:[{v:u.iniD,f:20}],resto:R5.sinal(u.fi.ini)+' = '+u.ini,fim:'',cls:''}})});busy=false;await proximoTurno()})()}
 /* mapa de teste: o que já começa no mapa (luzes nas mãos, tochas no chão, fogo); a batalha começa direto */

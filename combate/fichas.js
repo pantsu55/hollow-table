@@ -279,6 +279,8 @@ function combatente(f, op) {
   if (es('patrulheiro', 'horizontes', 3)) fi.presa = { k: 'planar', d: nv >= 11 ? '2d8' : '1d8' };
   if (es('patrulheiro', 'matador', 3)) fi.presa = { k: 'matador', d: '1d6' };
   if (es('patrulheiro', 'feerico', 3)) fi.feericoD = nv >= 11 ? '1d6' : '1d4';
+  if (es('patrulheiro', 'bestial', 3)) fi.companheiro = { k: 'fera', pb: prof, nv: nv };
+  if (es('patrulheiro', 'dragao', 3)) fi.companheiro = { k: 'drake', pb: prof, nv: nv };
   if (es('patrulheiro', 'enxame', 3)) fi.enxame = { cd: 8 + prof + mods.sab };
   if (e('barbaro')) rec.furia = col('Fúrias');
   if (e('barbaro')) { bonus.push('furia'); fi.furiaB = { dano: nv >= 16 ? 4 : nv >= 9 ? 3 : 2 } }   /* o Movimento Rápido do 5º nível já vem no deslocamento da ficha (o criador soma os 3 m) */
