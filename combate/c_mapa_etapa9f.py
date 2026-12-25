@@ -32,6 +32,7 @@ confere('de noite, a 19,5 m, além da visão no escuro dela (18 m): não', (dest
 ev("__G.luz('dia')"); espera(200)
 G("%s.slots={1:4,2:4,3:4};%s.fi.conjurador={atr:'int',cd:12,ataque:4}"%(u_('Goblin C'),u_('Goblin C'))); Ga("await G.conjurar(%s,'nevoa-obscurecente',null,[7,5],null)"%u_('Goblin C')); pronto()
 confere('dentro ou atrás da névoa: não; de um lado aberto: sim', (dest(7,5),dest(13,5),dest(0,1)), (False,False,True))
+confere('Passo Nebuloso segue a mesma regra, a até 9 m', (dest(0,1,'passo-nebuloso'),dest(5,5,'passo-nebuloso'),dest(7,0,'passo-nebuloso')), (True,False,False))
 G("G.fimConc(%s,'t');%s.ef.cego={}"%(u_('Goblin C'),u_('Maga'))); confere('cega: não vê para onde ir', dest(2,5), False)
 confere('4º círculo: 4d10', noCirculo('passo-trovejante','dano',4), '4d10')
 

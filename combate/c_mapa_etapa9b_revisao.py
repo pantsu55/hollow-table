@@ -59,6 +59,9 @@ confere('no turno dele, foge com a Disparada (gasta a ação)', (d1>d,U('Goblin 
 # "If the creature ends its turn in a location where it doesn't have line of sight to you, the creature can make a Wisdom saving throw"
 limpalog(); d20(20); fim('Goblin A')
 confere('terminou o turno vendo a Maga: não repete a salvaguarda (nem com 20)', ef('Goblin A').count('amedrontado'), 1)
+volta(P); poe('Goblin A',5,5); vez('Maga'); d20(1); conj('Maga','medo',None,[9,5]); d20(1); vez('Goblin A')
+G("%s.slots={1:4};%s.fi.conjurador={atr:'int',cd:12,ataque:4}"%(u_('Goblin C'),u_('Goblin C'))); poe('Goblin C',0,0); Ga("await G.conjurar(%s,'nevoa-obscurecente',null,[%s.x,%s.z],null)"%(u_('Goblin C'),u_('Goblin A'),u_('Goblin A'))); pronto()
+d20(20); fim('Goblin A'); confere('terminou o turno na névoa, sem ver a Maga: repete a salvaguarda, e com 20 se livra', ef1('Goblin A','amedrontado'), False); G("G.fimConc(%s,'t')"%u_('Goblin C'))
 # encurralado: "unless there is nowhere to move"
 volta(P); poe('Maga',10,5); poe('Goblin A',13,0); G("%s.ef.amedrontado={fonte:%s,foge:1,salva:{atr:'sab',cd:99,quando:'fim',semVer:1}}"%(u_('Goblin A'),u_('Maga'))); poe('Maga',4,9); vez('Goblin A')
 confere('no canto, sem para onde fugir: o turno é livre', U('Goblin A')['acao'], True)
