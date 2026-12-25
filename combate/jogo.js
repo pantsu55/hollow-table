@@ -1416,6 +1416,7 @@ await gatilhos(u,'inicio');if(u.hp<=0||u.morto){agenda(function(){return proximo
 async function fimDeTurno(u){
  /* vira para o inimigo visível mais perto, a não ser que o jogador tenha escolhido para onde virar (Virar) neste turno (pedido do Gabriel, 15/12/2026) */
  if(!u.morto&&u.hp>0&&podeAgir(u)&&u.virou!==u.turnoNum){var vi=inimigos(u).filter(function(o){return !o.morto&&o.hp>0&&!ocultoDe(o,u.team)&&!dentro(o)}).sort(function(a,b){return R5.dist(u.x,u.z,a.x,a.z)-R5.dist(u.x,u.z,b.x,b.z)})[0];if(vi)olhar(u,vi)}
+ if(!u.morto&&u.hp>0&&zonaDanoEm(u.x,u.z).some(function(a){return a.hadar}))await tocaZona(u,'termina o turno na');
  if(!u.morto&&u.hp>0){var fqT=fogueiraEm(u.x,u.z);if(fqT)await queimaFogueira(u,fqT,'termina o turno na')}
  if(!u.morto&&u.hp>0){var grT=graxaEm(u.x,u.z);if(grT)await escorrega(u,grT,'termina o turno na')}
  var esf=MAGICO.filter(function(a){return a.tipo==='esfera'&&R5.dist(a.x,a.z,u.x,u.z)*R5.PE_CASA<=5&&Math.abs(H(a.x,a.z)-altura(u))<=1.5});
@@ -3143,7 +3144,7 @@ function venceMagico(u){if(NUVENS.some(function(n){return n.poeira&&n.dono===u&&
  var ch=MAGICO.filter(function(a){return a.tipo==='chuva'&&a.dono===u&&rodada>=a.fim});if(ch.length){ch.forEach(tiraUm);log('A nuvem de '+u.name+' para de chover.')}
  MAGICO.filter(function(a){return a.tipo==='armadilha'&&(rodada>=a.fim||(a.preso&&(a.preso.morto||a.preso.hp<=0||!(a.preso.ef.impedido&&a.preso.ef.impedido.armadilha))))}).forEach(function(a){if(a.preso)soltaArmadilha(a.preso);else{tiraUm(a);log('A Armadilha de '+a.dono.name+' se desfaz.')}});
  var pc=MAGICO.filter(function(a){return a.tipo==='poca'&&a.dono===u&&rodada>=a.fim});if(pc.length){pc.forEach(tiraUm);refazPocas();log('As poças secam.')}}
-function magicoTxt(x,z){return MAGICO.filter(function(a){return a.tipo==='ilusao'?a===ilusaoEm(x,z):a.x===x&&a.z===z}).map(function(a){return a.tipo==='fogueira'?' · fogueira mágica':a.tipo==='globos'?' · globos de luz':a.tipo==='ilusao'?(sabeEquipe(a,'a')?' · ilusão: '+NOME_IL[a.forma].n+(a.grande?' (Imagem Silenciosa)':' (Ilusão Menor)'):''):a.tipo==='vinhas'?' · vinhas (Enredar)':a.tipo==='teia'?' · teia (Teia)':a.tipo==='adagas'?' · nuvem de adagas':a.tipo==='lua'?' · Raio Lunar':a.tipo==='treva'?' · escuridão mágica':a.tipo==='esfera'?' · Esfera Flamejante':a.tipo==='armaesp'?' · Arma Espiritual':a.tipo==='graxa'?' · graxa (Área Escorregadia)':a.tipo==='terra'?(a.tremor?' · chão rachado (Tremor de Terra)':' · terra revolvida (Moldar a Terra)'):a.tipo==='gelo'?' · gelo (Moldar a Água)':a.tipo==='armadilha'?' · armadilha de '+a.dono.name+(a.preso?' (prende '+a.preso.name+')':' (Armadilha)'):a.tipo==='poca'?' · poça (molha quem entra)':a.tipo==='chuva'?'':a.tipo==='servo'?(a.dono.team==='a'?' · servo invisível de '+a.dono.name+(objServo(a)?' (segura '+objServo(a).nome+')':''):''):' · mão mágica'}).join('')+(naChuva(x,z)?' · chuva (Criar Água)':'')}
+function magicoTxt(x,z){return MAGICO.filter(function(a){return a.tipo==='ilusao'?a===ilusaoEm(x,z):a.x===x&&a.z===z}).map(function(a){return a.tipo==='fogueira'?' · fogueira mágica':a.tipo==='globos'?' · globos de luz':a.tipo==='ilusao'?(sabeEquipe(a,'a')?' · ilusão: '+NOME_IL[a.forma].n+(a.grande?' (Imagem Silenciosa)':' (Ilusão Menor)'):''):a.tipo==='vinhas'?' · vinhas (Enredar)':a.tipo==='teia'?' · teia (Teia)':a.tipo==='adagas'?' · nuvem de adagas':a.tipo==='lua'?' · Raio Lunar':a.tipo==='fetida'?' · Névoa Fétida':a.tipo==='treva'?(a.hadar?' · Fome de Hadar':' · escuridão mágica'):a.tipo==='esfera'?' · Esfera Flamejante':a.tipo==='armaesp'?' · Arma Espiritual':a.tipo==='graxa'?' · graxa (Área Escorregadia)':a.tipo==='terra'?(a.tremor?' · chão rachado (Tremor de Terra)':' · terra revolvida (Moldar a Terra)'):a.tipo==='gelo'?' · gelo (Moldar a Água)':a.tipo==='armadilha'?' · armadilha de '+a.dono.name+(a.preso?' (prende '+a.preso.name+')':' (Armadilha)'):a.tipo==='poca'?' · poça (molha quem entra)':a.tipo==='chuva'?'':a.tipo==='servo'?(a.dono.team==='a'?' · servo invisível de '+a.dono.name+(objServo(a)?' (segura '+objServo(a).nome+')':''):''):' · mão mágica'}).join('')+(naChuva(x,z)?' · chuva (Criar Água)':'')}
 /* chamas não mágicas que Controlar Chamas alcança numa casa: o fogo no mapa, luzes no chão e luzes na mão */
 var CHAMA_COMUM={tocha:1,vela:1,lanterna:1};
 /* apaga uma chama achada por chamasEm (Controlar Chamas e Pirotecnia) */
@@ -3429,8 +3430,20 @@ async function danoZona(u,z,como){fx(z.fx,peito(u),z.tinta?{tinta:z.tinta}:undef
  if(z.salv){ok=await salvaguarda(u,z.salv,z.cd,u.name+': salvaguarda de '+R5.NOME_ATR[z.salv]+' contra '+z.nome);if(ok&&!z.metade){flutua(u,'resistiu','#d8d4ee');log(u.name+' '+como+' '+z.lugar+' e escapa.');return}}
  var r=R5.rolar(z.dano),q=ok?Math.floor(r.total/2):r.total;await mostra({titulo:z.nome+' → '+u.name,linhas:[{rot:'Dano',chips:r.faces.map(function(fc){return {v:fc.v,f:fc.f}}),resto:' = '+r.total+' '+z.tipoD+(ok?' (passou: metade, '+q+')':''),fim:q,cls:'dn'}]});
  log('<b>'+u.name+'</b> '+como+' '+z.lugar+': '+(ok?'passa na salvaguarda e sofre metade, ':'')+q+' de dano '+z.tipoD+'.');await dano(u,q,z.tipoD,z.dono)}
+/* Fome de Hadar e Névoa Fétida (etapa 9): só contam no começo do turno (Névoa Fétida) e no começo e no fim (Fome de Hadar) */
+async function efeitoZonaTurno(u,z,como){var ini=como==='começa o turno na',fim=como==='termina o turno na';
+ if(z.hadar&&(ini||fim)){var tp=ini?'frio':'ácido',r=R5.rolar('2d6');fx(ini?'gelo_hit':'fogo_hit',peito(u),ini?undefined:{tinta:'#b8f060'});
+  await mostra({titulo:z.nome+' → '+u.name,linhas:[{rot:'Dano',chips:r.faces.map(function(fc){return {v:fc.v,f:fc.f}}),resto:' = '+r.total+' '+tp,fim:r.total,cls:'dn'}]});
+  log('<b>'+u.name+'</b> '+(ini?'começa o turno':'termina o turno')+' no vazio gélido de Hadar: '+r.total+' de dano de '+tp+'.');await dano(u,r.total,tp,z.dono);return}
+ if(z.fetida&&ini){if(z.pegou.get(u)===rodada+':'+turnoI)return;z.pegou.set(u,rodada+':'+turnoI);
+  if(B5.dano(1,'veneno',u.fi,u.ef).r==='imune'){log(u.name+' é imune a veneno: a Névoa Fétida não o afeta.');return}
+  fx('nevoa',peito(u),{tinta:'#b8d060'});var ok=await salvaguarda(u,'con',z.cd,u.name+': salvaguarda de Constituição contra a Névoa Fétida',u.ef.protVeneno?{pos:['Proteção contra Veneno']}:null);
+  if(ok){flutua(u,'resistiu','#d8d4ee');return}
+  u.acao=false;flutua(u,'enjoad'+oa(u),'#b8d060');log('<b>'+u.name+'</b> passa mal com o fedor e gasta a ação neste turno vomitando e cambaleando.')}}
 async function tocaZona(u,como){if(!u||u.morto||dentro(u)||u.subterraneo)return;var tk=rodada+':'+turnoI,zs=zonaDanoEm(u.x,u.z);
  for(var i=0;i<zs.length;i++){var z=zs[i];if(u.morto)return;
+  if(z.hadar||z.fetida){await efeitoZonaTurno(u,z,como);continue}
+  if(como==='termina o turno na')continue;
   if(z.tipo==='adagas'&&acimaDe(u,5))continue;   /* a nuvem é um cubo de 1,5 m; o cilindro do Raio Lunar tem 12 m de altura e alcança quem levita */
   if(como==='começa o turno na')z.pegou.set(u,tk);else{if(z.pegou.get(u)===tk)continue;z.pegou.set(u,tk)}
   await danoZona(u,z,como)}}
@@ -3542,6 +3555,10 @@ var ZONA={
  treva:async function(u,mg,cj,p,id){await gesto(u);iniciaConc(u,id,'treva',[]);u.conc.zona='treva';u.conc.treva=1;
   NUVENS.push({x:p[0],z:p[1],raio:mg.raio,fim:rodada+100,dono:u,treva:1});areaDe(p[0],p[1],mg.raio).forEach(function(q){var a={tipo:'treva',x:q[0],z:q[1],dono:u};MAGICO.push(a);decalMagico(a)});visV++;checaVisao();
   log('Uma escuridão mágica toma a área ('+R5.m(mg.raio)+' de raio, concentração, 10 minutos): nem a visão no escuro enxerga através dela.')},
+ hadar:async function(u,mg,cj,p,id){await ZONA.treva(u,mg,cj,p,id);MAGICO.forEach(function(a){if(a.tipo==='treva'&&a.dono===u&&!a.zd){a.zd=1;a.hadar=1;a.cd=cj.cd;a.nome=mg.nome;a.pegou=new Map()}});
+  log('É o vazio entre as estrelas: quem começa o turno ali sofre 2d6 de frio e quem termina o turno ali sofre 2d6 de ácido (sem salvaguarda).')},
+ fetida:async function(u,mg,cj,p,id){await ZONA.nevoa(u,mg,cj,p,id);u.conc.zona='fetida';var pg=new Map();areaDe(p[0],p[1],mg.raio).forEach(function(q){MAGICO.push({tipo:'fetida',zd:1,fetida:1,x:q[0],z:q[1],dono:u,cd:cj.cd,nome:mg.nome,pegou:pg})});
+  log('O fedor é de embrulhar o estômago: quem começa o turno na nuvem faz Constituição (CD '+cj.cd+') ou gasta a ação vomitando.')},
  graxa:async function(u,mg,cj,p,id){await gesto(u);var cel=celulas(u,mg,p).filter(chaoZona);
   cel.forEach(function(q){var a={tipo:'graxa',x:q[0],z:q[1],dono:u,cd:cj.cd,fim:rodada+10,pegou:new Map()};MAGICO.push(a);decalMagico(a);fx('nevoa',noChao(q[0],q[1]),{tinta:'#6a5a3a'})});await espera(350);
   log('Graxa escorregadia cobre '+cel.length+' casas (terreno difícil, 1 minuto).');

@@ -194,6 +194,8 @@ var MAGIAS = {
   'lentidao': { rod: 10, nome: 'Lentidão', en: 'Slow', circ: 3, tempo: 'acao', alcance: 120, alvo: 'inimigo', alvos: 6, salv: 'sab', conc: 1, condAlvo: { k: 'lentidao', repete: 1 } },
   'medo': { rod: 10, nome: 'Medo', en: 'Fear', circ: 3, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 30, de: 'si' }, salv: 'sab', conc: 1, medo: 1, fx: 'nevoa', fxTinta: '#9a6ad8' },
   'padrao-hipnotico': { rod: 10, nome: 'Padrão Hipnótico', en: 'Hypnotic Pattern', circ: 3, tempo: 'acao', alcance: 120, alvo: 'ponto', area: { forma: 'cubo', tam: 30, de: 'ponto' }, salv: 'sab', conc: 1, padrao: 1, fx: 'nevoa', fxTinta: '#ffa0e0' },
+  'fome-hadar': { rod: 10, nome: 'Fome de Hadar', en: 'Hunger of Hadar', circ: 3, tempo: 'acao', alcance: 150, alvo: 'ponto', raio: 20, conc: 1, zona: 'hadar' },
+  'nevoa-fetida': { rod: 10, nome: 'Névoa Fétida', en: 'Stinking Cloud', circ: 3, tempo: 'acao', alcance: 90, alvo: 'ponto', raio: 20, conc: 1, zona: 'fetida' },
   'contramagica': { nome: 'Contramágica', en: 'Counterspell', circ: 3, tempo: 'reacao', alcance: 60, alvo: 'si', efeito: 'contramagica' },
   'comando': { nome: 'Comando', en: 'Command', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', alvos: 1, perto: 30, salv: 'sab', comando: 1 },
   'santuario': { nome: 'Santuário', en: 'Sanctuary', circ: 1, tempo: 'bonus', alcance: 30, alvo: 'aliado', efeito: 'santuario' },

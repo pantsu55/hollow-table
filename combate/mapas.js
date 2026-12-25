@@ -515,5 +515,20 @@ var MAPAS = {
       'Maga: Lentidão em até 6 alvos (Sabedoria): metade do deslocamento, −2 na CA e na Destreza, sem reações e só uma ação ou ação bônus por turno.',
       'Maga: Medo num cone de 9 m (Sabedoria): quem falha larga o que segura, fica amedrontado e foge de quem conjurou a cada turno.',
       'Maga: Padrão Hipnótico num cubo de 9 m: quem falha fica enfeitiçado, incapacitado e sem andar; dano ou o item "Sacudir" (ação, adjacente) acorda.']
+  },
+  etapa9c: {
+    id: 'etapa9c', nome: 'Etapa 9 · Magias de 3º círculo (3ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Uma maga com Fome de Hadar e Névoa Fétida, um guerreiro e dois goblins.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['fome-hadar', 'nevoa-fetida'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 4, z: 6, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 8, z: 4, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 12, z: 8, f: [0, 1] }],
+    testes: [
+      'Maga: Fome de Hadar (esfera de 6 m, escuridão): quem começa o turno nela sofre 2d6 de frio e quem termina o turno nela sofre 2d6 de ácido, sem salvaguarda.',
+      'Maga: Névoa Fétida (esfera de 6 m, névoa densa): quem começa o turno nela faz Constituição ou gasta a ação vomitando; imune a veneno não sofre.']
   }
 };
