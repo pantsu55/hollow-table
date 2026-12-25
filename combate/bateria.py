@@ -45,3 +45,4 @@ for t in TESTES + extra:
         for l in ruins[:6]: print('        ' + l[:200])
 print('bateria ok' if not falhas else 'bateria FALHOU: ' + ', '.join(falhas))
 sys.exit(1 if falhas else 0)
+TESTES += ['c_mapa_etapa10a', 'c_mapa_etapa10a_tela']

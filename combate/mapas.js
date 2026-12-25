@@ -636,5 +636,21 @@ var MAPAS = {
     testes: [
       'Maga: Maremoto num quadrado de 6 m (Destreza, 4d8 contundente, metade se passar; quem falha cai).',
       'Maga: Fingir Morte no Guerreiro: cego, incapacitado, deslocamento 0, resistência a todo dano menos psíquico; o item "Acordar" encerra.']
+  },
+  etapa10a: {
+    id: 'etapa10a', nome: 'Etapa 10 · Guerreiro e Bárbaro (1ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Um bárbaro do Caminho do Berserker (nível 5) contra três goblins: Fúria, Ataque Descuidado, Sentido de Perigo e deslocamento rápido.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Bárbaro', x: 3, z: 5, f: [1, 0], cfg: { cls: 'barbaro', sub: 'berserker', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Bárbaro' } },
+      { id: 'goblin', n: 'Goblin A', x: 5, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 9, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 9, z: 7, f: [0, 1] }],
+    testes: [
+      'Bárbaro: Fúria (ação bônus): +2 no dano corpo a corpo com Força, resistência a dano físico, vantagem em Força; acaba se não atacar nem sofrer dano.',
+      'Bárbaro: Ataque Descuidado (vantagem em Força; ataques contra ele também têm vantagem).',
+      'Bárbaro: Sentido de Perigo (vantagem em Destreza) e deslocamento rápido (+3 m).']
   }
 };

@@ -252,6 +252,7 @@ function combatente(f, op) {
   function col(nome) { var x = [].concat((c && c.col) || [], (sub && sub.col) || []).filter(function (y) { return y[0] === nome })[0]; return x ? parseInt(x[1][nv - 1], 10) || 0 : 0 }
   if (e('guerreiro')) { rec.folego = 1; bonus.push('folego') }
   if (e('guerreiro', 2)) { rec.surto = 1; livres.push('surto') }
+  if (es('guerreiro', 'campeao', 3)) fi.critico = 19
   if (['barbaro', 'guerreiro', 'monge', 'paladino', 'patrulheiro'].indexOf(cls) >= 0 && nv >= 5) fi.extra = 2;
   if (e('ladino')) fi.furtivo = c.col[0][1][nv - 1];
   if (e('ladino', 2)) bonus.push('astuta_disparada', 'astuta_desengajar', 'astuta_esconder');
@@ -262,6 +263,9 @@ function combatente(f, op) {
   if (es('clerigo', 'vida')) fi.discipuloVida = 1;
   if (es('patrulheiro', 'cacador', 3) && opc('cac3', 'colosso')) fi.colosso = '1d8';
   if (e('barbaro')) rec.furia = col('Fúrias');
+  if (e('barbaro')) { bonus.push('furia'); fi.furiaB = { dano: nv >= 16 ? 4 : nv >= 9 ? 3 : 2 } }
+  if (e('barbaro', 2)) { fi.descuidado = 1; fi.perigo = 1 }
+  if (e('barbaro', 5)) fi.movRapido = 1
   if (e('bardo')) rec.inspiracao = Math.max(1, mods.car);
   if (e('monge', 2)) rec.ki = col('Ki');
   if (e('feiticeiro', 2)) rec.feiticaria = col('Pontos de feitiçaria');
