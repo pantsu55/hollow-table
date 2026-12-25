@@ -293,6 +293,9 @@ function combatente(f, op) {
   if (e('monge', 2)) rec.ki = col('Ki');
   if (e('feiticeiro', 2)) rec.feiticaria = col('Pontos de feitiçaria');
   if (es('guerreiro', 'mestre', 3)) { rec.superioridade = nv >= 15 ? 6 : nv >= 7 ? 5 : 4; fi.dadoSup = nv >= 18 ? 12 : nv >= 10 ? 10 : 8; fi.cdManobra = 8 + prof + Math.max(mods.for, mods.des); fi.manobras = ((S.ch || {}).manobra || []).slice() }
+  /* estilos de Tasha: Técnica Superior (uma manobra e um d6) e Combate às Cegas (percepção às cegas 3 m) */
+  if (estilos.superior) { if (rec.superioridade) { rec.superioridade++; fi.dadoExtra = 1 } else { rec.superioridade = 1; fi.dadoSup = 6; fi.cdManobra = 8 + prof + Math.max(mods.for, mods.des); fi.manobras = (((S.ch || {}).manobra || []).slice(0, 1)); if (!fi.manobras.length) fi.manobras = ['ataque-derrubar'] } }
+  if (estilos['combate-cego']) fi.sentidos = Object.assign({}, fi.sentidos, { blindsight: Math.max(10, (fi.sentidos || {}).blindsight || 0) });
   if (estilos.grande) fi.armasGrandes = 1; if (estilos.interceptacao) fi.interceptacao = 1; if (estilos.arremesso) fi.arremesso = 1; if (estilos.protecao && escudo) fi.protecao = 1;
   if (estilos.desarmado) { fi.estiloDesarmado = 1; desarmado.dano = '1d' + (!escudo && !armas.some(function (a) { return a.id !== 'desarmado' }) ? 8 : 6) + (mods.for ? (mods.for > 0 ? '+' : '') + mods.for : '') }
   if (e('paladino')) rec.maos = 5 * nv;

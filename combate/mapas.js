@@ -764,5 +764,24 @@ var MAPAS = {
       'Fera: ao entrar em Fúria, escolha mordida (cura quando está abaixo da metade), garras (um ataque a mais) ou cauda (reação na CA).',
       'Selvagem: cada Fúria rola um efeito de magia selvagem no d8; o registro explica qual saiu.',
       'Furioso: em Fúria, os espinhos da armadura viram um ataque de ação bônus, e agarrar fere o alvo.']
+  },
+  etapa10g: {
+    id: 'etapa10g', nome: 'Etapa 10 · Guerreiro e Bárbaro (7ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'As manobras que faltavam do Mestre da Batalha e os estilos Técnica Superior e Combate às Cegas.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Mestre', x: 3, z: 5, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'mestre', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Mestre' }, fi: { manobras: ['ataque-finta', 'ataque-comandado', 'ataque-desarmar', 'ataque-manobra', 'reuniao', 'troca', 'golpe-estendido', 'mobilidade', 'atacar-a-distancia', 'agarrar-golpe', 'grito-guerra'] } },
+      { id: 'zarek', n: 'Técnico', x: 3, z: 7, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Técnico', ch: { estg: ['superior'] } } },
+      { id: 'zarek', n: 'Vendado', x: 3, z: 3, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Vendado', ch: { estg: ['combate-cego'] } } },
+      { id: 'goblin', n: 'Goblin A', x: 4, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 7, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 4, z: 7, f: [0, 1] }],
+    testes: [
+      'Mestre: em Manobras, a Finta, o Reunir, a Troca Tática e o Lançamento Rápido usam a ação bônus; o Ataque Comandado faz um aliado atacar.',
+      'Mestre: arme Desarmar, Ataque de Manobra, Ataque com Investida (alcança a 3 m) ou Passo Evasivo (soma na CA ao andar) antes de atacar ou andar.',
+      'Mestre: quando um goblin chegar ao alcance, a reação Firmar Posição é oferecida.',
+      'Técnico: o estilo Técnica Superior dá uma manobra e um dado d6. Vendado: Combate às Cegas enxerga a até 3 m mesmo sem ver.']
   }
 };
