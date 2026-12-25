@@ -79,6 +79,26 @@ eq('Mestre da Batalha, dados no 5º nível', F.cria({ cls: 'guerreiro', sub: 'me
   ['armasGrandes', 'protecao', 'interceptacao', 'arremesso', 'estiloDesarmado'].forEach(function (k) { eq('estilo ' + e[0] + ' ' + k, !!f[k], k === e[1]) });
   eq('estilo ' + e[0] + ' desarmado', f.desarmado.dano, e[0] === 'desarmado' ? '1d6+4' : '5');   /* com escudo e arma: d6 */
 });
+/* etapa 10, 3ª parte: o que cada subclasse dá à ficha, do 3º nível em diante (no 1º, nada) */
+function sub10(cls, sub, lvl, ch) { return F.cria({ cls: cls, sub: sub, race: 'humano', sr: 'padrao', lvl: lvl, ch: ch }) }
+[1, 3, 5].forEach(function (l) {
+  var tem = l >= 3;
+  eq('Berserker ' + l, !!sub10('barbaro', 'berserker', l).frenesiB, tem);
+  eq('Guardião Ancestral ' + l, !!sub10('barbaro', 'ancestral', l).ancestrais, tem);
+  eq('Fanático ' + l, (sub10('barbaro', 'fanatico', l).furiaDivina || {}).dano, tem ? '1d6+' + Math.floor(l / 2) : undefined);   /* "1d6 + half your barbarian level", para baixo */
+  ['urso', 'aguia', 'lobo', 'alce', 'tigre'].forEach(function (t) { eq('Totêmico ' + t + ' ' + l, sub10('barbaro', 'totem', l, { totem3: [t] }).totem, tem ? t : undefined) });
+  var sm = sub10('guerreiro', 'samurai', l), dp = sub10('guerreiro', 'dragaopurpura', l);
+  eq('Samurai ' + l, [sm.recursos.espirito, sm.espirito], tem ? [3, 5] : [undefined, undefined]);   /* três vezes, 5 PV temporários até o 9º nível */
+  eq('Dragão Púrpura ' + l, dp.gritoGuerra, tem ? l : undefined);   /* "hit points equal to your fighter level" */
+});
+/* mapas de teste: a classe, a subclasse, a raça e a sub-raça de cada personagem existem no criador (com a chave errada ele virava humano, sem aviso) */
+var MAPAS = new Function(fs0.readFileSync(__dirname + '/mapas.js', 'utf8') + ';return MAPAS')();
+Object.keys(MAPAS).forEach(function (m) { (MAPAS[m].def || []).forEach(function (d) {
+  var x = d.cfg; if (!x) return; var c = CRIADOR5.IX.cls[x.cls], r = CRIADOR5.IX.race[x.race], onde = 'mapa ' + m + ', ' + d.n + ': ';
+  eq(onde + 'classe ' + x.cls, !!c, true); eq(onde + 'raça ' + x.race, !!r, true);
+  if (c && x.sub) eq(onde + 'subclasse ' + x.sub, c.subs.some(function (s) { return s.k === x.sub }), true);
+  if (r && x.sr) eq(onde + 'sub-raça ' + x.sr, r.subs.some(function (s) { return s.k === x.sr }), true);
+}) });
 console.log(tot + ' fichas, ' + n + ' contas conferidas');
 if (erros.length) { console.log('ERR ' + erros.length + ' problemas'); erros.slice(0, 40).forEach(function (e) { console.log('ERR ' + e) }); process.exit(1) }
 console.log('fichas ok');

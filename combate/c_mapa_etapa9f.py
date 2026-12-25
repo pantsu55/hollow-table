@@ -22,6 +22,12 @@ x,z=onde('Guerreiro')
 confere('o aliado ao lado vai junto: reaparece a 1,5 m dela e não sofre o estrondo', (max(abs(x-8),abs(z-8)),hp('Guerreiro')), (1,m))
 volta(P); poe('Guerreiro',2,5); vez('Maga'); opcao(-1); d20(1,1,1); faces(5,5,5); conj('Maga','passo-trovejante',None,[8,8])
 confere('sem levá-lo, ele fica e sofre como os outros (15)', (onde('Guerreiro'),m-hp('Guerreiro')), ((2,5),15))
+# (revisão de 25/12/2026) quem vai junto também chega ao lugar: entra nas áreas de lá, e a aura que ele carrega alcança quem está lá (regra da casa)
+AURA="{fonte:%s,dado:'3d8',tipo:'radiante',cd:14,pegou:new Map()}"
+volta(P); poe('Guerreiro',2,5); G("%s.ef.guardioes=%s"%(u_('Goblin C'),AURA%u_('Goblin C'))); m=(hp('Maga'),hp('Guerreiro')); vez('Maga'); opcao(0); d20(20,20,1,1); faces(5,5,5,4,4,4,4,4,4); conj('Maga','passo-trovejante',None,[8,7])
+confere('os dois aparecem na aura do Goblin C: cada um entra nela e sofre 12', (m[0]-hp('Maga'),m[1]-hp('Guerreiro')), (12,12))
+volta(P); poe('Guerreiro',2,5); G("%s.ef.guardioes=%s"%(u_('Guerreiro'),AURA%u_('Guerreiro'))); vez('Maga'); opcao(0); d20(20,20,1); faces(5,5,5,4,4,4); conj('Maga','passo-trovejante',None,[8,7])
+confere('o Guerreiro leva a própria aura: ela fere o Goblin C na hora (12)', 200-hp('Goblin C'), 12); G("delete %s.ef.guardioes"%u_('Guerreiro'))
 volta(P); poe('Guerreiro',1,5); vez('Maga'); opcao(0); d20(1,1,1); faces(5,5,5); conj('Maga','passo-trovejante',None,[8,8])
 confere('a 3 m dela, não dá para levar', onde('Guerreiro'), (1,5))
 # "an unoccupied space you can see within range"

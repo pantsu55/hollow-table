@@ -269,7 +269,7 @@ function combatente(f, op) {
   if (es('barbaro', 'totem', 3)) fi.totem = ((S.ch || {}).totem3 || [])[0] || 'urso';
   if (es('barbaro', 'fanatico', 3)) fi.furiaDivina = { dano: '1d6+' + Math.floor(nv / 2), tipo: 'radiante' };
   if (es('barbaro', 'ancestral', 3)) fi.ancestrais = 1;
-  if (es('guerreiro', 'samurai', 3)) { rec.espirito = 3; bonus.push('espirito') }
+  if (es('guerreiro', 'samurai', 3)) { rec.espirito = 3; bonus.push('espirito'); fi.espirito = nv >= 15 ? 15 : nv >= 10 ? 10 : 5 }   /* espirito: PV temporários do Espírito Combativo */
   if (es('guerreiro', 'dragaopurpura', 3)) fi.gritoGuerra = nv;
   if (e('bardo')) rec.inspiracao = Math.max(1, mods.car);
   if (e('monge', 2)) rec.ki = col('Ki');

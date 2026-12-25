@@ -49,6 +49,10 @@ d20(1); faces(4,4,4); vez('Goblin A'); confere('o começo do primeiro turno de A
 G("G.proxRodada()"); d20(1); faces(4,4,4); vez('Goblin A'); confere('no turno seguinte na aura, sofre de novo', sofreu('Goblin A'), 24)
 vez('Maga'); G("%s.mov=6"%u_('Maga')); d20(1,1); faces(5,5,5,5,5,5); anda('Maga',6,6); confere('ela anda até B: a aura o fere na hora (15), uma vez; A, que já estava nela, não', (sofreu('Goblin B'),sofreu('Goblin A')), (15,24))
 Ga("await G.moveForcado(%s,13,2,null)"%u_('Goblin B')); d20(1); faces(5,5,5); vez('Goblin B'); confere('empurrado para fora antes do turno dele: não escapa do que já sofreu, nem sofre mais', sofreu('Goblin B'), 15)
+# (revisão de 25/12/2026) a aura também é levada quando arrastam quem a conjurou
+volta(P); poe('Goblin A',4,5); poe('Goblin B',8,5); vez('Maga'); opcao('radiante'); d20(20); conj('Maga','espiritos-guardioes'); G("G.poeEf(%s,'agarrado',{fonte:%s})"%(u_('Maga'),u_('Goblin A')))
+d20(20); vez('Goblin A'); G("%s.mov=12"%u_('Goblin A')); d20(1,1); faces(5,5,5,5,5,5); anda('Goblin A',6,5); confere('A arrasta a Maga até perto de B: a aura o fere na hora (15), uma vez', (U('Maga')['x'],sofreu('Goblin B')), (5,15))
+d20(1); faces(5,5,5); vez('Goblin B'); confere('e o começo do turno de B está pago', sofreu('Goblin B'), 15)
 confere('6º círculo: 6d8', noCirculo('espiritos-guardioes','dado',6), '6d8')
 G("G.fimConc(%s,'t')"%u_('Maga')); G("G.proxRodada()"); h=hp('Goblin A'); faces(8,8,8); vez('Goblin A'); confere('acabando a concentração, a aura some', (hp('Goblin A'),G("return G.emGuardioes(%s).length"%u_('Goblin A'))), (h,0))
 

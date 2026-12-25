@@ -15,7 +15,7 @@ function opt(v, rot, sel) { return '<option value="' + esc(v) + '"' + (sel ? ' s
 function nomeLimpo(s) { return String(s || '').replace(/[<>&"`\\]/g, '').replace(/\s+/g, ' ').slice(0, 24) }
 
 function cfgDe(x) {
-  var h = FICHA5.HEROIS[x.slot], c = ctx.grupo[x.slot] ? copia(ctx.grupo[x.slot]) : { nome: h.nome, cls: h.cls, sub: h.sub, race: h.race, sr: h.sr, lvl: h.lvl, vis: h.vis };
+  var h = FICHA5.HEROIS[x.slot], g = ctx.grupo ? ctx.grupo[x.slot] : x.cfg, c = g ? copia(g) : { nome: h.nome, cls: h.cls, sub: h.sub, race: h.race, sr: h.sr, lvl: h.lvl, vis: h.vis };
   if (!c.mini || !c.mini.set) c.mini = Object.assign({ set: CORPO[x.slot] || 'guerreira' }, c.mini || {});
   return c;
 }
@@ -116,7 +116,7 @@ function pinta(foco) {
   h += '<div class="num">' + [['CA', fi.ca], ['PV', fi.pv], ['Desloc.', R5.m(fi.desloc)], ['Iniciativa', sn(fi.ini)], ['Proficiência', sn(fi.prof)], ['Percepção passiva', fi.pp]].map(function (x) { return '<div><small>' + x[0] + '</small><b>' + x[1] + '</b></div>' }).join('') + '</div>';
   h += '<div class="grade"><div>' + atributos() + '</div><div>' + pericias() + '</div><div><div class="bloco"><h3>Ataques</h3><ul class="lis arm">' + fi.armas.map(function (a) { return '<li><span class="n"><b class="nm">' + a.nome + '</b></span><b>' + sn(a.ataque) + '</b><span class="dn">' + a.dano + ' ' + a.tipo + '</span></li>' }).join('') + '</ul></div>' + magias() + '</div></div>';
   var oc = ctx.ocupado();
-  h += '<div class="rod">' + (aviso || falta.length ? '<p class="av" role="status">' + esc(aviso || falta[0]) + '</p>' : '') + (ctx.grupo[u.slot] ? '<button type="button" class="lg" data-t="volta">Voltar a ' + FICHA5.HEROIS[u.slot].nome + '</button>' : '') + '<button type="button" class="lg pri" data-t="ok">Entrar na batalha</button></div>';
+  h += '<div class="rod">' + (aviso || falta.length ? '<p class="av" role="status">' + esc(aviso || falta[0]) + '</p>' : '') + (ctx.grupo && ctx.grupo[u.slot] ? '<button type="button" class="lg" data-t="volta">Voltar a ' + FICHA5.HEROIS[u.slot].nome + '</button>' : '') + '<button type="button" class="lg pri" data-t="ok">Entrar na batalha</button></div>';
   p.className = 'fc placa ally tp'; p.innerHTML = h; p.scrollTop = foco ? 0 : y; aviso = '';
   if (chave) { var q = [].filter.call(p.querySelectorAll('[data-t]'), function (e) { var d = e.dataset; return d.t === chave[0] && d.k === chave[1] && d.i === chave[2] && d.v === chave[3] })[0]; if (q && !q.disabled) q.focus({ preventScroll: true }) }
 }

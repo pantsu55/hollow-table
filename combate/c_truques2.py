@@ -41,7 +41,10 @@ d20([18,3]); Ga("await G.atacar(G.U[2],G.U[5],G.U[2].fi.armas[0])"); confere('ga
 novo()
 # --- Proteção contra Lâminas: metade do dano físico de ataque com arma
 conj('Ilyra','protecao-laminas'); confere('proteção', 'protecaoLaminas' in ef('Ilyra'), True)
-d20(19); Ga("await G.atacar(G.U[5],G.U[2],G.U[5].fi.armas[0])"); confere('metade do dano da arma', logtem('Proteção contra Lâminas: metade'), True)
+import re
+h=hp('Ilyra'); d20(19); Ga("await G.atacar(G.U[5],G.U[2],G.U[5].fi.armas[0])")
+tot=[int(m.group(1)) for m in (re.search(r'acerta Ilyra .*: \S+ \S+ = (\d+)',l) for l in ev("[].map.call(document.querySelectorAll('#reg li'),function(l){return l.textContent})")) if m][-1]
+confere('resistência ao dano da arma: metade, para baixo', h-hp('Ilyra'), tot//2)
 novo()
 # --- Produzir Chama: luz na mão; arremessar é um ataque mágico (9 m) e apaga a chama
 conj('Ilyra','produzir-chama'); confere('chama na mão', G("return (G.U[2].luzes||[]).map(function(l){return l.tipo})"), ['chamaMao'])
