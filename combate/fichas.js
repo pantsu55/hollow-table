@@ -265,6 +265,12 @@ function combatente(f, op) {
   if (e('barbaro')) rec.furia = col('Fúrias');
   if (e('barbaro')) { bonus.push('furia'); fi.furiaB = { dano: nv >= 16 ? 4 : nv >= 9 ? 3 : 2 } }   /* o Movimento Rápido do 5º nível já vem no deslocamento da ficha (o criador soma os 3 m) */
   if (e('barbaro', 2)) { fi.descuidado = 1; fi.perigo = 1 }
+  if (es('barbaro', 'berserker', 3)) fi.frenesiB = 1;
+  if (es('barbaro', 'totem', 3)) fi.totem = ((S.ch || {}).totem3 || [])[0] || 'urso';
+  if (es('barbaro', 'fanatico', 3)) fi.furiaDivina = { dano: '1d6+' + Math.floor(nv / 2), tipo: 'radiante' };
+  if (es('barbaro', 'ancestral', 3)) fi.ancestrais = 1;
+  if (es('guerreiro', 'samurai', 3)) { rec.espirito = 3; bonus.push('espirito') }
+  if (es('guerreiro', 'dragaopurpura', 3)) fi.gritoGuerra = nv;
   if (e('bardo')) rec.inspiracao = Math.max(1, mods.car);
   if (e('monge', 2)) rec.ki = col('Ki');
   if (e('feiticeiro', 2)) rec.feiticaria = col('Pontos de feitiçaria');

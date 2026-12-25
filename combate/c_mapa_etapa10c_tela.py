@@ -1,0 +1,10 @@
+# Etapa 10 (3ª parte): telas: menu do Berserker (Fúria Frenética), ataque do Frenesi e Samurai
+exec(open('/tmp/vila/c_acao_base.py').read())
+TAM=ev("window.innerWidth")
+def foto(nome): pg.screenshot(path='/tmp/vila/ui/%s_%d.png'%(nome,TAM))
+ev("__G.rapido()")
+G("G.U.forEach(function(u,i){if(i>5){u.hp=u.hpMax=200}})")
+vez('Berserker'); G("G.menu()"); espera(900); foto('e10c_menu')
+escolhe('Fúria Frenética'); espera(2000); G("G.U[0].turnoNum++;G.U[0].bonus=true;G.menu()"); espera(900); foto('e10c_frenesi')
+vez('Samurai'); G("G.menu()"); escolhe('Espírito Combativo'); espera(900); foto('e10c_samurai')
+print('fotos feitas', TAM)

@@ -672,5 +672,31 @@ var MAPAS = {
     testes: [
       'Manobras: arme uma no menu; o dado entra no dano do próximo acerto (Derrubar, Empurrar, Ameaçador, Provocante, Distração). Na Varredura, o dado é o dano de outra criatura ao lado do alvo. O Ataque Preciso só gasta o dado se o ataque erraria por pouco.',
       'Reações: Aparar e Contra-ataque (manobras) e os estilos Proteção e Interceptação.']
+  },
+  etapa10c: {
+    id: 'etapa10c', nome: 'Etapa 10 · Guerreiro e Bárbaro (3ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Quatro bárbaros (Berserker, Totêmico do Lobo, Fanático e Guardião Ancestral), um Samurai e um Cavaleiro do Dragão Púrpura contra cinco goblins.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Berserker', x: 3, z: 3, f: [1, 0], cfg: { cls: 'barbaro', sub: 'berserker', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Berserker' } },
+      { id: 'zarek', n: 'Totêmico', x: 3, z: 5, f: [1, 0], cfg: { cls: 'barbaro', sub: 'totem', race: 'meio-orc', lvl: 5, nome: 'Totêmico', ch: { totem3: ['lobo'] } } },
+      { id: 'zarek', n: 'Fanático', x: 3, z: 7, f: [1, 0], cfg: { cls: 'barbaro', sub: 'fanatico', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Fanático' } },
+      { id: 'zarek', n: 'Guardião', x: 8, z: 3, f: [1, 0], cfg: { cls: 'barbaro', sub: 'ancestral', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Guardião' } },
+      { id: 'zarek', n: 'Samurai', x: 8, z: 5, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'samurai', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Samurai' } },
+      { id: 'zarek', n: 'Dragão', x: 8, z: 7, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'dragaopurpura', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Dragão' } },
+      { id: 'goblin', n: 'Goblin A', x: 4, z: 3, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 4, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 4, z: 7, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin D', x: 9, z: 3, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin E', x: 9, z: 5, f: [0, 1] }],
+    testes: [
+      'Berserker: Fúria Frenética (ação bônus). Nos turnos seguintes aparece o ataque com (Frenesi) como ação bônus; quando a Fúria acaba, 1 nível de exaustão.',
+      'Totêmico (Lobo): em Fúria, os aliados atacam corpo a corpo com vantagem quem está ao lado dele. (Urso: resiste a tudo menos psíquico; Águia: Disparada bônus; Alce: +4,5 m; Tigre: salta mais longe.)',
+      'Fanático: em Fúria, o 1º acerto de cada turno soma 1d6+2 radiante (Fúria Divina).',
+      'Guardião: em Fúria, o 1º alvo acertado no turno ataca os outros com desvantagem, e os outros resistem ao dano dele.',
+      'Samurai: Espírito Combativo (ação bônus): vantagem nos ataques com arma no turno e 5 PV temporários, 3 vezes por descanso longo.',
+      'Dragão: Retomar o Fôlego também cura até 3 aliados a 18 m (5 PV cada). Fira alguém antes em Opções ou deixe os goblins atacarem.']
   }
 };
