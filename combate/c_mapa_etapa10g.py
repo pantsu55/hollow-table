@@ -47,3 +47,6 @@ confere('firmar posição: ataca quem entra no alcance', [logtem('firma a posiç
 
 zera(); G("%s.agarraGolpe={alvo:%s,turno:%s.turnoNum}"%(M,u_('Goblin A'),M))
 d20(18,3); Ga("await G.agarrar(%s,%s,6)"%(M,u_('Goblin A'))); pronto(); d20(); confere('golpe para agarrar: o dado soma no teste', ef1('Goblin A','agarrado'), True)
+G("%s.fi.manobras.push('emboscada')"%M)
+zera(); arma('emboscada'); Ga("await G.esconder(%s)"%M); pronto(); confere('emboscada na Furtividade gasta um dado (só quando consegue tentar)', logtem('na Furtividade') == (dados()==3), True)
+zera(); opcao('sim'); i0=G("return %s.ini"%M); Ga("await G.emboscadaIni()"); confere('emboscada na iniciativa soma o dado', [G("return %s.ini"%M)>i0, dados()], [True,3])

@@ -37,3 +37,5 @@ surto(8); furia('Selvagem'); d20(2); Ga("await G.raioSelvagem(%s,%s)"%(S,u_('Gob
 
 zera(); vez('Furioso'); furia('Furioso'); G("G.menu()"); it=item('Espinhos da armadura'); confere('espinhos como ação bônus', bool(it and it[0]), True)
 h=hp('Goblin D'); d20(15); Ga("await G.atacar(%s,%s,G.armaEspinhos(%s))"%(B,u_('Goblin D'),B)); pronto(); d20(); confere('1d4 + Força + Fúria', 1+3+2<=h-hp('Goblin D')<=4+4+2, True)
+surto(3); h=hp('Goblin C'); furia('Selvagem'); confere('surto 3: o espírito espera o fim do turno', hp('Goblin C')==h and G("return !!%s.ef.furiaB.espirito"%S), True)
+d20(2,2,2,2,2); Ga("await G.fimDeTurno(%s)"%S); pronto(); d20(); confere('e explode no fim do turno', logtem('espírito') and not G("return !!%s.ef.furiaB.espirito"%S), True)
