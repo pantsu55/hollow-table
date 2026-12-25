@@ -53,6 +53,9 @@ confere('sair e voltar no mesmo turno: o dano é uma vez por turno', 200-hp('Gob
 # um goblin que não estava entra de verdade
 d20(20); faces(4,4); poe('Goblin B',12,6); ev("window.__LOG=[]"); Ga("await G.moveLua(G.U[0],11,6)")
 confere('Goblin B entra pela primeira vez: passou na Constituição, metade (4)', (200-hp('Goblin B'),fila()), (4,0))
+# regra da casa: levado até alguém, o raio fere na hora, e isso paga o começo do primeiro turno dele
+d20(5); faces(5,5); vez('Goblin B'); confere('começo do primeiro turno de Goblin B na luz: já pago', (200-hp('Goblin B'),fila()), (4,1))
+G("G.proxRodada()"); vez('Goblin B'); confere('no turno seguinte, Constituição falha e sofre 10', (200-hp('Goblin B'),fila()), (14,0)); vez('Maga')
 # o raio nunca entra na água nem em árvore: a casa do centro tem que ser chão (conferido pelas casas oferecidas)
 confere('toda casa oferecida é chão livre', G("return G.luaCasas(G.U[0]).every(function(k){var p=k.split(',');return G.infoCasa(+p[0],+p[1]).andar&&!G.infoCasa(+p[0],+p[1]).agua})"), True)
 # a luz acompanha (de noite o cilindro é penumbra)

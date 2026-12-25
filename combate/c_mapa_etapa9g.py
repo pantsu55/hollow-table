@@ -17,7 +17,8 @@ confere('4º círculo: 4d12', noCirculo('terra-eruptiva','dano',4), '4d12')
 G("G.magico().length=0")
 
 # ---------------- Espíritos Guardiões ----------------
-volta(P); vez('Maga'); opcao('radiante'); conj('Maga','espiritos-guardioes')
+# (primeiro as regras do livro, com a regra da casa desligada)
+volta(P); G("G.areaSurge(false)"); vez('Maga'); opcao('radiante'); conj('Maga','espiritos-guardioes')
 confere('concentração, espaço, radiante, 3d8', G("return [%s.conc.efeito,%s.slots[3],%s.ef.guardioes.tipo,%s.ef.guardioes.dado]"%((u_('Maga'),)*4)), ['guardioes',s3,'radiante','3d8'])
 # "when the creature ... starts its turn there, it must make a Wisdom saving throw": 3d8, metade se passar
 d20(1); faces(4,4,4); vez('Goblin A'); confere('A começa o turno na aura e falha: 12 radiante', hp('Goblin A'), 188)
@@ -40,13 +41,14 @@ confere('C é empurrado para dentro da aura: também entra, e sofre 12', (x,h-hp
 poe('Goblin C',12,9); poe('Goblin B',12,8); alto('Goblin A',8); poe('Goblin A',4,5); h=hp('Goblin A'); G("G.proxRodada()"); faces(8,8,8); d20(1); vez('Goblin A')
 confere('A a 6 m de altura, em cima dela: fora da aura', hp('Goblin A'), h)
 G("delete %s.ef.levita"%u_('Goblin A'))
-# quem já estava na aura não "entra" no fim do turno dela; quem a aura alcança depende da pergunta em aberto (AREA_SURGE_FERE)
-def fimDela(fere):
-    volta(P); G("G.areaSurge(%s)"%('true' if fere else 'false')); vez('Maga'); opcao('radiante'); conj('Maga','espiritos-guardioes')
-    d20(20,20); G("G.proxRodada()"); vez('Maga'); a=hp('Goblin A'); b=hp('Goblin B'); poe('Goblin B',6,5); d20(1,1); faces(5,5,5,5,5,5); Ga("await G.fimDeTurno(%s)"%u_('Maga')); pronto(); return (a-hp('Goblin A'),b-hp('Goblin B'))
-confere('com a pergunta em "sim": só quem a aura alcançou no turno dela sofre, não quem já estava', fimDela(True), (0,15))
-confere('com a pergunta em "não": ninguém sofre até entrar ou começar o turno', fimDela(False), (0,0))
-G("G.areaSurge(true)")
+# regra da casa (Gabriel, 25/12/2026): a aura que surge, ou é levada até alguém, fere na hora; em troca, o começo do primeiro turno dele já está pago
+def sofreu(n): return 200-hp(n)
+volta(P); vez('Maga'); opcao('radiante'); d20(1); faces(4,4,4); conj('Maga','espiritos-guardioes'); confere('com a regra desligada, conjurar ao lado de A não o fere', sofreu('Goblin A'), 0)
+volta(P); G("G.areaSurge(true)"); vez('Maga'); opcao('radiante'); d20(1); faces(4,4,4); conj('Maga','espiritos-guardioes'); confere('ligada: A, a 3 m dela, sofre na hora (12); B, longe, nada', (sofreu('Goblin A'),sofreu('Goblin B')), (12,0))
+d20(1); faces(4,4,4); vez('Goblin A'); confere('o começo do primeiro turno de A está pago', sofreu('Goblin A'), 12)
+G("G.proxRodada()"); d20(1); faces(4,4,4); vez('Goblin A'); confere('no turno seguinte na aura, sofre de novo', sofreu('Goblin A'), 24)
+vez('Maga'); G("%s.mov=6"%u_('Maga')); d20(1,1); faces(5,5,5,5,5,5); anda('Maga',6,6); confere('ela anda até B: a aura o fere na hora (15), uma vez; A, que já estava nela, não', (sofreu('Goblin B'),sofreu('Goblin A')), (15,24))
+Ga("await G.moveForcado(%s,13,2,null)"%u_('Goblin B')); d20(1); faces(5,5,5); vez('Goblin B'); confere('empurrado para fora antes do turno dele: não escapa do que já sofreu, nem sofre mais', sofreu('Goblin B'), 15)
 confere('6º círculo: 6d8', noCirculo('espiritos-guardioes','dado',6), '6d8')
 G("G.fimConc(%s,'t')"%u_('Maga')); G("G.proxRodada()"); h=hp('Goblin A'); faces(8,8,8); vez('Goblin A'); confere('acabando a concentração, a aura some', (hp('Goblin A'),G("return G.emGuardioes(%s).length"%u_('Goblin A'))), (h,0))
 

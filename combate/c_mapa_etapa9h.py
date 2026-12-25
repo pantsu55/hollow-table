@@ -33,15 +33,19 @@ def concentra(dado):
 confere('concentrado: um a menos que a CD da Maga (%d) perde a concentração; a CD mantém'%cd, (concentra(cd-1-con),concentra(cd-con)), (False,True))
 G("%s.conc=null"%u_('Goblin B'))
 # cilindro de 6 m de altura
+d20(); vez('Goblin C')   # o primeiro turno dele na tempestade está pago (regra da casa)
 for niv,quer in ((7,True),(8,False)):
     G("G.proxRodada();delete %s.ef.caido"%u_('Goblin C')); alto('Goblin C',niv); d20(1); vez('Goblin C')
     confere('a %s m de altura, o granizo %s'%(('%g'%(niv*.75)).replace('.',','),'alcança' if quer else 'não alcança'), ev('window.__fila.length')==0, quer)
 G("delete %s.ef.levita"%u_('Goblin C')); d20()
 G("G.fimConc(%s,'t')"%u_('Maga')); confere('acabando a concentração, somem o gelo e a neblina', (G("return !!G.granizoEm(9,5)"),G("return G.ve(%s,%s)"%(u_('Goblin B'),u_('Goblin C')))), (False,True))
-# ao conjurar em cima de alguém: depende da pergunta em aberto (AREA_SURGE_FERE)
+# regra da casa (Gabriel, 25/12/2026): surgindo em cima de alguém, a tempestade vale na hora, e o começo do primeiro turno dele está pago (a salvaguarda da concentração, que só existe ali, continua)
 def aoConjurar(fere):
     volta(P); G("G.areaSurge(%s)"%('true' if fere else 'false')); granizo(13,5,1,1,1,1); return (caido('Goblin B'),caido('Guerreiro'))
-confere('com a pergunta em "sim", quem está na área já escorrega; em "não", só ao entrar ou começar o turno', (aoConjurar(True),aoConjurar(False)), ((True,False),(False,False)))
+confere('com a regra ligada, quem está na área já escorrega; desligada (o livro), só ao entrar ou começar o turno', (aoConjurar(True),aoConjurar(False)), ((True,False),(False,False)))
+aoConjurar(True); G("delete %s.ef.caido;%s.conc={magia:'bencao',efeito:'bencao',alvos:[],rodadas:10}"%((u_('Goblin B'),)*2)); d20(1); vez('Goblin B')
+confere('no primeiro turno não faz Destreza de novo; o 1 vai para a concentração, que cai', (caido('Goblin B'),G("return %s.conc"%u_('Goblin B')),ev('window.__fila.length')), (False,None,0))
+G("G.proxRodada()"); d20(1); vez('Goblin B'); confere('no turno seguinte, faz: falha e cai', caido('Goblin B'), True)
 G("G.areaSurge(true);G.fimConc(%s,'t')"%u_('Maga'))
 
 # ---------------- Sinal de Esperança ----------------
