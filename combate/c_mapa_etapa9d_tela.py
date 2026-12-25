@@ -1,0 +1,15 @@
+# Etapa 9 (4ª parte): telas: Flechas Flamejantes, Manto do Cruzado, Mortalha Espiritual e Aura de Vitalidade
+exec(open('/tmp/vila/c_acao_base.py').read())
+TAM=ev("window.innerWidth")
+def foto(nome): pg.screenshot(path='/tmp/vila/ui/%s_%d.png'%(nome,TAM))
+ev("__G.rapido()")
+N={'Maga':0,'Guerreiro':1,'Goblin A':2,'Goblin B':3}
+G("G.U[0].slots={1:4,2:9,3:4,4:2};G.U[0].slotsMax={1:4,2:9,3:4,4:2}")
+G("G.U.forEach(function(u,i){if(i>1){u.hp=u.hpMax=200}})")
+vez('Maga'); Ga("await G.conjurar(G.U[0],'manto-cruzado',null,null,null)"); G("G.menu()"); espera(700); foto('e9d_manto')
+d20(20); Ga("await G.atacar(G.U[1],G.U[3],G.U[1].fi.armas[0])"); espera(800); foto('e9d_manto_golpe')
+G("G.fimConc(G.U[0],'t')"); G("G.U[0].acao=true;G.U[0].bonus=true"); poe('Goblin B',4,5); opcao=lambda *o: ev("window.__opcaoR=%s"%json.dumps(list(o)))
+opcao('necrótico'); Ga("await G.conjurar(G.U[0],'mortalha-espiritual',null,null,null)"); espera(500)
+d20(20); Ga("await G.atacar(G.U[0],G.U[3],G.U[0].fi.armas[0])"); espera(800); foto('e9d_mortalha')
+G("G.fimConc(G.U[0],'t')"); G("G.U[0].acao=true;G.U[0].bonus=true;G.U[1].hp=G.U[1].hpMax-20"); Ga("await G.conjurar(G.U[0],'aura-vitalidade',null,null,null)"); G("G.menu()"); espera(700); foto('e9d_aura')
+print('fotos feitas', TAM)

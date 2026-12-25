@@ -530,5 +530,24 @@ var MAPAS = {
     testes: [
       'Maga: Fome de Hadar (esfera de 6 m, escuridão): quem começa o turno nela sofre 2d6 de frio e quem termina o turno nela sofre 2d6 de ácido, sem salvaguarda.',
       'Maga: Névoa Fétida (esfera de 6 m, névoa densa): quem começa o turno nela faz Constituição ou gasta a ação vomitando; imune a veneno não sofre.']
+ 
+  },
+  etapa9d: {
+    id: 'etapa9d', nome: 'Etapa 9 · Magias de 3º círculo (4ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Uma maga com Flechas Flamejantes, Arma Elemental, Manto do Cruzado, Mortalha Espiritual e Aura de Vitalidade, um guerreiro e dois goblins.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['flechas-flamejantes', 'arma-elemental', 'manto-cruzado', 'mortalha-espiritual', 'aura-vitalidade'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 4, z: 6, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 8, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 5, z: 4, f: [0, 1] }],
+    testes: [
+      'Maga: Flechas Flamejantes no Guerreiro e um tiro de arco que acerta: +1d6 de fogo; o corpo a corpo não gasta flecha.',
+      'Maga: Arma Elemental no Guerreiro (escolha o elemento): +1 e +1d4 do elemento a cada golpe.',
+      'Maga: Manto do Cruzado: golpes de arma de quem está a até 9 m dela causam +1d4 radiante.',
+      'Maga: Mortalha Espiritual (ação bônus): ataques contra alvo a até 3 m causam +1d8; ele não cura e anda menos.',
+      'Maga: Aura de Vitalidade: com a ação bônus, o item "Aura de Vitalidade" cura 2d6 em quem está ferido na aura.']
   }
 };

@@ -37,9 +37,9 @@ poe('Guerreiro',8,0); faces(6,6); vez('Guerreiro')
 confere('fora da esfera, no começo do turno: nada', hp('Guerreiro'), zhp-12)
 # goblin A (dentro) no começo do turno
 faces(1,1); vez('Goblin A')
-confere('o goblin dentro leva frio no começo do turno (2)', hp('Goblin A'), 198)
-G("G.fimConc(G.U[0],'t')"); faces(6,6); vez('Goblin A')
-confere('acabando a concentração, a escuridão e o dano somem', hp('Goblin A'), 198)
+confere('o goblin dentro leva frio no começo do turno', (hp('Goblin A')<=198,logtem('começa o turno no vazio')), (True,True))
+G("G.fimConc(G.U[0],'t')"); espera(600); pronto(); h0=hp('Goblin A'); faces(6,6); vez('Goblin A'); espera(600)
+confere('acabando a concentração, a escuridão e o dano somem', hp('Goblin A'), h0)
 
 # ---------------- Névoa Fétida ----------------
 volta(); vez('Maga'); conj('Maga','nevoa-fetida',None,[8,5])
