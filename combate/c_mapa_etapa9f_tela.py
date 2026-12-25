@@ -10,5 +10,5 @@ vez('Maga'); poe('Goblin A',6,5); poe('Goblin B',3,9); poe('Goblin C',8,6); d20(
 Ga("await G.conjurar(G.U[0],'conjurar-rajada',null,[9,5],null)"); espera(900); foto('e9f_rajada')
 G("G.U[0].acao=true"); poe('Goblin A',4,5); poe('Goblin B',3,7); poe('Goblin C',12,8); d20(1,1)
 Ga("await G.conjurar(G.U[0],'passo-trovejante',null,[8,8],null)"); espera(900); G("G.menu()"); foto('e9f_passo')
-G("G.U[0].acao=true"); Ga("await G.conjurar(G.U[0],'luz-dia',G.U[0],null,null)"); G("G.menu()"); espera(900); foto('e9f_luz')
+ev("__G.luz('noite')"); G("G.U[0].acao=true"); poe('Maga',1,5); Ga("await G.conjurar(G.U[0],'luz-dia',null,[2,8],null)"); G("G.menu()"); espera(900); foto('e9f_luz')
 print('fotos feitas', TAM)

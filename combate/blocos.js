@@ -69,7 +69,8 @@ function dano(qtd, tipo, fi, ef) {
 }
 
 /* ------------------------------------------------------------------ áreas
-   f: { forma: 'esfera' | 'cilindro' | 'cubo' | 'cone' | 'linha', tam: pés, larg: pés (linha), de: 'si' | 'ponto' }
+   f: { forma: 'esfera' | 'cilindro' | 'cubo' | 'cone' | 'linha' | 'faixa', tam: pés, larg: pés (linha, faixa), de: 'si' | 'ponto' }
+   Faixa: retângulo de tam por larg em volta de p; deitada ao longo do x, ou em pé (f.giro), ao longo do z.
    o: casa de quem usa; p: casa apontada. A casa entra se o meio dela está dentro da figura.
    Esfera e cilindro: raio contado como o alcance (diagonais 5-10-5), com centro em p (ou em o, se de 'si').
    Cone: tão largo quanto a distância até a ponta. Cubo de 'si': encostado em quem usa, na direção de p. */
@@ -78,6 +79,11 @@ function area(f, o, p, W, H) {
   var n = f.tam / 5, out = [], si = f.de === 'si', E = 1e-6, x, z;
   function poe(a, b) { if (a >= 0 && b >= 0 && a < W && b < H) out.push([a, b]) }
   if (f.forma === 'esfera' || f.forma === 'cilindro') { var c = si ? o : p; for (x = 0; x < W; x++) for (z = 0; z < H; z++) if (dist(c.x, c.z, x, z) <= n && !(si && x === o.x && z === o.z)) out.push([x, z]); return out }
+  if (f.forma === 'faixa') {
+    var nl = (f.larg || 5) / 5, w = f.giro ? nl : n, h = f.giro ? n : nl, fx = p.x - Math.floor((w - 1) / 2), fz = p.z - Math.floor((h - 1) / 2);
+    for (x = 0; x < w; x++) for (z = 0; z < h; z++) poe(fx + x, fz + z);
+    return out;
+  }
   var dx = p.x - o.x, dz = p.z - o.z, L = Math.hypot(dx, dz);
   if (f.forma === 'cubo') {
     var x0, z0, meio = Math.floor((n - 1) / 2);
@@ -97,7 +103,7 @@ function area(f, o, p, W, H) {
   }
   return out;
 }
-function nomeArea(f) { var m = function (p) { return String(Math.round(p * 3) / 10).replace('.', ',') + ' m' }; return f.forma === 'cone' ? 'cone de ' + m(f.tam) : f.forma === 'linha' ? 'linha de ' + m(f.tam) : f.forma === 'cubo' ? 'cubo de ' + m(f.tam) : (f.forma === 'cilindro' ? 'cilindro, ' : '') + 'raio de ' + m(f.tam) }
+function nomeArea(f) { var m = function (p) { return String(Math.round(p * 3) / 10).replace('.', ',') + ' m' }; return f.forma === 'cone' ? 'cone de ' + m(f.tam) : f.forma === 'linha' ? 'linha de ' + m(f.tam) : f.forma === 'cubo' ? 'cubo de ' + m(f.tam) : f.forma === 'faixa' ? 'faixa de ' + m(f.tam) + ' por ' + m(f.larg || 5) : (f.forma === 'cilindro' ? 'cilindro, ' : '') + 'raio de ' + m(f.tam) }
 
 /* ------------------------------------------------------------------ descanso
    quando cada recurso volta; o que não está aqui (poções) não volta. u: { fi, hp, hpMax, rec, slots, slotsMax, dv, ef } */

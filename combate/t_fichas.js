@@ -71,6 +71,14 @@ Object.keys(R5.MAGIAS).forEach(function (id) { var m = R5.MAGIAS[id]; [m.fx, m.f
 Object.keys(usados).forEach(function (x) { eq('efeito visual ' + x + ' (' + usados[x] + ')', !!META[x], true) });
 eq('bardo do criador com Riso Histérico de Tasha', F.cria({ cls: 'bardo', race: 'humano', sr: 'padrao', lvl: 1, magias: ['hideous-laughter'] }).magias.indexOf('riso-historico') >= 0, true);
 eq('feiticeiro do criador com Aumentar/Reduzir', F.cria({ cls: 'feiticeiro', race: 'humano', sr: 'padrao', lvl: 3, magias: ['enlarge-reduce'] }).magias.indexOf('aumentar-reduzir') >= 0, true);
+/* etapa 10: Mestre da Batalha (d8, 4 dados, CD 8 + proficiência + Força ou Destreza) e os estilos de luta que valem no combate */
+caso({ cls: 'guerreiro', sub: 'mestre', race: 'humano', sr: 'padrao', lvl: 5 }, { dadoSup: 8, cdManobra: 15 });
+eq('Mestre da Batalha, dados no 5º nível', F.cria({ cls: 'guerreiro', sub: 'mestre', race: 'humano', sr: 'padrao', lvl: 5 }).recursos.superioridade, 4);
+[['grande', 'armasGrandes'], ['protecao', 'protecao'], ['interceptacao', 'interceptacao'], ['arremesso', 'arremesso'], ['desarmado', 'estiloDesarmado']].forEach(function (e) {
+  var f = F.cria({ cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, ch: { estg: [e[0]] } });
+  ['armasGrandes', 'protecao', 'interceptacao', 'arremesso', 'estiloDesarmado'].forEach(function (k) { eq('estilo ' + e[0] + ' ' + k, !!f[k], k === e[1]) });
+  eq('estilo ' + e[0] + ' desarmado', f.desarmado.dano, e[0] === 'desarmado' ? '1d6+4' : '5');   /* com escudo e arma: d6 */
+});
 console.log(tot + ' fichas, ' + n + ' contas conferidas');
 if (erros.length) { console.log('ERR ' + erros.length + ' problemas'); erros.slice(0, 40).forEach(function (e) { console.log('ERR ' + e) }); process.exit(1) }
 console.log('fichas ok');

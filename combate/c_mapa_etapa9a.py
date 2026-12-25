@@ -37,6 +37,13 @@ confere('3º círculo: 8d6; 4º círculo: 9d6', G("var u=G.U[0];var a=G.mgDe(u,'
 volta(); G("G.U[3].fi.magias=[]"); poe('Goblin A',8,8); poe('Goblin B',12,3); vez('Maga'); d20(1,1); faces(6,6,6,6,6,6,6,6); conj('Maga','relampago',None,[4,5])
 confere('ninguém na linha: ninguém leva dano', (hp('Goblin A'),hp('Goblin B')), (200,200))
 
+# "The lightning ignites flammable objects in the area that aren't being worn or carried": o caixote em (10,2) está na linha
+volta(); G("G.U[3].fi.magias=[]"); poe('Maga',3,2); vez('Maga')
+confere('o caixote ainda não queima', G("return !!G.FOGO['10,2']"), False)
+d20(20,20); conj('Maga','relampago',None,[4,2]); pronto()
+confere('o Relâmpago põe fogo no caixote da linha', G("return !!G.FOGO['10,2']"), True)
+G("G.apaga('10,2')"); confere('e a grama da linha não vira fogo', G("return Object.keys(G.FOGO).length"), 0)
+
 # ---------------- Destruição Cegante ----------------
 volta(); G("G.U[3].fi.magias=[]"); poe('Goblin A',4,5); vez('Maga')
 conj('Maga','destruicao-cegante')

@@ -188,10 +188,10 @@ var MAGIAS = {
   'esquentar-metal': { rod: 10, nome: 'Esquentar Metal', en: 'Heat Metal', ck: 'heat-metal', circ: 2, tempo: 'acao', alcance: 60, alvo: 'inimigo', alvos: 1, conc: 1, dano: '2d8', tipo: 'fogo', metal: 1 },
   'sugestao': { rod: 4800, nome: 'Sugestão', en: 'Suggestion', circ: 2, tempo: 'acao', alcance: 30, alvo: 'inimigo', alvos: 1, salv: 'sab', conc: 1, sugestao: 1 },
   /* etapa 9 (magias de 3º círculo), 1ª parte */
-  'relampago': { nome: 'Relâmpago', en: 'Lightning Bolt', circ: 3, tempo: 'acao', alcance: 100, alvo: 'direcao', area: { forma: 'linha', tam: 100, larg: 5, de: 'si' }, salv: 'des', metade: 1, dano: '8d6', tipo: 'elétrico', fx: 'choque', fxAlvo: 'raio_ceu' },
+  'relampago': { nome: 'Relâmpago', en: 'Lightning Bolt', circ: 3, tempo: 'acao', alcance: 100, alvo: 'direcao', area: { forma: 'linha', tam: 100, larg: 5, de: 'si' }, salv: 'des', metade: 1, dano: '8d6', tipo: 'elétrico', fx: 'choque', fxAlvo: 'raio_ceu', acendeArea: 1 },
   'destruicao-cegante': { rod: 10, nome: 'Destruição Cegante', en: 'Blinding Smite', circ: 3, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, proxGolpe: { arma: 'corpo', dano: '3d8', tipo: 'radiante', efeito: 'cego' } },
   'protecao-energia': { rod: 600, nome: 'Proteção contra Energia', en: 'Protection from Energy', circ: 3, tempo: 'acao', alcance: 5, alvo: 'aliado', conc: 1, efeito: 'protEnergia', apoio: 'protEnergia' },
-  'lentidao': { rod: 10, nome: 'Lentidão', en: 'Slow', circ: 3, tempo: 'acao', alcance: 120, alvo: 'inimigo', alvos: 6, salv: 'sab', conc: 1, condAlvo: { k: 'lentidao', repete: 1 } },
+  'lentidao': { rod: 10, nome: 'Lentidão', en: 'Slow', circ: 3, tempo: 'acao', alcance: 120, alvo: 'inimigo', alvos: 6, cubo: 40, salv: 'sab', conc: 1, condAlvo: { k: 'lentidao', repete: 1 } },
   'medo': { rod: 10, nome: 'Medo', en: 'Fear', circ: 3, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 30, de: 'si' }, salv: 'sab', conc: 1, medo: 1, fx: 'nevoa', fxTinta: '#9a6ad8' },
   'padrao-hipnotico': { rod: 10, nome: 'Padrão Hipnótico', en: 'Hypnotic Pattern', circ: 3, tempo: 'acao', alcance: 120, alvo: 'ponto', area: { forma: 'cubo', tam: 30, de: 'ponto' }, salv: 'sab', conc: 1, padrao: 1, fx: 'nevoa', fxTinta: '#ffa0e0' },
   'fome-hadar': { rod: 10, nome: 'Fome de Hadar', en: 'Hunger of Hadar', circ: 3, tempo: 'acao', alcance: 150, alvo: 'ponto', raio: 20, conc: 1, zona: 'hadar' },
@@ -202,23 +202,23 @@ var MAGIAS = {
   'mortalha-espiritual': { rod: 10, nome: 'Mortalha Espiritual', en: 'Spirit Shroud', circ: 3, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, apoio: 'mortalha', dado: '1d8' },
   'aura-vitalidade': { rod: 10, nome: 'Aura de Vitalidade', en: 'Aura of Vitality', circ: 3, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, apoio: 'auraVit' },
   'toque-vampirico': { rod: 10, nome: 'Toque Vampírico', en: 'Vampiric Touch', circ: 3, tempo: 'acao', alcance: 5, alvo: 'inimigo', ataque: 'corpo', dano: '3d6', tipo: 'necrótico', conc: 1, vampirico: 1, impacto: 'arcano_hit' },
-  'transferencia-vida': { nome: 'Transferência de Vida', en: 'Life Transference', circ: 3, tempo: 'acao', alcance: 30, alvo: 'aliado', dano: '4d8', apoio: 'transfere' },
+  'transferencia-vida': { nome: 'Transferência de Vida', en: 'Life Transference', circ: 3, tempo: 'acao', alcance: 30, alvo: 'aliado', dano: '4d8', tipo: 'necrótico em quem conjura', apoio: 'transfere' },
   'dissipar-magia': { nome: 'Dissipar Magia', en: 'Dispel Magic', circ: 3, tempo: 'acao', alcance: 120, alvo: 'aliado', ambos: 1, apoio: 'dissipar' },
   'rogar-maldicao': { rod: 10, nome: 'Rogar Maldição', en: 'Bestow Curse', circ: 3, tempo: 'acao', alcance: 5, alvo: 'inimigo', alvos: 1, salv: 'sab', conc: 1, condAlvo: { k: 'maldicao', maldicao: 1 } },
   'remover-maldicao': { nome: 'Remover Maldição', en: 'Remove Curse', circ: 3, tempo: 'acao', alcance: 5, alvo: 'aliado', apoio: 'removerMaldicao' },
   'passo-trovejante': { nome: 'Passo Trovejante', en: 'Thunder Step', circ: 3, tempo: 'acao', alcance: 90, alvo: 'casa', efeito: 'teleporte', trovao: 1, salv: 'con', metade: 1, dano: '3d10', tipo: 'trovejante' },
   'conjurar-rajada': { nome: 'Conjurar Rajada', en: 'Conjure Barrage', circ: 3, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 60, de: 'si' }, salv: 'des', metade: 1, dano: '3d8', tipo: 'perfurante', tipoArma: 1, fx: 'golpe' },
-  'luz-dia': { nome: 'Luz do Dia', en: 'Daylight', circ: 3, tempo: 'acao', alcance: 60, alvo: 'aliado', ambos: 1, apoio: 'luzDia' },
+  'luz-dia': { nome: 'Luz do Dia', en: 'Daylight', circ: 3, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'luzDia' },
   'terra-eruptiva': { nome: 'Terra Eruptiva', en: 'Erupting Earth', circ: 3, tempo: 'acao', alcance: 120, alvo: 'ponto', area: { forma: 'cubo', tam: 20, de: 'ponto' }, salv: 'des', metade: 1, dano: '3d12', tipo: 'contundente', fx: 'estrondo', tremor: 1 },
   'espiritos-guardioes': { rod: 100, nome: 'Espíritos Guardiões', en: 'Spirit Guardians', circ: 3, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, apoio: 'guardioes', dado: '3d8' },
-  'convocar-relampago': { rod: 100, nome: 'Convocar Relâmpago', en: 'Call Lightning', circ: 3, tempo: 'acao', alcance: 120, alvo: 'lugar', lugar: 'tempestade', conc: 1, dano: '3d10' },
+  'convocar-relampago': { rod: 100, nome: 'Convocar Relâmpago', en: 'Call Lightning', circ: 3, tempo: 'acao', alcance: 120, alvo: 'lugar', lugar: 'tempestade', conc: 1, dano: '3d10', tipo: 'elétrico' },
   'meteoros-melf': { rod: 100, nome: 'Meteoros Diminutos de Melf', en: "Melf's Minute Meteors", circ: 3, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, apoio: 'meteoros', muni: 6 },
   'imagem-maior': { rod: 100, nome: 'Imagem Maior', en: 'Major Image', circ: 3, tempo: 'acao', alcance: 120, alvo: 'lugar', lugar: 'imagem', conc: 1 },
   'tempestade-granizo': { rod: 10, nome: 'Tempestade de Granizo', en: 'Sleet Storm', circ: 3, tempo: 'acao', alcance: 150, alvo: 'ponto', raio: 40, salv: 'des', conc: 1, zona: 'granizo' },
-  'sinal-esperanca': { rod: 10, nome: 'Sinal de Esperança', en: 'Beacon of Hope', circ: 3, tempo: 'acao', alcance: 30, alvo: 'aliados', max: 6, conc: 1, efeito: 'esperanca' },
+  'sinal-esperanca': { rod: 10, nome: 'Sinal de Esperança', en: 'Beacon of Hope', circ: 3, tempo: 'acao', alcance: 30, alvo: 'aliados', max: 99, todos: 1, conc: 1, efeito: 'esperanca' },
   'fortaleza-intelecto': { rod: 600, nome: 'Fortaleza do Intelecto', en: 'Intellect Fortress', circ: 3, tempo: 'acao', alcance: 30, alvo: 'aliado', conc: 1, apoio: 'fortaleza' },
-  'flecha-relampago': { rod: 10, nome: 'Flecha Relâmpago', en: 'Lightning Arrow', circ: 3, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, apoio: 'flechaRel', dano: '4d8' },
-  'maremoto': { rod: 0, nome: 'Maremoto', en: 'Tidal Wave', circ: 3, tempo: 'acao', alcance: 120, alvo: 'ponto', area: { forma: 'cubo', tam: 20, de: 'ponto' }, salv: 'des', metade: 1, dano: '4d8', tipo: 'contundente', cond: { k: 'caido' }, fx: 'estrondo', fxTinta: '#6fb8ff' },
+  'flecha-relampago': { rod: 10, nome: 'Flecha Relâmpago', en: 'Lightning Arrow', circ: 3, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, apoio: 'flechaRel', dano: '4d8', tipo: 'elétrico' },
+  'maremoto': { rod: 0, nome: 'Maremoto', en: 'Tidal Wave', circ: 3, tempo: 'acao', alcance: 120, alvo: 'ponto', area: { forma: 'faixa', tam: 30, larg: 10, alt: 10, de: 'ponto' }, salv: 'des', metade: 1, dano: '4d8', tipo: 'contundente', cond: { k: 'caido' }, apagaFogo: 30, fx: 'estrondo', fxTinta: '#6fb8ff' },
   'fingir-morte': { rod: 600, nome: 'Fingir Morte', en: 'Feign Death', circ: 3, tempo: 'acao', alcance: 5, alvo: 'aliado', apoio: 'fingeMorte' },
   'contramagica': { nome: 'Contramágica', en: 'Counterspell', circ: 3, tempo: 'reacao', alcance: 60, alvo: 'si', efeito: 'contramagica' },
   'comando': { nome: 'Comando', en: 'Command', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', alvos: 1, perto: 30, salv: 'sab', comando: 1 },
@@ -368,6 +368,7 @@ function caminhos(u, info, ocup, W, H) {
       }
       if (u.vento && u.vento(c.x, c.z, nx, nz)) base += un;   /* Lufada de Vento: 2 pés para cada pé na direção de quem sopra; não é terreno difícil, então soma com ele (como rastejar) */
       var custo = c.custo + base + extra; if (custo > u.mov) continue;
+      if (u.meio && u.meio.em(c.x, c.z) && custo > u.meio.lim) continue;   /* deslocamento pela metade só dentro de uma área (Espíritos Guardiões): quem dá o passo de dentro dela só vai até a metade */
       /* dois deslocamentos (a pé e nadando): na água vale o limite do nado, fora dela o da caminhada */
       if (u.lim && !u.voa && custo > (tb.agua ? u.lim.agua : u.lim.terra)) continue;
       var fogo = tb.fogo && !u.voa ? 1 : 0;   /* casa em chamas: dá para passar, mas queima (1d10) */
@@ -399,7 +400,7 @@ function caminhos(u, info, ocup, W, H) {
           if (tl.obstaculo || tl.agua || !tl.andar || ocup(lx, lz)) continue;
           if (tl.h > ta.h + 1 + 1e-6 || tl.h < ta.h - 3 - 1e-6) continue;                   /* sem subir parede nem cair */
           var cs = 0, pp = c.p; for (var q = 0; q <= k; q++) { cs += dg ? (pp ? 2 : 1) : 1; if (dg) pp = 1 - pp }
-          var custoS = c.custo + cs; if (custoS > u.mov) break;
+          var custoS = c.custo + cs; if (custoS > u.mov || (u.meio && u.meio.em(c.x, c.z) && custoS > u.meio.lim)) break;
           if (u.lim && custoS > u.lim.terra) break;
           var tst = tl.dificil ? { per: 'acrobacia', cd: 10, pouso: 1 } : null, fg = tl.fogo ? 1 : 0;
           var ns = { x: lx, z: lz, p: pp, custo: custoS, testes: c.testes + (tst ? 1 : 0), fogo: c.fogo + fg, queda: c.queda, diag: c.diag + (dg ? k + 1 : 0), run: 0, ant: c,

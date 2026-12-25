@@ -263,15 +263,14 @@ function combatente(f, op) {
   if (es('clerigo', 'vida')) fi.discipuloVida = 1;
   if (es('patrulheiro', 'cacador', 3) && opc('cac3', 'colosso')) fi.colosso = '1d8';
   if (e('barbaro')) rec.furia = col('Fúrias');
-  if (e('barbaro')) { bonus.push('furia'); fi.furiaB = { dano: nv >= 16 ? 4 : nv >= 9 ? 3 : 2 } }
+  if (e('barbaro')) { bonus.push('furia'); fi.furiaB = { dano: nv >= 16 ? 4 : nv >= 9 ? 3 : 2 } }   /* o Movimento Rápido do 5º nível já vem no deslocamento da ficha (o criador soma os 3 m) */
   if (e('barbaro', 2)) { fi.descuidado = 1; fi.perigo = 1 }
-  if (e('barbaro', 5)) fi.movRapido = 1
   if (e('bardo')) rec.inspiracao = Math.max(1, mods.car);
   if (e('monge', 2)) rec.ki = col('Ki');
   if (e('feiticeiro', 2)) rec.feiticaria = col('Pontos de feitiçaria');
-  if (es('guerreiro', 'mestre', 3)) { rec.superioridade = nv >= 7 ? 5 : 4; fi.dadoSup = nv >= 10 ? 10 : 8; fi.cdManobra = 8 + prof + Math.max(mods.for, mods.des); fi.manobras = ((S.ch || {}).manobra || []).slice() }
+  if (es('guerreiro', 'mestre', 3)) { rec.superioridade = nv >= 15 ? 6 : nv >= 7 ? 5 : 4; fi.dadoSup = nv >= 18 ? 12 : nv >= 10 ? 10 : 8; fi.cdManobra = 8 + prof + Math.max(mods.for, mods.des); fi.manobras = ((S.ch || {}).manobra || []).slice() }
   if (estilos.grande) fi.armasGrandes = 1; if (estilos.interceptacao) fi.interceptacao = 1; if (estilos.arremesso) fi.arremesso = 1; if (estilos.protecao && escudo) fi.protecao = 1;
-  if (estilos.desarmado) { desarmado.dano = '1d' + (!escudo && !armas.some(function (a) { return a.id !== 'desarmado' }) ? 8 : 6) + (mods.for ? (mods.for > 0 ? '+' : '') + mods.for : '') }
+  if (estilos.desarmado) { fi.estiloDesarmado = 1; desarmado.dano = '1d' + (!escudo && !armas.some(function (a) { return a.id !== 'desarmado' }) ? 8 : 6) + (mods.for ? (mods.for > 0 ? '+' : '') + mods.for : '') }
   if (e('paladino')) rec.maos = 5 * nv;
   if (e('paladino', 3)) rec.canalizar = 1;
   if (e('druida', 2)) rec.selvagem = 2;

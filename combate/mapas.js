@@ -487,6 +487,7 @@ var MAPAS = {
     desc: 'Uma maga com Relâmpago, Destruição Cegante, Proteção contra Energia, Contramágica e Raio Ardente, um guerreiro e dois goblins (um deles conjura).',
     monta: function (a) {
       a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+      a.T_(10, 2, a.tile(2, 'crateTop', a.CAIXOTE));                  /* um caixote na fila do Relâmpago: pega fogo */
     },
     def: [
       { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['relampago', 'destruicao-cegante', 'protecao-energia', 'contramagica', 'raio-ardente'] } },
@@ -494,7 +495,7 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin A', x: 9, z: 4, f: [0, 1], fi: { magias: ['raio-ardente'], conjurador: { atr: 'int', cd: 12, ataque: 4 } } },
       { id: 'goblin', n: 'Goblin B', x: 10, z: 7, f: [0, 1], fi: { magias: ['contramagica'], conjurador: { atr: 'sab', cd: 12, ataque: 4 } } }],
     testes: [
-      'Maga: Relâmpago numa direção (linha de 30 m, Destreza, 8d6 elétrico, metade se passar): só quem está na linha é atingido.',
+      'Maga: Relâmpago numa direção (linha de 30 m, Destreza, 8d6 elétrico, metade se passar): só quem está na linha é atingido; o caixote na linha pega fogo.',
       'Maga: Destruição Cegante e depois um golpe de cajado: +3d8 radiante e Constituição ou cego (repete no fim do turno dele).',
       'Maga: Proteção contra Energia no Guerreiro (escolha o tipo): resistência só a esse tipo.',
       'Goblin B (Contramágica) anula as magias da Maga; a Maga (Contramágica, na pergunta de reação) anula o Raio Ardente do Goblin A.']
@@ -512,8 +513,8 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin B', x: 9, z: 5, f: [0, 1] },
       { id: 'goblin', n: 'Goblin C', x: 10, z: 7, f: [0, 1] }],
     testes: [
-      'Maga: Lentidão em até 6 alvos (Sabedoria): metade do deslocamento, −2 na CA e na Destreza, sem reações e só uma ação ou ação bônus por turno.',
-      'Maga: Medo num cone de 9 m (Sabedoria): quem falha larga o que segura, fica amedrontado e foge de quem conjurou a cada turno.',
+      'Maga: Lentidão em até 6 alvos (Sabedoria): metade do deslocamento, −2 na CA e na Destreza, sem reações, um só ataque e só uma ação ou ação bônus por turno; magia de 1 ação pode atrasar para o turno seguinte (11 ou mais no d20). Os alvos têm que caber num cubo de 12 m.',
+      'Maga: Medo num cone de 9 m (Sabedoria): quem falha larga o que segura, fica amedrontado e foge de quem conjurou a cada turno; só repete a salvaguarda quando termina o turno sem ver quem conjurou.',
       'Maga: Padrão Hipnótico num cubo de 9 m: quem falha fica enfeitiçado, incapacitado e sem andar; dano ou o item "Sacudir" (ação, adjacente) acorda.']
   },
   etapa9c: {
@@ -528,13 +529,13 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin A', x: 8, z: 4, f: [0, 1] },
       { id: 'goblin', n: 'Goblin B', x: 12, z: 8, f: [0, 1] }],
     testes: [
-      'Maga: Fome de Hadar (esfera de 6 m, escuridão): quem começa o turno nela sofre 2d6 de frio e quem termina o turno nela sofre 2d6 de ácido, sem salvaguarda.',
+      'Maga: Fome de Hadar (esfera de 6 m, escuridão, terreno difícil): quem começa o turno nela sofre 2d6 de frio, e quem termina o turno nela faz Destreza ou sofre 2d6 de ácido.',
       'Maga: Névoa Fétida (esfera de 6 m, névoa densa): quem começa o turno nela faz Constituição ou gasta a ação vomitando; imune a veneno não sofre.']
  
   },
   etapa9d: {
     id: 'etapa9d', nome: 'Etapa 9 · Magias de 3º círculo (4ª parte)', cols: 14, rows: 10, luz: 'dia',
-    desc: 'Uma maga com Flechas Flamejantes, Arma Elemental, Manto do Cruzado, Mortalha Espiritual e Aura de Vitalidade, um guerreiro e dois goblins.',
+    desc: 'Uma maga com Flechas Flamejantes, Arma Elemental, Manto do Cruzado, Mortalha Espiritual e Aura de Vitalidade, um guerreiro, dois goblins e uma patrulheira com arco.',
     monta: function (a) {
       a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
     },
@@ -542,13 +543,14 @@ var MAPAS = {
       { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['flechas-flamejantes', 'arma-elemental', 'manto-cruzado', 'mortalha-espiritual', 'aura-vitalidade'] } },
       { id: 'zarek', n: 'Guerreiro', x: 4, z: 6, f: [1, 0] },
       { id: 'goblin', n: 'Goblin A', x: 8, z: 5, f: [0, 1] },
-      { id: 'goblin', n: 'Goblin B', x: 5, z: 4, f: [0, 1] }],
+      { id: 'goblin', n: 'Goblin B', x: 5, z: 4, f: [0, 1] },
+      { id: 'senna', n: 'Patrulheira', x: 2, z: 5, f: [1, 0] }],
     testes: [
-      'Maga: Flechas Flamejantes no Guerreiro e um tiro de arco que acerta: +1d6 de fogo; o corpo a corpo não gasta flecha.',
-      'Maga: Arma Elemental no Guerreiro (escolha o elemento): +1 e +1d4 do elemento a cada golpe.',
+      'Maga: Flechas Flamejantes na Patrulheira: cada tiro de arco que acerta causa +1d6 de fogo; a flecha se gasta acertando ou errando.',
+      'Maga: Arma Elemental no Guerreiro (escolha o elemento): +1 no ataque e +1d4 do elemento no dano.',
       'Maga: Manto do Cruzado: golpes de arma de quem está a até 9 m dela causam +1d4 radiante.',
-      'Maga: Mortalha Espiritual (ação bônus): ataques contra alvo a até 3 m causam +1d8; ele não cura e anda menos.',
-      'Maga: Aura de Vitalidade: com a ação bônus, o item "Aura de Vitalidade" cura 2d6 em quem está ferido na aura.']
+      'Maga: Mortalha Espiritual (ação bônus): ataques contra alvo a até 3 m causam +1d8 e ele não cura; o inimigo que começa o turno a até 3 m anda 3 m a menos.',
+      'Maga: Aura de Vitalidade: com a ação bônus, o item "Aura de Vitalidade" cura 2d6 em quem está ferido na aura (quem está caído volta a si).']
   },
   etapa9e: {
     id: 'etapa9e', nome: 'Etapa 9 · Magias de 3º círculo (5ª parte)', cols: 14, rows: 10, luz: 'dia',
@@ -564,7 +566,7 @@ var MAPAS = {
     testes: [
       'Maga: Toque Vampírico num goblin ao lado: 3d6 necrótico e ela recupera metade; depois o item "Toque Vampírico" repete com a ação.',
       'Maga: Transferência de Vida no Guerreiro: ela sofre 4d8 necrótico e ele recupera o dobro.',
-      'Maga: Dissipar Magia no Goblin B ou no Guerreiro sob um efeito de magia: círculo igual ou menor acaba sozinho; maior pede teste.',
+      'Maga: Dissipar Magia no Goblin B ou no Guerreiro sob um efeito de magia: círculo igual ou menor acaba sozinho; maior pede teste. Também acaba com magia no mapa: toque numa casa dela.',
       'Maga: Rogar Maldição (Sabedoria) num goblin: escolha entre desvantagem num atributo, nos ataques contra ela, perder a ação ou +1d8 necrótico; Remover Maldição desfaz.']
   },
   etapa9f: {
@@ -580,9 +582,9 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin B', x: 3, z: 7, f: [0, 1] },
       { id: 'goblin', n: 'Goblin C', x: 8, z: 5, f: [0, 1] }],
     testes: [
-      'Maga: Passo Trovejante para uma casa a até 27 m: quem estava a até 3 m do lugar de onde ela saiu faz Constituição (3d10 trovejante, metade se passar).',
+      'Maga: Passo Trovejante para uma casa a até 27 m: quem estava a até 3 m do lugar de onde ela saiu faz Constituição (3d10 trovejante, metade se passar). Com um aliado ao lado, dá para levá-lo junto.',
       'Maga: Conjurar Rajada num cone de 18 m: Destreza, 3d8 do tipo da arma, metade se passar.',
-      'Maga: Luz do Dia num objeto: luz plena a 18 m e penumbra por mais 18 m.']
+      'Maga: Luz do Dia num ponto, ou na própria casa para a luz andar com ela (ponha Luz: Noite nas Opções para ver): luz plena a 18 m e penumbra por mais 18 m; dissipa a Escuridão.']
    },
   etapa9g: {
     id: 'etapa9g', nome: 'Etapa 9 · Magias de 3º círculo (7ª parte)', cols: 14, rows: 10, luz: 'dia',
@@ -598,14 +600,14 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin C', x: 9, z: 7, f: [0, 1] }],
     testes: [
       'Maga: Terra Eruptiva num cubo de 6 m (Destreza, 3d12 contundente, metade se passar; o chão vira terreno difícil).',
-      'Maga: Espíritos Guardiões (aura de 4,5 m): quem começa o turno ali ou entra nela faz Sabedoria; anda pela metade.',
-      'Maga: Convocar Relâmpago: um raio ao conjurar e o item "Chamar o raio" com a ação nos turnos seguintes.',
-      'Maga: Meteoros Diminutos de Melf: o item "Lançar meteoros" (ação bônus) manda 1 ou 2 a um ponto.',
-      'Maga: Imagem Maior: a mesma ilusão da Imagem Silenciosa, a 36 m.']
+      'Maga: Espíritos Guardiões (aura de 4,5 m): quem começa o turno ali ou entra nela faz Sabedoria; dentro dela, o deslocamento cai pela metade.',
+      'Maga: Convocar Relâmpago: a nuvem surge em cima dela (18 m em volta); um raio ao conjurar e o item "Chamar o raio" com a ação nos turnos seguintes. Com chuva forte nas Opções, cada raio causa mais 1d10.',
+      'Maga: Meteoros Diminutos de Melf: manda 1 ou 2 ao conjurar e, nos turnos seguintes, com a ação bônus ("Lançar meteoros"); cada um vai a um ponto.',
+      'Maga: Imagem Maior: a mesma ilusão da Imagem Silenciosa, a 36 m; com a ação, "Mover a imagem".']
   },
   etapa9h: {
     id: 'etapa9h', nome: 'Etapa 9 · Magias de 3º círculo (8ª parte)', cols: 14, rows: 10, luz: 'dia',
-    desc: 'Uma maga com Tempestade de Granizo, Sinal de Esperança, Fortaleza do Intelecto e Flecha Relâmpago, um guerreiro com arco e três goblins.',
+    desc: 'Uma maga com Tempestade de Granizo, Sinal de Esperança, Fortaleza do Intelecto e Flecha Relâmpago, um guerreiro, três goblins e uma patrulheira com arco e Flecha Relâmpago.',
     monta: function (a) {
       a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
     },
@@ -614,16 +616,17 @@ var MAPAS = {
       { id: 'zarek', n: 'Guerreiro', x: 2, z: 5, f: [1, 0] },
       { id: 'goblin', n: 'Goblin A', x: 5, z: 5, f: [0, 1] },
       { id: 'goblin', n: 'Goblin B', x: 9, z: 5, f: [0, 1] },
-      { id: 'goblin', n: 'Goblin C', x: 9, z: 7, f: [0, 1] }],
+      { id: 'goblin', n: 'Goblin C', x: 9, z: 7, f: [0, 1] },
+      { id: 'senna', n: 'Patrulheira', x: 1, z: 7, f: [1, 0], fi: { magias: ['flecha-relampago'], espacos: { 1: 4, 2: 3, 3: 2 } } }],
     testes: [
-      'Maga: Tempestade de Granizo (raio de 12 m): terreno difícil; quem entra ou começa o turno faz Destreza ou cai; quem começa o turno concentrado faz Constituição.',
-      'Maga: Sinal de Esperança em até 6 aliados: vantagem em Sabedoria e contra a morte, e toda cura sai no máximo.',
+      'Maga: Tempestade de Granizo (raio de 12 m): área densamente obscurecida, terreno difícil, apaga tochas; quem entra ou começa o turno faz Destreza ou cai; quem começa o turno concentrado faz Constituição.',
+      'Maga: Sinal de Esperança em todos os aliados a até 9 m: vantagem em Sabedoria e contra a morte, e toda cura sai no máximo.',
       'Maga: Fortaleza do Intelecto: resistência a dano psíquico e vantagem em Inteligência, Sabedoria e Carisma.',
-      'Guerreiro (com a magia da Maga em si, pelo teste): Flecha Relâmpago, o próximo tiro vira 4d8 elétrico e o clarão fere quem está a 3 m do alvo.']
+      'Patrulheira: Flecha Relâmpago (ação bônus) e um tiro de arco: 4d8 elétrico no lugar do dano da flecha (metade se errar), e o clarão fere quem está a 3 m do alvo.']
   },
   etapa9i: {
     id: 'etapa9i', nome: 'Etapa 9 · Magias de 3º círculo (9ª parte)', cols: 14, rows: 10, luz: 'dia',
-    desc: 'Uma maga com Maremoto e Fingir Morte, um guerreiro e três goblins.',
+    desc: 'Uma maga com Maremoto e Fingir Morte, um guerreiro e três goblins (um com tocha).',
     monta: function (a) {
       a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
     },
@@ -633,13 +636,14 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin A', x: 5, z: 5, f: [0, 1] },
       { id: 'goblin', n: 'Goblin B', x: 9, z: 5, f: [0, 1] },
       { id: 'goblin', n: 'Goblin C', x: 9, z: 7, f: [0, 1] }],
+    inicio: function (a) { a.luz('Goblin C', 'tocha') },
     testes: [
-      'Maga: Maremoto num quadrado de 6 m (Destreza, 4d8 contundente, metade se passar; quem falha cai).',
-      'Maga: Fingir Morte no Guerreiro: cego, incapacitado, deslocamento 0, resistência a todo dano menos psíquico; o item "Acordar" encerra.']
+      'Maga: Maremoto numa faixa de 9 m por 3 m (o botão Girar a deixa deitada ou em pé): Destreza, 4d8 contundente, metade se passar; quem falha cai. A água apaga as chamas a até 9 m dela, como a tocha do Goblin C.',
+      'Maga: Fingir Morte no Guerreiro: cego, incapacitado, deslocamento 0, resistência a todo dano menos psíquico; o item "Acordar" (ação, tocando nele) encerra.']
   },
   etapa10a: {
     id: 'etapa10a', nome: 'Etapa 10 · Guerreiro e Bárbaro (1ª parte)', cols: 14, rows: 10, luz: 'dia',
-    desc: 'Um bárbaro do Caminho do Berserker (nível 5) contra três goblins: Fúria, Ataque Descuidado, Sentido de Perigo e deslocamento rápido.',
+    desc: 'Um bárbaro do Caminho do Berserker (nível 5) contra três goblins: Fúria, Ataque Descuidado, Sentido de Perigo e Movimento Rápido.',
     monta: function (a) {
       a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
     },
@@ -649,13 +653,13 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin B', x: 9, z: 5, f: [0, 1] },
       { id: 'goblin', n: 'Goblin C', x: 9, z: 7, f: [0, 1] }],
     testes: [
-      'Bárbaro: Fúria (ação bônus): +2 no dano corpo a corpo com Força, resistência a dano físico, vantagem em Força; acaba se não atacar nem sofrer dano.',
-      'Bárbaro: Ataque Descuidado (vantagem em Força; ataques contra ele também têm vantagem).',
-      'Bárbaro: Sentido de Perigo (vantagem em Destreza) e deslocamento rápido (+3 m).']
+      'Bárbaro: Fúria (ação bônus): +2 no dano corpo a corpo com Força, resistência a dano físico, vantagem em Força; acaba se um turno termina sem ter atacado nem sofrido dano, ao cair, em 1 minuto ou com a ação bônus.',
+      'Bárbaro: Ataque Descuidado, antes do primeiro ataque do turno (vantagem em Força; ataques contra ele também têm vantagem).',
+      'Bárbaro: Sentido de Perigo (vantagem em Destreza) e Movimento Rápido (12 m de deslocamento).']
   },
   etapa10b: {
     id: 'etapa10b', nome: 'Etapa 10 · Guerreiro e Bárbaro (2ª parte)', cols: 14, rows: 10, luz: 'dia',
-    desc: 'Um Mestre da Batalha (nível 5) e um maga aliada contra três goblins: manobras com dado de superioridade e os estilos Proteção e Interceptação.',
+    desc: 'Um Mestre da Batalha (nível 5) e uma maga aliada contra três goblins: manobras com dado de superioridade e os estilos Proteção e Interceptação.',
     monta: function (a) {
       a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
     },
@@ -666,7 +670,7 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin B', x: 4, z: 6, f: [0, 1] },
       { id: 'goblin', n: 'Goblin C', x: 9, z: 7, f: [0, 1] }],
     testes: [
-      'Manobras: arme uma no menu; o dado entra no próximo acerto (Derrubar, Empurrar, Ameaçador, Provocante, Distração, Varredura); Ataque Preciso só gasta se o ataque erraria por pouco.',
+      'Manobras: arme uma no menu; o dado entra no dano do próximo acerto (Derrubar, Empurrar, Ameaçador, Provocante, Distração). Na Varredura, o dado é o dano de outra criatura ao lado do alvo. O Ataque Preciso só gasta o dado se o ataque erraria por pouco.',
       'Reações: Aparar e Contra-ataque (manobras) e os estilos Proteção e Interceptação.']
   }
 };
