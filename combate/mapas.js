@@ -807,5 +807,26 @@ var MAPAS = {
       'Golpe Atordoante: arme antes de atacar. Defesa Paciente e Passo do Vento gastam 1 ki.',
       'Curandeira: Mão Danosa (necrótico no acerto desarmado) e Mão Curativa (ação, ou no lugar de um golpe da Rajada).',
       'Desviar Projéteis aparece quando um ataque à distância acerta um monge; a Queda Lenta, quando ele cai.']
+  },
+  etapa11b: {
+    id: 'etapa11b', nome: 'Etapa 11 · Ladino e Monge (2ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Monges da Sombra, dos Quatro Elementos, da Alma Solar e do Eu Astral.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Sombra', x: 3, z: 2, f: [1, 0], cfg: { cls: 'monge', sub: 'sombra', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Sombra' } },
+      { id: 'zarek', n: 'Elemental', x: 3, z: 4, f: [1, 0], cfg: { cls: 'monge', sub: 'elementos', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Elemental', ch: { disc: ['punho-ar', 'chicote-agua', 'presas-serpente', 'golpe-brasas'] } }, fi: { disc: ['punho-ar', 'chicote-agua', 'presas-serpente', 'golpe-brasas'], kiMagias: { 'maos-flamejantes': 2 } } },
+      { id: 'zarek', n: 'Solar', x: 3, z: 6, f: [1, 0], cfg: { cls: 'monge', sub: 'almasolar', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Solar' } },
+      { id: 'zarek', n: 'Astral', x: 3, z: 8, f: [1, 0], cfg: { cls: 'monge', sub: 'eu-astral', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Astral' } },
+      { id: 'goblin', n: 'Goblin A', x: 6, z: 2, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 6, z: 4, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 7, z: 6, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin D', x: 4, z: 8, f: [0, 1] }],
+    testes: [
+      'Sombra: Escuridão, Visão no Escuro, Passos sem Pegadas e Silêncio custam 2 ki; Ilusão Menor é truque.',
+      'Elemental: Punho de Ar e Chicote d’Água (2 ki), Presas da Serpente de Fogo (1 ki) e Mãos Flamejantes por 2 ki.',
+      'Solar: o Raio Solar é um ataque à distância; depois dele, mais dois raios por 1 ki.',
+      'Astral: Braços do Eu Astral (ação bônus, 1 ki): dano em volta, alcance 3 m e Sabedoria nos golpes.']
   }
 };

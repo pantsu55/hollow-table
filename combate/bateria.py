@@ -53,3 +53,4 @@ print('bateria ok' if not falhas else 'bateria FALHOU: ' + ', '.join(falhas))
 sys.exit(1 if falhas else 0)
 TESTES += ['c_mapa_etapa10g', 'c_mapa_etapa10g_tela']
 TESTES += ['c_mapa_etapa11a', 'c_mapa_etapa11a_tela']
+TESTES += ['c_mapa_etapa11b', 'c_mapa_etapa11b_tela']

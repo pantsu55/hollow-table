@@ -331,6 +331,14 @@ function combatente(f, op) {
   if (temTr('Imunidade a Veneno')) fi.imuneCond = ['envenenado'];
   if (fem) fi.fem = 1; if (esp.length) fi.especialista = esp; if (livres.length) fi.livres = livres; if (acoesExtras.length) fi.acoesExtras = acoesExtras;
   if (resist.length) fi.resist = uniq(resist); if (temTr('Imunidade a Veneno')) fi.imune = ['veneno']; if (r && r.sz === 'P') fi.pequeno = 1;
+  /* monge da Sombra e dos Quatro Elementos: magias pagas com ki (CD e ataque pela Sabedoria); Alma Solar e Eu Astral */
+  if (es('monge', 'sombra', 3) || es('monge', 'elementos', 3)) {
+    var porKi = sub === 'sombra' || (S.sub === 'sombra') ? { 'escuridao': 2, 'visao-escuro': 2, 'passos-sem-pegadas': 2, 'silencio': 2 } : null;
+    if (!porKi) { porKi = {}; var disc = ((S.ch || {}).disc || []); [['punho-trovoes', 'onda-trovejante'], ['corrida-vendaval', 'lufada-vento'], ['golpe-brasas', 'maos-flamejantes']].forEach(function (x) { if (disc.indexOf(x[0]) >= 0) porKi[x[1]] = 2 }); fi.disc = disc.slice() }
+    if (!conj) conj = cj('sab'); fi.kiMagias = porKi; Object.keys(porKi).forEach(function (id) { magias.push(id) }); if (es('monge', 'sombra', 3)) magias.push('ilusao-menor');
+  }
+  if (es('monge', 'almasolar', 3)) { var rs = { id: 'raio-solar', nome: 'Raio Solar Radiante', distancia: [30, 30], ataque: prof + mods.des, dano: artes + (mods.des ? (mods.des > 0 ? '+' : '') + mods.des : ''), tipo: 'radiante', tiro: 'magia', anim: 'tiro', monge: 1 }; armas.splice(1, 0, rs); fi.almaSolar = 1 }
+  if (es('monge', 'eu-astral', 3)) fi.astral = 1;
   if (conj) { fi.conjurador = conj; fi.magias = uniq(magias); if (Object.keys(conjDe).length) fi.conjDe = conjDe }
   if (Object.keys(espacos).length) fi.espacos = espacos; if (pacto) fi.pacto = pacto;
   if (op.vis) fi.vis = op.vis;
