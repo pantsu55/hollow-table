@@ -1105,5 +1105,41 @@ var MAPAS = {
     testes: [
       'Mordida do Lagarto, Voo do Aarakocra, Passo Feérico do Eladrin, Passo Oculto do Firbolg, Revelação do Aasimar.',
       'Resistência da Pedra (Golias) pergunta ao ser atingido. Halfling relança o 1.']
+  },
+  etapa17b: {
+    id: 'etapa17b', nome: 'Etapa 17 · Talentos', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Talentos de combate.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Atirador', x: 1, z: 1, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'atirador' } }, nome: 'Atirador' } },
+      { id: 'goblin', n: 'Goblin A', x: 2, z: 1, f: [0, 1] },
+      { id: 'zarek', n: 'Armas', x: 1, z: 2, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'grandes-armas' } }, nome: 'Armas' } },
+      { id: 'goblin', n: 'Goblin B', x: 2, z: 2, f: [0, 1] },
+      { id: 'zarek', n: 'Sentinela', x: 1, z: 3, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'sentinela' } }, nome: 'Sentinela' } },
+      { id: 'goblin', n: 'Goblin C', x: 2, z: 3, f: [0, 1] },
+      { id: 'zarek', n: 'Haste', x: 1, z: 4, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'armas-haste' } }, nome: 'Haste' } },
+      { id: 'goblin', n: 'Goblin D', x: 2, z: 4, f: [0, 1] },
+      { id: 'zarek', n: 'Escudo', x: 1, z: 5, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'mestre-escudo' } }, nome: 'Escudo' } },
+      { id: 'goblin', n: 'Goblin E', x: 2, z: 5, f: [0, 1] },
+      { id: 'zarek', n: 'Sortudo', x: 1, z: 6, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'sortudo' } }, nome: 'Sortudo' } },
+      { id: 'goblin', n: 'Goblin F', x: 2, z: 6, f: [0, 1] },
+      { id: 'zarek', n: 'Selvagem', x: 6, z: 1, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'atacante-selvagem' } }, nome: 'Selvagem' } },
+      { id: 'goblin', n: 'Goblin G', x: 7, z: 1, f: [0, 1] },
+      { id: 'zarek', n: 'Pesada', x: 6, z: 2, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'mestre-pesada' } }, nome: 'Pesada' } },
+      { id: 'goblin', n: 'Goblin H', x: 7, z: 2, f: [0, 1] },
+      { id: 'zarek', n: 'Guerra', x: 6, z: 3, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'conjurador-guerra' } }, nome: 'Guerra' } },
+      { id: 'goblin', n: 'Goblin I', x: 7, z: 3, f: [0, 1] },
+      { id: 'zarek', n: 'Líder', x: 6, z: 4, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'lider-inspirador' } }, nome: 'Líder' } },
+      { id: 'goblin', n: 'Goblin J', x: 7, z: 4, f: [0, 1] },
+      { id: 'zarek', n: 'Curador', x: 6, z: 5, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'curandeiro' } }, nome: 'Curador' } },
+      { id: 'goblin', n: 'Goblin K', x: 7, z: 5, f: [0, 1] },
+      { id: 'zarek', n: 'Móvel', x: 6, z: 6, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'movel' } }, nome: 'Móvel' } },
+      { id: 'goblin', n: 'Goblin L', x: 7, z: 6, f: [0, 1] },
+      { id: 'zumbi', n: 'Zumbi', x: 11, z: 5, f: [0, 1] }],
+    testes: [
+      'Golpe pesado (Atirador e Armas Grandes). Sentinela e Duelista reagem. Sortudo pergunta quando o golpe erraria.',
+      'Líder começa dando PV temporários a todos. Kit de curandeiro, empurrão com escudo, golpe com o cabo.']
   }
 };
