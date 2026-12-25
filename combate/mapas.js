@@ -583,5 +583,24 @@ var MAPAS = {
       'Maga: Passo Trovejante para uma casa a até 27 m: quem estava a até 3 m do lugar de onde ela saiu faz Constituição (3d10 trovejante, metade se passar).',
       'Maga: Conjurar Rajada num cone de 18 m: Destreza, 3d8 do tipo da arma, metade se passar.',
       'Maga: Luz do Dia num objeto: luz plena a 18 m e penumbra por mais 18 m.']
+   },
+  etapa9g: {
+    id: 'etapa9g', nome: 'Etapa 9 · Magias de 3º círculo (7ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Uma maga com Terra Eruptiva, Espíritos Guardiões, Convocar Relâmpago, Meteoros Diminutos de Melf e Imagem Maior, um guerreiro e três goblins.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['terra-eruptiva', 'espiritos-guardioes', 'convocar-relampago', 'meteoros-melf', 'imagem-maior'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 2, z: 5, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 5, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 9, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 9, z: 7, f: [0, 1] }],
+    testes: [
+      'Maga: Terra Eruptiva num cubo de 6 m (Destreza, 3d12 contundente, metade se passar; o chão vira terreno difícil).',
+      'Maga: Espíritos Guardiões (aura de 4,5 m): quem começa o turno ali ou entra nela faz Sabedoria; anda pela metade.',
+      'Maga: Convocar Relâmpago: um raio ao conjurar e o item "Chamar o raio" com a ação nos turnos seguintes.',
+      'Maga: Meteoros Diminutos de Melf: o item "Lançar meteoros" (ação bônus) manda 1 ou 2 a um ponto.',
+      'Maga: Imagem Maior: a mesma ilusão da Imagem Silenciosa, a 36 m.']
   }
 };
