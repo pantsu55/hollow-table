@@ -652,5 +652,21 @@ var MAPAS = {
       'Bárbaro: Fúria (ação bônus): +2 no dano corpo a corpo com Força, resistência a dano físico, vantagem em Força; acaba se não atacar nem sofrer dano.',
       'Bárbaro: Ataque Descuidado (vantagem em Força; ataques contra ele também têm vantagem).',
       'Bárbaro: Sentido de Perigo (vantagem em Destreza) e deslocamento rápido (+3 m).']
+  },
+  etapa10b: {
+    id: 'etapa10b', nome: 'Etapa 10 · Guerreiro e Bárbaro (2ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Um Mestre da Batalha (nível 5) e um maga aliada contra três goblins: manobras com dado de superioridade e os estilos Proteção e Interceptação.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Mestre', x: 3, z: 5, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'mestre', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Mestre' }, fi: { escudo: 1, protecao: 1, interceptacao: 1, armasGrandes: 0, manobras: ['ataque-preciso', 'ataque-derrubar', 'ataque-empurrar', 'ataque-ameacador', 'ataque-provocante', 'ataque-distracao', 'ataque-varredura', 'aparar', 'contra-ataque'] } },
+      { id: 'ilyra', n: 'Maga', x: 3, z: 6, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 4, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 4, z: 6, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 9, z: 7, f: [0, 1] }],
+    testes: [
+      'Manobras: arme uma no menu; o dado entra no próximo acerto (Derrubar, Empurrar, Ameaçador, Provocante, Distração, Varredura); Ataque Preciso só gasta se o ataque erraria por pouco.',
+      'Reações: Aparar e Contra-ataque (manobras) e os estilos Proteção e Interceptação.']
   }
 };

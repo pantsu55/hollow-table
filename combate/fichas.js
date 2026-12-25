@@ -269,7 +269,9 @@ function combatente(f, op) {
   if (e('bardo')) rec.inspiracao = Math.max(1, mods.car);
   if (e('monge', 2)) rec.ki = col('Ki');
   if (e('feiticeiro', 2)) rec.feiticaria = col('Pontos de feitiçaria');
-  if (es('guerreiro', 'mestre', 3)) rec.superioridade = 4;
+  if (es('guerreiro', 'mestre', 3)) { rec.superioridade = nv >= 7 ? 5 : 4; fi.dadoSup = nv >= 10 ? 10 : 8; fi.cdManobra = 8 + prof + Math.max(mods.for, mods.des); fi.manobras = ((S.ch || {}).manobra || []).slice() }
+  if (estilos.grande) fi.armasGrandes = 1; if (estilos.interceptacao) fi.interceptacao = 1; if (estilos.arremesso) fi.arremesso = 1; if (estilos.protecao && escudo) fi.protecao = 1;
+  if (estilos.desarmado) { desarmado.dano = '1d' + (!escudo && !armas.some(function (a) { return a.id !== 'desarmado' }) ? 8 : 6) + (mods.for ? (mods.for > 0 ? '+' : '') + mods.for : '') }
   if (e('paladino')) rec.maos = 5 * nv;
   if (e('paladino', 3)) rec.canalizar = 1;
   if (e('druida', 2)) rec.selvagem = 2;
