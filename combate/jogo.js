@@ -821,7 +821,7 @@ async function atacar(u,alvo,arma,opt){
  var acerto=crit||(r.v!==1&&tot>=caTot),rolA=txtD20(r,va.v,va)+txtPartes(partesAtaque(u,arma,bonus))+txtD4(bn)+(cJ.mods.length?' ('+cJ.mods.join(', ')+')':'');
  /* reação ao ser atingido: sobe a CA (Escudo Arcano, Aparar) ou corta o dano (Esquiva Sobrenatural) */
  var cH={atacante:u,alvo:alvo,arma:arma,dist:ehDist,oculto:oculto,d20:r.v,tot:tot,caTot:caTot,crit:crit,acerto:acerto,metade:false,caMais:[]};
- if(acerto){await reage('atingido',cH);if(cH.redir){alvo=cH.redir;var cobR=coberturaAtaque(po,alvo,arma);cob=cobR;cobTxt=cob.b?', com cobertura '+cob.n:'';caTot=ca(alvo)+cob.b;cH.caTot=caTot;acerto=crit||(r.v!==1&&tot>=caTot);cH.acerto=acerto}if(cH.caTot!==caTot){caTot=cH.caTot;acerto=crit||(r.v!==1&&tot>=caTot);aparou=!acerto}}
+ if(acerto){await reage('atingido',cH);if(cH.redir){alvo=cH.redir;cH.reduz=0;cH.metade=false;var cobR=coberturaAtaque(po,alvo,arma);cob=cobR;cobTxt=cob.b?', com cobertura '+cob.n:'';caTot=ca(alvo)+cob.b;cH.caTot=caTot;acerto=crit||(r.v!==1&&tot>=caTot);cH.acerto=acerto}if(cH.caTot!==caTot){caTot=cH.caTot;acerto=crit||(r.v!==1&&tot>=caTot);aparou=!acerto}}
  if(acerto&&(B5.tem(alvo.ef,'critico')||alvo.hp<=0)&&R5.adjacente(u,alvo,altura(u),altura(alvo)))crit=true;
  if(acerto&&u.fi.critico&&!arma.magia&&r.v>=u.fi.critico&&!crit){crit=true;log('<b>'+u.name+'</b>: '+r.v+' no d20 é crítico (Crítico Aprimorado).')}
  if(alvo.ef.guia)delete alvo.ef.guia;
@@ -1613,7 +1613,6 @@ await gatilhos(u,'inicio');if(u.hp<=0||u.morto){agenda(function(){return proximo
 }
 async function fimDeTurno(u){
  U.forEach(function(o){o.giganteUsado=false;o.psiUsado=false});
- await reage('fimTurno',{quem:u});
  if(!u.atacouDesde&&!u.sofreuDesde)acabaFuria(u,'não atacou nem sofreu dano desde o turno anterior');u.atacouDesde=u.sofreuDesde=false;
  /* vira para o inimigo visível mais perto, a não ser que o jogador tenha escolhido para onde virar (Virar) neste turno (pedido do Gabriel, 15/12/2026) */
  if(!u.morto&&u.hp>0&&podeAgir(u)&&u.virou!==u.turnoNum){var vi=inimigos(u).filter(function(o){return !o.morto&&o.hp>0&&!ocultoDe(o,u.team)&&!dentro(o)}).sort(function(a,b){return R5.dist(u.x,u.z,a.x,a.z)-R5.dist(u.x,u.z,b.x,b.z)})[0];if(vi)olhar(u,vi)}
@@ -1627,6 +1626,7 @@ async function fimDeTurno(u){
  if(u.conc&&u.conc.efeito==='duelo'){var dA=u.conc.alvos[0];if(!dA||dA.morto||R5.distPes3(u,dA,altura(u),altura(dA))>30)fimConc(u,'termina o turno a mais de 9 m de '+(dA?dA.name:'o alvo'))}
  if(!u.morto&&u.hp>0)molhaAqui(u);
  if(!u.morto)await gatilhos(u,'fim');contaDur(u,'fim');
+ await reage('fimTurno',{quem:u});   /* depois dos gatilhos: quem acaba de ser pego só repete a salvaguarda no fim do turno seguinte */
  U.forEach(function(o){for(var k in o.ef){var e=o.ef[k];if(e&&e.ate&&e.ate.u===u&&e.ate.quando==='fim'&&e.ate.turno<u.turnoNum)delete o.ef[k]}});
 }
 async function salvaContraMorte(u){
