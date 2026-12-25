@@ -1,0 +1,10 @@
+# Etapa 12 Raças: telas: menu do patrulheiro e o lobo
+exec(open('/tmp/vila/c_acao_base.py').read())
+TAM=ev("window.innerWidth")
+def foto(nome): pg.screenshot(path='/tmp/vila/ui/%s_%d.png'%(nome,TAM))
+ev("__G.rapido()")
+G("G.U.forEach(function(u){if(u.team==='b')u.hp=u.hpMax=200})")
+vez('Lagarto'); G("G.menu()"); espera(2000); foto('e17a_menu')
+def dentro(sel): return ev("(function(){return [].every.call(document.querySelectorAll(%s),function(b){var r=b.getBoundingClientRect();if(!r.width)return true;return r.left>=0&&r.right<=innerWidth+1})})()"%json.dumps(sel))
+confere('os botões cabem na largura', dentro('#menu button'), True)
+print('fotos feitas', TAM)

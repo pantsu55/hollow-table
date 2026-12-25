@@ -387,6 +387,7 @@ function combatente(f, op) {
   fi.tam = r && r.sz === 'P' ? 'P' : 'M'; fi.desarmado = desarmado; if (escudo) fi.escudo = 1; if (estilos['duas-armas']) fi.estiloDuas = 1;
   if (temTr('Imunidade a Veneno')) fi.imuneCond = ['envenenado'];
   if (fem) fi.fem = 1; if (esp.length) fi.especialista = esp; if (livres.length) fi.livres = livres; if (acoesExtras.length) fi.acoesExtras = acoesExtras;
+  fi.raca = tr.map(function (t) { return t[0] });
   if (resist.length) fi.resist = uniq(resist); if (temTr('Imunidade a Veneno')) fi.imune = ['veneno']; if (r && r.sz === 'P') fi.pequeno = 1;
   /* monge da Sombra e dos Quatro Elementos: magias pagas com ki (CD e ataque pela Sabedoria); Alma Solar e Eu Astral */
   if (es('monge', 'sombra', 3) || es('monge', 'elementos', 3)) {

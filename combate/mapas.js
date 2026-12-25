@@ -1069,5 +1069,41 @@ var MAPAS = {
       'Lua: Forma Selvagem com a ação bônus (urso-pardo) e curar na forma. Ao cair, o excesso de dano passa para a druida.',
       'Estrelas, Pastor, Sonhos, Esporos: os itens de cada círculo. Fogo: invoque o espírito.',
       'Artífice: elixir, Manopla, canhão e o Defensor de Aço (comande com a ação bônus).']
+  },
+  etapa17a: {
+    id: 'etapa17a', nome: 'Etapa 17 · Raças', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Traços de raça que valem no combate.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Halfling', x: 1, z: 1, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'halfling', sr: 'robusto', lvl: 5, nome: 'Halfling' } },
+      { id: 'goblin', n: 'Goblin A', x: 2, z: 1, f: [0, 1] },
+      { id: 'zarek', n: 'Anão', x: 1, z: 2, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'anao', sr: 'colina', lvl: 5, nome: 'Anão' } },
+      { id: 'goblin', n: 'Goblin B', x: 2, z: 2, f: [0, 1] },
+      { id: 'zarek', n: 'Orc', x: 1, z: 3, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'orc', sr: 'padrao', lvl: 5, nome: 'Orc' } },
+      { id: 'goblin', n: 'Goblin C', x: 2, z: 3, f: [0, 1] },
+      { id: 'zarek', n: 'Golias', x: 1, z: 4, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'golias', sr: 'padrao', lvl: 5, nome: 'Golias' } },
+      { id: 'goblin', n: 'Goblin D', x: 2, z: 4, f: [0, 1] },
+      { id: 'zarek', n: 'Kobold', x: 1, z: 5, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'kobold', sr: 'padrao', lvl: 5, nome: 'Kobold' } },
+      { id: 'goblin', n: 'Goblin E', x: 2, z: 5, f: [0, 1] },
+      { id: 'zarek', n: 'Lagarto', x: 1, z: 6, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'lagarto', sr: 'padrao', lvl: 5, nome: 'Lagarto' } },
+      { id: 'goblin', n: 'Goblin F', x: 2, z: 6, f: [0, 1] },
+      { id: 'zarek', n: 'Firbolg', x: 6, z: 1, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'firbolg', sr: 'padrao', lvl: 5, nome: 'Firbolg' } },
+      { id: 'goblin', n: 'Goblin G', x: 7, z: 1, f: [0, 1] },
+      { id: 'zarek', n: 'Eladrin', x: 6, z: 2, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'elfo', sr: 'eladrin', lvl: 5, nome: 'Eladrin' } },
+      { id: 'goblin', n: 'Goblin H', x: 7, z: 2, f: [0, 1] },
+      { id: 'zarek', n: 'Aasimar', x: 6, z: 3, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'aasimar', sr: 'protetor', lvl: 5, nome: 'Aasimar' } },
+      { id: 'goblin', n: 'Goblin I', x: 7, z: 3, f: [0, 1] },
+      { id: 'zarek', n: 'Aarakocra', x: 6, z: 4, f: [1, 0], cfg: { cls: 'ladino', sub: 'ladrao', race: 'aarakocra', sr: 'padrao', lvl: 5, nome: 'Aarakocra' } },
+      { id: 'goblin', n: 'Goblin J', x: 7, z: 4, f: [0, 1] },
+      { id: 'zarek', n: 'Gnomo', x: 6, z: 5, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'gnomo', sr: 'floresta', lvl: 5, nome: 'Gnomo' } },
+      { id: 'goblin', n: 'Goblin K', x: 7, z: 5, f: [0, 1] },
+      { id: 'zarek', n: 'Bugbear', x: 6, z: 6, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'bugbear', sr: 'padrao', lvl: 5, nome: 'Bugbear' } },
+      { id: 'goblin', n: 'Goblin L', x: 7, z: 6, f: [0, 1] },
+      { id: 'zumbi', n: 'Zumbi', x: 11, z: 5, f: [0, 1] }],
+    testes: [
+      'Mordida do Lagarto, Voo do Aarakocra, Passo Feérico do Eladrin, Passo Oculto do Firbolg, Revelação do Aasimar.',
+      'Resistência da Pedra (Golias) pergunta ao ser atingido. Halfling relança o 1.']
   }
 };

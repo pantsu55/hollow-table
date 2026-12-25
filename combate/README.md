@@ -347,6 +347,10 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 
 - Forma Selvagem: `entraForma`/`voltaForma` trocam a ficha e o boneco (ficha em `u.forma`); ao cair, o excesso de dano volta para o druida (`danoBase`). Os círculos e o Artífice ficam no `druidaMenu`; o Espírito do Fogo e o Defensor de Aço usam os companheiros.
 
+### Raças e talentos (etapa 17)
+
+- Os traços da raça vão em `fi.raca` (nomes do criador); `rt(u,nome)` consulta. Salvaguardas: `vantRaca`. Golpes: `golpeRaca`. Armas naturais e voo: `preparaRaca`, no começo da batalha. Itens de menu: `racaMenu`.
+
 ### Voltar e refazer a jogada (pedido do Gabriel, 14/12/2026)
 - Botões ◂ Voltar e Refazer ▸ nas Opções (linha Jogada). `marcaJogada()` guarda uma foto em `JOG` (até 120) sempre que o jogo para esperando o jogador: no fim de `acao()` e em `menu()` (começo de turno, ações livres). Fotos iguais não repetem; uma jogada nova depois de voltar apaga o que dava para refazer.
 - `fotoJogada()` copia cada unidade campo a campo (menos `SKIP_U`: desenho, ficha, animação), a ordem e a vez, `MAGICO` (menos os desenhos, `SKIP_M`), `FOGO`, `QUEIMADO`, o chão chamuscado (`CHAO_Q`), `CHAO`, `LUZ_CHAO`, `NUVENS`, luz e tempo. Dentro dos valores: outra unidade vira `{__u}`; o que é da ficha (armas), funções e objetos do three.js ficam por referência (`{__r}`); Set e Map viram listas.
