@@ -134,6 +134,15 @@ G("%s.fi.imune=['radiante']"%u_('Goblin C')); passa('Fanático'); d20(15); faces
 passa('Fanático'); d20(20); faces(6,6,5,5); confere('no crítico, os dados dobram (6+6 e 5+5), os números não', ataca('Fanático','Goblin C'), 12+MOD+2+10+2)
 passa('Fanático'); poe('Goblin C',6,7); d20(15); faces(6,5); confere('arma arremessada também é ataque com arma (sem o +2 da Fúria)', ataca('Fanático','Goblin C','G.arremessada(%s.fi.armas[2])'%F), 6+MOD+7)
 poe('Goblin C',4,7); vez('Goblin C'); confere('num ataque de oportunidade, no turno de outro, não', acerta('Fanático','Goblin C',6), base+2)
+# "The extra damage is necrotic or radiant; you choose the type of damage when you gain this feature": a escolha fica no Trocar personagem (decisão do Gabriel, 25/12/2026)
+def divina(tipo,imune):
+    """o 1º acerto em Fúria de um Fanático que escolheu tipo (None = não escolheu), contra um goblin imune a um dos dois"""
+    zera(); G("G.trocaUnidade(%s,{cls:'barbaro',sub:'fanatico',race:'humano',sr:'padrao',lvl:5,nome:'Fanático',ch:%s})"%(F,json.dumps({'divina3':[tipo]} if tipo else {})))
+    vez('Fanático'); furia(); G("%s.fi.imune=['%s']"%(u_('Goblin C'),imune)); d20(15); faces(6,5); r=ataca('Fanático','Goblin C'); G("%s.fi.imune=undefined"%u_('Goblin C')); return r
+confere('escolheu necrótico: a parte da Fúria Divina some contra quem é imune a necrótico, não contra quem é imune a radiante', (divina('necrotico','necrótico'),divina('necrotico','radiante')), (base+2,base+2+7))
+divina('necrotico','psíquico'); passa('Fanático'); d20(15); faces(6,5); r=Ga("var q=await G.atacar(%s,%s,%s.fi.armas[0]);r=q.causado.map(function(c){return [c.tipo,c.q]})"%(F,u_('Goblin C'),F)); pronto(); d20(); semfaces()
+confere('o que o goblin sofre, por tipo: o machado (com o +2 da Fúria) e 5+2 de necrótico', r, [['cortante',base+2],['necrótico',7]])
+confere('escolheu radiante, ou nada: o contrário', (divina('radiante','radiante'),divina('radiante','necrótico'),divina(None,'radiante'),divina(None,'necrótico')), (base+2,base+2+7)*2)
 
 # ================ Guardião Ancestral ================
 # "While you're raging, the first creature you hit with an attack on your turn becomes the target of the warriors ... Until the start of your next turn, that target has disadvantage on any attack roll
@@ -151,12 +160,16 @@ def golpe(alvo,face,arma='fi.armas[0]'): d20([19,18]); faces(face); r=ataca('Gob
 poe('Samurai',9,2); confere('o outro sofre metade (5 + %d, para baixo), também de um tiro'%GD, (golpe('Samurai',5),golpe('Samurai',5,TIRO)), ((5+GD)//2,(5+GD)//2))
 G("%s.ef.furiaB.resist=[]"%GU); confere('o Guardião sofre inteiro (aqui, sem a resistência da própria Fúria)', golpe('Guardião',5), 5+GD)
 confere('a resistência é do dano do ataque: o fogo do mesmo goblin, não', leva('Samurai',10,'fogo',u_('Goblin D')), 10)
+# decisão do Gabriel (25/12/2026): o veneno que depende de uma salvaguarda depois do golpe não é "damage dealt by the attack", nem aqui nem na Esquiva Sobrenatural
+def mordida(alvo): d20([19,18,1]); faces(5,4,4); r=ataca('Goblin D',alvo,"Object.assign({},%s.fi.armas[0],{base:null,veneno:{cd:30,dano:'2d6',tipo:'veneno'}})"%u_('Goblin D')); d20(); semfaces(); return r
+confere('mordida venenosa: metade do golpe (5 + %d) e o veneno inteiro (4 + 4)'%GD, mordida('Samurai'), (5+GD)//2+8)
 # "Multiple instances of resistance ... count as only one instance"
 poe('Berserker',10,3); G("%s.ef.furiaB={fonte:%s,dano:2,forca:true,resist:['contundente','cortante','perfurante']}"%(B,B)); confere('contra quem já resiste (outro bárbaro em Fúria), metade uma vez só', golpe('Berserker',5), (5+GD)//2)
 G("%s.ef.furiaB=undefined;delete %s.ef.furiaB;%s.ef.protecaoLaminas={}"%(B,B,B)); confere('e com a Proteção contra Lâminas, também', golpe('Berserker',5), (5+GD)//2)
 fim('Guardião'); confere('dura além do turno dele', ef1('Goblin D',PA), True)
 vez('Goblin D'); vez('Guardião'); confere('e acaba no começo do próximo', (ef1('Goblin D',PA),van('Goblin D','Samurai')), (False,0))
 poe('Goblin D',11,3); d20(15); ataca('Guardião','Goblin D','G.arremessada(%s.fi.armas[2])'%GU); confere('"with an attack": a machadinha arremessada também marca', ef1('Goblin D',PA), True)
+zera(); poe('Berserker',10,3); G("%s.fi.esquivaSobrenatural=1"%B); vez('Goblin D'); confere('a Esquiva Sobrenatural, igual: metade do golpe, veneno inteiro', mordida('Berserker'), (5+GD)//2+8); G("delete %s.fi.esquivaSobrenatural"%B)
 cerca(); vez('Goblin E'); G("delete %s.ef.ancestrais;%s.ancestraisUsado=false"%(u_('Goblin D'),GU)); acerta('Guardião','Goblin D',6); confere('num ataque no turno de outro, não marca', ef1('Goblin D',PA), False)
 cerca(); G("%s.bonus=true;G.menu()"%GU); escolhe('Acabar a Fúria'); pronto(); confere('acabou a Fúria: o efeito acaba na hora', ef1('Goblin D',PA), False)
 cerca(); leva('Guardião',60,'fogo'); confere('o Guardião caiu', (ef1('Goblin D',PA),van('Goblin D','Samurai')), (False,0))

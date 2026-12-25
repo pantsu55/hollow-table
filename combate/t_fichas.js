@@ -86,6 +86,9 @@ function sub10(cls, sub, lvl, ch) { return F.cria({ cls: cls, sub: sub, race: 'h
   eq('Berserker ' + l, !!sub10('barbaro', 'berserker', l).frenesiB, tem);
   eq('Guardião Ancestral ' + l, !!sub10('barbaro', 'ancestral', l).ancestrais, tem);
   eq('Fanático ' + l, (sub10('barbaro', 'fanatico', l).furiaDivina || {}).dano, tem ? '1d6+' + Math.floor(l / 2) : undefined);   /* "1d6 + half your barbarian level", para baixo */
+  /* "The extra damage is necrotic or radiant; you choose the type of damage when you gain this feature": a escolha fica nas opções de classe; sem escolha, radiante */
+  [[undefined, 'radiante'], [['radiante'], 'radiante'], [['necrotico'], 'necrótico'], [['fogo'], 'radiante']].forEach(function (x) { eq('Fúria Divina ' + l + ' ' + x[0], (sub10('barbaro', 'fanatico', l, { divina3: x[0] }).furiaDivina || {}).tipo, tem ? x[1] : undefined) });
+  ['fanatico', 'berserker'].forEach(function (k) { var S = F.monta({ cls: 'barbaro', sub: k, race: 'humano', sr: 'padrao', lvl: l }); eq('escolha da Fúria Divina ' + k + ' ' + l, S.ch.divina3, tem && k === 'fanatico' ? ['radiante'] : undefined); eq('ficha válida ' + k + ' ' + l, F.problemas(S), []) });
   ['urso', 'aguia', 'lobo', 'alce', 'tigre'].forEach(function (t) { eq('Totêmico ' + t + ' ' + l, sub10('barbaro', 'totem', l, { totem3: [t] }).totem, tem ? t : undefined) });
   var sm = sub10('guerreiro', 'samurai', l), dp = sub10('guerreiro', 'dragaopurpura', l);
   eq('Samurai ' + l, [sm.recursos.espirito, sm.espirito], tem ? [3, 5] : [undefined, undefined]);   /* três vezes, 5 PV temporários até o 9º nível */
