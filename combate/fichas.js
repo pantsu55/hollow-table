@@ -265,6 +265,9 @@ function combatente(f, op) {
   if (e('ladino')) fi.furtivo = c.col[0][1][nv - 1];
   if (e('ladino', 2)) bonus.push('astuta_disparada', 'astuta_desengajar', 'astuta_esconder');
   if (e('ladino', 5)) fi.esquivaSobrenatural = 1;
+  [['assassino', 'assassino'], ['inquisitivo', 'inquisitivo'], ['mentor', 'mentor'], ['batedor', 'batedor'], ['espadachim', 'espadachim'], ['fantasma', 'fantasma']].forEach(function (x) { if (es('ladino', x[0], 3)) fi[x[1]] = 1 });
+  if (fi.fantasma) rec.lamento = prof;
+  if (es('ladino', 'lamina', 3)) { var lm = Math.max(mods.des, mods.for), fx2 = lm ? (lm > 0 ? '+' : '') + lm : '', lb = { id: 'lamina-psi', nome: 'Lâmina Psíquica', alcance: 5, ataque: prof + lm, dano: '1d6' + fx2, tipo: 'psíquico', sutil: 1, anim: 'corpo', psiLamina: 1 }; armas.splice(0, 0, lb, Object.assign({}, lb, { id: 'lamina-psi-arr', nome: 'Lâmina Psíquica (arremesso)', distancia: [60, 60], tiro: 'magia', anim: 'tiro' })); fi.laminaPsi = { dano: '1d4' + fx2 } }
   if (es('ladino', 'ladrao', 3)) { fi.escaladaLadra = 1; bonus.push('pocao_bonus') }
   if (e('clerigo', 2)) { rec.canalizar = 1; acoesExtras.push('expulsar') }
   if (e('clerigo', 5)) fi.destroi = 0.5;
@@ -323,7 +326,7 @@ function combatente(f, op) {
   Object.assign(fi, {
     nome: f.name, classe: nomeC + ' ' + nv + ' · ' + nomeR.toLowerCase(), subclasse: sub ? semEn(sub.n) : '', raca: nomeR, time: op.time || 'a', nivel: nv, pv: sh.hp.max, ca: sh.ac, desloc: pes(parseFloat(String(sh.speed).replace(',', '.'))),
     atr: at, prof: prof, salv: R5.ATR.filter(function (a) { return sh.sv[a] }), per: per, pericias: pericias, armas: armas, humanoide: 1,
-    ini: mods.des + (feat('alerta') ? 5 : 0) + (S.race === 'leporino' ? prof : 0) + meia, pp: 10 + per.percepcao + (feat('observador') ? 5 : 0),
+    ini: mods.des + (sub === 'espadachim' || (S.sub === 'espadachim' && S.lvl >= 3) ? Math.max(0, mods.car) : 0) + (feat('alerta') ? 5 : 0) + (S.race === 'leporino' ? prof : 0) + meia, pp: 10 + per.percepcao + (feat('observador') ? 5 : 0),
     recursos: rec, bonus: bonus, caracts: carac, magiasOutras: outras, texto: ''
   });
   if (c) fi.hd = c.hd;

@@ -828,5 +828,32 @@ var MAPAS = {
       'Elemental: Punho de Ar e Chicote d’Água (2 ki), Presas da Serpente de Fogo (1 ki) e Mãos Flamejantes por 2 ki.',
       'Solar: o Raio Solar é um ataque à distância; depois dele, mais dois raios por 1 ki.',
       'Astral: Braços do Eu Astral (ação bônus, 1 ki): dano em volta, alcance 3 m e Sabedoria nos golpes.']
+  },
+  etapa11c: {
+    id: 'etapa11c', nome: 'Etapa 11 · Ladino e Monge (3ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Os caminhos de ladino: Assassino, Inquisitivo, Mentor, Batedor, Espadachim, Fantasma, Lâmina Psíquica e Trapaceiro Arcano.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Assassina', x: 2, z: 1, f: [1, 0], cfg: { cls: 'ladino', sub: 'assassino', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Assassina' } },
+      { id: 'zarek', n: 'Inquisidor', x: 2, z: 3, f: [1, 0], cfg: { cls: 'ladino', sub: 'inquisitivo', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Inquisidor' } },
+      { id: 'zarek', n: 'Mentora', x: 2, z: 5, f: [1, 0], cfg: { cls: 'ladino', sub: 'mentor', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Mentora' } },
+      { id: 'zarek', n: 'Batedor', x: 2, z: 7, f: [1, 0], cfg: { cls: 'ladino', sub: 'batedor', race: 'elfo', lvl: 5, nome: 'Batedor' } },
+      { id: 'zarek', n: 'Espada', x: 8, z: 1, f: [1, 0], cfg: { cls: 'ladino', sub: 'espadachim', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Espada' } },
+      { id: 'zarek', n: 'Fantasma', x: 8, z: 3, f: [1, 0], cfg: { cls: 'ladino', sub: 'fantasma', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Fantasma' } },
+      { id: 'zarek', n: 'Lâmina', x: 8, z: 5, f: [1, 0], cfg: { cls: 'ladino', sub: 'lamina', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Lâmina' } },
+      { id: 'zarek', n: 'Trapaceiro', x: 8, z: 7, f: [1, 0], cfg: { cls: 'ladino', sub: 'trapaceiro', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Trapaceiro' } },
+      { id: 'goblin', n: 'Goblin A', x: 3, z: 1, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 3, z: 3, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 3, z: 7, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin D', x: 9, z: 1, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin E', x: 9, z: 3, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin F', x: 11, z: 5, f: [0, 1] }],
+    testes: [
+      'Assassina: vantagem contra quem ainda não agiu. Inquisidor: Luta Perspicaz (ação bônus) libera o Ataque Furtivo.',
+      'Mentora: Ajudar a até 9 m como ação bônus. Batedor: quando um goblin termina o turno ao lado, ele se afasta.',
+      'Espada: Ataque Furtivo num um contra um e sem ataque de oportunidade de quem atacou. Fantasma: o Furtivo respinga em outro.',
+      'Lâmina: a segunda lâmina como ação bônus. Trapaceiro: magias de mago.']
   }
 };

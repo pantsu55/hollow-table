@@ -1,17 +1,18 @@
-# Etapa 10: uma batalha automática por subclasse de Guerreiro e Bárbaro, nos níveis 1, 3 e 5, usando os recursos do menu.
+# Uma batalha automática por subclasse das classes em CLASSES (padrão: Guerreiro e Bárbaro), nos níveis 1, 3 e 5, usando os recursos do menu.
 # Fora da bateria diária (demora): python3 teste.py teste.html ui/x.png c_etapa10_batalhas.py
 exec(open('/tmp/vila/c_acao_base.py').read())
 import random,os
 random.seed(10)
 SEMPRE={'Encerrar turno','Virar','Saltar','Esconder','Desengajar','Esquivar','Disparada','Empurrar','Derrubar'}
-subs=ev("(function(){var L=[];CRIADOR5.D.classes.forEach(function(c){if(c.k==='guerreiro'||c.k==='barbaro')c.subs.forEach(function(s){L.push([c.k,s.k])})});return L})()")
+CLASSES=os.environ.get('CLASSES','guerreiro,barbaro').split(',')
+subs=ev("(function(){var L=[];CRIADOR5.D.classes.forEach(function(c){if(%s.indexOf(c.k)>=0)c.subs.forEach(function(s){L.push([c.k,s.k])})});return L})()"%json.dumps(CLASSES))
 niveis=[int(x) for x in os.environ.get('NIVEIS','1,3,5').split(',')]
 ruins=[];usados={}
 def menu(): return ev('__G.menu()') or []
 def alvo_do_modo():
     return ev("(function(){var m=__G.modo&&__G.modo();if(!m)return null;var a=m.alvos&&m.alvos[0];return a?[a.x,a.z]:[-1,-1]})()")
 for nivel in niveis:
-    lista=subs if nivel>1 else [['guerreiro',None],['barbaro',None]]
+    lista=subs if nivel>1 else [[c,None] for c in CLASSES]
     for g in range(0,len(lista),5):
         grupo=lista[g:g+5]
         pg.reload(); espera(2500); ev('__G.rapido()'); ev('__G.auto(true)'); ev("__G.reacoes('sempre')")
