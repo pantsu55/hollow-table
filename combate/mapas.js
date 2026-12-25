@@ -997,5 +997,42 @@ var MAPAS = {
       'Feiticeiro: arme uma metamagia e depois conjure. Crie espaços com os pontos.',
       'Adivinho: guarde um número do Prodígio em alguém. Lâmina: Canção da Lâmina. Encantador: Olhar Hipnótico.',
       'Abjurador: conjure uma abjuração para erguer a Proteção Arcana.']
+  },
+  etapa15a: {
+    id: 'etapa15a', nome: 'Etapa 15 · Bruxo e Bardo', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Patronos, invocações, pactos e os colégios de Bardo.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Arquifada', x: 1, z: 1, f: [1, 0], cfg: { cls: 'bruxo', sub: 'arquifada', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Arquifada' } },
+      { id: 'goblin', n: 'Goblin A', x: 2, z: 1, f: [0, 1] },
+      { id: 'zarek', n: 'Corruptor', x: 1, z: 2, f: [1, 0], cfg: { cls: 'bruxo', sub: 'corruptor', race: 'humano', sr: 'padrao', lvl: 5, ch: { inv: ['explosao-agonizante','explosao-repulsiva'] }, nome: 'Corruptor' } },
+      { id: 'goblin', n: 'Goblin B', x: 2, z: 2, f: [0, 1] },
+      { id: 'zarek', n: 'Celestial', x: 1, z: 3, f: [1, 0], cfg: { cls: 'bruxo', sub: 'celestial', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Celestial' } },
+      { id: 'goblin', n: 'Goblin C', x: 2, z: 3, f: [0, 1] },
+      { id: 'zarek', n: 'Hexblade', x: 1, z: 4, f: [1, 0], cfg: { cls: 'bruxo', sub: 'lamina', race: 'humano', sr: 'padrao', lvl: 5, ch: { pacto: ['lamina'], inv: ['golpe-mistico','lamina-sedenta'] }, nome: 'Hexblade' } },
+      { id: 'goblin', n: 'Goblin D', x: 2, z: 4, f: [0, 1] },
+      { id: 'zarek', n: 'Abissal', x: 1, z: 5, f: [1, 0], cfg: { cls: 'bruxo', sub: 'insondavel', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Abissal' } },
+      { id: 'goblin', n: 'Goblin E', x: 2, z: 5, f: [0, 1] },
+      { id: 'zarek', n: 'Gênio', x: 1, z: 6, f: [1, 0], cfg: { cls: 'bruxo', sub: 'genio', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Gênio' } },
+      { id: 'goblin', n: 'Goblin F', x: 2, z: 6, f: [0, 1] },
+      { id: 'zarek', n: 'Saber', x: 6, z: 1, f: [1, 0], cfg: { cls: 'bardo', sub: 'conhecimento', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Saber' } },
+      { id: 'goblin', n: 'Goblin G', x: 7, z: 1, f: [0, 1] },
+      { id: 'zarek', n: 'Bravura', x: 6, z: 2, f: [1, 0], cfg: { cls: 'bardo', sub: 'bravura', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Bravura' } },
+      { id: 'goblin', n: 'Goblin H', x: 7, z: 2, f: [0, 1] },
+      { id: 'zarek', n: 'Glamour', x: 6, z: 3, f: [1, 0], cfg: { cls: 'bardo', sub: 'glamour', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Glamour' } },
+      { id: 'goblin', n: 'Goblin I', x: 7, z: 3, f: [0, 1] },
+      { id: 'zarek', n: 'Espadas', x: 6, z: 4, f: [1, 0], cfg: { cls: 'bardo', sub: 'espadas', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Espadas' } },
+      { id: 'goblin', n: 'Goblin J', x: 7, z: 4, f: [0, 1] },
+      { id: 'zarek', n: 'Sussurros', x: 6, z: 5, f: [1, 0], cfg: { cls: 'bardo', sub: 'sussurros', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Sussurros' } },
+      { id: 'goblin', n: 'Goblin K', x: 7, z: 5, f: [0, 1] },
+      { id: 'zarek', n: 'Eloquência', x: 6, z: 6, f: [1, 0], cfg: { cls: 'bardo', sub: 'eloquencia', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Eloquência' } },
+      { id: 'goblin', n: 'Goblin L', x: 7, z: 6, f: [0, 1] },
+      { id: 'zumbi', n: 'Zumbi', x: 11, z: 5, f: [0, 1] }],
+    testes: [
+      'Corruptor: Rajada Mística soma Carisma e empurra. Hexblade: amaldiçoe e ataque (Golpe Místico).',
+      'Bardos: dê Inspiração a um aliado; quando ele errar por pouco, o jogo pergunta se soma o dado.',
+      'Saber: Palavras Cortantes. Espadas e Sussurros: o jogo pergunta no acerto.']
   }
 };

@@ -480,11 +480,14 @@ async function salvaguarda(u,atr,cd,titulo,extra){
  if(atr==='for'&&u.ef.gigante)pos.push('Poder do Gigante');
  if((atr==='for'||atr==='con')&&u.ef.runaGelo){extra=Object.assign({},extra||{});extra.mod=(extra.mod||0)+2;extra.txt=(extra.txt?extra.txt+', ':'')+'Runa do Gelo +2'}
  if(atr==='for'&&u.ef.furiaB&&u.ef.furiaB.forca)pos.push('Fúria');if(atr==='des'&&u.fi.perigo&&!u.ef.cego&&!u.ef.surdo&&!B5.tem(u.ef,'incap'))pos.push('Sentido de Perigo');if(atr==='sab'&&u.ef.esperanca)pos.push('Sinal de Esperança');if((atr==='int'||atr==='sab'||atr==='car')&&u.ef.fortaleza)pos.push('Fortaleza do Intelecto');if((atr==='int'||atr==='sab'||atr==='car')&&u.ef.vigilia)pos.push('Vontade do Vigilante')
+ if(u.ef.perturbado){var pt=R5.d(u.ef.perturbado);delete u.ef.perturbado;extra=Object.assign({},extra||{});extra.mod=(extra.mod||0)-pt;extra.txt=(extra.txt?extra.txt+', ':'')+'Palavras Perturbadoras −'+pt}
  var vj=B5.junta(pos,bs.neg.concat(extra&&extra.neg?extra.neg:[])),vant=vj.v,auto=bs.falha;
  if(u.ef.resistencia){var rz=R5.rolar('1d4'),fz=u.ef.resistencia.fonte;tiraEf(u,'resistencia');if(fz&&fz.conc&&fz.conc.efeito==='resistencia')fz.conc=null;extra=Object.assign({},extra||{});extra.mod=(extra.mod||0)+rz.total;extra.txt=(extra.txt?extra.txt+', ':'')+'Resistência +'+rz.total}
  if(u.ef.vinculo&&vinculoOk(u)){extra=Object.assign({},extra||{});extra.mod=(extra.mod||0)+1;extra.txt=(extra.txt?extra.txt+', ':'')+'Vínculo de Proteção +1'}
  var ls=u.ef.lasca?R5.rolar('1d4'):null;if(ls){tiraEf(u,'lasca');extra=Object.assign({},extra||{});extra.mod=(extra.mod||0)-ls.total;extra.txt=(extra.txt?extra.txt+', ':'')+'Lasca Mental −'+ls.total}
  var r=R5.d20(vant);if(extra&&extra.dado){r={v:extra.dado,v1:extra.dado,faces:[{f:20,v:extra.dado}]};log(u.name+' usa o número do Prodígio: '+extra.dado+'.')}var b=u.fi.salvBonus[atr],bn=bencaoD4(u),xm=extra&&extra.mod||0,tot=r.v+b+(bn?bn.total:0)+xm,ok=!auto&&tot>=cd;
+ if(!ok&&!auto&&u.ef.inspirado&&tot+u.ef.inspirado.d>=cd){tot+=await usaInspiracao(u,'a salvaguarda');ok=tot>=cd}
+ if(!ok&&!auto&&u.rec.talisma>0&&tot+4>=cd){u.rec.talisma--;var tl=R5.d(4);tot+=tl;ok=tot>=cd;log('Talismã de '+u.name+': +'+tl+'.')}
  var chips=r.dados.map(function(v,i){return {v:v,f:20,cls:r.dados.length>1&&v!==r.v?'off':''}});if(bn)d4Chips(bn,chips);
  await mostra({titulo:titulo||(u.name+': salvaguarda de '+R5.NOME_ATR[atr]),linhas:[{rot:R5.NOME_ATR[atr].slice(0,3).toUpperCase(),chips:chips,resto:R5.sinal(b)+(bn?d4Rot(bn):'')+(xm?' '+R5.sinal(xm)+' ('+extra.txt+')':'')+' = '+tot+' contra CD '+cd+(vj.pos.length+vj.neg.length?' ('+(vant>0?'vantagem':vant<0?'desvantagem':'anula')+': '+vj.pos.concat(vj.neg).join(', ')+')':''),fim:auto?'falha':ok?'passou':'falhou',cls:ok?'ok':'no'}]});
  log('<b>'+u.name+'</b> salvaguarda de '+R5.NOME_ATR[atr]+': '+(auto?'falha automática':txtD20(r,vant,{pos:vj.pos,neg:vj.neg})+txtPartes(partesSalva(u,atr,b))+txtD4(bn)+(xm?(xm<0?' − ':' + ')+Math.abs(xm)+' ('+extra.txt+')':'')+' = '+tot+' contra CD '+cd+' → '+(ok?'passou':'falhou')));
@@ -493,14 +496,19 @@ async function salvaguarda(u,atr,cd,titulo,extra){
 /* o óleo (frasco) pega fogo com o primeiro dano de fogo que o alvo sofrer: mais 5 de fogo */
 var FISICO={contundente:1,cortante:1,perfurante:1};
 /* dano de uma magia de u em o: com a Maldição de +1d8, "seus ataques e magias causam 1d8 necrótico a mais" (os ataques somam em atacar) */
+function aoMatar(fonte,alvo){if(!fonte||!fonte.fi||!fonte.fi.brux||alvo.team===fonte.team)return;var b=fonte.fi.brux;
+ if(b.k==='corruptor'){poePVT(fonte,b.car+b.nv);log('Bênção do Obscuro: '+fonte.name+' ganha '+(b.car+b.nv)+' PV temporários.')}
+ if(alvo.ef.hexblade&&alvo.ef.hexblade.fonte===fonte)cura(fonte,b.nv+b.car,fonte)}
 async function danoMagia(o,q,tipo,u,opt){var vivo=!o.morto&&o.hp>0;await dano(o,q,tipo,u,opt);if(vivo&&(o.morto||o.hp<=0)&&u.fi&&u.fi.arc&&u.fi.arc.k==='necromancia'&&CONJ&&CONJ.u===u&&CONJ.m.circ>0){cura(u,CONJ.m.circ*(CONJ.escola==='nec'?3:2),u);log('Colheita Sinistra.')}var e=o.ef.maldicao;if(!(q>0)||!e||e.k!=='dano'||e.fonte!==u||o.morto||o.hp<=0)return;
  var r=R5.rolar('1d8');log('Rogar Maldição: <b>'+o.name+'</b> sofre mais '+r.total+' de dano necrótico da magia de '+u.name+'.');await dano(o,r.total,'necrótico',u)}
 async function dano(alvo,qtd,tipo,fonte,opt){
+ var antesHp=!alvo.morto&&alvo.hp>0;
  if(CONJ&&CONJ.u===fonte&&CONJ.poupa[alvo.i])return;
  if(qtd>0&&alvo.ef.barreira){var ab=Math.min(qtd,alvo.ef.barreira.n);alvo.ef.barreira.n-=ab;qtd-=ab;if(opt&&opt.partes){var r0=ab;opt.partes.forEach(function(p){var t=Math.min(p.q,r0);p.q-=t;r0-=t})}log('A Proteção Arcana de '+alvo.name+' absorve '+ab+'.');if(!alvo.ef.barreira.n)delete alvo.ef.barreira;if(!qtd)return}
  if(qtd>0&&opt&&opt.ataque&&alvo.ef.sepultura){delete alvo.ef.sepultura;qtd*=2;if(opt.partes)opt.partes.forEach(function(p){p.q*=2});log('<b>Caminho para a Sepultura</b>: o golpe causa o dobro do dano em '+alvo.name+'.','ko')}
  var pts=(opt&&opt.partes)||[{q:qtd,tipo:tipo}],queima=!alvo.morto&&!!alvo.ef.oleo&&pts.some(function(p){return p.tipo==='fogo'&&p.q>0&&B5.dano(p.q,'fogo',alvo.fi,alvo.ef).q>0});
  await danoBase(alvo,qtd,tipo,fonte,opt);
+ if(antesHp&&(alvo.morto||alvo.hp<=0))aoMatar(fonte,alvo);
  if(qtd>0)quebraCalma(alvo);
  if(queima&&alvo.ef.oleo&&!alvo.morto){tiraEf(alvo,'oleo');log('O óleo em '+alvo.name+' pega fogo: mais 5 de fogo.','ko');fx('fogo_hit',peito(alvo));await danoBase(alvo,5,'fogo',fonte)}}
 /* Vínculo de Proteção: o dano que o protegido sofre (já com a resistência) também vai para quem conjurou. opt.vinc recolhe os trechos de cada tipo.
@@ -814,6 +822,7 @@ async function atacar(u,alvo,arma,opt){
  if(arma&&arma.id==='desarmado'&&u.fi.monge)arma=desarmadoDe(u);
  if(alvo!==u&&alvo.ef.calmo&&alvo.ef.calmo.ind&&alvo.team!==u.team)tiraEf(alvo,'calmo','<b>'+alvo.name+'</b> é atacad'+oa(alvo)+': a calma acaba.');
  /* Santuário: atacar acaba o de quem ataca; atacar um protegido pede Sabedoria antes (falhando, outro alvo ou perde o ataque) */
+ if(alvo!==u&&u.fi.mortoVivo&&alvo.fi.brux&&alvo.fi.brux.k==='imortal'&&!await salvaguarda(u,'sab',alvo.fi.conjurador.cd,u.name+': atacar um protegido pelos mortos')){log(u.name+' não consegue atacar '+alvo.name+' (Entre os Mortos).');return {acerto:false,perdido:true}}
  if(alvo.ef.santuario&&alvo!==u){var nvS=await santuarioAtaque(u,alvo,arma);if(!nvS)return {acerto:false,perdido:true};alvo=nvS}
  if(alvo!==u)fimSantuario(u,'ataca');
  if(!arma.magia&&armaFabricada(arma.base||arma))u.ultArma=arma.base||arma;
@@ -831,6 +840,7 @@ async function atacar(u,alvo,arma,opt){
  soltaArremesso(u,alvo,arma);var flF=daAljava(arma)&&u.ef.flechas?gastaFlecha(u):false;
  var r=R5.d20(va.v);if(u.ef.presagio!=null){r={v:u.ef.presagio,faces:[{f:20,v:u.ef.presagio}]};delete u.ef.presagio;log(u.name+' usa o número do Prodígio: '+r.v+'.')}var bn=bencaoD4(u),tot=r.v+bonus+(bn?bn.total:0),crit=r.v===20;
  /* reação depois da jogada, antes do resultado: muda o total (Palavras Cortantes) */
+ if(u.ef.inspirado&&tot<ca(alvo)+cob.b&&tot+u.ef.inspirado.d>=ca(alvo)+cob.b){tot+=await usaInspiracao(u,'o ataque')}
  var cJ={atacante:u,alvo:alvo,arma:arma,dist:ehDist,oculto:oculto,d20:r.v,tot:tot,caTot:caTot,crit:crit,mod:0,mods:[]};await reage('jogada',cJ);tot+=cJ.mod;
  /* Imagem Espelhada: antes do acerto, um d20 decide se o ataque vai numa das imagens (quem não enxerga não é enganado) */
  var esp=alvo!==u&&alvo.ef.espelho;if(esp&&!u.ef.cego&&!percebe(u,alvo)){var dE=R5.d(20),lim=[0,11,8,6][esp.n];if(dE>=lim){var caD=10+R5.mod(alvo.fi.atr.des),pega=crit||(r.v!==1&&tot>=caD);
@@ -845,6 +855,7 @@ async function atacar(u,alvo,arma,opt){
  if(acerto){await reage('atingido',cH);if(cH.redir){alvo=cH.redir;cH.reduz=0;cH.metade=false;var cobR=coberturaAtaque(po,alvo,arma);cob=cobR;cobTxt=cob.b?', com cobertura '+cob.n:'';caTot=ca(alvo)+cob.b;cH.caTot=caTot;acerto=crit||(r.v!==1&&tot>=caTot);cH.acerto=acerto}if(cH.caTot!==caTot){caTot=cH.caTot;acerto=crit||(r.v!==1&&tot>=caTot);aparou=!acerto}}
  if(acerto&&(B5.tem(alvo.ef,'critico')||alvo.hp<=0)&&R5.adjacente(u,alvo,altura(u),altura(alvo)))crit=true;
  if(acerto&&u.fi.critico&&!arma.magia&&r.v>=u.fi.critico&&!crit){crit=true;log('<b>'+u.name+'</b>: '+r.v+' no d20 é crítico (Crítico Aprimorado).')}
+ if(acerto&&alvo.ef.hexblade&&alvo.ef.hexblade.fonte===u&&r.v>=19&&!crit){crit=true;log('Maldição do Hexblade: '+r.v+' é crítico.')}
  var fn=finta(u,alvo);if(fn)delete u.ef.finta;
  if(alvo.ef.guia)delete alvo.ef.guia;
  if(va.ajuda)tiraEf(alvo,'distraido');
@@ -886,6 +897,7 @@ async function atacar(u,alvo,arma,opt){
  if(fn)partes.push({nome:'Finta',e:'1d'+fn.dado,tipo:arma.tipo});
  var sm=await destruicaoDivina(u,alvo,arma,ehDist);if(sm)partes.push(sm);
  await golpePatrulheiro(u,alvo,arma,partes);
+ await golpeBruxoBardo(u,alvo,arma,partes);
  var man=null,manV=null;if(!fn&&u.ef.manobra&&!opt.semManobra&&MANOBRAS[u.ef.manobra.k]&&MANOBRAS[u.ef.manobra.k].golpe&&!arma.magia&&u.rec.superioridade>0){manV=u.ef.manobra.k==='ataque-varredura'?varreduraPega(u,alvo,arma,ehDist,tot):null;
   if(manV&&!manV.length)log('Ataque de Varredura: '+(ehDist?'só vale em golpe corpo a corpo':'o golpe não pega mais ninguém ao lado')+'; o dado não se gasta.');
   else{man=u.ef.manobra.k;delete u.ef.manobra;u.rec.superioridade--;if(!manV)partes.push({nome:MANOBRAS[man].nome,e:'1d'+dadoDe(u),tipo:arma.tipo})}}
@@ -1391,6 +1403,18 @@ var REACOES={
   diz:function(r,c){return '<b>'+c.atacante.name+'</b> ataca '+c.alvo.name+'.'},
   prev:function(r){return 'A jogada sai sem vantagem nem desvantagem. Restam '+r.rec.equilibrio+'.'},
   usa:async function(r,c){r.rec.equilibrio--;c.plano=true;log('<b>'+r.name+'</b> restaura o equilíbrio.')}},
+ cortantes:{nome:'Palavras Cortantes',mom:'atingido',tem:function(u){return !!(u.fi.bard&&u.fi.bard.k==='conhecimento')},
+  txt:'Reação: gasta uma Inspiração para tirar o dado da jogada de ataque de um inimigo a até 18 m.',
+  pode:function(r,c){var o=c.atacante;return o.team!==r.team&&!c.misseis&&r.rec.inspiracao>0&&ve(r,o)&&R5.distPes3(r,o,altura(r),altura(o))<=60},vale:function(r,c){return c.acerto&&!c.crit&&c.tot-c.caTot<r.fi.bard.die},
+  diz:function(r,c){return '<b>'+c.atacante.name+'</b> acerta '+c.alvo.name+'.'},
+  prev:function(r,c){return 'Tira 1d'+r.fi.bard.die+' da jogada ('+c.tot+' contra CA '+c.caTot+'). Restam '+r.rec.inspiracao+'.'},
+  usa:function(r,c){r.rec.inspiracao--;var d=R5.d(r.fi.bard.die);c.caTot+=d;c.caMais.push('Palavras Cortantes −'+d);log('<b>'+r.name+'</b> usa Palavras Cortantes (−'+d+').')}},
+ inspiracaoCA:{nome:'Inspiração em Combate',mom:'atingido',tem:function(u){return true},
+  txt:'Quem recebeu a Inspiração de um bardo da Bravura pode somar o dado à CA.',
+  pode:function(r,c){return c.alvo===r&&!c.misseis&&!!r.ef.inspirado&&r.ef.inspirado.k==='bravura'},vale:function(r,c){return c.acerto&&!c.crit&&c.tot<c.caTot+r.ef.inspirado.d},
+  diz:function(r,c){return '<b>'+c.atacante.name+'</b> acerta '+r.name+'.'},
+  prev:function(r,c){return 'Soma 1d'+r.ef.inspirado.d+' à CA.'},
+  usa:function(r,c){var d=R5.d(r.ef.inspirado.d);delete r.ef.inspirado;c.caTot+=d;c.caMais.push('Inspiração +'+d);log('<b>'+r.name+'</b> soma a Inspiração à CA (+'+d+').')}},
  labareda:{nome:'Labareda Protetora',mom:'antes',tem:function(u){return !!(u.fi.dom&&u.fi.dom.k==='luz')},
   txt:'Reação: quando um inimigo que você vê a até 9 m ataca, ele tem desvantagem.',
   pode:function(r,c){var o=c.atacante;return o.team!==r.team&&r.rec.labareda>0&&ve(r,o)&&R5.distPes3(r,o,altura(r),altura(o))<=30&&!c.neg.length},
@@ -1729,6 +1753,8 @@ function tiraCompanheiro(dono){var f=dono.compU;dono.compU=null;if(!f)return;var
  scene.remove(f.spr);scene.remove(f.sh);U.splice(i,1);U.forEach(function(o,n){o.i=n});checaVisao();orderBar()}
 function companheirosNaOrdem(){ORDEM.filter(function(c){return c.companheiroDe}).forEach(function(c){var d=c.companheiroDe;if(ORDEM.indexOf(d)<0)return;ORDEM.splice(ORDEM.indexOf(c),1);c.ini=d.ini;c.iniD=d.iniD;ORDEM.splice(ORDEM.indexOf(d)+1,0,c)})}
 function rolaIniciativa(){
+ U.forEach(function(u){if(temInv(u,'armadura-sombras')&&!u.fi.armadura&&!u.ef.armaduraArcana)u.ef.armaduraArcana={fonte:u};if(temInv(u,'vigor-infernal')&&!u.pvt)poePVT(u,8);
+  if(temInv(u,'visao-diabo'))u.ef.visaoDiabo=true;if(temInv(u,'lamina-sedenta')&&u.fi.brux.pacto==='lamina'&&u.fi.brux.nv>=5)u.fi.extra=2});
  U.forEach(function(u){if(u.fi.arc&&u.fi.arc.k==='adivinhacao'){u.presagios=[R5.d(20),R5.d(20)];log('<b>'+u.name+'</b> tem os números do Prodígio: '+u.presagios.join(' e ')+'.')}});
  U.slice().forEach(function(u){if(u.fi.companheiro&&u.fi.companheiro.k==='fera'&&!companheiroDe(u))poeCompanheiro(u)});
  U.forEach(function(u){var r=R5.d(20);if(u.fi.dom&&u.fi.dom.k==='crepusculo')r=Math.max(r,R5.d(20));u.ini=r+u.fi.ini+(u.fi.arc&&u.fi.arc.k==='guerra'?u.fi.arc.int:0);u.iniD=r});
@@ -1904,6 +1930,7 @@ var MAIS_CIRCULO={'flecha-relampago':function(x,k){x.dano=(4+k)+'d8';x.dano2=(2+
 function circulosPossiveis(u,id){var m=MG[id];if(!m||!m.circ)return [];var kc=kiDaMagia(u,id);if(kc)return u.rec.ki>=kc?[m.circ]:[];if(u.fi.pacto)return u.fi.pacto>=m.circ&&u.slots[u.fi.pacto]>0?[u.fi.pacto]:[];var r=[];for(var c=m.circ;c<=9;c++)if(u.slots[c]>0)r.push(c);return r}
 /* área em faixa (Maremoto): quem conjura a deixa deitada ou em pé (u.giroArea, o botão Girar da barra de escolha) */
 function mgDe(u,id){var x=mgNivel(u,id),mt=u.ef.meta;
+ if(id==='rajada-mistica'&&temInv(u,'lanca-mistica')){x=Object.create(x);x.alcance=300}
  if(mt==='acelerada'&&x.tempo==='acao'){x=Object.create(x);x.tempo='bonus'}
  else if(mt==='distante'&&x.alcance){x=Object.create(x);x.alcance=x.alcance<=5?30:x.alcance*2}
  else if(mt==='estendida'&&x.rod){x=Object.create(x);x.rod=x.rod*2}if(x.area&&x.area.forma==='faixa'&&u.giroArea){x=Object.create(x);x.area=Object.assign({},x.area,{giro:1})}return x}
@@ -2031,9 +2058,11 @@ async function conjurar0(u,id,alvo,ponto,opt){
   if(mg.caos){await raioCaos(u,mg,arma,alvo);return}
   if(mg.enfraquece)iniciaConc(u,id,'enfraquecido',[]);
   if(mg.vampirico){iniciaConc(u,id,'vampirico',[]);u.conc.dano=mg.dano}
+  if(id==='rajada-mistica'&&temInv(u,'explosao-agonizante'))arma.dano=arma.dano+'+'+u.fi.brux.car;
   var n=mg.raios||1,lista=opt&&opt.alvos;
   for(var i=0;i<n;i++){if(lista)alvo=lista[Math.min(i,lista.length-1)];if(alvo.morto)continue;var res=await atacar(u,alvo,arma,{titulo:u.name+' · '+mg.nome+(n>1?' ('+(i+1)+'/'+n+')':''),de:via});
    if(res.acerto&&mg.vampirico)curaVampirica(u,res.causado);
+   if(res.acerto&&!alvo.morto&&id==='rajada-mistica'){if(temInv(u,'explosao-repulsiva'))await empurraCasas(u,alvo,2,'A Explosão Repulsiva');if(temInv(u,'lanca-letargia')){alvo.ef.lento={ate:{u:u,quando:'inicio'}};log(alvo.name+' fica mais lento.')}}
    if(res.acerto&&!alvo.morto)await efeitosTruque(u,mg,alvo,cj);
    if(mg.erraMetade||mg.tardio)await flechaAcida(u,mg,alvo,res);
    if(res.acerto&&mg.lento&&!alvo.morto){alvo.ef.lento={ate:{u:u,quando:'inicio'}};flutua(alvo,'lento','#bfe8ff');log(alvo.name+' fica mais lento (−3 m) até o próximo turno de '+u.name+'.')}
@@ -2745,6 +2774,35 @@ function arcanoMenu(u,L,item,sec,acaoOk){var pode=podeAgir(u),f=u.fi.feit,a=u.fi
   L.push(item('Olhar Hipnótico','enfeitiça a 1,5 m',acaoOk&&al.length>0,function(){entraModo({tipo:'alvo',nome:'Olhar Hipnótico',alvos:al,msg:'Quem?',prevDe:function(){return 'Sabedoria'},faz:function(t){gastaAcao(u);acao(async function(){olhar(u,t);if(!await salvaguarda(t,'sab',u.fi.conjurador.cd,t.name+': Olhar Hipnótico')){poeEf(t,'incapacitado',{fonte:u,padrao:1,dur:{n:1,u:u,quando:'fim'}},true)}painel(u);menu()})}})},'Ação: Sabedoria ou fica incapacitado.',{sec:sec,ic:'sol'}))}
  if(a.k==='adivinhacao'&&u.presagios&&u.presagios.length){var todos=U.filter(function(o){return !o.morto&&o.hp>0&&!ocultoDe(o,u.team)&&ve(u,o)&&o.ef.presagio==null});
   u.presagios.forEach(function(n,i){L.push(item('Prodígio: usar '+n,'na próxima jogada de alguém',pode&&todos.length>0,function(){entraModo({tipo:'alvo',nome:'Prodígio '+n,alvos:todos,msg:'De quem é a próxima jogada?',prevDe:function(){return 'troca o d20 por '+n},faz:function(t){u.presagios.splice(i,1);u.rec.prodigio=u.presagios.length;t.ef.presagio=n;log('<b>'+u.name+'</b> prevê a sorte de '+t.name+': '+n+'.');painel(u);menu()}})},'O próximo ataque ou salvaguarda dele usa esse número.',{sec:sec,ic:'sol'}))})}}
+/* etapa 15: Bruxo e Bardo */
+function temInv(u,k){return !!(u.fi&&u.fi.brux&&u.fi.brux.inv.indexOf(k)>=0)}
+async function usaInspiracao(u,em){var i=u.ef.inspirado;if(!i)return 0;var v=await escolheOpcaoR('Inspiração de Bardo',u.name+' tem 1d'+i.d+' de Inspiração. Somar n'+em+'?',[{v:'sim',rot:'Somar'},{v:'nao',rot:'Guardar'}]);
+ if(v!=='sim')return 0;delete u.ef.inspirado;var d=R5.d(i.d);log('<b>'+u.name+'</b> soma a Inspiração de Bardo: +'+d+'.');return d}
+async function golpeBruxoBardo(u,alvo,arma,partes){var b=u.fi.brux,bd=u.fi.bard,h=alvo.ef.hexblade;
+ if(h&&h.fonte===u&&b)partes.push({nome:'Maldição do Hexblade',e:'+'+b.pb,tipo:arma.tipo});
+ if(b&&b.k==='genio'&&u===ativo&&u.genioEm!==u.turnoNum){u.genioEm=u.turnoNum;partes.push({nome:'Ira do Gênio',e:'+'+b.pb,tipo:'energia'})}
+ if(arma.magia)return;
+ if(b&&temInv(u,'golpe-mistico')&&b.pacto==='lamina'){var e=0;for(var c=1;c<=5;c++)if(u.slots[c]>0){e=c;break}
+  if(e&&await escolheOpcaoR('Golpe Místico','Gastar um espaço para mais '+(1+e)+'d8 e derrubar?',[{v:'nao',rot:'Guardar'},{v:'sim',rot:'Golpe Místico'}])==='sim'){u.slots[e]--;partes.push({nome:'Golpe Místico',e:(1+e)+'d8',tipo:'energia'});if(!alvo.morto&&!gigante(alvo))poeEf(alvo,'caido',{},true)}}
+ if(bd&&bd.k==='sussurros'&&u===ativo&&u.rec.inspiracao>0&&u.laminaPs!==u.turnoNum){if(await escolheOpcaoR('Lâminas Psíquicas','Gastar uma Inspiração para mais dano psíquico?',[{v:'sim',rot:'+'+(bd.nv>=5?3:2)+'d6'},{v:'nao',rot:'Guardar'}])==='sim'){u.rec.inspiracao--;u.laminaPs=u.turnoNum;partes.push({nome:'Lâminas Psíquicas',e:(bd.nv>=5?3:2)+'d6',tipo:'psíquico'})}}
+ if(bd&&bd.k==='espadas'&&u===ativo&&u.rec.inspiracao>0&&u.floreio!==u.turnoNum&&!arma.distancia){var v=await escolheOpcaoR('Floreio com Lâmina','Gastar uma Inspiração num floreio?',[{v:'def',rot:'Defensivo'},{v:'corte',rot:'Cortante'},{v:'movel',rot:'Móvel'},{v:'nao',rot:'Guardar'}]);
+  if(v!=='nao'){u.rec.inspiracao--;u.floreio=u.turnoNum;var d=R5.d(bd.die);partes.push({nome:'Floreio',e:'+'+d,tipo:arma.tipo});
+   if(v==='def')u.ef.trocaCA={n:d,ate:{u:u,quando:'inicio'}};
+   if(v==='corte'){var o=inimigos(u).filter(function(o){return o!==alvo&&o.hp>0&&R5.adjacente(u,o,altura(u),altura(o))})[0];if(o)await dano(o,d,arma.tipo,u)}
+   if(v==='movel'&&!alvo.morto)await empurraCasas(u,alvo,1,'O floreio móvel')}}}
+function bruxoBardoMenu(u,L,item,sec,acaoOk){var b=u.fi.brux,bd=u.fi.bard,pode=podeAgir(u),bon=u.bonus&&pode;
+ function ali(pes,f){return U.filter(function(o){return o.team===u.team&&!o.morto&&o.hp>0&&R5.distPes3(u,o,altura(u),altura(o))<=pes&&(!f||f(o))})}
+ function ini(pes){return inimigos(u).filter(function(o){return o.hp>0&&!ocultoDe(o,u.team)&&ve(u,o)&&R5.distPes3(u,o,altura(u),altura(o))<=pes})}
+ function al(nome,det,ok,alvos,custo,dica,faz){var ca=custo==='b'?bon:acaoOk;L.push(item(nome,det,ok&&ca&&alvos.length>0,function(){entraModo({tipo:'alvo',nome:nome,alvos:alvos,msg:'Escolha o alvo.',prevDe:function(){return det},faz:function(t){if(custo==='b')u.bonus=false;else gastaAcao(u);acao(async function(){olhar(u,t);await faz(t);painel(u);menu()})}})},alvos.length?dica:'Nenhum alvo ao alcance.',{sec:sec,custo:custo,ic:'sol'}))}
+ function si(nome,det,ok,custo,dica,faz){var ca=custo==='b'?bon:acaoOk;L.push(item(nome,det,ok&&ca,function(){if(custo==='b')u.bonus=false;else gastaAcao(u);acao(async function(){await gesto(u);await faz();painel(u);menu()})},dica,{sec:sec,custo:custo,ic:'sol'}))}
+ if(bd){al('Inspiração de Bardo','1d'+bd.die+' · '+u.rec.inspiracao+'×',u.rec.inspiracao>0,ali(60,function(o){return o!==u&&!o.ef.inspirado}),'b','Ação bônus: o aliado guarda um dado para somar a um ataque ou salvaguarda.',async function(t){u.rec.inspiracao--;t.ef.inspirado={d:bd.die,k:bd.k,fonte:u};flutua(t,'inspirado','#ffe08a');log('<b>'+u.name+'</b> inspira '+t.name+'.')});
+  if(bd.k==='glamour')si('Manto da Inspiração','PV temporários e movimento',u.rec.inspiracao>0,'b','Ação bônus: aliados ganham PV temporários e andam sem provocar.',async function(){u.rec.inspiracao--;ali(60,function(o){return o!==u}).slice(0,bd.car).forEach(function(o){poePVT(o,bd.nv>=5?8:5);o.ef.desengajou=true});log('<b>'+u.name+'</b> lança o Manto da Inspiração.')});
+  if(bd.k==='eloquencia')al('Palavras Perturbadoras','−1d'+bd.die+' na salvaguarda',u.rec.inspiracao>0,ini(60),'b','Ação bônus: o inimigo tira o dado da próxima salvaguarda.',async function(t){u.rec.inspiracao--;t.ef.perturbado=bd.die;flutua(t,'perturbado','#c0a0ff')})}
+ if(!b)return;
+ if(b.k==='arquifada')si('Presença Feérica','cubo de 3 m',u.rec.presenca>0&&ini(10).length>0,'a','Ação: quem falhar em Sabedoria fica amedrontado.',async function(){u.rec.presenca--;var L2=ini(10);for(var i=0;i<L2.length;i++)if(!await salvaguarda(L2[i],'sab',u.fi.conjurador.cd,L2[i].name+': Presença Feérica'))poeEf(L2[i],'amedrontado',{fonte:u,dur:{n:1,u:u,quando:'fim'}},true)});
+ if(b.k==='celestial'){var n=Math.min(u.rec.luzCura,b.car);al('Luz Curativa',u.rec.luzCura+'d6 na reserva',u.rec.luzCura>0,ali(60,function(o){return o.hp<o.hpMax}),'b','Ação bônus: cura com os dados da reserva.',async function(t){u.rec.luzCura-=n;var q=R5.rolar(n+'d6').total;fx('cura',pes(t));cura(t,q,u);log('Luz Curativa: '+t.name+' recupera '+q+' PV.')})}
+ if(b.k==='lamina')al('Maldição do Hexblade','+'+b.pb+' no dano',u.rec.maldicaoHex>0,ini(30),'b','Ação bônus: amaldiçoa uma criatura.',async function(t){u.rec.maldicaoHex--;t.ef.hexblade={fonte:u};flutua(t,'amaldiçoado','#c0a0ff');log('<b>'+u.name+'</b> amaldiçoa '+t.name+'.')});
+ if(b.k==='insondavel')al('Tentáculo das Profundezas','1d8 de frio · '+u.rec.tentaculo+'×',u.rec.tentaculo>0,ini(60),'b','Ação bônus: o tentáculo ataca e atrasa o alvo.',async function(t){u.rec.tentaculo--;fx('gelo_hit',peito(t));var r=await atacar(u,t,{nome:'Tentáculo',dano:'1d8',tipo:'frio',magia:1,atk:u.fi.conjurador.ataque,impacto:'gelo_hit'});if(r&&r.acerto&&!t.morto)t.ef.lento={ate:{u:u,quando:'inicio'}}})}
 function patrulheiroMenu(u,L,item,sec){var pr=u.fi.presa,cp=u.fi.companheiro;
  if(cp){var c=companheiroDe(u),fera=cp.k==='fera';
   if(c){var al=inimigos(c).filter(function(o){return o.hp>0&&!ocultoDe(o,c.team)&&alcanca(c,o,c.fi.armas[0])}),pode=podeAgir(u)&&podeAgir(c)&&(fera?u.ataquesRest>0||u.acao||u.acaoExtra:u.bonus);
@@ -3114,6 +3172,7 @@ function paginaPrincipal(u){lentoLimita(u);
  if(u.fi.maos!=null||u.rec.maos!=null)paladinoMenu(u,L,item,sec,acaoOk,semA);
  if(u.fi.dom)clericoMenu(u,L,item,sec,acaoOk);
  if(u.fi.feit||u.fi.arc||u.fi.meta)arcanoMenu(u,L,item,sec,acaoOk);
+ if(u.fi.brux||u.fi.bard)bruxoBardoMenu(u,L,item,sec,acaoOk);
  if(u.fi.presa||u.fi.horda||u.fi.companheiro)patrulheiroMenu(u,L,item,sec);
  if(u.fi.psi){var tl=teleAlvos(u),semP=!(u.rec.psi>0)?'Sem dados psiônicos.':'';
   var armP=!!u.ef.golpePsi;L.push(item('Golpe Psíquico',armP?'armado · toque para guardar':'1d'+u.fi.psi.dado+'+'+u.fi.psi.mod+' · '+u.rec.psi+' dados',armP||(!semP&&!u.psiUsado),function(){if(armP)delete u.ef.golpePsi;else u.ef.golpePsi={};painel(u);menu()},armP?'O próximo acerto com arma soma a energia.':semP||(u.psiUsado?'Só uma vez por turno.':'No próximo acerto com arma, dano de energia extra. Gasta um dado só ao acertar.'),{sec:sec,custo:'',ic:'magia'}));
@@ -4912,7 +4971,7 @@ function cruzaNuvem(a,b){if(!NUVENS.length)return false;if(naNuvem(a.x,a.z)||naN
 function soltaTinta(u){u.rec.tinta=0;NUVENS.push({x:u.x,z:u.z,raio:u.fi.tinta.raio,fim:rodada+10,dono:u});u.tintaDash=true;fx('nevoa',peito(u));
  log('<b>'+u.name+'</b> solta uma nuvem de tinta ('+R5.m(u.fi.tinta.raio)+' de raio): a água em volta fica densamente obscurecida por 1 minuto.');checaVisao()}
 function nivelLuz(x,z){if(x<0||z<0||x>=V.COLS||z>=V.ROWS)return LUZ_AMB[luzBat];return grade().n[x][z]}
-function dvDe(u){return Math.max(u.fi.escuro||0,((u.fi.sentidos||{}).darkvision)||0,u.ef.visaoEscuro?60:0)}
+function dvDe(u){return Math.max(u.fi.escuro||0,((u.fi.sentidos||{}).darkvision)||0,u.ef.visaoEscuro?60:0,u.ef.visaoDiabo?120:0)}
 function cegasDe(u){var b=(u.fi.sentidos||{}).blindsight||0;if(b&&temTraco(u,'ecolocal')&&u.ef.surdo)return 0;return b}
 /* percepção às cegas: percebe o alvo sem luz */
 function percebe(u,o){var b=cegasDe(u);return !!b&&R5.dist(u.x,u.z,o.x,o.z)*R5.PE_CASA<=b}

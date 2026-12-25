@@ -309,6 +309,15 @@ function combatente(f, op) {
   if (es('guerreiro', 'runico', 3)) { fi.gigante = 1; rec.gigante = prof; fi.cdRuna = 8 + prof + mods.con; fi.runas = ((S.ch || {}).runa || []).slice(); fi.runas.forEach(function (r) { rec['runa_' + r] = 1 }) }
   if (es('guerreiro', 'arqueiro', 3)) { rec.tiro = 2; fi.tiros = ((S.ch || {}).tiro || []).slice(); fi.cdTiro = 8 + prof + mods.int }
   if (e('bardo')) rec.inspiracao = Math.max(1, mods.car);
+  if (e('bardo')) fi.bard = { k: nv >= 3 && sub ? sub.k : '', die: nv >= 5 ? 8 : 6, car: Math.max(1, mods.car), nv: nv };
+  if (e('bruxo') && sub) {
+    fi.brux = { k: sub.k, nv: nv, car: Math.max(1, mods.car), pb: prof, inv: ((S.ch || {}).inv || []).slice(), pacto: nv >= 3 ? ((S.ch || {}).pacto || [])[0] : '' };
+    if (sub.k === 'arquifada') rec.presenca = 1;
+    if (sub.k === 'celestial') rec.luzCura = 1 + nv;
+    if (sub.k === 'lamina') rec.maldicaoHex = 1;
+    if (sub.k === 'insondavel') rec.tentaculo = prof;
+    if (fi.brux.pacto === 'talisma') rec.talisma = prof;
+  }
   if (e('monge', 2)) rec.ki = col('Ki');
   if (cls === 'monge') {
     fi.monge = { dado: artes, nivel: nv, cd: 8 + prof + mods.sab, sab: mods.sab, des: mods.des, prof: prof };
