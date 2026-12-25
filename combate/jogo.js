@@ -1436,7 +1436,7 @@ var REACOES={
   diz:function(r,c){return '<b>'+c.atacante.name+'</b> acerta '+c.alvo.name+'.'},
   prev:function(r,c){return 'Tira 1d'+r.fi.bard.die+' da jogada ('+c.tot+' contra CA '+c.caTot+'). Restam '+r.rec.inspiracao+'.'},
   usa:function(r,c){r.rec.inspiracao--;var d=R5.d(r.fi.bard.die);c.caTot+=d;c.caMais.push('Palavras Cortantes −'+d);log('<b>'+r.name+'</b> usa Palavras Cortantes (−'+d+').')}},
- inspiracaoCA:{nome:'Inspiração em Combate',mom:'atingido',tem:function(u){return true},
+ inspiracaoCA:{nome:'Inspiração em Combate',mom:'atingido',tem:function(u){return U.some(function(v){return v.team===u.team&&!!v.fi.bard&&v.fi.bard.k==='bravura'})},
   txt:'Quem recebeu a Inspiração de um bardo da Bravura pode somar o dado à CA.',
   pode:function(r,c){return c.alvo===r&&!c.misseis&&!!r.ef.inspirado&&r.ef.inspirado.k==='bravura'},vale:function(r,c){return c.acerto&&!c.crit&&c.tot<c.caTot+r.ef.inspirado.d},
   diz:function(r,c){return '<b>'+c.atacante.name+'</b> acerta '+r.name+'.'},
