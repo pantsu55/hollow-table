@@ -695,7 +695,7 @@ var MAPAS = {
       'Berserker: Fúria Frenética (ação bônus). Nos turnos seguintes aparece o ataque com (Frenesi) como ação bônus; quando a Fúria acaba, 1 nível de exaustão.',
       'Totêmico (Lobo): em Fúria, os aliados atacam corpo a corpo com vantagem quem está ao lado dele.',
       'Os outros totens: toque no card do Totêmico → Trocar personagem → Espírito Totêmico. Em Fúria: Urso resiste a tudo menos psíquico; Águia tem a Disparada como ação bônus, e os ataques de oportunidade contra ele saem com desvantagem; Alce anda 4,5 m a mais; Tigre salta 3 m mais longe.',
-      'Fanático: em Fúria, o 1º acerto de cada turno soma 1d6+2 radiante (Fúria Divina).',
+      'Fanático: em Fúria, o 1º acerto de cada turno soma 1d6+2 radiante (Fúria Divina). Para trocar por necrótico: toque no card dele → Trocar personagem → Fúria Divina.',
       'Guardião: em Fúria, o 1º alvo acertado no turno ataca os outros com desvantagem, e os outros resistem ao dano dele.',
       'Samurai: Espírito Combativo (ação bônus): vantagem nos ataques com arma no turno e 5 PV temporários, 3 vezes por descanso longo.',
       'Dragão: Retomar o Fôlego também cura 5 PV em até 3 aliados feridos a 18 m; há quatro, então o jogo pergunta quais.']

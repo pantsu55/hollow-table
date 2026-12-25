@@ -27,4 +27,12 @@ confere('Trocar personagem abre na ficha do Totêmico', [sel('cls',''),sel('sub'
 ev("(function(){var s=[].filter.call(document.querySelectorAll('#fichaC select'),function(s){return s.dataset.k==='totem3'})[0];s.value='urso';s.dispatchEvent(new Event('change',{bubbles:true}));s=[].filter.call(document.querySelectorAll('#fichaC select'),function(s){return s.dataset.k==='totem3'})[0];s.scrollIntoView({block:'center'})})()"); espera(400); foto('e10c_troca')
 ev("document.querySelector('#fichaC [data-t=ok]').click()"); espera(700); pronto()
 confere('entra com o totem novo, no mesmo lugar, e o grupo da vila fica como estava', (G("var u=%s;return [u.name,u.fi.totem,u.x,u.z]"%i('Totêmico')),ev("localStorage.getItem('vila.grupo')")), (['Totêmico','urso',3,5],None))
+# a escolha da Fúria Divina (radiante ou necrótico) fica nas opções de classe do Fanático
+G("G.abreFicha(%s)"%i('Fanático')); espera(300); ev("document.querySelector('#trF').click()"); espera(700)
+DIV="[].filter.call(document.querySelectorAll('#fichaC select'),function(s){return s.dataset.k==='divina3'})[0]"
+confere('Fúria Divina nas opções de classe, em radiante', ev("(function(){var s=%s;return s&&[s.parentNode.firstChild.textContent,s.value,[].map.call(s.options,function(o){return o.textContent})]})()"%DIV), ['Fúria Divina','radiante',['Radiante','Necrótico']])
+ev("(function(){var s=%s;s.value='necrotico';s.dispatchEvent(new Event('change',{bubbles:true}));%s.scrollIntoView({block:'center'})})()"%(DIV,DIV)); espera(400); foto('e10c_divina')
+ev("document.querySelector('#fichaC [data-t=ok]').click()"); espera(700); pronto()
+confere('entra com a escolha', G("return %s.fi.furiaDivina"%i('Fanático')), {'dano':'1d6+2','tipo':'necrótico'})
+G("G.abreFicha(%s)"%i('Fanático')); espera(300); ev("document.querySelector('#trF').click()"); espera(700); confere('e a tela guarda a escolha', ev(DIV+'.value'), 'necrotico'); ev("document.querySelector('#fichaC [data-t=x]').click()"); espera(200)
 print('fotos feitas', TAM)

@@ -15,6 +15,14 @@ function mod(v) { return Math.floor((v - 10) / 2) }
 function pes(metros) { return Math.round(metros / 0.3) }
 function copia(o) { return JSON.parse(JSON.stringify(o)) }
 function titulo(n) { return n.split(' ').map(function (p) { return /^(de|da|do|das|dos)$/.test(p) ? p : p.charAt(0).toUpperCase() + p.slice(1) }).join(' ') }
+/* escolhas que o livro pede e o criador do app ainda não guarda: entram no formato das dele (lista de opções e linha "ch" da subclasse), e daí em diante
+   são uma opção de classe como as outras, na tela Trocar personagem e na ficha. Se o criador ganhar a mesma lista, vale a dele.
+   [classe, subclasse, nível, lista, título, opções] */
+[['barbaro', 'fanatico', 3, 'divina3', 'Fúria Divina', [['radiante', 'Radiante', 'O dano a mais da Fúria Divina é radiante.', ''], ['necrotico', 'Necrótico', 'O dano a mais da Fúria Divina é necrótico.', '']]]].forEach(function (x) {
+  if (D.opts[x[3]]) return;
+  D.opts[x[3]] = { t: x[4], o: x[5] };
+  IX.cls[x[0]].subs.forEach(function (s) { if (s.k === x[1]) s.ch = (s.ch || []).concat([[x[2], x[3], x[4], 1]]) });
+});
 
 /* ------------------------------------------------- escolhas sensatas por classe
    at: ordem dos atributos; bg: antecedente; sk: perícias preferidas; eq: qual opção de cada linha
@@ -267,7 +275,7 @@ function combatente(f, op) {
   if (e('barbaro', 2)) { fi.descuidado = 1; fi.perigo = 1 }
   if (es('barbaro', 'berserker', 3)) fi.frenesiB = 1;
   if (es('barbaro', 'totem', 3)) fi.totem = ((S.ch || {}).totem3 || [])[0] || 'urso';
-  if (es('barbaro', 'fanatico', 3)) fi.furiaDivina = { dano: '1d6+' + Math.floor(nv / 2), tipo: 'radiante' };
+  if (es('barbaro', 'fanatico', 3)) fi.furiaDivina = { dano: '1d6+' + Math.floor(nv / 2), tipo: opc('divina3', 'necrotico') ? 'necrótico' : 'radiante' };   /* "necrotic or radiant; you choose the type of damage when you gain this feature" */
   if (es('barbaro', 'ancestral', 3)) fi.ancestrais = 1;
   if (es('guerreiro', 'samurai', 3)) { rec.espirito = 3; bonus.push('espirito'); fi.espirito = nv >= 15 ? 15 : nv >= 10 ? 10 : 5 }   /* espirito: PV temporários do Espírito Combativo */
   if (es('guerreiro', 'dragaopurpura', 3)) fi.gritoGuerra = nv;
