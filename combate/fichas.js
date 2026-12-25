@@ -291,6 +291,11 @@ function combatente(f, op) {
   if (es('guerreiro', 'arqueiro', 3)) { rec.tiro = 2; fi.tiros = ((S.ch || {}).tiro || []).slice(); fi.cdTiro = 8 + prof + mods.int }
   if (e('bardo')) rec.inspiracao = Math.max(1, mods.car);
   if (e('monge', 2)) rec.ki = col('Ki');
+  if (cls === 'monge') {
+    fi.monge = { dado: artes, nivel: nv, cd: 8 + prof + mods.sab, sab: mods.sab, des: mods.des, prof: prof };
+    armas.forEach(function (a) { var w = D.weapons.filter(function (x) { return x[0].toLowerCase() === a.id })[0]; if (a.id === 'desarmado' || (w && !/duas mãos|pesada/.test(String(w[3])) && (w[1][0] === 's' || w[0] === 'Espada curta'))) a.monge = 1 }); desarmado.monge = 1;
+    [['maoaberta', 'maoAberta'], ['bebado', 'bebado'], ['misericordia', 'misericordia'], ['longamorte', 'longaMorte'], ['kensei', 'kensei']].forEach(function (x) { if (es('monge', x[0], 3)) fi[x[1]] = 1 })
+  }
   if (e('feiticeiro', 2)) rec.feiticaria = col('Pontos de feitiçaria');
   if (es('guerreiro', 'mestre', 3)) { rec.superioridade = nv >= 15 ? 6 : nv >= 7 ? 5 : 4; fi.dadoSup = nv >= 18 ? 12 : nv >= 10 ? 10 : 8; fi.cdManobra = 8 + prof + Math.max(mods.for, mods.des); fi.manobras = ((S.ch || {}).manobra || []).slice() }
   /* estilos de Tasha: Técnica Superior (uma manobra e um d6) e Combate às Cegas (percepção às cegas 3 m) */

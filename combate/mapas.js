@@ -783,5 +783,29 @@ var MAPAS = {
       'Mestre: arme Desarmar, Ataque de Manobra, Ataque com Investida (alcança a 3 m) ou Passo Evasivo (soma na CA ao andar) antes de atacar ou andar.',
       'Mestre: quando um goblin chegar ao alcance, a reação Firmar Posição é oferecida.',
       'Técnico: o estilo Técnica Superior dá uma manobra e um dado d6. Vendado: Combate às Cegas enxerga a até 3 m mesmo sem ver.']
+  },
+  etapa11a: {
+    id: 'etapa11a', nome: 'Etapa 11 · Ladino e Monge (1ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Cinco monges: ki, Artes Marciais e os caminhos da Mão Aberta, do Mestre Bêbado, da Misericórdia, da Longa Morte e do Kensei.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Mão Aberta', x: 3, z: 1, f: [1, 0], cfg: { cls: 'monge', sub: 'maoaberta', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Mão Aberta' } },
+      { id: 'zarek', n: 'Bêbado', x: 3, z: 3, f: [1, 0], cfg: { cls: 'monge', sub: 'bebado', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Bêbado' } },
+      { id: 'zarek', n: 'Curandeira', x: 3, z: 5, f: [1, 0], cfg: { cls: 'monge', sub: 'misericordia', race: 'elfo', lvl: 5, nome: 'Curandeira' } },
+      { id: 'zarek', n: 'Morte', x: 3, z: 7, f: [1, 0], cfg: { cls: 'monge', sub: 'longamorte', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Morte' } },
+      { id: 'zarek', n: 'Kensei', x: 2, z: 8, f: [1, 0], cfg: { cls: 'monge', sub: 'kensei', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Kensei' } },
+      { id: 'goblin', n: 'Goblin A', x: 4, z: 1, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 4, z: 3, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 4, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin D', x: 4, z: 7, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin E', x: 9, z: 8, f: [0, 1] }],
+    testes: [
+      'Ataque com a ação (bordão, espada curta ou desarmado) e depois use o golpe desarmado bônus ou, gastando ki, a Rajada de Golpes.',
+      'Mão Aberta: cada golpe da Rajada pode derrubar, empurrar 4,5 m ou tirar as reações.',
+      'Golpe Atordoante: arme antes de atacar. Defesa Paciente e Passo do Vento gastam 1 ki.',
+      'Curandeira: Mão Danosa (necrótico no acerto desarmado) e Mão Curativa (ação, ou no lugar de um golpe da Rajada).',
+      'Desviar Projéteis aparece quando um ataque à distância acerta um monge; a Queda Lenta, quando ele cai.']
   }
 };
