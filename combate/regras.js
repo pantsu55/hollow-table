@@ -6,6 +6,7 @@
    ====================================================================== */
 var R5 = (function () {
 'use strict';
+var API;
 var PE_CASA = 5, PE_NIVEL = 2.5;
 function m(ft) { return String(Math.round(ft * 0.3 * 10) / 10).replace('.', ',') + ' m' }   /* 5 pés = 1,5 m */
 function d(n) { return 1 + Math.floor(Math.random() * n) }
@@ -32,7 +33,7 @@ function rolar(s, crit) {
   var e = typeof s === 'string' ? expr(s) : s, faces = [], soma = e.mod;
   e.termos.forEach(function (t) {
     var n = Math.abs(t.n) * (crit ? 2 : 1);
-    for (var i = 0; i < n; i++) { var v = d(t.f); faces.push({ f: t.f, v: v }); soma += t.n < 0 ? -v : v }
+    for (var i = 0; i < n; i++) { var v = API && API.maxDados ? t.f : d(t.f); faces.push({ f: t.f, v: v }); soma += t.n < 0 ? -v : v }
   });
   return { faces: faces, mod: e.mod, total: Math.max(0, soma), texto: textoExpr(e) };
 }
@@ -433,7 +434,7 @@ function materialArmadura(nome) {
 }
 function rota(no) { var r = []; while (no && no.ant) { r.unshift(no); no = no.ant } return r }
 
-return { d: d, mod: mod, sinal: sinal, expr: expr, textoExpr: textoExpr, rolar: rolar, d20: d20, chance: chance, m: m,
+return API = { d: d, mod: mod, sinal: sinal, expr: expr, textoExpr: textoExpr, rolar: rolar, d20: d20, chance: chance, m: m,
   FICHAS: FICHAS, MAGIAS: MAGIAS, ATR: ATR, NOME_ATR: NOME_ATR, PE_CASA: PE_CASA, PE_NIVEL: PE_NIVEL,
   dist: dist, distPes: distPes, distPes3: distPes3, adjacente: adjacente, cdEscalada: cdEscalada, caminhos: caminhos, rota: rota, materialArma: materialArma, materialArmadura: materialArmadura };
 })();

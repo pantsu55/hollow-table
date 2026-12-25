@@ -921,5 +921,44 @@ var MAPAS = {
       'O lobo já começa ao lado do patrulheiro e age logo depois dele. Na vez dele, só anda e se defende.',
       'Na vez do patrulheiro, "Comandar: Mordida" troca um ataque pelo ataque do lobo.',
       'O drake é invocado com a ação e ataca quando comandado com a ação bônus.']
+  },
+  etapa13a: {
+    id: 'etapa13a', nome: 'Etapa 13 · Clérigo', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Os treze domínios de Clérigo, lado a lado.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Vida', x: 2, z: 1, f: [1, 0], cfg: { cls: 'clerigo', sub: 'vida', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Vida' } },
+      { id: 'goblin', n: 'Goblin A', x: 3, z: 1, f: [0, 1] },
+      { id: 'zarek', n: 'Luz', x: 2, z: 2, f: [1, 0], cfg: { cls: 'clerigo', sub: 'luz', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Luz' } },
+      { id: 'goblin', n: 'Goblin B', x: 3, z: 2, f: [0, 1] },
+      { id: 'zarek', n: 'Natureza', x: 2, z: 3, f: [1, 0], cfg: { cls: 'clerigo', sub: 'natureza', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Natureza' } },
+      { id: 'goblin', n: 'Goblin C', x: 3, z: 3, f: [0, 1] },
+      { id: 'zarek', n: 'Tempestade', x: 2, z: 4, f: [1, 0], cfg: { cls: 'clerigo', sub: 'tempestade', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Tempestade' } },
+      { id: 'goblin', n: 'Goblin D', x: 3, z: 4, f: [0, 1] },
+      { id: 'zarek', n: 'Trapaça', x: 2, z: 5, f: [1, 0], cfg: { cls: 'clerigo', sub: 'trapaca', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Trapaça' } },
+      { id: 'goblin', n: 'Goblin E', x: 3, z: 5, f: [0, 1] },
+      { id: 'zarek', n: 'Guerra', x: 2, z: 6, f: [1, 0], cfg: { cls: 'clerigo', sub: 'guerra', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Guerra' } },
+      { id: 'goblin', n: 'Goblin F', x: 3, z: 6, f: [0, 1] },
+      { id: 'zarek', n: 'Forja', x: 2, z: 7, f: [1, 0], cfg: { cls: 'clerigo', sub: 'forja', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Forja' } },
+      { id: 'goblin', n: 'Goblin G', x: 3, z: 7, f: [0, 1] },
+      { id: 'zarek', n: 'Sepultura', x: 7, z: 1, f: [1, 0], cfg: { cls: 'clerigo', sub: 'tumulo', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Sepultura' } },
+      { id: 'goblin', n: 'Goblin H', x: 8, z: 1, f: [0, 1] },
+      { id: 'zarek', n: 'Ordem', x: 7, z: 2, f: [1, 0], cfg: { cls: 'clerigo', sub: 'ordem', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Ordem' } },
+      { id: 'goblin', n: 'Goblin I', x: 8, z: 2, f: [0, 1] },
+      { id: 'zarek', n: 'Paz', x: 7, z: 3, f: [1, 0], cfg: { cls: 'clerigo', sub: 'paz', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Paz' } },
+      { id: 'goblin', n: 'Goblin J', x: 8, z: 3, f: [0, 1] },
+      { id: 'zarek', n: 'Crepúsculo', x: 7, z: 4, f: [1, 0], cfg: { cls: 'clerigo', sub: 'crepusculo', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Crepúsculo' } },
+      { id: 'goblin', n: 'Goblin K', x: 8, z: 4, f: [0, 1] },
+      { id: 'zarek', n: 'Arcano', x: 7, z: 5, f: [1, 0], cfg: { cls: 'clerigo', sub: 'arcano', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Arcano' } },
+      { id: 'goblin', n: 'Goblin L', x: 8, z: 5, f: [0, 1] },
+      { id: 'zarek', n: 'Saber', x: 7, z: 6, f: [1, 0], cfg: { cls: 'clerigo', sub: 'conhecimento', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Saber' } },
+      { id: 'goblin', n: 'Goblin M', x: 8, z: 6, f: [0, 1] },
+      { id: 'zumbi', n: 'Zumbi', x: 11, z: 5, f: [0, 1] }],
+    testes: [
+      'Canalizar Divindade no menu de cada clérigo: Preservar a Vida, Radiância da Aurora, Duplicata, Caminho para a Sepultura e os outros.',
+      'Luz e Tempestade têm reações (Labareda Protetora, Ira da Tempestade). Guerra: ataque bônus e Golpe Dirigido.',
+      'Forja: +1 de CA. Crepúsculo: vantagem na iniciativa. Ordem: ao conjurar num aliado, ele pode atacar.']
   }
 };

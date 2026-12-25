@@ -272,6 +272,13 @@ function combatente(f, op) {
   if (e('clerigo', 2)) { rec.canalizar = 1; acoesExtras.push('expulsar') }
   if (e('clerigo', 5)) fi.destroi = 0.5;
   if (es('clerigo', 'vida')) fi.discipuloVida = 1;
+  if (e('clerigo', 1) && sub) {
+    fi.dom = { k: sub.k, nv: nv, sab: Math.max(1, mods.sab), pb: prof };
+    if (sub.k === 'luz') rec.labareda = fi.dom.sab;
+    if (sub.k === 'tempestade') rec.ira = fi.dom.sab;
+    if (sub.k === 'guerra') rec.sacerdote = fi.dom.sab;
+    if (sub.k === 'paz') rec.elo = prof;
+  }
   if (es('patrulheiro', 'cacador', 3) && opc('cac3', 'colosso')) fi.colosso = '1d8';
   if (es('patrulheiro', 'cacador', 3) && opc('cac3', 'gigantes')) fi.gigantesMata = 1;
   if (es('patrulheiro', 'cacador', 3) && opc('cac3', 'horda')) fi.horda = 1;
@@ -362,6 +369,7 @@ function combatente(f, op) {
   var vArm = f.items.filter(function (i) { return i.kind === 'armadura' && (i.data || {}).ct !== 'escudo' })[0];
   if (vArm) fi.vestes = { arm: { nome: vArm.nome || vArm.name, ct: (vArm.data || {}).ct, mat: R5.materialArmadura(vArm.name) } };
   if (op.armaduraArcana) { fi.ca = Math.max(fi.ca, 13 + mods.des + (escudo ? 2 : 0)); fi.armaduraArcanaJa = 1 }
+  if (fi.dom && fi.dom.k === 'forja' && sh.ac > 10 + mods.des) fi.ca += 1;   /* Bênção da Forja na armadura */
   if (op.fixo) Object.assign(fi, copia(op.fixo));
   fi.salvBonus = {}; R5.ATR.forEach(function (a) { fi.salvBonus[a] = mods[a] + (sh.sv[a] ? prof : 0) });
   return fi;

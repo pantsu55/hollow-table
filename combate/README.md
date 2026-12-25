@@ -331,6 +331,10 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - Patrulheiro: as marcas das subclasses saem do `fichas.js` (`fi.horda`, `fi.gigantesMata`, `fi.emboscador`, `fi.presa`, `fi.feericoD`, `fi.enxame`); os dados extras entram no golpe em `golpePatrulheiro`, as presas e o Destruidor de Hordas no `patrulheiroMenu`, o Matador de Gigantes como duas reações.
 - Companheiros (`fichaCompanheiro`, `poeCompanheiro`): o lobo entra em `rolaIniciativa` e age logo depois do dono; o drake é invocado pelo menu. Só atacam pelo item Comandar.
 
+### Clérigo (etapa 13)
+
+- `fi.dom` (domínio, nível, Sabedoria) sai do `fichas.js`; o Canalizar Divindade e as ações dos domínios ficam no `clericoMenu`; Labareda Protetora, Ira da Tempestade e Golpe Dirigido são reações. `R5.maxDados` faz os dados saírem no máximo (Fúria Destrutiva).
+
 ### Voltar e refazer a jogada (pedido do Gabriel, 14/12/2026)
 - Botões ◂ Voltar e Refazer ▸ nas Opções (linha Jogada). `marcaJogada()` guarda uma foto em `JOG` (até 120) sempre que o jogo para esperando o jogador: no fim de `acao()` e em `menu()` (começo de turno, ações livres). Fotos iguais não repetem; uma jogada nova depois de voltar apaga o que dava para refazer.
 - `fotoJogada()` copia cada unidade campo a campo (menos `SKIP_U`: desenho, ficha, animação), a ordem e a vez, `MAGICO` (menos os desenhos, `SKIP_M`), `FOGO`, `QUEIMADO`, o chão chamuscado (`CHAO_Q`), `CHAO`, `LUZ_CHAO`, `NUVENS`, luz e tempo. Dentro dos valores: outra unidade vira `{__u}`; o que é da ficha (armas), funções e objetos do three.js ficam por referência (`{__r}`); Set e Map viram listas.
