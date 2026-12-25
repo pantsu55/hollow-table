@@ -877,5 +877,33 @@ var MAPAS = {
       'Cura pelas Mãos: ação, escolha quantos PV gastar da reserva.',
       'Destruição Divina: ao acertar corpo a corpo, o jogo pergunta se gasta um espaço (mais dado contra mortos-vivos).',
       'Canalizar Divindade: Arma Sagrada ou Expulsar o Profano (Devota), Voto ou Abjurar (Vingador), vinhas (Ancião), Presença ou Golpe Guiado (Conquista), Reverter a Maré ou Desafio (Coroa).']
+  },
+  etapa12b: {
+    id: 'etapa12b', nome: 'Etapa 12 · Paladino e Patrulheiro (2ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Patrulheiros: Caçador, Perseguidor Sombrio, Andarilho do Horizonte, Matador de Monstros, Andarilho Feérico e Guardião do Enxame.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Caçador', x: 3, z: 1, f: [1, 0], cfg: { cls: 'patrulheiro', sub: 'cacador', race: 'humano', sr: 'padrao', lvl: 5, ch: { cac3: ['horda'] }, nome: 'Caçador' } },
+      { id: 'goblin', n: 'Goblin A', x: 4, z: 1, f: [0, 1] },
+      { id: 'zarek', n: 'Gigantes', x: 3, z: 2, f: [1, 0], cfg: { cls: 'patrulheiro', sub: 'cacador', race: 'humano', sr: 'padrao', lvl: 5, ch: { cac3: ['gigantes'] }, nome: 'Gigantes' } },
+      { id: 'goblin', n: 'Goblin B', x: 4, z: 2, f: [0, 1] },
+      { id: 'zarek', n: 'Sombrio', x: 3, z: 3, f: [1, 0], cfg: { cls: 'patrulheiro', sub: 'sombrio', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Sombrio' } },
+      { id: 'goblin', n: 'Goblin C', x: 4, z: 3, f: [0, 1] },
+      { id: 'zarek', n: 'Horizonte', x: 3, z: 4, f: [1, 0], cfg: { cls: 'patrulheiro', sub: 'horizontes', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Horizonte' } },
+      { id: 'goblin', n: 'Goblin D', x: 4, z: 4, f: [0, 1] },
+      { id: 'zarek', n: 'Matador', x: 3, z: 5, f: [1, 0], cfg: { cls: 'patrulheiro', sub: 'matador', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Matador' } },
+      { id: 'goblin', n: 'Goblin E', x: 4, z: 5, f: [0, 1] },
+      { id: 'zarek', n: 'Feérico', x: 3, z: 6, f: [1, 0], cfg: { cls: 'patrulheiro', sub: 'feerico', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Feérico' } },
+      { id: 'goblin', n: 'Goblin F', x: 4, z: 6, f: [0, 1] },
+      { id: 'zarek', n: 'Enxame', x: 3, z: 7, f: [1, 0], cfg: { cls: 'patrulheiro', sub: 'enxame', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Enxame' } },
+      { id: 'goblin', n: 'Goblin G', x: 4, z: 7, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin H', x: 5, z: 1, f: [0, 1] }],
+    testes: [
+      'Caçador: depois de atacar, Destruidor de Hordas ataca outro inimigo colado no primeiro. Gigantes: revida quem for Grande.',
+      'Sombrio: no primeiro turno anda mais e tem um ataque a mais.',
+      'Horizonte e Matador: marque com a ação bônus e ataque.',
+      'Feérico: dano psíquico extra sozinho. Enxame: o jogo pergunta o que o enxame faz.']
   }
 };

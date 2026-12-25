@@ -273,6 +273,13 @@ function combatente(f, op) {
   if (e('clerigo', 5)) fi.destroi = 0.5;
   if (es('clerigo', 'vida')) fi.discipuloVida = 1;
   if (es('patrulheiro', 'cacador', 3) && opc('cac3', 'colosso')) fi.colosso = '1d8';
+  if (es('patrulheiro', 'cacador', 3) && opc('cac3', 'gigantes')) fi.gigantesMata = 1;
+  if (es('patrulheiro', 'cacador', 3) && opc('cac3', 'horda')) fi.horda = 1;
+  if (es('patrulheiro', 'sombrio', 3)) { fi.emboscador = 1; fi.umbral = 1; }
+  if (es('patrulheiro', 'horizontes', 3)) fi.presa = { k: 'planar', d: nv >= 11 ? '2d8' : '1d8' };
+  if (es('patrulheiro', 'matador', 3)) fi.presa = { k: 'matador', d: '1d6' };
+  if (es('patrulheiro', 'feerico', 3)) fi.feericoD = nv >= 11 ? '1d6' : '1d4';
+  if (es('patrulheiro', 'enxame', 3)) fi.enxame = { cd: 8 + prof + mods.sab };
   if (e('barbaro')) rec.furia = col('Fúrias');
   if (e('barbaro')) { bonus.push('furia'); fi.furiaB = { dano: nv >= 16 ? 4 : nv >= 9 ? 3 : 2 } }   /* o Movimento Rápido do 5º nível já vem no deslocamento da ficha (o criador soma os 3 m) */
   if (e('barbaro', 2)) { fi.descuidado = 1; fi.perigo = 1 }
@@ -306,6 +313,7 @@ function combatente(f, op) {
   if (estilos['combate-cego']) fi.sentidos = Object.assign({}, fi.sentidos, { blindsight: Math.max(10, (fi.sentidos || {}).blindsight || 0) });
   if (estilos.grande) fi.armasGrandes = 1; if (estilos.interceptacao) fi.interceptacao = 1; if (estilos.arremesso) fi.arremesso = 1; if (estilos.protecao && escudo) fi.protecao = 1;
   if (estilos.desarmado) { fi.estiloDesarmado = 1; desarmado.dano = '1d' + (!escudo && !armas.some(function (a) { return a.id !== 'desarmado' }) ? 8 : 6) + (mods.for ? (mods.for > 0 ? '+' : '') + mods.for : '') }
+  if (fi.umbral) fi.escuro = fi.escuro ? fi.escuro + 30 : 60;
   if (e('paladino')) rec.maos = 5 * nv;
   if (e('paladino', 3)) rec.canalizar = 1;
   if (e('paladino', 2)) fi.smite = 1;
@@ -328,7 +336,7 @@ function combatente(f, op) {
   Object.assign(fi, {
     nome: f.name, classe: nomeC + ' ' + nv + ' · ' + nomeR.toLowerCase(), subclasse: sub ? semEn(sub.n) : '', raca: nomeR, time: op.time || 'a', nivel: nv, pv: sh.hp.max, ca: sh.ac, desloc: pes(parseFloat(String(sh.speed).replace(',', '.'))),
     atr: at, prof: prof, salv: R5.ATR.filter(function (a) { return sh.sv[a] }), per: per, pericias: pericias, armas: armas, humanoide: 1,
-    ini: mods.des + (sub === 'espadachim' || (S.sub === 'espadachim' && S.lvl >= 3) ? Math.max(0, mods.car) : 0) + (feat('alerta') ? 5 : 0) + (S.race === 'leporino' ? prof : 0) + meia, pp: 10 + per.percepcao + (feat('observador') ? 5 : 0),
+    ini: mods.des + (sub === 'espadachim' || (S.sub === 'espadachim' && S.lvl >= 3) ? Math.max(0, mods.car) : 0) + (feat('alerta') ? 5 : 0) + (S.race === 'leporino' ? prof : 0) + ((sub === 'sombrio' || (S.sub === 'sombrio' && S.lvl >= 3)) ? mods.sab : 0) + meia, pp: 10 + per.percepcao + (feat('observador') ? 5 : 0),
     recursos: rec, bonus: bonus, caracts: carac, magiasOutras: outras, texto: ''
   });
   if (c) fi.hd = c.hd;
