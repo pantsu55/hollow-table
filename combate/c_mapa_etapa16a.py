@@ -1,0 +1,22 @@
+# Etapa 16: Druida e Artífice
+exec(open('/tmp/vila/c_etapa9_base.py').read())
+def zera(q):
+    G("G.U.forEach(function(u){Object.assign(u.rec,u.fi.recursos);u.hp=u.hpMax;u.pvt=0;if(u.team==='b')u.hp=u.hpMax=200;u.ef={}})"); slots(q); vez(q)
+def lance(nome,alvo=None):
+    G("G.menu()"); escolhe(nome)
+    if alvo: tocaU(alvo)
+    pronto()
+ev("__G.reacoes('sempre')")
+confere('sete druidas e quatro artífices', G("return [G.U.filter(function(u){return u.fi.druida}).length,G.U.filter(function(u){return u.fi.artif}).length]"), [7,4])
+confere('Defensor de Aço começa na batalha', G("return !!G.U.filter(function(u){return u.companheiroDe&&u.companheiroDe.name==='Ferreiro'})[0]"), True)
+zera('Lua'); hp=U('Lua')['hp']; lance('Forma: Urso-Pardo'); confere('vira urso', [G("return !!%s.forma"%u_('Lua')), U('Lua')['hp']], [True,34])
+Ga("await G.dano(%s,40,'cortante')"%u_('Lua')); pronto(); confere('cai da forma e leva o que sobrou', [G("return !!%s.forma"%u_('Lua')), U('Lua')['hp']], [False,hp-6])
+zera('Terra'); lance('Forma: Lobo'); confere('Terra vira lobo com a ação', [G("return !!%s.forma"%u_('Terra')), U('Terra')['acao']], [True,False]); G("G.menu()"); lance('Voltar à forma normal'); confere('volta', G("return !!%s.forma"%u_('Terra')), False)
+zera('Sonhos'); G("%s.hp=3"%u_('Terra')); lance('Bálsamo da Corte de Verão','Terra'); confere('Bálsamo cura', U('Terra')['hp']>3, True)
+zera('Pastor'); lance('Totem do Urso'); confere('Totem dá PV temporários', G("return %s.pvt>0"%u_('Pastor')), True)
+zera('Esporos'); lance('Corpo Simbiótico'); confere('simbiose', ef1('Esporos','simbiose'), True)
+zera('Estrelas'); lance('Forma Estrelada: Arqueiro'); G("%s.bonus=true"%u_('Estrelas')); limpalog(); d20(15,15); lance('Flecha Estelar','Goblin F'); d20(); confere('Flecha Estelar', U('Goblin F')['hp']<200, True)
+zera('Fogo'); d20(2,2,2,2,2); lance('Invocar Espírito do Fogo'); d20(); espera(2000); pronto(); confere('espírito invocado', G("return !!G.U.filter(function(u){return u.companheiroDe&&u.companheiroDe.name==='Fogo'})[0]"), True)
+zera('Alquimista'); G("%s.hp=3"%u_('Alquimista')); lance('Elixir: cura','Alquimista'); confere('elixir cura', U('Alquimista')['hp']>3, True)
+zera('Armeiro'); confere('Manopla na lista', G("return %s.fi.armas[0].id"%u_('Armeiro')), 'manoplaTrovao')
+zera('Artilheiro'); lance('Criar Canhão Elemental'); G("%s.bonus=true"%u_('Artilheiro')); d20(15,15); lance('Canhão: Balista','Goblin J'); d20(); confere('Balista', U('Goblin J')['hp']<200, True)

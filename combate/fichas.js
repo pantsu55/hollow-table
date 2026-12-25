@@ -351,6 +351,18 @@ function combatente(f, op) {
   if (e('paladino', 2)) fi.smite = 1;
   if (e('paladino', 3) && sub) fi.jura = { k: sub.k, cd: 8 + prof + mods.car, car: Math.max(1, mods.car), nivel: nv };
   if (e('druida', 2)) rec.selvagem = 2;
+  if (e('druida', 2) && sub) {
+    fi.druida = { k: sub.k, nv: nv, sab: Math.max(1, mods.sab), pb: prof };
+    if (sub.k === 'sonhos') rec.balsamo = nv;
+    if (sub.k === 'pastor') rec.totem = 1;
+    if (sub.k === 'fogoselvagem') fi.companheiro = { k: 'fogo', pb: prof, nv: nv, sab: Math.max(1, mods.sab) };
+  }
+  if (e('artifice', 1)) {
+    fi.artif = { k: nv >= 3 && sub ? sub.k : '', nv: nv, int: Math.max(1, mods.int), pb: prof, inf: nv >= 2 ? ((S.ch || {}).infusao || []).slice(0, 2) : [] };
+    if (fi.artif.k === 'alquimista') rec.elixir = 1;
+    if (fi.artif.k === 'armeiro') rec.manopla = prof;
+    if (fi.artif.k === 'ferreiro') fi.companheiro = { k: 'aco', pb: prof, nv: nv, int: Math.max(1, mods.int) };
+  }
   if (temTr('Máscara da Natureza')) fi.mascara = 1;
   var dvm = (sr && sr.dv) || (r && r.dv) || 0; if (dvm) fi.escuro = Math.round(dvm / 0.3);   /* visão no escuro em pés (etapa 5c): 18 m = 60 pés */
   /* objetos de usar em combate, da mochila */

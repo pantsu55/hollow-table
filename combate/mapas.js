@@ -1034,5 +1034,40 @@ var MAPAS = {
       'Corruptor: Rajada Mística soma Carisma e empurra. Hexblade: amaldiçoe e ataque (Golpe Místico).',
       'Bardos: dê Inspiração a um aliado; quando ele errar por pouco, o jogo pergunta se soma o dado.',
       'Saber: Palavras Cortantes. Espadas e Sussurros: o jogo pergunta no acerto.']
+  },
+  etapa16a: {
+    id: 'etapa16a', nome: 'Etapa 16 · Druida e Artífice', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Forma Selvagem, círculos de Druida e especialidades de Artífice.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Terra', x: 1, z: 1, f: [1, 0], cfg: { cls: 'druida', sub: 'terra', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Terra' } },
+      { id: 'goblin', n: 'Goblin A', x: 4, z: 1, f: [0, 1] },
+      { id: 'zarek', n: 'Lua', x: 1, z: 2, f: [1, 0], cfg: { cls: 'druida', sub: 'lua', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Lua' } },
+      { id: 'goblin', n: 'Goblin B', x: 4, z: 2, f: [0, 1] },
+      { id: 'zarek', n: 'Sonhos', x: 1, z: 3, f: [1, 0], cfg: { cls: 'druida', sub: 'sonhos', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Sonhos' } },
+      { id: 'goblin', n: 'Goblin C', x: 4, z: 3, f: [0, 1] },
+      { id: 'zarek', n: 'Pastor', x: 1, z: 4, f: [1, 0], cfg: { cls: 'druida', sub: 'pastor', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Pastor' } },
+      { id: 'goblin', n: 'Goblin D', x: 4, z: 4, f: [0, 1] },
+      { id: 'zarek', n: 'Esporos', x: 1, z: 5, f: [1, 0], cfg: { cls: 'druida', sub: 'esporos', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Esporos' } },
+      { id: 'goblin', n: 'Goblin E', x: 4, z: 5, f: [0, 1] },
+      { id: 'zarek', n: 'Estrelas', x: 1, z: 6, f: [1, 0], cfg: { cls: 'druida', sub: 'estrelas', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Estrelas' } },
+      { id: 'goblin', n: 'Goblin F', x: 4, z: 6, f: [0, 1] },
+      { id: 'zarek', n: 'Fogo', x: 7, z: 1, f: [1, 0], cfg: { cls: 'druida', sub: 'fogoselvagem', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Fogo' } },
+      { id: 'goblin', n: 'Goblin G', x: 10, z: 1, f: [0, 1] },
+      { id: 'zarek', n: 'Alquimista', x: 7, z: 2, f: [1, 0], cfg: { cls: 'artifice', sub: 'alquimista', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Alquimista' } },
+      { id: 'goblin', n: 'Goblin H', x: 10, z: 2, f: [0, 1] },
+      { id: 'zarek', n: 'Armeiro', x: 7, z: 3, f: [1, 0], cfg: { cls: 'artifice', sub: 'armeiro', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Armeiro' } },
+      { id: 'goblin', n: 'Goblin I', x: 10, z: 3, f: [0, 1] },
+      { id: 'zarek', n: 'Artilheiro', x: 7, z: 4, f: [1, 0], cfg: { cls: 'artifice', sub: 'artilheiro', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Artilheiro' } },
+      { id: 'goblin', n: 'Goblin J', x: 10, z: 4, f: [0, 1] },
+      { id: 'zarek', n: 'Ferreiro', x: 7, z: 5, f: [1, 0], cfg: { cls: 'artifice', sub: 'ferreiro', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Ferreiro' } },
+      { id: 'goblin', n: 'Goblin K', x: 10, z: 5, f: [0, 1] },
+      { id: 'zumbi', n: 'Zumbi', x: 11, z: 7, f: [0, 1] }],
+    testes: [
+      'Lua: Forma Selvagem com a ação bônus (urso-pardo) e curar na forma. Ao cair, o excesso de dano passa para a druida.',
+      'Estrelas, Pastor, Sonhos, Esporos: os itens de cada círculo. Fogo: invoque o espírito.',
+      'Artífice: elixir, Manopla, canhão e o Defensor de Aço (comande com a ação bônus).']
   }
 };
