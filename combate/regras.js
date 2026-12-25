@@ -33,7 +33,7 @@ function rolar(s, crit) {
   var e = typeof s === 'string' ? expr(s) : s, faces = [], soma = e.mod;
   e.termos.forEach(function (t) {
     var n = Math.abs(t.n) * (crit ? 2 : 1);
-    for (var i = 0; i < n; i++) { var v = API && API.maxDados ? t.f : d(t.f); faces.push({ f: t.f, v: v }); soma += t.n < 0 ? -v : v }
+    for (var i = 0; i < n; i++) { var v = API && API.maxDados ? t.f : d(t.f); if (API && API.rerola > 0 && v <= t.f / 2) { API.rerola--; v = d(t.f); } faces.push({ f: t.f, v: v }); soma += t.n < 0 ? -v : v }
   });
   return { faces: faces, mod: e.mod, total: Math.max(0, soma), texto: textoExpr(e) };
 }

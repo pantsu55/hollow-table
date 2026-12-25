@@ -1,0 +1,16 @@
+# Etapa 14: Feiticeiro e Mago
+exec(open('/tmp/vila/c_etapa9_base.py').read())
+def zera(q):
+    G("G.U.forEach(function(u){Object.assign(u.rec,u.fi.recursos);u.hp=u.hpMax;if(u.team==='b')u.hp=u.hpMax=200;u.ef={}})"); slots(q); vez(q)
+ev("__G.reacoes('sempre')")
+confere('doze conjuradores', G("return G.U.filter(function(u){return u.fi.arc||u.fi.feit}).length"), 12)
+confere('metamagias escolhidas', G("return %s.fi.meta"%u_('Caos')), ['acelerada','potencializada'])
+zera('Caos'); G("G.menu()"); escolhe('Magia Acelerada'); confere('armada', ef1('Caos','meta'), True)
+confere('acelerada vira bônus', G("return G.mgDe(%s,'misseis').tempo"%u_('Caos')), 'bonus')
+pts=G("return %s.rec.feiticaria"%u_('Caos')); Ga("await G.conjurar(%s,'misseis',%s,[%s,%s,%s])"%(u_('Caos'),u_('Goblin B'),u_('Goblin B'),u_('Goblin B'),u_('Goblin B'))); pronto(); confere('gasta 2 pontos', pts-G("return %s.rec.feiticaria"%u_('Caos')), 2)
+zera('Dracônico'); G("G.menu()"); e1=G("return %s.slots[1]"%u_('Dracônico')); escolhe('Criar espaço de 1º'); confere('cria espaço', [G("return %s.slots[1]"%u_('Dracônico'))-e1, G("return %s.rec.feiticaria"%u_('Dracônico'))], [1,3])
+zera('Adivinho'); G("%s.presagios=[20,1];G.menu()"%u_('Adivinho')); escolhe('Prodígio: usar 1'); tocaU('Goblin G'); confere('presságio no alvo', G("return %s.ef.presagio"%u_('Goblin G')), 1)
+zera('Lâmina'); c0=G("return G.ca(%s)"%u_('Lâmina')); G("G.menu()"); escolhe('Canção da Lâmina'); confere('Canção soma Inteligência', G("return G.ca(%s)"%u_('Lâmina'))>c0, True)
+zera('Encantador'); poe('Goblin H',7,2); G("G.menu()"); d20(2); escolhe('Olhar Hipnótico'); tocaU('Goblin H'); pronto(); d20(); confere('Olhar Hipnótico', ef1('Goblin H','incapacitado'), True)
+zera('Abjurador'); Ga("await G.conjurar(%s,'armadura-arcana',%s)"%(u_('Abjurador'),u_('Abjurador'))); pronto(); confere('Proteção Arcana ergue', G("return !!%s.ef.barreira"%u_('Abjurador')), True)
+h=U('Abjurador')['hp']; Ga("await G.dano(%s,5,'cortante')"%u_('Abjurador')); pronto(); confere('absorve o dano', U('Abjurador')['hp'], h)

@@ -960,5 +960,42 @@ var MAPAS = {
       'Canalizar Divindade no menu de cada clérigo: Preservar a Vida, Radiância da Aurora, Duplicata, Caminho para a Sepultura e os outros.',
       'Luz e Tempestade têm reações (Labareda Protetora, Ira da Tempestade). Guerra: ataque bônus e Golpe Dirigido.',
       'Forja: +1 de CA. Crepúsculo: vantagem na iniciativa. Ordem: ao conjurar num aliado, ele pode atacar.']
+  },
+  etapa14a: {
+    id: 'etapa14a', nome: 'Etapa 14 · Feiticeiro e Mago', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Metamagia, Fonte de Magia e as subclasses de Feiticeiro e Mago.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Dracônico', x: 1, z: 1, f: [1, 0], cfg: { cls: 'feiticeiro', sub: 'draconica', race: 'humano', sr: 'padrao', lvl: 5, ch: { meta: ['cuidadosa','gemea'] }, nome: 'Dracônico' } },
+      { id: 'goblin', n: 'Goblin A', x: 3, z: 1, f: [0, 1] },
+      { id: 'zarek', n: 'Caos', x: 1, z: 2, f: [1, 0], cfg: { cls: 'feiticeiro', sub: 'selvagem', race: 'humano', sr: 'padrao', lvl: 5, ch: { meta: ['acelerada','potencializada'] }, nome: 'Caos' } },
+      { id: 'goblin', n: 'Goblin B', x: 3, z: 2, f: [0, 1] },
+      { id: 'zarek', n: 'Sombrio', x: 1, z: 3, f: [1, 0], cfg: { cls: 'feiticeiro', sub: 'sombra', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Sombrio' } },
+      { id: 'goblin', n: 'Goblin C', x: 3, z: 3, f: [0, 1] },
+      { id: 'zarek', n: 'Tormenta', x: 1, z: 4, f: [1, 0], cfg: { cls: 'feiticeiro', sub: 'tempestade', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Tormenta' } },
+      { id: 'goblin', n: 'Goblin D', x: 3, z: 4, f: [0, 1] },
+      { id: 'zarek', n: 'Relojoeiro', x: 1, z: 5, f: [1, 0], cfg: { cls: 'feiticeiro', sub: 'mecanica', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Relojoeiro' } },
+      { id: 'goblin', n: 'Goblin E', x: 3, z: 5, f: [0, 1] },
+      { id: 'zarek', n: 'Abjurador', x: 1, z: 6, f: [1, 0], cfg: { cls: 'mago', sub: 'abjuracao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Abjurador' } },
+      { id: 'goblin', n: 'Goblin F', x: 3, z: 6, f: [0, 1] },
+      { id: 'zarek', n: 'Adivinho', x: 6, z: 1, f: [1, 0], cfg: { cls: 'mago', sub: 'adivinhacao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Adivinho' } },
+      { id: 'goblin', n: 'Goblin G', x: 8, z: 1, f: [0, 1] },
+      { id: 'zarek', n: 'Encantador', x: 6, z: 2, f: [1, 0], cfg: { cls: 'mago', sub: 'encantamento', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Encantador' } },
+      { id: 'goblin', n: 'Goblin H', x: 8, z: 2, f: [0, 1] },
+      { id: 'zarek', n: 'Evocador', x: 6, z: 3, f: [1, 0], cfg: { cls: 'mago', sub: 'evocacao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Evocador' } },
+      { id: 'goblin', n: 'Goblin I', x: 8, z: 3, f: [0, 1] },
+      { id: 'zarek', n: 'Necromante', x: 6, z: 4, f: [1, 0], cfg: { cls: 'mago', sub: 'necromancia', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Necromante' } },
+      { id: 'goblin', n: 'Goblin J', x: 8, z: 4, f: [0, 1] },
+      { id: 'zarek', n: 'Lâmina', x: 6, z: 5, f: [1, 0], cfg: { cls: 'mago', sub: 'lamina', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Lâmina' } },
+      { id: 'goblin', n: 'Goblin K', x: 8, z: 5, f: [0, 1] },
+      { id: 'zarek', n: 'Guerra', x: 6, z: 6, f: [1, 0], cfg: { cls: 'mago', sub: 'guerra', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Guerra' } },
+      { id: 'goblin', n: 'Goblin L', x: 8, z: 6, f: [0, 1] },
+      { id: 'zumbi', n: 'Zumbi', x: 11, z: 5, f: [0, 1] }],
+    testes: [
+      'Feiticeiro: arme uma metamagia e depois conjure. Crie espaços com os pontos.',
+      'Adivinho: guarde um número do Prodígio em alguém. Lâmina: Canção da Lâmina. Encantador: Olhar Hipnótico.',
+      'Abjurador: conjure uma abjuração para erguer a Proteção Arcana.']
   }
 };

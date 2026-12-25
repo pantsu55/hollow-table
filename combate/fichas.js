@@ -316,6 +316,20 @@ function combatente(f, op) {
     [['maoaberta', 'maoAberta'], ['bebado', 'bebado'], ['misericordia', 'misericordia'], ['longamorte', 'longaMorte'], ['kensei', 'kensei']].forEach(function (x) { if (es('monge', x[0], 3)) fi[x[1]] = 1 })
   }
   if (e('feiticeiro', 2)) rec.feiticaria = col('Pontos de feitiçaria');
+  if (e('feiticeiro', 3)) fi.meta = ((S.ch || {}).meta || []).slice();
+  if (e('feiticeiro', 1) && sub) {
+    fi.feit = { k: sub.k, nv: nv, car: Math.max(1, mods.car), pb: prof };
+    if (sub.k === 'selvagem') rec.mares = 1;
+    if (sub.k === 'almadivina') rec.favor = 1;
+    if (sub.k === 'sombra') { rec.sepultura = 1; fi.escuro = Math.max(fi.escuro || 0, 120); }
+    if (sub.k === 'mecanica') rec.equilibrio = prof;
+  }
+  if (e('mago', 2) && sub) {
+    fi.arc = { k: sub.k, nv: nv, int: Math.max(1, mods.int), pb: prof };
+    if (sub.k === 'lamina') rec.cancao = prof;
+    if (sub.k === 'adivinhacao') rec.prodigio = 2;
+    if (sub.k === 'abjuracao') rec.barreira = 2 * nv + mods.int;
+  }
   if (es('guerreiro', 'mestre', 3)) { rec.superioridade = nv >= 15 ? 6 : nv >= 7 ? 5 : 4; fi.dadoSup = nv >= 18 ? 12 : nv >= 10 ? 10 : 8; fi.cdManobra = 8 + prof + Math.max(mods.for, mods.des); fi.manobras = ((S.ch || {}).manobra || []).slice() }
   /* estilos de Tasha: Técnica Superior (uma manobra e um d6) e Combate às Cegas (percepção às cegas 3 m) */
   if (estilos.superior) { if (rec.superioridade) { rec.superioridade++; fi.dadoExtra = 1 } else { rec.superioridade = 1; fi.dadoSup = 6; fi.cdManobra = 8 + prof + Math.max(mods.for, mods.des); fi.manobras = (((S.ch || {}).manobra || []).slice(0, 1)); if (!fi.manobras.length) fi.manobras = ['ataque-derrubar'] } }
