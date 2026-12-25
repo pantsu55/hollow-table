@@ -315,7 +315,7 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - Não gaste a reação na mão (`u.reacao = false`) fora de `reage`: o ajuste Perguntar/Sempre/Nunca e a ordem da iniciativa ficam de fora.
 
 ### Efeitos visuais (padrão)
-- Primeiro reaproveite os 27 efeitos de `fx/` (globo e mao_magica entraram na etapa 6; estrondo, as ondas do Estrondo, nos ajustes da etapa 7; nuvem_chuva, a nuvem do Criar Água, pedida pelo Gabriel em 16/12/2026).
+- Primeiro reaproveite os 28 efeitos de `fx/` (globo e mao_magica entraram na etapa 6; estrondo, as ondas do Estrondo, nos ajustes da etapa 7; nuvem_chuva, a nuvem do Criar Água, pedida pelo Gabriel em 16/12/2026). **raio_ceu** (etapa 9, 25/12/2026, aprovado pelo Gabriel): raio em zigue-zague que desce e estoura no chão (99×144 px, 14 quadros a 20 por segundo, peça `bolt_strike` da bancada, efeito 6db9662c no My effects, alfa só 0 e 255); toca em `Convocar Relâmpago` (`explodeArea` com `fxn='raio_ceu'`) e, no `Relâmpago`, em cada criatura atingida (`mg.fxAlvo`, além do `choque` ao longo da linha). Cenário: `c_mapa_etapa9g_raio`.
 - Efeito novo: folha animada em pixel art, feita quadro a quadro na bancada de efeitos do PixelLab (`vfx_workbench`, que não gasta créditos), no modo cuidadoso, e importada com `fx/add.py`.
 - Mesmo estilo dos atuais: pixels nítidos, sem degradê de transparência nem desfoque; 8 a 14 cores por efeito; núcleo claro com anéis e faíscas; golpes e projéteis entre 30 e 60 px; efeitos de área do tamanho da área no grid; 6 a 24 quadros, a 12 a 16 quadros por segundo.
 - Nunca uma imagem parada esticada e esmaecida por código: era assim nos efeitos antigos, que o Gabriel achou feios.

@@ -271,5 +271,16 @@
 "loop": true,
 "cols": 4,
 "efeito": "8cd0fd7d-0727-4258-abed-9d0e9f299320"
+},
+"raio_ceu": {
+"w": 99,
+"h": 144,
+"n": 14,
+"fps": 20,
+"ax": 49,
+"ay": 138,
+"loop": false,
+"id": "6db9662c-1ba1-4eb5-aa74-77103546d5d9",
+"cols": 4
 }
 }

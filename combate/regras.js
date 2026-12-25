@@ -188,7 +188,7 @@ var MAGIAS = {
   'esquentar-metal': { rod: 10, nome: 'Esquentar Metal', en: 'Heat Metal', ck: 'heat-metal', circ: 2, tempo: 'acao', alcance: 60, alvo: 'inimigo', alvos: 1, conc: 1, dano: '2d8', tipo: 'fogo', metal: 1 },
   'sugestao': { rod: 4800, nome: 'Sugestão', en: 'Suggestion', circ: 2, tempo: 'acao', alcance: 30, alvo: 'inimigo', alvos: 1, salv: 'sab', conc: 1, sugestao: 1 },
   /* etapa 9 (magias de 3º círculo), 1ª parte */
-  'relampago': { nome: 'Relâmpago', en: 'Lightning Bolt', circ: 3, tempo: 'acao', alcance: 100, alvo: 'direcao', area: { forma: 'linha', tam: 100, larg: 5, de: 'si' }, salv: 'des', metade: 1, dano: '8d6', tipo: 'elétrico', fx: 'choque' },
+  'relampago': { nome: 'Relâmpago', en: 'Lightning Bolt', circ: 3, tempo: 'acao', alcance: 100, alvo: 'direcao', area: { forma: 'linha', tam: 100, larg: 5, de: 'si' }, salv: 'des', metade: 1, dano: '8d6', tipo: 'elétrico', fx: 'choque', fxAlvo: 'raio_ceu' },
   'destruicao-cegante': { rod: 10, nome: 'Destruição Cegante', en: 'Blinding Smite', circ: 3, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, proxGolpe: { arma: 'corpo', dano: '3d8', tipo: 'radiante', efeito: 'cego' } },
   'protecao-energia': { rod: 600, nome: 'Proteção contra Energia', en: 'Protection from Energy', circ: 3, tempo: 'acao', alcance: 5, alvo: 'aliado', conc: 1, efeito: 'protEnergia', apoio: 'protEnergia' },
   'lentidao': { rod: 10, nome: 'Lentidão', en: 'Slow', circ: 3, tempo: 'acao', alcance: 120, alvo: 'inimigo', alvos: 6, salv: 'sab', conc: 1, condAlvo: { k: 'lentidao', repete: 1 } },
