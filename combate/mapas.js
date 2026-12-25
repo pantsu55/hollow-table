@@ -699,5 +699,28 @@ var MAPAS = {
       'Guardião: em Fúria, o 1º alvo acertado no turno ataca os outros com desvantagem, e os outros resistem ao dano dele.',
       'Samurai: Espírito Combativo (ação bônus): vantagem nos ataques com arma no turno e 5 PV temporários, 3 vezes por descanso longo.',
       'Dragão: Retomar o Fôlego também cura 5 PV em até 3 aliados feridos a 18 m; há quatro, então o jogo pergunta quais.']
+  },
+  etapa10d: {
+    id: 'etapa10d', nome: 'Etapa 10 · Guerreiro e Bárbaro (4ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Um Cavaleiro, um Arqueiro Arcano e um Cavaleiro Arcano contra seis goblins.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Cavaleiro', x: 4, z: 3, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'cavaleiro', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Cavaleiro' } },
+      { id: 'zarek', n: 'Arqueiro', x: 2, z: 5, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'arqueiro', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Arqueiro', ch: { tiro: ['explosao', 'debilitante'] } } },
+      { id: 'zarek', n: 'Arcano', x: 4, z: 7, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'eldritch', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Arcano' } },
+      { id: 'goblin', n: 'Goblin F', x: 6, z: 3, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin A', x: 5, z: 3, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 8, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 9, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin D', x: 9, z: 6, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin E', x: 7, z: 7, f: [0, 1] }],
+    testes: [
+      'Cavaleiro: todo acerto corpo a corpo marca o alvo; ao lado do Cavaleiro, o marcado tem desvantagem para atacar os outros.',
+      'Se um marcado ferir outro herói, no turno seguinte aparece o Golpe de punição (ação bônus): vantagem e +2 de dano. Usos: modificador de Força por descanso longo.',
+      'Arqueiro: arme a Flecha Explosiva ou a Debilitante e atire com o arco; o uso só se gasta no acerto, uma por turno, 2 por descanso curto.',
+      'Os outros tiros: toque no card do Arqueiro → Trocar personagem → Tiros Arcanos. Buscadora e Perfurante viram botões próprios, sem jogada de ataque.',
+      'Cavaleiro Arcano: tem truques e magias de 1º círculo (Escudo Arcano na reação). Arremesse uma arma e use Chamar (ação bônus): ela volta para a mão.']
   }
 };

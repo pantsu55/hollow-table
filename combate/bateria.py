@@ -24,6 +24,7 @@ TESTES += ['c_mapa_etapa8b', 'c_mapa_etapa8b_tela', 'c_invisiveis', 'c_invisivei
 TESTES += ['c_mapa_etapa9a', 'c_mapa_etapa9a_tela', 'c_mapa_etapa9b', 'c_mapa_etapa9b_tela', 'c_mapa_etapa9b_revisao', 'c_mapa_etapa9c', 'c_mapa_etapa9c_tela', 'c_mapa_etapa9d', 'c_mapa_etapa9d_tela', 'c_mapa_etapa9e', 'c_mapa_etapa9e_tela', 'c_mapa_etapa9f', 'c_mapa_etapa9f_tela', 'c_mapa_etapa9g', 'c_mapa_etapa9g_tela', 'c_mapa_etapa9h', 'c_mapa_etapa9h_tela', 'c_mapa_etapa9i', 'c_mapa_etapa9i_tela', 'c_mapa_etapa9g_raio']   # etapa 9: magias de 3º círculo
 TESTES += ['c_mapa_etapa10a', 'c_mapa_etapa10a_tela', 'c_mapa_etapa10b', 'c_mapa_etapa10b_tela']   # etapa 10: Guerreiro e Bárbaro
 TESTES += ['c_mapa_etapa10c', 'c_mapa_etapa10c_tela']
+TESTES += ['c_mapa_etapa10d', 'c_mapa_etapa10d_tela']
 extra = [t for t in sys.argv[1:] if t not in TESTES]  # cenários novos da etapa (nomes sem .py)
 falhas = []
 # contas das fichas, sem navegador: os 5 heróis e todas as combinações de raça, classe, subclasse e nível

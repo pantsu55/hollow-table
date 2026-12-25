@@ -1,0 +1,16 @@
+# Etapa 10 (4ª parte): telas: menu do Cavaleiro com o golpe de punição, Tiros Arcanos armados, flecha explosiva e Chamar a arma
+exec(open('/tmp/vila/c_acao_base.py').read())
+TAM=ev("window.innerWidth")
+def foto(nome): pg.screenshot(path='/tmp/vila/ui/%s_%d.png'%(nome,TAM))
+N=dict((n,i) for i,n in enumerate(G("return G.U.map(function(u){return u.name})")))
+def i(n): return 'G.U[%d]'%N[n]
+ev("__G.rapido()")
+G("G.U.forEach(function(u){if(u.team==='b')u.hp=u.hpMax=200})")
+vez('Cavaleiro'); d20(15); Ga("await G.atacar(%s,%s,%s.fi.armas[0])"%(i('Cavaleiro'),i('Goblin A'),i('Cavaleiro'))); d20(); pronto()
+Ga("await G.dano(%s,2,'cortante',%s)"%(i('Arqueiro'),i('Goblin A'))); pronto(); G("G.proxRodada()"); vez('Cavaleiro'); G("G.menu()"); espera(900); foto('e10d_cavaleiro')
+vez('Arqueiro'); G("G.menu()"); escolhe('Flecha Explosiva'); espera(600); foto('e10d_arqueiro')
+d20(15); Ga("await G.atacar(%s,%s,%s.fi.armas[0])"%(i('Arqueiro'),i('Goblin C'),i('Arqueiro'))); d20(); pronto(); espera(200); foto('e10d_explosao')
+vez('Arcano'); G("var u=%s,a=u.fi.armas.filter(function(a){return a.arremesso||a.consome})[0];if(a){G.soltaArremesso(u,%s,a.distancia?a:G.arremessada(a));G.menu()}"%(i('Arcano'),i('Goblin E'))); espera(900); foto('e10d_arcano')
+def dentro(sel): return ev("(function(){return [].every.call(document.querySelectorAll(%s),function(b){var r=b.getBoundingClientRect();if(!r.width)return true;return r.left>=0&&r.right<=innerWidth+1})})()"%json.dumps(sel))
+confere('os botões do menu cabem na largura', dentro('#acoes button, #menu button'), True)
+print('fotos feitas', TAM)

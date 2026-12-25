@@ -37,15 +37,15 @@ var CL = {
 };
 /* ajustes de subclasse: atributos, kit e opções */
 var SUBCL = {
-  'guerreiro:arqueiro': { at: 'des con sab int for car', eq: [1, 0, 0, 0], arma: 'Rapieira', ch: { estg: ['arquearia'] } },
-  'guerreiro:eldritch': { at: 'for con int des sab car' },
+  'guerreiro:arqueiro': { at: 'des con int sab for car', eq: [1, 1, 0, 0], arma: 'Rapieira', ch: { estg: ['arquearia'] } },
+  'guerreiro:eldritch': { at: 'for con int des sab car', eq: [0, 0, 1, 0] },
   'ladino:trapaceiro': { at: 'des int con car sab for' },
   'bardo:espadas': { at: 'car des con sab int for' },
   'clerigo:guerra': { at: 'sab for con des car int' }, 'clerigo:tempestade': { at: 'sab for con des car int' }
 };
 /* opções preferidas (só o que muda o combate; o resto pega a primeira que servir) */
 var PREF_CH = { estg: ['defesa', 'duelismo'], estp: ['defesa', 'duelismo'], estr: ['arquearia', 'defesa'], estb: ['duelismo'], cac3: ['colosso'], totem3: ['urso'], pacto: ['lamina'], inv: ['explosao-agonizante', 'explosao-repulsiva', 'armadura-sombras'],
-  manobra: ['ataque-derrubar', 'ataque-preciso', 'contra-ataque'], meta: ['acelerada', 'gemea'], infusao: ['defesa-aprimorada', 'arma-aprimorada', 'disparo-repetidor', 'arma-retornavel'], terra: ['floresta'], ancestral: ['vermelho'] };
+  manobra: ['ataque-derrubar', 'ataque-preciso', 'contra-ataque'], tiro: ['explosao', 'debilitante'], meta: ['acelerada', 'gemea'], infusao: ['defesa-aprimorada', 'arma-aprimorada', 'disparo-repetidor', 'arma-retornavel'], terra: ['floresta'], ancestral: ['vermelho'] };
 var TRUQUES = ['eldritch-blast', 'fire-bolt', 'sacred-flame', 'ray-of-frost', 'shocking-grasp', 'spare-the-dying', 'vicious-mockery', 'produce-flame', 'thorn-whip', 'shillelagh', 'toll-the-dead', 'chill-touch', 'guidance', 'mage-hand', 'minor-illusion', 'light', 'mending', 'prestidigitation'];
 var MAGIAS = ['magic-missile', 'bless', 'cure-wounds', 'healing-word', 'guiding-bolt', 'hunters-mark', 'sleep', 'fireball', 'mass-healing-word', 'haste', 'fly', 'scorching-ray', 'hold-person', 'misty-step', 'spider-climb', 'longstrider', 'expeditious-retreat',
   'shield', 'mage-armor', 'hex', 'burning-hands', 'thunderwave', 'faerie-fire', 'entangle', 'dissonant-whispers', 'shield-of-faith', 'armor-of-agathys', 'hellish-rebuke', 'heroism', 'command', 'bane', 'goodberry', 'ensnaring-strike', 'divine-favor', 'wrathful-smite',
@@ -271,6 +271,9 @@ function combatente(f, op) {
   if (es('barbaro', 'ancestral', 3)) fi.ancestrais = 1;
   if (es('guerreiro', 'samurai', 3)) { rec.espirito = 3; bonus.push('espirito'); fi.espirito = nv >= 15 ? 15 : nv >= 10 ? 10 : 5 }   /* espirito: PV temporários do Espírito Combativo */
   if (es('guerreiro', 'dragaopurpura', 3)) fi.gritoGuerra = nv;
+  if (es('guerreiro', 'cavaleiro', 3)) { rec.punicao = Math.max(1, mods.for); fi.marcaCav = Math.floor(nv / 2) }   /* dano extra do golpe de punição */
+  if (es('guerreiro', 'eldritch', 3)) fi.vinculoArma = 1;
+  if (es('guerreiro', 'arqueiro', 3)) { rec.tiro = 2; fi.tiros = ((S.ch || {}).tiro || []).slice(); fi.cdTiro = 8 + prof + mods.int }
   if (e('bardo')) rec.inspiracao = Math.max(1, mods.car);
   if (e('monge', 2)) rec.ki = col('Ki');
   if (e('feiticeiro', 2)) rec.feiticaria = col('Pontos de feitiçaria');
