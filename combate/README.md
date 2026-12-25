@@ -308,6 +308,10 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
   - *Arqueiro Arcano*: `TIROS` tem os oito; os de acerto ficam armados (`ef.tiroArcano`) e gastam o uso (`rec.tiro`, 2 por descanso curto) só ao acertar com arco; `tiroEfeito` faz o efeito. Buscadora e Perfurante não têm jogada de ataque (`tiroDireto`). A Banidora usa o efeito `banido`, que conta como `dentro(o)` (fora do mapa). Um por turno (`tiroUsado`).
   - *Cavaleiro Arcano*: as magias já vinham do criador; `vinculoForaDaMao` e `chamaArma` trazem de volta uma das duas primeiras armas com a ação bônus.
   - Limites: os espinhos da Agarradora só ferem quando a criatura anda ou é empurrada, e a IA não os arranca; a Sombria não tira a percepção às cegas de quem a tem.
+- **5ª parte (25/12/2026):** mapa `etapa10e`; cenários `c_mapa_etapa10e` e `c_mapa_etapa10e_tela`.
+  - *Psiônico*: `rec.psi` = 2 x proficiência (o criador mostra 4d8 no 5º nível; vale o livro, 6d8), `fi.psi`; Golpe Psíquico armado (`ef.golpePsi`), reação `campoPsi`, `telecinese` e recuperar um dado.
+  - *Rúnico*: `gigante` (+1d6 uma vez por turno e vantagem em Força); runas Fogo (`ef.runaFogo`), Gelo (`ef.runaGelo`, +2 em `salvaguarda` e `rolaTeste`), Nuvem (reação `runaNuvem`, que troca o alvo do ataque por `cH.redir`) e Pedra (reação `runaPedra`, no momento `fimTurno`).
+  - Limites: o tamanho no mapa não muda; a Nuvem escolhe sozinha o inimigo mais perto do atacante; o Movimento Telecinético só move aliados, não objetos.
 
 ### Voltar e refazer a jogada (pedido do Gabriel, 14/12/2026)
 - Botões ◂ Voltar e Refazer ▸ nas Opções (linha Jogada). `marcaJogada()` guarda uma foto em `JOG` (até 120) sempre que o jogo para esperando o jogador: no fim de `acao()` e em `menu()` (começo de turno, ações livres). Fotos iguais não repetem; uma jogada nova depois de voltar apaga o que dava para refazer.

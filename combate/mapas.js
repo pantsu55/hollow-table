@@ -722,5 +722,25 @@ var MAPAS = {
       'Arqueiro: arme a Flecha Explosiva ou a Debilitante e atire com o arco; o uso só se gasta no acerto, uma por turno, 2 por descanso curto.',
       'Os outros tiros: toque no card do Arqueiro → Trocar personagem → Tiros Arcanos. Buscadora e Perfurante viram botões próprios, sem jogada de ataque.',
       'Cavaleiro Arcano: tem truques e magias de 1º círculo (Escudo Arcano na reação). Arremesse uma arma e use Chamar (ação bônus): ela volta para a mão.']
+  },
+  etapa10e: {
+    id: 'etapa10e', nome: 'Etapa 10 · Guerreiro e Bárbaro (5ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Um Guerreiro Psiônico, um Cavaleiro Rúnico e um segundo Rúnico (Nuvem e Gelo) contra cinco goblins.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Psiônico', x: 3, z: 3, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'psiquico', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Psiônico' } },
+      { id: 'zarek', n: 'Rúnico', x: 3, z: 5, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'runico', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Rúnico', ch: { runa: ['fogo', 'pedra'] } } },
+      { id: 'zarek', n: 'Gélido', x: 3, z: 7, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'runico', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Gélido', ch: { runa: ['nuvem', 'gelo'] } } },
+      { id: 'goblin', n: 'Goblin A', x: 4, z: 3, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 4, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 4, z: 7, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin D', x: 9, z: 4, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin E', x: 9, z: 6, f: [0, 1] }],
+    testes: [
+      'Psiônico: arme o Golpe Psíquico e ataque (1d8+mod de energia no acerto). Quando um herói for acertado, aparece a reação Campo Protetor. Movimento Telecinético move um aliado até 9 m.',
+      'Rúnico: Poder do Gigante (ação bônus) dá vantagem em Força e +1d6 por turno; a Runa do Fogo prende e queima; a Runa da Pedra reage quando um goblin termina o turno perto.',
+      'Gélido: Runa da Nuvem passa um golpe para um goblin; Runa do Gelo dá +2 em Força e Constituição.']
   }
 };

@@ -45,7 +45,7 @@ var SUBCL = {
 };
 /* opções preferidas (só o que muda o combate; o resto pega a primeira que servir) */
 var PREF_CH = { estg: ['defesa', 'duelismo'], estp: ['defesa', 'duelismo'], estr: ['arquearia', 'defesa'], estb: ['duelismo'], cac3: ['colosso'], totem3: ['urso'], pacto: ['lamina'], inv: ['explosao-agonizante', 'explosao-repulsiva', 'armadura-sombras'],
-  manobra: ['ataque-derrubar', 'ataque-preciso', 'contra-ataque'], tiro: ['explosao', 'debilitante'], meta: ['acelerada', 'gemea'], infusao: ['defesa-aprimorada', 'arma-aprimorada', 'disparo-repetidor', 'arma-retornavel'], terra: ['floresta'], ancestral: ['vermelho'] };
+  manobra: ['ataque-derrubar', 'ataque-preciso', 'contra-ataque'], tiro: ['explosao', 'debilitante'], runa: ['fogo', 'pedra'], meta: ['acelerada', 'gemea'], infusao: ['defesa-aprimorada', 'arma-aprimorada', 'disparo-repetidor', 'arma-retornavel'], terra: ['floresta'], ancestral: ['vermelho'] };
 var TRUQUES = ['eldritch-blast', 'fire-bolt', 'sacred-flame', 'ray-of-frost', 'shocking-grasp', 'spare-the-dying', 'vicious-mockery', 'produce-flame', 'thorn-whip', 'shillelagh', 'toll-the-dead', 'chill-touch', 'guidance', 'mage-hand', 'minor-illusion', 'light', 'mending', 'prestidigitation'];
 var MAGIAS = ['magic-missile', 'bless', 'cure-wounds', 'healing-word', 'guiding-bolt', 'hunters-mark', 'sleep', 'fireball', 'mass-healing-word', 'haste', 'fly', 'scorching-ray', 'hold-person', 'misty-step', 'spider-climb', 'longstrider', 'expeditious-retreat',
   'shield', 'mage-armor', 'hex', 'burning-hands', 'thunderwave', 'faerie-fire', 'entangle', 'dissonant-whispers', 'shield-of-faith', 'armor-of-agathys', 'hellish-rebuke', 'heroism', 'command', 'bane', 'goodberry', 'ensnaring-strike', 'divine-favor', 'wrathful-smite',
@@ -273,6 +273,9 @@ function combatente(f, op) {
   if (es('guerreiro', 'dragaopurpura', 3)) fi.gritoGuerra = nv;
   if (es('guerreiro', 'cavaleiro', 3)) { rec.punicao = Math.max(1, mods.for); fi.marcaCav = Math.floor(nv / 2) }   /* dano extra do golpe de punição */
   if (es('guerreiro', 'eldritch', 3)) fi.vinculoArma = 1;
+  /* Psiônico (TCoE): dados = 2 x proficiência (o criador mostra 4d8 no 5º nível; o livro dá 6d8) */
+  if (es('guerreiro', 'psiquico', 3)) { rec.psi = 2 * prof; rec.psiTele = 1; rec.psiRec = 1; fi.psi = { dado: nv >= 17 ? 12 : nv >= 11 ? 10 : nv >= 5 ? 8 : 6, mod: Math.max(1, mods.int) } }
+  if (es('guerreiro', 'runico', 3)) { fi.gigante = 1; rec.gigante = prof; fi.cdRuna = 8 + prof + mods.con; fi.runas = ((S.ch || {}).runa || []).slice(); fi.runas.forEach(function (r) { rec['runa_' + r] = 1 }) }
   if (es('guerreiro', 'arqueiro', 3)) { rec.tiro = 2; fi.tiros = ((S.ch || {}).tiro || []).slice(); fi.cdTiro = 8 + prof + mods.int }
   if (e('bardo')) rec.inspiracao = Math.max(1, mods.car);
   if (e('monge', 2)) rec.ki = col('Ki');

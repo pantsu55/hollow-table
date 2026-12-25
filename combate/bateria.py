@@ -25,6 +25,7 @@ TESTES += ['c_mapa_etapa9a', 'c_mapa_etapa9a_tela', 'c_mapa_etapa9b', 'c_mapa_et
 TESTES += ['c_mapa_etapa10a', 'c_mapa_etapa10a_tela', 'c_mapa_etapa10b', 'c_mapa_etapa10b_tela']   # etapa 10: Guerreiro e Bárbaro
 TESTES += ['c_mapa_etapa10c', 'c_mapa_etapa10c_tela']
 TESTES += ['c_mapa_etapa10d', 'c_mapa_etapa10d_tela']
+TESTES += ['c_mapa_etapa10e', 'c_mapa_etapa10e_tela']
 extra = [t for t in sys.argv[1:] if t not in TESTES]  # cenários novos da etapa (nomes sem .py)
 falhas = []
 # contas das fichas, sem navegador: os 5 heróis e todas as combinações de raça, classe, subclasse e nível

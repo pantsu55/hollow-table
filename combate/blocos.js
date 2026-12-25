@@ -107,7 +107,7 @@ function nomeArea(f) { var m = function (p) { return String(Math.round(p * 3) / 
 
 /* ------------------------------------------------------------------ descanso
    quando cada recurso volta; o que não está aqui (poções) não volta. u: { fi, hp, hpMax, rec, slots, slotsMax, dv, ef } */
-var VOLTA = { folego: 'curto', surto: 'curto', canalizar: 'curto', ki: 'curto', superioridade: 'curto', selvagem: 'curto', inspiracao: 'longo', furia: 'longo', espirito: 'longo', punicao: 'longo', tiro: 'curto', feiticaria: 'longo', maos: 'longo' };
+var VOLTA = { folego: 'curto', surto: 'curto', canalizar: 'curto', ki: 'curto', superioridade: 'curto', selvagem: 'curto', inspiracao: 'longo', furia: 'longo', espirito: 'longo', punicao: 'longo', tiro: 'curto', psi: 'longo', psiTele: 'curto', psiRec: 'curto', gigante: 'longo', runa_fogo: 'curto', runa_nuvem: 'curto', runa_gelo: 'curto', runa_pedra: 'curto', feiticaria: 'longo', maos: 'longo' };
 function volta(fi, k) { return k === 'inspiracao' && fi.nivel >= 5 ? 'curto' : VOLTA[k] }
 function descansa(u, tipo) {
   var longo = tipo === 'longo', ganhou = [];
