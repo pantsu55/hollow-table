@@ -549,5 +549,22 @@ var MAPAS = {
       'Maga: Manto do Cruzado: golpes de arma de quem está a até 9 m dela causam +1d4 radiante.',
       'Maga: Mortalha Espiritual (ação bônus): ataques contra alvo a até 3 m causam +1d8; ele não cura e anda menos.',
       'Maga: Aura de Vitalidade: com a ação bônus, o item "Aura de Vitalidade" cura 2d6 em quem está ferido na aura.']
+  },
+  etapa9e: {
+    id: 'etapa9e', nome: 'Etapa 9 · Magias de 3º círculo (5ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Uma maga com Toque Vampírico, Transferência de Vida, Dissipar Magia, Rogar Maldição e Remover Maldição, um guerreiro e dois goblins.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['toque-vampirico', 'transferencia-vida', 'dissipar-magia', 'rogar-maldicao', 'remover-maldicao', 'lentidao', 'medo'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 4, z: 6, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 4, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 9, z: 5, f: [0, 1], fi: { magias: ['lentidao'], conjurador: { atr: 'int', cd: 12, ataque: 4 } } }],
+    testes: [
+      'Maga: Toque Vampírico num goblin ao lado: 3d6 necrótico e ela recupera metade; depois o item "Toque Vampírico" repete com a ação.',
+      'Maga: Transferência de Vida no Guerreiro: ela sofre 4d8 necrótico e ele recupera o dobro.',
+      'Maga: Dissipar Magia no Goblin B ou no Guerreiro sob um efeito de magia: círculo igual ou menor acaba sozinho; maior pede teste.',
+      'Maga: Rogar Maldição (Sabedoria) num goblin: escolha entre desvantagem num atributo, nos ataques contra ela, perder a ação ou +1d8 necrótico; Remover Maldição desfaz.']
   }
 };
