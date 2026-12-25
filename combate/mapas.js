@@ -855,5 +855,27 @@ var MAPAS = {
       'Mentora: Ajudar a até 9 m como ação bônus. Batedor: quando um goblin termina o turno ao lado, ele se afasta.',
       'Espada: Ataque Furtivo num um contra um e sem ataque de oportunidade de quem atacou. Fantasma: o Furtivo respinga em outro.',
       'Lâmina: a segunda lâmina como ação bônus. Trapaceiro: magias de mago.']
+  },
+  etapa12a: {
+    id: 'etapa12a', nome: 'Etapa 12 · Paladino e Patrulheiro (1ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Paladinos: Cura pelas Mãos, Destruição Divina e Canalizar Divindade de cinco juramentos (os outros se escolhem em Trocar personagem).',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Devota', x: 3, z: 1, f: [1, 0], cfg: { cls: 'paladino', sub: 'devocao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Devota' } },
+      { id: 'zarek', n: 'Vingador', x: 3, z: 3, f: [1, 0], cfg: { cls: 'paladino', sub: 'vinganca', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Vingador' } },
+      { id: 'zarek', n: 'Ancião', x: 3, z: 5, f: [1, 0], cfg: { cls: 'paladino', sub: 'ancioes', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Ancião' } },
+      { id: 'zarek', n: 'Conquista', x: 3, z: 7, f: [1, 0], cfg: { cls: 'paladino', sub: 'conquista', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Conquista' } },
+      { id: 'zarek', n: 'Coroa', x: 3, z: 9, f: [1, 0], cfg: { cls: 'paladino', sub: 'coroa', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Coroa' } },
+      { id: 'goblin', n: 'Goblin A', x: 4, z: 1, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 4, z: 3, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 4, z: 5, f: [0, 1] },
+      { id: 'zumbi', n: 'Zumbi', x: 6, z: 2, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin D', x: 4, z: 7, f: [0, 1] }],
+    testes: [
+      'Cura pelas Mãos: ação, escolha quantos PV gastar da reserva.',
+      'Destruição Divina: ao acertar corpo a corpo, o jogo pergunta se gasta um espaço (mais dado contra mortos-vivos).',
+      'Canalizar Divindade: Arma Sagrada ou Expulsar o Profano (Devota), Voto ou Abjurar (Vingador), vinhas (Ancião), Presença ou Golpe Guiado (Conquista), Reverter a Maré ou Desafio (Coroa).']
   }
 };

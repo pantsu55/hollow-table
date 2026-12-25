@@ -325,6 +325,10 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 
 - **3ª parte (25/12/2026):** caminhos de ladino (`ladinoMenu`): Assassinar (vantagem em quem não agiu), Luta Perspicaz (`perspicaz`) e Procurar bônus, Mestre da Tática, Escaramuçador (reação `escaramuca`, `fimTurno`), Espadachim (`duelo1a1`, sem oportunidade de quem atacou, Carisma na iniciativa), Lamentos da Sepultura (`lamentos`, `rec.lamento`), Lâmina Psíquica (armas `lamina-psi` e segunda lâmina). Ladrão e Trapaceiro já vinham prontos. Fora: crítico em surpreendido (o jogo não marca surpresa), perícias fora de combate. Mapa `etapa11c`; cenários `c_mapa_etapa11c` e `c_mapa_etapa11c_tela`.
 
+### Paladino e Patrulheiro (etapa 12)
+
+- Paladino: Cura pelas Mãos (`curaMaos`), Destruição Divina (`destruicaoDivina`, pergunta depois do acerto corpo a corpo) e Canalizar Divindade dos nove juramentos no `paladinoMenu`; Golpe Guiado e Repreender os Violentos são reações. O dado do juramento fica em `fi.jura` (não em `fi.juramento`, que já é do criador).
+
 ### Voltar e refazer a jogada (pedido do Gabriel, 14/12/2026)
 - Botões ◂ Voltar e Refazer ▸ nas Opções (linha Jogada). `marcaJogada()` guarda uma foto em `JOG` (até 120) sempre que o jogo para esperando o jogador: no fim de `acao()` e em `menu()` (começo de turno, ações livres). Fotos iguais não repetem; uma jogada nova depois de voltar apaga o que dava para refazer.
 - `fotoJogada()` copia cada unidade campo a campo (menos `SKIP_U`: desenho, ficha, animação), a ordem e a vez, `MAGICO` (menos os desenhos, `SKIP_M`), `FOGO`, `QUEIMADO`, o chão chamuscado (`CHAO_Q`), `CHAO`, `LUZ_CHAO`, `NUVENS`, luz e tempo. Dentro dos valores: outra unidade vira `{__u}`; o que é da ficha (armas), funções e objetos do three.js ficam por referência (`{__r}`); Set e Map viram listas.

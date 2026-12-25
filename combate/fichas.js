@@ -308,6 +308,8 @@ function combatente(f, op) {
   if (estilos.desarmado) { fi.estiloDesarmado = 1; desarmado.dano = '1d' + (!escudo && !armas.some(function (a) { return a.id !== 'desarmado' }) ? 8 : 6) + (mods.for ? (mods.for > 0 ? '+' : '') + mods.for : '') }
   if (e('paladino')) rec.maos = 5 * nv;
   if (e('paladino', 3)) rec.canalizar = 1;
+  if (e('paladino', 2)) fi.smite = 1;
+  if (e('paladino', 3) && sub) fi.jura = { k: sub.k, cd: 8 + prof + mods.car, car: Math.max(1, mods.car), nivel: nv };
   if (e('druida', 2)) rec.selvagem = 2;
   if (temTr('Máscara da Natureza')) fi.mascara = 1;
   var dvm = (sr && sr.dv) || (r && r.dv) || 0; if (dvm) fi.escuro = Math.round(dvm / 0.3);   /* visão no escuro em pés (etapa 5c): 18 m = 60 pés */
