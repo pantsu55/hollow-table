@@ -742,5 +742,27 @@ var MAPAS = {
       'Psiônico: arme o Golpe Psíquico e ataque (1d8+mod de energia no acerto). Quando um herói for acertado, aparece a reação Campo Protetor. Movimento Telecinético move um aliado até 9 m.',
       'Rúnico: Poder do Gigante (ação bônus) dá vantagem em Força e +1d6 por turno; a Runa do Fogo prende e queima; a Runa da Pedra reage quando um goblin termina o turno perto.',
       'Gélido: Runa da Nuvem passa um golpe para um goblin; Runa do Gelo dá +2 em Força e Constituição.']
+  },
+  etapa10f: {
+    id: 'etapa10f', nome: 'Etapa 10 · Guerreiro e Bárbaro (6ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Um Arauto da Tempestade, uma Fera, um bárbaro da Magia Selvagem e um Furioso de Batalha contra cinco goblins.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Arauto', x: 3, z: 3, f: [1, 0], cfg: { cls: 'barbaro', sub: 'tempestade', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Arauto' } },
+      { id: 'zarek', n: 'Fera', x: 3, z: 5, f: [1, 0], cfg: { cls: 'barbaro', sub: 'fera', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Fera' } },
+      { id: 'zarek', n: 'Selvagem', x: 3, z: 7, f: [1, 0], cfg: { cls: 'barbaro', sub: 'magiaselvagem', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Selvagem' } },
+      { id: 'zarek', n: 'Furioso', x: 8, z: 5, f: [1, 0], cfg: { cls: 'barbaro', sub: 'batalha', race: 'anao', sr: 'montanha', lvl: 5, nome: 'Furioso' } },
+      { id: 'goblin', n: 'Goblin A', x: 4, z: 3, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 4, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 4, z: 7, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin D', x: 9, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin E', x: 9, z: 7, f: [0, 1] }],
+    testes: [
+      'Arauto: ao entrar em Fúria, escolha o ambiente (deserto, mar ou tundra); a aura age na hora e, depois, a cada turno com a ação bônus.',
+      'Fera: ao entrar em Fúria, escolha mordida (cura quando está abaixo da metade), garras (um ataque a mais) ou cauda (reação na CA).',
+      'Selvagem: cada Fúria rola um efeito de magia selvagem no d8; o registro explica qual saiu.',
+      'Furioso: em Fúria, os espinhos da armadura viram um ataque de ação bônus, e agarrar fere o alvo.']
   }
 };

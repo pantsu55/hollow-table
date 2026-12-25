@@ -269,6 +269,10 @@ function combatente(f, op) {
   if (es('barbaro', 'totem', 3)) fi.totem = ((S.ch || {}).totem3 || [])[0] || 'urso';
   if (es('barbaro', 'fanatico', 3)) fi.furiaDivina = { dano: '1d6+' + Math.floor(nv / 2), tipo: 'radiante' };
   if (es('barbaro', 'ancestral', 3)) fi.ancestrais = 1;
+  if (es('barbaro', 'tempestade', 3)) fi.tempestade = { nv: nv, cd: 8 + prof + mods.con };
+  if (es('barbaro', 'fera', 3)) fi.fera = { forma: prof };   /* forma: PV que a mordida recupera */
+  if (es('barbaro', 'magiaselvagem', 3)) fi.selvagemF = { cd: 8 + prof + mods.con };
+  if (es('barbaro', 'batalha', 3)) fi.espinhosB = 1;
   if (es('guerreiro', 'samurai', 3)) { rec.espirito = 3; bonus.push('espirito'); fi.espirito = nv >= 15 ? 15 : nv >= 10 ? 10 : 5 }   /* espirito: PV temporários do Espírito Combativo */
   if (es('guerreiro', 'dragaopurpura', 3)) fi.gritoGuerra = nv;
   if (es('guerreiro', 'cavaleiro', 3)) { rec.punicao = Math.max(1, mods.for); fi.marcaCav = Math.floor(nv / 2) }   /* dano extra do golpe de punição */
