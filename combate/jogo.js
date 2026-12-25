@@ -1177,7 +1177,7 @@ var ORDEM=[],turnoI=-1,rodada=0,ativo=null,prep=null,sel=null,busy=false,modo=nu
    faz (usa, que altera o contexto: CA, metade do dano, desvantagem, magia anulada...). Cada personagem tem um ajuste
    por reação: Perguntar (padrão dos heróis), Sempre (padrão dos monstros) ou Nunca. Perguntar só pergunta quando a
    reação muda o resultado (o Escudo Arcano só aparece se o ataque passaria a errar). */
-var MOMENTOS={antes:'Antes da jogada de ataque',jogada:'Depois da jogada, antes do resultado',atingido:'Ao ser atingido',dano:'Ao sofrer dano',erra:'Quando um inimigo erra',conjura:'Quando alguém conjura',move:'Quando alguém se move',cai:'Ao cair',sofre:'Antes de sofrer o dano'};
+var MOMENTOS={antes:'Antes da jogada de ataque',jogada:'Depois da jogada, antes do resultado',atingido:'Ao ser atingido',dano:'Ao sofrer dano',erra:'Quando um inimigo erra',conjura:'Quando alguém conjura',move:'Quando alguém se move',cai:'Ao cair',sofre:'Antes de sofrer o dano',fimTurno:'Quando alguém termina o turno'};
 var AJUSTES=['perguntar','sempre','nunca'],NOME_AJ={perguntar:'Perguntar',sempre:'Sempre',nunca:'Nunca'};
 var AJ_REA={};try{AJ_REA=JSON.parse(localStorage.getItem('vila.reacoes')||'{}')||{}}catch(x){}
 function ajusteDe(u,k){var a=AJ_REA[u.name]&&AJ_REA[u.name][k];return AJUSTES.indexOf(a)>=0?a:(u.team==='a'?'perguntar':'sempre')}
