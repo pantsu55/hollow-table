@@ -566,5 +566,22 @@ var MAPAS = {
       'Maga: Transferência de Vida no Guerreiro: ela sofre 4d8 necrótico e ele recupera o dobro.',
       'Maga: Dissipar Magia no Goblin B ou no Guerreiro sob um efeito de magia: círculo igual ou menor acaba sozinho; maior pede teste.',
       'Maga: Rogar Maldição (Sabedoria) num goblin: escolha entre desvantagem num atributo, nos ataques contra ela, perder a ação ou +1d8 necrótico; Remover Maldição desfaz.']
+  },
+  etapa9f: {
+    id: 'etapa9f', nome: 'Etapa 9 · Magias de 3º círculo (6ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Uma maga com Passo Trovejante, Conjurar Rajada e Luz do Dia, um guerreiro e três goblins.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['passo-trovejante', 'conjurar-rajada', 'luz-dia'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 12, z: 1, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 4, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 3, z: 7, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 8, z: 5, f: [0, 1] }],
+    testes: [
+      'Maga: Passo Trovejante para uma casa a até 27 m: quem estava a até 3 m do lugar de onde ela saiu faz Constituição (3d10 trovejante, metade se passar).',
+      'Maga: Conjurar Rajada num cone de 18 m: Destreza, 3d8 do tipo da arma, metade se passar.',
+      'Maga: Luz do Dia num objeto: luz plena a 18 m e penumbra por mais 18 m.']
   }
 };
