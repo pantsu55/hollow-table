@@ -43,6 +43,19 @@ Nada daqui vai ao ar sem o Gabriel aprovar.
 - `supabase/migrations`: SQL das tabelas (campaigns, docs, pdocs, items, maps, map_objs, combats, rolls, shows,
   presence, members…), todas com RLS.
 
+## Desenho (redesenho de 12/2026, ramo `app-visual`)
+
+- `estilo.css` é a base das três páginas: fontes (em `fontes/`, sem Google Fonts), paletas, avisos, barras de vida. Mudou: suba o `?v=`.
+- Regra da cor: `--active` cheia só no que está ligado ou na mesa agora e no botão principal. Seleção é neutra (`--fg` ou `--surface-3`).
+- Títulos em Cinzel (`--font-display`), resto em Atkinson Next. Brilho só no que está ligado ou é o momento atual. Texto a partir de 13 px, toque de 44 px.
+- A cena é uma página de momentos (`S.notes`); Preparar e Narrar mostram a mesma página. No texto: `[[Nome do som, clima ou música]]`, `[[Imagem: legenda]]`, `[[Adversário: nome]]`, `[[Mapa]]`, e `> ` para ler em voz alta. Linha só com `[[…]]` vira cartão.
+- À direita: a mesa agora (Narrar) ou a estante (Preparar). O que não está em nenhum momento aparece no fim da página, então aventura antiga abre sem conversão.
+- Mestre: `renderPrep`, `renderMesa` (Narrar) e `renderJogo` (Mapa, `mesaView === 'jogo'`).
+- Jogador: a ficha tem o modo de jogo (`playDH`, `play5e`, `playG`) e o de edição (`shEdit`).
+- `dev/falso.js` + `dev/falso-dados.js` são um banco falso dentro do navegador (login, tabelas, arquivos, TV).
+  `python3 dev/telas.py . pasta` fotografa todas as telas; `python3 dev/t_visual.py .` testa o que mudou de comportamento.
+  `python3 dev/previa.py pasta raiz-antiga` monta a prévia com o antes e o depois (raiz-antiga = uma cópia do ramo `app`).
+
 ## Armadilhas conhecidas
 
 - **Som em dois lugares.** Tudo que mexe em som precisa funcionar no aparelho do Mestre e na TV (com "Som na TV" ligado):

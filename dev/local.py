@@ -33,6 +33,6 @@ def abrir_mesa(pg, base, pagina='index.html'):
     pg.wait_for_timeout(800)
     pg.get_by_text('Continuar em ', exact=False).first.click()
     pg.wait_for_timeout(600)
-    pg.get_by_role('radio', name='Mesa', exact=True).first.click()   # modos: Preparar, Mesa, Jogo (role radio)
+    pg.get_by_role('radio', name='Narrar', exact=True).first.click()   # modos: Preparar, Narrar, Mapa (role radio)
     pg.wait_for_timeout(800)
     return erros
