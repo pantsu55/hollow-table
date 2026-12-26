@@ -192,7 +192,7 @@ function casas(u,modo){return Math.floor(deslocPes(u,modo)/R5.PE_CASA)}
 /* quanto ainda dá para andar a pé e nadando: o que sobrou menos a diferença para o maior deslocamento (vezes as Disparadas) */
 function limitesNado(u){if(u.subterraneo){var k0=1+(u.disparadas||0);return {terra:u.mov-(casas(u)-casas(u,'cava'))*k0,agua:-1}}if(!u.fi.nado||u.ef.voo||casas(u,'terra')===casas(u,'agua'))return null;var k=1+(u.disparadas||0),M=casas(u);return {terra:u.mov-(M-casas(u,'terra'))*k,agua:u.mov-(M-casas(u,'agua'))*k}}
 /* traços das criaturas (etapa 5): Táticas de Matilha, sentidos aguçados, Pés Firmes, Voo Rasante, Frenesi de Sangue... */
-function rt(u,n){return !!(u.fi.raca&&u.fi.raca.indexOf(n)>=0)}
+function rt(u,n){return !!(u.fi.tracosR&&u.fi.tracosR.indexOf(n)>=0)}
 /* etapa 17: vantagens de raça nas salvaguardas, pelo que a salvaguarda é contra */
 function vantRaca(u,atr,titulo){var p=[],m=CONJ&&CONJ.m,cond=m&&m.condAlvo&&m.condAlvo.k||'',t=(titulo||'')+' '+cond;
  var medo=/amedront|medo|aterror|presença/i.test(t),enf=/enfeiti|encant|hipn/i.test(t),ven=/venen/i.test(t)||m&&m.tipo==='veneno',menteA=atr==='int'||atr==='sab'||atr==='car';
@@ -2898,7 +2898,7 @@ function golpeRaca(u,alvo,arma,partes,ehDist){
  if(rt(u,'Ataque Surpresa')&&!alvo.turnoNum&&u.surpresaEm!==u.turnoNum){u.surpresaEm=u.turnoNum;partes.push({nome:'Ataque Surpresa',e:'2d6',tipo:arma.tipo})}
  if(u.ef.revelacao&&u.revelaEm!==u.turnoNum){u.revelaEm=u.turnoNum;partes.push({nome:u.ef.revelacao.nome,e:'+'+u.fi.nivel,tipo:u.ef.revelacao.tipo})}}
 function armaNatural(u,id,nome,dado,tipo){if(u.fi.armas.some(function(a){return a.id===id}))return;var m=R5.mod(u.fi.atr.for);u.fi.armas.push({id:id,nome:nome,alcance:5,ataque:u.fi.prof+m,dano:dado+(m?R5.sinal(m):''),tipo:tipo,anim:'corpo'})}
-function preparaRaca(u){if(!u.fi.raca||u.racaOk)return;u.racaOk=true;
+function preparaRaca(u){if(!u.fi.tracosR||u.racaOk)return;u.racaOk=true;
  if(rt(u,'Mordida'))armaNatural(u,'mordidaRaca','Mordida','1d6','perfurante');
  if(rt(u,'Garras de Gato')||rt(u,'Garras'))armaNatural(u,'garrasRaca','Garras','1d4','cortante');
  if(rt(u,'Voo')&&!(u.fi.vestes&&u.fi.vestes.arm&&(u.fi.vestes.arm.ct==='pesada'||u.fi.vestes.arm.ct==='media')))u.ef.voo={pes:u.fi.desloc>30?u.fi.desloc:30,nat:1};
@@ -3299,7 +3299,7 @@ function paginaPrincipal(u){lentoLimita(u);
  if(u.fi.feit||u.fi.arc||u.fi.meta)arcanoMenu(u,L,item,sec,acaoOk);
  if(u.fi.brux||u.fi.bard)bruxoBardoMenu(u,L,item,sec,acaoOk);
  if(u.fi.druida||u.fi.artif)druidaMenu(u,L,item,sec,acaoOk);
- if(u.fi.raca)racaMenu(u,L,item,sec,acaoOk);
+ if(u.fi.tracosR)racaMenu(u,L,item,sec,acaoOk);
  if(u.fi.talentos)talentoMenu(u,L,item,sec,acaoOk);
  if(u.fi.presa||u.fi.horda||u.fi.companheiro)patrulheiroMenu(u,L,item,sec);
  if(u.fi.psi){var tl=teleAlvos(u),semP=!(u.rec.psi>0)?'Sem dados psiônicos.':'';
@@ -4128,8 +4128,8 @@ async function truqueAoRedor(u,mg,cj){await gesto(u);if(mg.dano)servoAtingido(ar
  pegos.forEach(function(o){fxTruque(mg,o)});if(mg.tipo==='trovejante'){flutua(u,'BUM','#d8e4ff');log('O trovão se ouve a 30 m.')}await espera(380);
  if(!pegos.length){log(mg.nome+': ninguém a 1,5 m.');return}
  var rr=R5.rolar(mg.dano);await mostra({titulo:mg.nome+': '+pegos.length+' em volta',linhas:[{rot:'Dano',chips:rr.faces.map(function(fc){return {v:fc.v,f:fc.f}}),resto:' = '+rr.total+' '+mg.tipo+' (nada se passar)',fim:rr.total,cls:'dn'}]});
- for(var i=0;i<pegos.length;i++){var o=pegos[i];if(o.morto)continue;var ok=await salvaguarda(o,mg.salv,cj.cd);if(ok){flutua(o,'resistiu','#d8d4ee');continue}await danoMagia(o,rr.total,mg.tipo,u)}
- log(mg.nome+': '+rr.total+' de '+mg.tipo+' em quem falhou ('+pegos.map(function(o){return o.name}).join(', ')+').')}
+ var feridos=[];for(var i=0;i<pegos.length;i++){var o=pegos[i];if(o.morto)continue;var ok=await salvaguarda(o,mg.salv,cj.cd);if(ok){flutua(o,'resistiu','#d8d4ee');continue}feridos.push(o.name);await danoMagia(o,rr.total,mg.tipo,u)}
+ log(mg.nome+': '+rr.total+' de '+mg.tipo+' em quem falhou ('+(feridos.join(', ')||'ninguém')+').')}
 
 /* ---------------- truques, 2ª parte: lâminas, Golpe Certeiro, Proteção contra Lâminas, Produzir Chama,
    Pedra Encantada, Shillelagh, Orientação, Resistência (Rajada de Vento usa truqueSalva com `empurra`) */

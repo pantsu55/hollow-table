@@ -63,7 +63,7 @@ novo()
 novo()
 # --- Estrondo e Explosão de Espadas: todos a 1,5 m (aliados também), menos quem conjura
 d20(1,1); z0,g0,i0=hp('Zarek'),hp('Goblin'),hp('Ilyra'); conj('Ilyra','estrondo')
-confere('Estrondo pega o Zarek e o goblin, não a Ilyra', (hp('Zarek')<z0, hp('Goblin')<g0, hp('Ilyra')==i0), (True, True, True))
+confere('Estrondo fere o goblin; o Zarek passa por Esculpir Magias (maga da Evocação) e a Ilyra fica de fora', (hp('Zarek')==z0, hp('Goblin')<g0, hp('Ilyra')==i0), (True, True, True))
 d20(20,1); z0,g0=hp('Zarek'),hp('Goblin'); conj('Ilyra','explosao-espadas'); confere('Explosão: quem passa não sofre', (hp('Zarek')==z0, hp('Goblin')<g0), (True, True))
 novo()
 # --- Palavra Radiante: só inimigos escolhidos

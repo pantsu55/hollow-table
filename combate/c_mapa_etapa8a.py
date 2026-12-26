@@ -118,7 +118,7 @@ confere('o Zumbi, longe, nada', hp('Zumbi'), 80)
 novo('Goblin B',80); poe('Clérigo',8,5)
 d20(1,1,1,1,1); faces(5,5,5)
 conj('Maga','despedacar',ponto=[7,5])
-confere('o Clérigo no meio da área também sofre (15 de trovejante; sem resistência)', hp('Clérigo')<U('Clérigo')['hpMax'], True)
+confere('o Clérigo no meio da área passa por Esculpir Magias (maga da Evocação) e não sofre nada', hp('Clérigo'), U('Clérigo')['hpMax'])
 poe('Clérigo',3,7); G("var c=G.U[1];c.hp=c.hpMax")
 
 slots()
