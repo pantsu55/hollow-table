@@ -69,7 +69,7 @@
   function ferramenta(f) {
     F = f; escolhe(null); V.fantasma(null); V.realce(null); V.foco = null; [].forEach.call(doca.querySelectorAll('button'), function (b) { var on = b.dataset.f === f; b.setAttribute('aria-pressed', on); if (on && b.scrollIntoView && innerWidth < 900) b.scrollIntoView({ inline: 'center', block: 'nearest' }) });
     app.className = app.className.replace(/\bf-\w+/g, '').trim() + ' f-' + f; dica(DICA[f]);
-    if (f === 'dentro') { if (telhAntes == null) { telhAntes = V.vista.telhado; if (V.vista.telhado) { V.vista.telhado = 0; V.mostra() } } } else if (telhAntes != null) { V.vista.telhado = telhAntes; telhAntes = null; V.mostra() } liga(); bandeja()
+    if (f === 'dentro') { if (telhAntes == null) { telhAntes = V.vista.telhado; if (V.vista.telhado) { V.vista.telhado = 0; V.mostra() } } } else if (telhAntes != null) { V.vista.telhado = telhAntes; telhAntes = null; V.mostra() } liga(); bandeja(); reajusta()
   }
   function chips(L, atual, f) { var d = el('div', 'fita'); L.forEach(function (q) { var b = el('button', 'chip', q[1]); b.setAttribute('aria-pressed', q[0] === atual); b.onclick = function () { f(q[0]); bandeja() }; d.appendChild(b) }); return d }
   function item(fg, nome, on, f) { var b = el('button', 'it'); b.appendChild(fg); b.appendChild(el('span', '', nome)); b.setAttribute('aria-pressed', !!on); b.onclick = f; return b }
@@ -115,11 +115,11 @@
     if (mud) V.marca(Object.assign(caixa(L), { alt: 1, chao: 1, objs: 1, luz: 1 })); return mud
   }
   function mexeAgua(L) {
-    var o = op.agua, mud = false; if (typeof o.t === 'string') { L.forEach(function (q) { if (H.casaEm(mapa, q[0], q[1])) return; var j = mapa.objs.find(function (b) { return OBJ[b.t].ponte && b.x === q[0] && b.z === q[1] }); if (j) return; mapa.objs.push({ id: id(), t: o.t, x: q[0], z: q[1], r: sentidoPonte(q[0], q[1]) }); mud = true }); if (mud) V.marca(Object.assign(caixa(L), { objs: 1, chao: 1, alt: 1, luz: 1 })); return mud }
+    var o = op.agua, mud = false; if (typeof o.t === 'string') { L.forEach(function (q) { if (H.casaEm(mapa, q[0], q[1])) return; var j = mapa.objs.find(function (b) { return OBJ[b.t].ponte && b.x === q[0] && b.z === q[1] }); if (j) return; j = { id: id(), t: o.t, x: q[0], z: q[1], r: sentidoPonte(q[0], q[1]) }; mapa.objs.push(j); mud = true; if (G && G.q0 && G.q0.t) { (G.pts = G.pts || []).push(j); var dx = Math.abs(q[0] - G.q0.t[0]), dz = Math.abs(q[1] - G.q0.t[1]); if (dx + dz) G.pts.forEach(function (b) { b.r = dx >= dz ? 0 : 1 }) } }); if (mud) V.marca(Object.assign(caixa(L), { objs: 1, chao: 1, alt: 1, luz: 1 })); return mud }
     L.forEach(function (q) { var i = ix(q[0], q[1]); if (H.casaEm(mapa, q[0], q[1])) return; if (mapa.agua[i] !== o.t) { mapa.agua[i] = o.t; mud = true; if (o.t && TERR[mapa.solo[i]].solido) mapa.solo[i] = TC.rocha; if (o.t) tiraEm(q[0], q[1], function (b) { return !OBJ[b.t].agua && !OBJ[b.t].ponte }); else tiraEm(q[0], q[1], function (b) { return OBJ[b.t].agua || OBJ[b.t].ponte }) } }); if (mud) V.marca(Object.assign(caixa(L), { chao: 1, alt: 1, objs: 1, macico: 1, luz: 1 })); return mud
   }
   /* a ponte segue o lado mais estreito da água */
-  function sentidoPonte(x, z) { function vao(dx, dz) { var n = 1, k; for (k = 1; k < 12; k++) { var a = x + dx * k, b = z + dz * k; if (!H.dentro(mapa, a, b) || !mapa.agua[ix(a, b)]) break; n++ } for (k = 1; k < 12; k++) { a = x - dx * k; b = z - dz * k; if (!H.dentro(mapa, a, b) || !mapa.agua[ix(a, b)]) break; n++ } return n } var p = mapa.objs.find(function (b) { return OBJ[b.t].ponte && Math.abs(b.x - x) + Math.abs(b.z - z) === 1 }); return p ? p.r : vao(1, 0) <= vao(0, 1) ? 0 : 1 }
+  function sentidoPonte(x, z) { var ag = function (a, b) { return H.dentro(mapa, a, b) && mapa.agua[ix(a, b)] }; if (!mapa.agua[ix(x, z)]) return ag(x - 1, z) || ag(x + 1, z) ? 0 : ag(x, z - 1) || ag(x, z + 1) ? 1 : 0; function vao(dx, dz) { var n = 1, k; for (k = 1; k < 12; k++) { var a = x + dx * k, b = z + dz * k; if (!H.dentro(mapa, a, b) || !mapa.agua[ix(a, b)]) break; n++ } for (k = 1; k < 12; k++) { a = x - dx * k; b = z - dz * k; if (!H.dentro(mapa, a, b) || !mapa.agua[ix(a, b)]) break; n++ } return n } var p = mapa.objs.find(function (b) { return OBJ[b.t].ponte && Math.abs(b.x - x) + Math.abs(b.z - z) === 1 }); return p ? p.r : vao(1, 0) <= vao(0, 1) ? 0 : 1 }
   function tiraEm(x, z, f) { var n = mapa.objs.length; mapa.objs = mapa.objs.filter(function (b) { var q = H.ocupa(b); return !(x >= q.x && z >= q.z && x < q.x + q.w && z < q.z + q.d && (!f || f(b))) }); return n !== mapa.objs.length }
 
   /* ------------------------------------------------------------- casas */
@@ -168,7 +168,10 @@
 
   /* ------------------------------------------------------------- apagar */
   function apagaCasa(c, comRes) { comMoveis(c).forEach(function (b) { mapa.objs.splice(mapa.objs.indexOf(b), 1) }); mapa.casas.splice(mapa.casas.indexOf(c), 1); if (V.aberta === c.id) V.aberta = null; V.marca({ x0: c.x - 1, z0: c.z - 1, x1: c.x + c.w, z1: c.z + c.d, chao: 1, alt: 1, casas: 1, objs: 1, luz: 1 }) }
+  /* o que está sob o dedo: a figura tocada ou, se o toque caiu num vão dela, quem ocupa aquela casa do mapa */
+  function sob(p) { if (p.g || p.o || !p.t) return p; var x = p.t[0], z = p.t[1], c = H.casaEm(mapa, x, z); if (c && V.vista.telhado && V.aberta !== c.id) return p; p.g = mapa.gente.find(function (g) { return g.x === x && g.z === z }) || null; if (!p.g) p.o = H.objsEm(mapa, x, z).filter(function (o) { return !OBJ[o.t].p && !OBJ[o.t].ponte }).pop() || null; return p }
   function apagaToque(p) {
+    sob(p);
     if (p.g) { mapa.gente.splice(mapa.gente.indexOf(p.g), 1); V.marca({ gente: 1, luz: 1 }); return true } if (p.o) { tiraObj(p.o); return true } if (p.p) { poePar([[p.p[0], p.p[1], p.p[2], 0]]); return true }
     if (p.c && p.pc) { apagaCasa(p.c); avisa('Casa apagada.', 'Desfazer', desfaz); return true } if (p.t && mapa.agua[ix(p.t[0], p.t[1])]) { var g = op.agua.t; op.agua.t = 0; mexeAgua(disco(p.t[0], p.t[1], op.apaga.tam)); op.agua.t = g; return true } return false
   }
@@ -177,7 +180,7 @@
 
   /* ------------------------------------------------------------- escolher uma peça */
   var sel = null;   /* {k:'obj'|'casa'|'gente', v} */
-  function escolhe(s) { sel = s; V.sel = s && s.k !== 'casa' ? s.v.id : null; if (V.aberta && (!s || s.k !== 'casa' || s.v.id !== V.aberta)) { if (!s || s.k === 'casa' || !H.casaEm(mapa, s.v.x, s.v.z) || H.casaEm(mapa, s.v.x, s.v.z).id !== V.aberta) { V.aberta = null; V.mostra() } } V.objetos(); contorno(); cartao() }
+  function escolhe(s) { $('#aviso').hidden = true; sel = s; V.sel = s && s.k !== 'casa' ? s.v.id : null; if (V.aberta && (!s || s.k !== 'casa' || s.v.id !== V.aberta)) { if (!s || s.k === 'casa' || !H.casaEm(mapa, s.v.x, s.v.z) || H.casaEm(mapa, s.v.x, s.v.z).id !== V.aberta) { V.aberta = null; V.mostra() } } V.objetos(); contorno(); cartao() }
   function contorno() { if (!sel) { V.realce(null); return } var L; if (sel.k === 'gente') L = [[sel.v.x, sel.v.z]]; else if (sel.k === 'casa') { V.realce(casasDe(sel.v).map(function (q) { return [q[0], q[1], '#ead39b', V.aberta === sel.v.id || !V.vista.telhado ? 0 : .3] })); return } else { var q = H.ocupa(sel.v); L = casasDe(q) } V.realce(L.map(function (q) { return [q[0], q[1], '#ead39b', .26] })) }
   function nomeSel() { return sel.k === 'gente' ? H.GENTE[sel.v.t].nome : sel.k === 'casa' ? (sel.v.f === 'torre' ? 'Torre' : 'Casa') : OBJ[sel.v.t].nome }
   function metros(n) { return String(n * 1.5).replace('.', ',') + ' m' }
@@ -199,7 +202,8 @@
 
   /* ------------------------------------------------------------- gestos: um dedo usa a ferramenta, dois dedos andam, giram e aproximam */
   var alvo = { az: Math.PI / 4, tx: 0, tz: 0, ty: 0 }, ptr = {}, modo = '', G = null, espaco = false, ult = null, mexeu = 0, inerc = null, amos = [];
-  var DPR = Math.max(1, Math.round((window.devicePixelRatio || 1) * 2) / 2), ZOOM = DPR >= 2 ? [1, 1.5, 2, 2.5, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6];
+  /* zoom em passos que caem em pontos inteiros da tela (a arte continua nítida): em tela de alta densidade há passos no meio */
+  var DPR = Math.max(1, Math.round(window.devicePixelRatio || 1)), ZOOM = DPR >= 3 ? [2 / 3, 1, 4 / 3, 5 / 3, 2, 8 / 3, 10 / 3, 4, 5] : DPR === 2 ? [.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6];
   function pos(e) { var r = palco.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }
   function pega(p) { return V.pega(p[0], p[1]) }
   function limita() { var a = mapa.cols / 2 + 1, b = mapa.rows / 2 + 1; alvo.tx = lim(alvo.tx, -a, a); alvo.tz = lim(alvo.tz, -b, b) }
@@ -208,9 +212,11 @@
   function giro(a) { return Math.round((a - Math.PI / 4) / (Math.PI / 2)) * (Math.PI / 2) + Math.PI / 4 }
   function gira(d) { alvo.az = giro(alvo.az) + d * Math.PI / 2; acorda() }
   function livre() { var w = V.tela(), b = w[1] - 14;['#base', '#sorteio'].forEach(function (q) { var e = $(q); if (e.hidden || getComputedStyle(e).visibility === 'hidden') return; var r = e.getBoundingClientRect(); if (r.height) b = Math.min(b, r.top) }); return [innerWidth < 600 ? 56 : 58, b] }
+  /* quando a bandeja abre ou fecha, o mapa acompanha o meio do espaço livre */
+  var meioAnt = null; function reajusta() { if (!mapa || sorteando()) return; var l = livre(), m = (l[0] + l[1]) / 2; if (meioAnt != null && Math.abs(m - meioAnt) > 4) { var d = (m - meioAnt) / (C.PX * V.PPU) / Math.sin(V.EL); alvo.tx -= Math.sin(alvo.az) * d; alvo.tz -= Math.cos(alvo.az) * d; limita(); acorda() } meioAnt = m }
   function inteiro() {   /* maior zoom em que o mapa cabe no espaço livre entre o topo e a bandeja, e centrado nele */
-    var w = V.tela(), l = livre(), L = (mapa.cols + mapa.rows) * .7071 * V.PPU, A = L * Math.sin(V.EL) + 90, m = ZOOM[0]; ZOOM.forEach(function (z) { if (L * z <= (w[0] - 60) * 1.04 && A * z <= (l[1] - l[0]) * 1.16) m = z }); C.PX = m; alvo.tx = 0; alvo.tz = 0; alvo.ty = 0;
-    var sob = (w[1] / 2 - (l[0] + l[1]) / 2) / (m * V.PPU) / Math.sin(V.EL) - 40 / V.PPU; alvo.tx += Math.sin(alvo.az) * sob; alvo.tz += Math.cos(alvo.az) * sob; limita(); acorda()
+    var w = V.tela(), l = livre(), L = (mapa.cols + mapa.rows) * .7071 * V.PPU, A = L * Math.sin(V.EL) + 90, m = ZOOM[0]; ZOOM.forEach(function (z) { if (L * z <= (w[0] < w[1] ? w[0] * 1.3 : (w[0] - 60) * 1.04) && A * z <= (l[1] - l[0]) * 1.16) m = z }); C.PX = m; alvo.tx = 0; alvo.tz = 0; alvo.ty = 0;
+    var sob = (w[1] / 2 - (l[0] + l[1]) / 2) / (m * V.PPU) / Math.sin(V.EL) - 40 / V.PPU; alvo.tx += Math.sin(alvo.az) * sob; alvo.tz += Math.cos(alvo.az) * sob; meioAnt = (l[0] + l[1]) / 2; limita(); acorda()
   }
   function acorda() { mexeu = performance.now() }
 
@@ -281,7 +287,7 @@
     if ((F === 'natureza' && !op.natureza.esp) || F === 'vila' || F === 'dentro') { var o = novoObj(op[F].t, q); if (cabe(o)) { poeObj(o); mud = true } else dica(OBJ[o.t].agua ? 'Este vai em cima da água.' : 'Aí não cabe.', true) } if (F === 'gente') { if (pisa(q.t[0], q.t[1])) { mudaGente(op.gente.t, q.t[0], q.t[1]); mud = true } else dica('Aí não dá para ficar em pé.', true) }
     if (F === 'apaga' && !G.arr) mud = apagaToque(q) || mud; fechaGesto(mud); if (G.toque) { V.fantasma(null); V.realce(null); V.foco = null } else if (F !== 'casa') paira(q)
   }
-  function tocaMao(p) { var q = pega(p); if (q.g) escolhe({ k: 'gente', v: q.g }); else if (q.o) escolhe({ k: 'obj', v: q.o }); else if (q.c && (q.pc || V.aberta === q.c.id || !V.vista.telhado)) escolhe({ k: 'casa', v: q.c }); else escolhe(null) }
+  function tocaMao(p) { var q = sob(pega(p)); if (q.g) escolhe({ k: 'gente', v: q.g }); else if (q.o) escolhe({ k: 'obj', v: q.o }); else if (q.c && (q.pc || V.aberta === q.c.id || !V.vista.telhado)) escolhe({ k: 'casa', v: q.c }); else escolhe(null) }
 
   /* ------------------------------------------------------------- teclado */
   var teclas = {}; addEventListener('keydown', function (e) {

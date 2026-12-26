@@ -41,7 +41,7 @@ var HTMotor = (function () {
 
   /* ================================================================ programas de vídeo */
   var COMUM = 'precision highp float;uniform sampler2D uTex,uChao,uLuz;uniform vec2 uTam,uMapa;uniform vec3 uCeu;uniform vec4 uFoco[16];uniform int uNF;uniform sampler2D uJogo;uniform float uTempo,uGrade,uAcesa,uFant,uUsaJ;' +
-    'vec3 luzEm(vec2 p){vec2 q=clamp((p+uMapa*.5)/uMapa,.001,.999);vec3 l=texture2D(uLuz,q).rgb*2.;if(uUsaJ>.5)l=max(l,texture2D(uJogo,q).rgb);return l;}' +
+    'vec3 luzEm(vec2 p){vec2 q=clamp((p+uMapa*.5)/uMapa,.001,.999);vec3 l=texture2D(uLuz,q).rgb*2.;l=min(l,vec3(1.15))+max(l-1.15,vec3(0.))*.35;if(uUsaJ>.5)l=max(l,texture2D(uJogo,q).rgb);return l;}' +
     'bool raioX(){for(int i=0;i<16;i++){if(i>=uNF)break;vec4 f=uFoco[i];if(gl_FragCoord.z>f.w)continue;float d=distance(gl_FragCoord.xy,f.xy);if(d>f.z)continue;vec2 q=mod(floor(gl_FragCoord.xy),2.);if(d<f.z*.72?!(q.x<1.&&q.y<1.):mod(q.x+q.y,2.)<1.)return true;}return false;}' +
     'bool fant(){vec2 q=mod(floor(gl_FragCoord.xy),2.);return uFant>.5&&q.x<1.&&q.y<1.;}';
   var VS_S = 'uniform float uY0;attribute vec4 ret;attribute vec3 ex;varying vec2 vUv;varying vec4 vRet;varying vec3 vPos,vNor,vEx;void main(){vUv=uv;vRet=ret;vEx=ex;vNor=normal;vPos=position;gl_Position=projectionMatrix*viewMatrix*vec4(position.x,position.y+uY0,position.z,1.);}';
@@ -57,14 +57,14 @@ var HTMotor = (function () {
     'gl_Position=vec4((px+of)/uRes*2.-1.,b.z,1.);vUv=vec2(canto.x*ret.z,(1.-canto.y)*ret.w);vCfg=cfg;vBase=anc;vAlt=al;vSw=anim.w+anim.z*6.28;}';
   var FS_F = COMUM + 'uniform vec2 uTamF;uniform float uCopas;varying vec2 vUv;varying vec4 vRet;varying vec4 vCfg;varying vec3 vBase;varying float vAlt,vSw;void main(){if(fant())discard;vec2 t=floor(vUv);vec4 r=floor(vRet+.5);bool ar=vCfg.x>.5&&vCfg.x<1.5;' +
     'if(ar){if(raioX())discard;float al=r.w-t.y;float s=smoothstep(.3,.75,al/r.w);t.x+=floor(sin(uTempo*.0011+vSw+al*.05)*s*.95+.5);if(uCopas>.5&&al>24.){vec2 q=mod(floor(gl_FragCoord.xy),2.);if(!(q.x<1.&&q.y<1.))discard;}}' +
-    'if(vCfg.y>.5)t.x=r.z-1.-t.x;if(t.x<0.||t.x>=r.z||t.y<0.||t.y>=r.w)discard;vec4 c=texture2D(uTex,(r.xy+t+.5)/uTamF);if(c.a<.5)discard;vec3 l=vCfg.x>2.5&&vCfg.x<3.5?vec3(1.1):mix(luzEm(vBase.xz),uCeu,smoothstep(1.4,4.6,vAlt));' +
+    'if(vCfg.y>.5)t.x=r.z-1.-t.x;if(t.x<0.||t.x>=r.z||t.y<0.||t.y>=r.w)discard;vec4 c=texture2D(uTex,(r.xy+t+.5)/uTamF);if(c.a<.5)discard;vec3 l=vCfg.x>2.5&&vCfg.x<3.5?vec3(1.1):mix(luzEm(vBase.xz),uCeu,smoothstep(1.4,4.6,vAlt));if(vCfg.x>1.5&&vCfg.x<2.5)l=max(l,vec3(.66,.64,.72));' +
     'c.rgb*=l;if(vCfg.z>.5)c.rgb=mix(c.rgb,vec3(1.,.93,.6),.32+.16*sin(uTempo*.006));gl_FragColor=vec4(c.rgb,1.);}';
   /* água: a parede da margem é traçada ponto a ponto na pintura do chão (margens tortas com profundidade de verdade) */
   var VS_A = 'uniform float uY0;attribute float tipo;varying vec3 vPos;varying float vT;void main(){vPos=position;vT=tipo;gl_Position=projectionMatrix*viewMatrix*vec4(position.x,position.y+uY0,position.z,1.);}';
-  var FS_A = COMUM + 'uniform vec3 uFr;uniform vec4 rAg,rBr,rLv,rSo,rBe;varying vec3 vPos;varying float vT;' +
+  var FS_A = COMUM + 'uniform vec3 uFr;uniform vec4 rAg,rBr,rLv,rSo,rBe,rRo,rPe,rSa,rGe;varying vec3 vPos;varying float vT;' +
     'vec4 tx(vec4 r,vec2 p){return texture2D(uTex,(r.xy+floor(mod(p,r.zw))+.5)/uTam);}' +
     'float terra(vec2 p){vec2 q=(p+uMapa*.5)/uMapa;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)return 0.;return texture2D(uChao,q).a;}' +
-    'void main(){if(fant())discard;float T=floor(vT+.5);vec2 P=vPos.xz;float S=' + (AG / TG).toFixed(4) + ';vec3 L=luzEm(P);if(T<4.5){for(int i=1;i<11;i++){float s=S*(1.-float(i)/10.);if(terra(P+uFr.xz*s)>.5){float dp=(S-s)*' + TG.toFixed(4) + ';vec2 h=(P+uFr.xz*s)*16.;vec3 b=tx(rSo,vec2(h.x-h.y,dp*16.+20.)).rgb;gl_FragColor=vec4(b*L*(.8-dp*.7),1.);return;}}}' +
+    'void main(){if(fant())discard;float T=floor(vT+.5);vec2 P=vPos.xz;float S=' + (AG / TG).toFixed(4) + ';vec3 L=luzEm(P);if(T<4.5){for(int i=1;i<11;i++){float s=S*(1.-float(i)/10.);float ta=terra(P+uFr.xz*s);if(ta>.5){float dp=(S-s)*' + TG.toFixed(4) + ';vec2 h=(P+uFr.xz*s)*16.;vec2 hb=vec2(h.x-h.y,dp*16.+20.);vec3 b=(ta>.97?tx(rSo,hb):ta>.91?tx(rRo,hb):ta>.85?tx(rPe,hb):ta>.79?tx(rSa,hb):tx(rGe,hb)).rgb;gl_FragColor=vec4(b*L*(.8-dp*.7),1.);return;}}}' +
     'vec2 p=floor((P+uMapa*.5)*16.);float t=floor(uTempo/170.);vec4 r=T==3.?rBr:T==4.?rLv:rAg;vec3 c;' +
     'if(T>4.5){vec2 q=vec2(floor((P.x+P.y)*16.),floor(-vPos.y*16.)-t*3.);c=tx(T>5.5?rLv:rAg,q).rgb;c=mix(c,vec3(.85,.93,1.),T>5.5?0.:.35+.25*step(.5,fract(q.x*.23+floor(q.y*.12)*.37)));gl_FragColor=vec4(c*(T>5.5?vec3(1.):L),1.);return;}' +
     'float v=T==4.?.35:T==3.?.2:1.;vec3 a=tx(r,p+vec2(floor(t*.5*v),floor(t*.25*v))).rgb,b=tx(r,p*vec2(1.,1.)+vec2(23.-floor(t*.3*v),17.+floor(t*.2*v))).rgb;c=max(a,b);' +
@@ -89,7 +89,7 @@ var HTMotor = (function () {
     var texF = textura(img.sprites), v4 = function (n) { var r = SQ[n]; return { value: new T3.Vector4(r[0], r[1], r[2], r[3]) } };
     var mChao = mat(VS_S, FS_S), mSol = mat(VS_S, FS_S, { uTampa: { value: 1 } }), mMov = mat(VS_S, FS_S), mFant = mat(VS_S, FS_S, { uFant: { value: 1 } }),
       mFig = mat(VS_F, FS_F, { uTex: { value: texF }, uTamF: { value: new T3.Vector2(sprW, img.sprites.height) } }), mFigF = mat(VS_F, FS_F, { uTex: { value: texF }, uTamF: { value: new T3.Vector2(sprW, img.sprites.height) }, uFant: { value: 1 } }),
-      mAgua = mat(VS_A, FS_A, { rAg: v4('agua'), rBr: v4('pantano'), rLv: v4('lava'), rSo: v4('solo'), rBe: v4('terra') }), mReal = new T3.ShaderMaterial({ vertexShader: VS_R, fragmentShader: FS_R, uniforms: { uTempo: U.uTempo }, transparent: true, depthWrite: false, side: T3.DoubleSide });
+      mAgua = mat(VS_A, FS_A, { rAg: v4('agua'), rBr: v4('pantano'), rLv: v4('lava'), rSo: v4('solo'), rBe: v4('terra'), rRo: v4('rocha'), rPe: v4('pedra'), rSa: v4('solo_areia'), rGe: v4('gelo') }), mReal = new T3.ShaderMaterial({ vertexShader: VS_R, fragmentShader: FS_R, uniforms: { uTempo: U.uTempo }, transparent: true, depthWrite: false, side: T3.DoubleSide });
     var alvo = null, tri = new T3.Mesh(new T3.PlaneGeometry(2, 2), new T3.ShaderMaterial({ vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: FS_C, uniforms: { uCor: { value: null }, uProf: { value: null }, uRes: U.uRes, uLiga: { value: 1 } }, depthTest: false, depthWrite: false })); tri.frustumCulled = false; var cenaC = new T3.Scene(); cenaC.add(tri);
 
     var C = hosp ? hosp.C : { az: Math.PI / 4, tx: 0, ty: 0, tz: 0, PX: 3 }, V = { C: C, cnv: cnv, mapa: null, vista: { telhado: 1, copas: 1, grade: 1, contorno: 1 }, foraFoco: null, PPU: PPU, LV: LV, EL: EL, selo: null, sel: null };
@@ -146,8 +146,11 @@ var HTMotor = (function () {
       }
       for (tz = z0; tz <= z1; tz++) for (tx = x0; tx <= x1; tx++) enfeita(tx, tz, W);
       mp.objs.forEach(function (o) { var k = OBJ[o.t]; if (!k.p) return; var q = H.ocupa(o); if (q.x <= x1 && q.x + q.w > x0 && q.z <= z1 && q.z + q.d > z0) desenho(k, o, q, W) });
+      /* a transparência guarda o material da margem: o programa da água lê daqui o que desenhar no barranco */
+      for (pz = z0 * 16; pz < z1 * 16 + 16; pz++) for (px = x0 * 16; px < x1 * 16 + 16; px++) { o2 = pz * W + px; if ((t = tipo[o2]) !== 255 && MARGEM[t] !== 255) chao[o2] = (chao[o2] & 16777215 | MARGEM[t] << 24) >>> 0 }
       chaoT.needsUpdate = true;
     }
+    var MARGEM = TERR.map(function (t) { return { rocha: 240, rocha_escura: 240, pedra: 225, masmorra: 225, solo_areia: 210, gelo: 195 }[t.lado] || 255 });
     var FLOR = ['#f2e6a0', '#e86a7a', '#9ec8ff', '#ffffff', '#f0a040'].map(cor), CAULE = cor('#2f5e22'), MUSGO = [cor('#4c7a38'), cor('#3b6a2c')];
     function enfeita(tx, tz, W) {
       var i = tz * COLS + tx; if (mp.agua[i] || dono[i]) return; var t = TERR[mp.solo[i]], n = t.flor ? 5 + hash(tx, tz, 1) * 3 | 0 : t.id === 'grama' && hash(tx, tz, 2) < .16 ? 1 + hash(tx, tz, 3) * 2 | 0 : 0, k, x, z, o;
@@ -298,7 +301,7 @@ var HTMotor = (function () {
     function solta(M, modo, v, F0, x, z, ver) {
       var pr = H.PAREDE[v & 15], ab = v >> 4; if (!pr) return; var x2 = ver ? x - 1 : x, z2 = ver ? z : z - 1, i1 = H.dentro(mp, x, z), i2 = H.dentro(mp, x2, z2), y1 = i1 ? chaoY(x, z) : -99, y2 = i2 ? chaoY(x2, z2) : -99, y = Math.max(y1, y2), F = { p: function (u, h, n) { var q = F0.p(u, 0, n); q[1] = y + h; return q }, n: F0.n, m: F0.m, d: F0.d, e: F0.e }; M.y0 = y;
       /* a câmera está do lado de (x,z)? */
-      var h = pr.h, cx = modo === 0 || modo === 1 ? 1 : -1, cz = modo === 0 || modo === 3 ? 1 : -1, perto = ver ? cx > 0 : cz > 0, tras = perto ? [x2, z2] : [x, z], baixa = modo !== 'fora' && !pr.baixo && interno(tras[0], tras[1]) && i1 && i2 && !solido(tras[1] * COLS + tras[0]);
+      var h = pr.h, cx = modo === 0 || modo === 1 ? 1 : -1, cz = modo === 0 || modo === 3 ? 1 : -1, perto = ver ? cx > 0 : cz > 0, tras = perto ? [x2, z2] : [x, z], baixa = modo !== 'fora' && !pr.baixo && interno(tras[0], tras[1]) && i1 && i2 && !solido(tras[1] * COLS + tras[0]) && !(ab && mp.luz === 'escuro' && !dono[tras[1] * COLS + tras[0]]);
       if (pr.g) { MOVEIS[pr.g](M, F, { ab: ab, x: x, z: z, ver: ver, baixa: baixa, viz: function (d) { return vizPar(x, z, ver, d) } }); return }
       var d0 = vizPar(x, z, ver, -1), d1 = vizPar(x, z, ver, 1); if (ver) { var tr = d0; d0 = d1; d1 = tr } var e0 = d0 ? 0 : -ESP, e1 = d1 ? 0 : ESP, fa = SQ[pr.fora || pr.cont], tp = SQ[pr.topo], alto = pr.fora ? AND : null; if (baixa) h = .34;
       if (ab === 1 || ab === 2) { if (baixa) { placa(M, F, e0, .1, 0, h, -ESP, ESP, fa, fa, tp, { alto: alto }); placa(M, F, .9, 1 + e1, 0, h, -ESP, ESP, fa, fa, tp, { alto: alto }); return }
@@ -351,7 +354,7 @@ var HTMotor = (function () {
     }
 
     /* ------------------------------------------------ luz e sombra */
-    var LUZES = { dia: { sol: [1, 1, 1], som: [.60, .66, .82], ceu: [1, 1, 1], inc: 1.143 }, tarde: { sol: [1.12, .90, .70], som: [.55, .50, .68], ceu: [1.12, .90, .72], inc: .62 }, noite: { sol: [.40, .46, .72], som: [.27, .31, .54], ceu: [.40, .46, .72], inc: 1.143, acesa: 1 }, escuro: { sol: [.34, .33, .44], som: [.34, .33, .44], ceu: [.34, .33, .44], inc: 0, acesa: 1 } };
+    var LUZES = { dia: { sol: [1, 1, 1], som: [.60, .66, .82], ceu: [1, 1, 1], inc: 1.143 }, tarde: { sol: [1.12, .90, .70], som: [.55, .50, .68], ceu: [1.12, .90, .72], inc: .62 }, noite: { sol: [.40, .46, .72], som: [.27, .31, .54], ceu: [.40, .46, .72], inc: 1.143, acesa: 1 }, escuro: { sol: [.46, .44, .56], som: [.46, .44, .56], ceu: [.46, .44, .56], inc: 0, acesa: 1 } };
     function ilumina() {
       var W = COLS * R, Hh = ROWS * R, L = LUZES[mp.luz] || LUZES.dia, S = new Float32Array(W * Hh).fill(1), O = new Float32Array(W * Hh).fill(1), x, z, i, k, inc = L.inc, dx = SX / Math.max(.1, inc), dz = SZ / Math.max(.1, inc);
       function rect(x0, z0, x1, z1, v) { var a = Math.max(0, Math.round(x0 * R)), b = Math.min(W, Math.round(x1 * R)), c = Math.max(0, Math.round(z0 * R)), d = Math.min(Hh, Math.round(z1 * R)); for (var q = c; q < d; q++) for (var p = a; p < b; p++) if (S[q * W + p] > v) S[q * W + p] = v }

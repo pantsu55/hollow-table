@@ -47,7 +47,7 @@ canvas.px{position:absolute;left:0;top:0;display:block;image-rendering:pixelated
 #cam{position:absolute;right:var(--sr);top:50%;transform:translateY(-62%);z-index:3;display:flex;flex-direction:column;gap:6px}
 #cam i{height:4px}
 /* dica do que a ferramenta faz */
-#dica{position:absolute;left:50%;top:calc(var(--st) + 66px);transform:translateX(-50%);z-index:3;margin:0;max-width:min(560px,calc(100% - 140px));padding:5px 14px 6px;text-align:center;font:600 14px/1.35 var(--sans);color:#f3ead3;background:rgba(8,9,14,.72);border-radius:2px;pointer-events:none;text-wrap:balance}
+#dica{position:absolute;left:0;right:0;top:calc(var(--st) + 66px);z-index:3;margin:0 auto;width:fit-content;max-width:min(560px,calc(100% - 140px));padding:5px 14px 6px;text-align:center;font:600 14px/1.35 var(--sans);color:#f3ead3;background:rgba(8,9,14,.72);border-radius:2px;pointer-events:none;text-wrap:balance}
 #dica:empty{display:none}#dica.no{color:var(--no)}
 
 /* base: bandeja e doca */
@@ -63,8 +63,8 @@ canvas.px{position:absolute;left:0;top:0;display:block;image-rendering:pixelated
 .fita.itens{gap:4px}
 .chip{flex:none;min-height:34px;padding:0 12px;border:0;border-radius:2px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(201,169,97,.24);font:600 14px/1 var(--sans);color:var(--mut)}
 .chip[aria-pressed=true]{color:#fff6de;background:rgba(201,169,97,.24);box-shadow:inset 0 0 0 1px rgba(234,211,155,.6)}
-.it{flex:none;width:76px;height:88px;padding:4px 3px 5px;border:0;border-radius:2px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(201,169,97,.14);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;color:var(--mut);font:600 12px/1.05 var(--sans);text-align:center}
-.it canvas{max-width:68px;max-height:54px;margin:auto}.it canvas.p{image-rendering:pixelated}
+.it{flex:none;width:78px;height:92px;padding:4px 3px 5px;border:0;border-radius:2px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(201,169,97,.14);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;color:var(--mut);font:600 12px/1.05 var(--sans);text-align:center}
+.it canvas{max-width:70px;max-height:54px;margin:auto}.it canvas.p{image-rendering:pixelated}
 .it span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .it[aria-pressed=true]{color:#fff6de;background:rgba(201,169,97,.26);box-shadow:inset 0 0 0 1px rgba(234,211,155,.75)}
 .grupo{flex:none;display:flex;align-items:center;gap:6px}.grupo+.grupo::before{content:"";width:1px;height:26px;background:rgba(201,169,97,.28);margin:0 4px}
@@ -125,7 +125,13 @@ canvas.px{position:absolute;left:0;top:0;display:block;image-rendering:pixelated
  #base{max-width:100%;left:0;right:0;transform:none;bottom:0;width:100%;gap:0}#doca,#bandeja{width:100%}#doca{padding-bottom:calc(5px + var(--sb));justify-content:flex-start}#doca button{width:62px;height:56px;font-size:12px}
  #cartao{left:8px;right:56px;width:auto;top:auto;bottom:calc(var(--sb) + 76px);max-height:46%}
  .tipos{gap:10px}.tipos span{display:none}.tipos b{padding:9px 11px 11px;font-size:18px}
- .it{width:68px;height:82px}#sorteio{bottom:0;width:100%}#aviso{bottom:calc(var(--sb) + 180px)}
+ .it{width:70px;height:90px;font-size:11.5px}.it canvas{max-height:50px}#sorteio{bottom:0;width:100%}#aviso{bottom:calc(var(--sb) + 180px)}
 }
-@media(max-height:560px){#cam{transform:none;top:calc(var(--st) + 62px);display:grid;grid-template-columns:1fr 1fr}#cam i{display:none}.it{height:70px}.it canvas{max-height:40px}#cartao{max-height:calc(100% - 190px)}}
+/* tela baixa (celular deitado): tudo em uma linha a menos */
+@media(max-height:560px){
+ #cam{transform:none;top:calc(var(--st) + 60px);display:grid;grid-template-columns:repeat(3,40px);gap:4px}#cam .ic{width:40px;height:40px}#cam i{display:none}
+ #base{gap:5px;bottom:calc(var(--sb) + 6px)}#doca{padding:3px}#doca button{height:44px;gap:2px;font-size:12px}#doca button svg{width:19px;height:19px}
+ #bandeja{padding:5px 8px 6px;gap:5px}.chip{min-height:28px;font-size:13px}.it{height:62px;padding:3px 3px 4px;font-size:11px}.it canvas{max-height:38px}.it span{-webkit-line-clamp:1}
+ #dica{top:calc(var(--st) + 60px);font-size:13px}#cartao{max-height:calc(100% - 140px)}#aviso{bottom:calc(var(--sb) + 64px)}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

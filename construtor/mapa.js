@@ -23,7 +23,7 @@ var HTMapa = (function () {
     { id: 'areia', nome: 'Areia', tex: 'areia', org: 1, amp: 5, pri: 4, lado: 'solo_areia', top: 'dirtTop' },
     { id: 'neve', nome: 'Neve', tex: 'neve', org: 1, amp: 5, pri: 9, lado: 'solo', franja: 'franja_neve', top: 'dirtTop' },
     { id: 'lama', nome: 'Lama', tex: 'lama', org: 1, amp: 5, pri: 2, lado: 'solo', top: 'dirtTop', dif: 1 },
-    { id: 'rocha', nome: 'Rocha', tex: 'rocha', org: 1, amp: 3, pri: 1, lado: 'rocha', top: 'stoneTop' },
+    { id: 'rocha', nome: 'Rocha', tex: 'rocha', org: 1, amp: 5, pri: 1, lado: 'rocha', top: 'stoneTop' },
     { id: 'calcada', nome: 'Calçamento', tex: 'calcada', org: 1, amp: 2, pri: 6, lado: 'pedra', top: 'cobble' },
     { id: 'laje', nome: 'Laje de pedra', tex: 'laje', lado: 'pedra', top: 'stoneTop' },
     { id: 'laje_escura', nome: 'Laje escura', tex: 'laje_escura', lado: 'masmorra', top: 'stoneTop' },
