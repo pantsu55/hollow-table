@@ -1163,6 +1163,12 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin W', x: 8, z: 9, f: [0, 1] },
       { id: 'zarek', n: 'Atarracado', x: 10, z: 9, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'agilidade-atarracada' } }, nome: 'Atarracado' } },
       { id: 'goblin', n: 'Goblin X', x: 11, z: 9, f: [0, 1] },
+      { id: 'zarek', n: 'Sorte', x: 1, z: 0, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'sorte-abundante' } }, nome: 'Sorte' } },
+      { id: 'zarek', n: 'Anão', x: 3, z: 0, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'fortitude-ana' } }, nome: 'Anão' } },
+      { id: 'zarek', n: 'Flégetos', x: 5, z: 0, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'chamas-flegetos' } }, nome: 'Flégetos' } },
+      { id: 'zarek', n: 'Fúria', x: 7, z: 0, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'furia-orc' } }, nome: 'Fúria' } },
+      { id: 'zarek', n: 'Feérico', x: 9, z: 0, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'teleporte-feerico' } }, nome: 'Feérico' } },
+      { id: 'goblin', n: 'Goblin Y', x: 8, z: 0, f: [0, 1] },
       { id: 'zumbi', n: 'Zumbi', x: 13, z: 9, f: [0, 1] }],
     testes: [
       'Golpe pesado (Atirador e Armas Grandes). Sentinela e Duelista reagem. Sortudo pergunta quando o golpe erraria.',
