@@ -43,9 +43,9 @@ Nada daqui vai ao ar sem o Gabriel aprovar.
 - `supabase/migrations`: SQL das tabelas (campaigns, docs, pdocs, items, maps, map_objs, combats, rolls, shows,
   presence, members…), todas com RLS.
 
-## Desenho (redesenho de 12/2026, ramo `app-visual`)
+## Desenho (redesenho de 12/2026, no ar desde a 0.99.26)
 
-- `estilo.css` é a base das três páginas: fontes (em `fontes/`, sem Google Fonts), paletas, avisos, barras de vida. Mudou: suba o `?v=`.
+- `estilo.css` é a base das três páginas: fontes (em `fontes/`, sem Google Fonts), paletas, avisos, barras de vida. O `?v=` é o número da versão, igual nas quatro páginas.
 - Regra da cor: `--active` cheia só no que está ligado ou na mesa agora e no botão principal. Seleção é neutra (`--fg` ou `--surface-3`).
 - Títulos em Cinzel (`--font-display`), resto em Atkinson Next. Brilho só no que está ligado ou é o momento atual. Texto a partir de 13 px, toque de 44 px.
 - A cena é uma página de momentos (`S.notes`); Preparar e Narrar mostram a mesma página. No texto: `[[Nome do som, clima ou música]]`, `[[Imagem: legenda]]`, `[[Adversário: nome]]`, `[[Mapa]]`, e `> ` para ler em voz alta. Linha só com `[[…]]` vira cartão.
@@ -66,7 +66,7 @@ Nada daqui vai ao ar sem o Gabriel aprovar.
   vezes recusa.
 - **`[[Nome]]` já é botão de som** nas notas. Sintaxe nova precisa ser diferente.
 - **Cache.** Mudou `mapa.js` ou `canal.js`: suba o `?v=` deles em `index.html`, `tv.html` e `jogar.html`.
-- **Versão** (`APP_VER` em `index.html` e `tactics.js?v=` em `jogar.html`) só muda na publicação. Nunca 1.00.
+- **Versão** (`APP_VER` em `index.html`, `tactics.js?v=` em `jogar.html` e `estilo.css?v=` nas quatro páginas) só muda na publicação. Nunca 1.00.
 - **Banco de produção.** Os dados do Gabriel e dos jogadores estão no Supabase de verdade. Migração só aditiva (tabela ou
   coluna nova), com RLS, escrita em `supabase/migrations` no ramo da etapa e aplicada só na publicação aprovada.
   Nunca apague dados. Nunca use a chave service_role nem a senha do banco.
@@ -94,7 +94,8 @@ Nada daqui vai ao ar sem o Gabriel aprovar.
    Aqui a rodada para: ela não publica nada.
 2. O Gabriel aprova na conversa do projeto (ou marca **Aprovada** no plano e avisa lá). Nenhuma rodada marca Aprovada.
 3. Na conversa do projeto, com o ok dele: merge do ramo da etapa no `main`; `APP_VER` +0.00.01 e o mesmo número no
-   `tactics.js?v=` do `jogar.html`; `?v=` de `mapa.js`/`canal.js` se mudaram; migrações da etapa aplicadas no
+   `tactics.js?v=` do `jogar.html` e no `estilo.css?v=` das quatro páginas; `?v=` de `mapa.js`/`canal.js` e `CR_VER` (em
+   `jogar.html`, para `criador*.js`) se mudaram; a pasta `dev/` não vai para o `main`; migrações da etapa aplicadas no
    Supabase; `python3 dev/fumaca.py .` ok; push no `main`. Depois: merge do `main` no `app`, Situação **Publicada**,
    uma linha no Andamento com a versão.
 4. Etapa que depende de outra não publicada só sai junto com ela, e as duas precisam estar aprovadas.
