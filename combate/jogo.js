@@ -216,7 +216,10 @@ function caArcana(u){return Math.max(u.fi.ca,13+R5.mod(u.fi.atr.des)+(u.fi.escud
 function ca(u){var c=(u.ef.armaduraArcana&&!u.fi.armadura?caArcana(u):u.fi.ca)+(u.ef.velocidade?2:0)+(u.ef.escudoArcano?5:0)+(u.ef.escudoFe?2:0)-(u.ef.lentidao?2:0)+(u.ef.vinculo&&vinculoOk(u)?1:0)+(auraSelvagem(u)?1:0)+(u.ef.cancao?u.fi.arc.int:0)+(u.ef.elixirRes?1:0)+(u.ef.trocaCA?u.ef.trocaCA.n:0)+(u.ef.evasivo?u.ef.evasivo.n:0)+(u.ef.aparaKensei?2:0)+(u.ef.carapaca?4:0);return u.ef.peleArvore?Math.max(16,c):c}
 /* salto em distância, em pés: com corrida (3 m andados antes) e parado. A magia Salto triplica; o Totem do Tigre soma 3 m */
 function saltoPes(u){var x=(u.ef.salto?3:1)*(u.ef.passoVento?2:1),t=(totemDe(u,'tigre')?10:0)+(u.ef.atleta?10:0),b=(u.fi.saltoCorrida||u.fi.saltoFixo||(u.fi.atr&&u.fi.atr.for)||0)*x;return {corrida:b+t+(u.fi.saltoLadrao||0),parado:(u.fi.saltoFixo!=null?u.fi.saltoFixo*x:Math.floor(b/2))+t}}
-function caminhosDe(u,op){if(u.gruda||(u.ef.levita&&u.ef.levita.alt>0))return {};var ln=limitesNado(u),sp=saltoPes(u);return R5.caminhos({pedra:rt(u,'Caminhar na Terra'),vento:custoVento(u),dificil:dificilArea(u),meio:meioNaAura(u),soSalto:!!(op&&op.soSalto),x:u.x,z:u.z,time:u.team,mov:u.mov,lim:ln,cava:!!u.subterraneo,voa:!!u.ef.voo,aranha:!!(u.ef.aranha||u.fi.escalada||temTraco(u,'escala')),nada:!!u.fi.nado,saltoParado:sp.parado,ladra:!!u.fi.escaladaLadra,rasteja:!!u.ef.caido,medo:vendoMedo(u)&&u.ef.amedrontado.fonte||null,salto:sp.corrida,semSalto:arrastando(u).length>0},info,function(x,z){var o=occ(x,z);if(!o||o===u||!(o.hp>0||o.team==='a')||ocultoDe(o,u.team))return null;return passaPor(u,o)?{time:u.team}:o},V.COLS,V.ROWS)}
+/* o mapa como u o conhece: espinhos que ele sabe que existem pesam no caminho como fogo */
+function infoDe(u){if(noAr(u)||!MAGICO.some(function(a){return a.tipo==='espinhos'&&sabeEsp(u,a)}))return info;
+ return function(x,z){var t=info(x,z),a=espinhosEm(x,z);if(a&&sabeEsp(u,a))t.fogo=true;return t}}
+function caminhosDe(u,op){if(u.gruda||(u.ef.levita&&u.ef.levita.alt>0))return {};var ln=limitesNado(u),sp=saltoPes(u);return R5.caminhos({pedra:rt(u,'Caminhar na Terra'),vento:custoVento(u),dificil:dificilArea(u),meio:meioNaAura(u),soSalto:!!(op&&op.soSalto),x:u.x,z:u.z,time:u.team,mov:u.mov,lim:ln,cava:!!u.subterraneo,voa:!!u.ef.voo,aranha:!!(u.ef.aranha||u.fi.escalada||temTraco(u,'escala')),nada:!!u.fi.nado,saltoParado:sp.parado,ladra:!!u.fi.escaladaLadra,rasteja:!!u.ef.caido,medo:vendoMedo(u)&&u.ef.amedrontado.fonte||null,salto:sp.corrida,semSalto:arrastando(u).length>0},infoDe(u),function(x,z){var o=occ(x,z);if(!o||o===u||!(o.hp>0||o.team==='a')||ocultoDe(o,u.team))return null;return passaPor(u,o)?{time:u.team}:o},V.COLS,V.ROWS)}
 /* Agilidade Halfling: passa (sem parar) pelo espaço de quem é maior, mesmo inimigo */
 function passaPor(u,o){return o.team!==u.team&&rt(u,'Agilidade Halfling')&&tamN(o)>tamN(u)}
 /* Furtividade Natural (halfling pés-leves): uma criatura maior ao lado, na linha até quem olha, esconde */
@@ -563,7 +566,7 @@ async function danoBase(alvo,qtd,tipo,fonte,opt){
  if(!fv)return danoBase0(alvo,qtd,tipo,fonte,opt);
  opt=Object.assign({},opt);opt.vinc=[];await danoBase0(alvo,qtd,tipo,fonte,opt);
  var ps=opt.vinc.filter(function(p){return p.q>0}),tot=ps.reduce(function(s,p){return s+p.q},0);
- if(tot>0&&!fv.morto&&fv.hp>0){fx('reforco',pes(fv),{tinta:'#ffe08a'});log('O Vínculo de Proteção passa o mesmo dano para <b>'+fv.name+'</b>: '+tot+'.');await dano(fv,tot,ps[0].tipo,null,{partes:ps,vinculo:1})}}
+ if(tot>0&&!fv.morto&&fv.hp>0){fx('reforco',pes(fv),{tinta:'#ffe08a'});log('O Vínculo de Proteção passa o mesmo dano para <b>'+fv.name+'</b>: '+tot+'.');await dano(fv,tot,'',null,{vinculo:1})}}   /* sem tipo (decisão do Gabriel): resistências e vulnerabilidades de quem conjurou não mudam o número */
 /* resistências que só valem para este dano: os Protetores Ancestrais (opt.ancestrais: tudo) e a Proteção contra Lâminas (o dano físico de ataques com arma).
    Vão com os efeitos do alvo para B5.dano, que conta a resistência uma vez só, venha de quantas fontes vier (Fúria, Vínculo, ancestrais...) */
 function resistDeste(alvo,opt){var L={},n=0;if(opt.sepultura){L.sepulturaV={vuln:'tudo'};n++}if(opt.ancestrais){L.ancestraisR={resist:'tudo'};n++}if(opt.comArma&&alvo.ef.protecaoLaminas){L.laminasR={resist:Object.keys(FISICO)};n++}return n?Object.assign({},alvo.ef,L):alvo.ef}
@@ -579,7 +582,7 @@ async function danoBase0(alvo,qtd,tipo,fonte,opt){
  if(pts.some(function(p){return p.q>0})){await reage('sofre',{alvo:alvo,fonte:fonte||null,partes:pts});if(!pts.some(function(p){return p.q>0}))return}
  if(alvo.morto)return;
  var efR=resistDeste(alvo,opt);
- pts.forEach(function(p){if(p.q<=0)return;var sil=p.tipo==='trovejante'&&silencioEm(alvo.x,alvo.z),ade=!!(CONJ&&fonte&&CONJ.u===fonte&&fonte.fi.adepto===p.tipo),a=sil?{q:0,r:'imune'}:B5.dano(p.q,p.tipo,alvo.fi,efR,ade);
+ pts.forEach(function(p){if(p.q<=0)return;var sil=p.tipo==='trovejante'&&silencioEm(alvo.x,alvo.z),ade=!!(CONJ&&fonte&&CONJ.u===fonte&&fonte.fi.adepto===p.tipo),a=sil?{q:0,r:'imune'}:opt.vinculo?{q:p.q,r:''}:B5.dano(p.q,p.tipo,alvo.fi,efR,ade);
   if(ade&&!sil&&/resiste/.test(B5.dano(p.q,p.tipo,alvo.fi,efR).r))log('Adepto Elemental: a magia de '+fonte.name+' ignora a resistência de '+alvo.name+' a '+p.tipo+'.');soma+=a.q;if(a.r!=='imune')todas=false;if(opt.vinc)opt.vinc.push({q:a.q,tipo:p.tipo});if(opt.causado)opt.causado.push({q:a.q,tipo:p.tipo});
   if(a.r==='imune')log(alvo.name+' é imune a '+p.tipo+(sil?' (dentro do Silêncio)':'')+'.');if(/resiste/.test(a.r))log(alvo.name+' resiste a '+p.tipo+': metade.');if(/vulneravel/.test(a.r))log(alvo.name+' é vulnerável a '+p.tipo+': dobro.')});
  if(qtd>0&&todas){flutua(alvo,'imune','#c9c6e8');return}
@@ -2162,6 +2165,7 @@ async function andar(u,no){
  if(passos.length&&u===ativo&&u.ef.manobra&&u.ef.manobra.k==='mobilidade'&&u.rec.superioridade>0){var pe=R5.d(dadoDe(u));u.rec.superioridade--;delete u.ef.manobra;u.ef.evasivo={n:pe};flutua(u,'+'+pe+' CA','#9fe0ff');log('<b>'+u.name+'</b> usa o Passo Evasivo: +'+pe+' de CA até parar.');painel(u)}
  for(var i=0;i<passos.length;i++){
   var p=passos[i],de={x:u.x,z:u.z},pre=preparadosAntes(u);
+  var esV=espinhosEm(p.x,p.z);if(esV&&!noAr(u)&&!u.subterraneo&&await notaEspinhos(u,esV))break;
   /* esbarrão: tinha alguém escondido nessa casa (o caminho não sabia) */
   var oc=occ(p.x,p.z);if(oc&&oc!==u&&oc.team!==u.team&&!(passaPor(u,oc)&&!ocultoDe(oc,u.team))){olhar(u,oc);revela(oc,'<b>'+u.name+'</b> esbarra em <b>'+oc.name+'</b> no esconderijo e para.',u);break}
   /* Duelo Compelido: ir para uma casa a mais de 9 m de quem conjurou pede Sabedoria; passando, não prende mais neste turno */
@@ -2189,7 +2193,7 @@ async function andar(u,no){
   var fqA=fogueiraEm(p.x,p.z);if(fqA){await queimaFogueira(u,fqA,'entra na');if(u.hp<=0||u.morto)break}
   if(zonaDanoEm(p.x,p.z).length){await tocaZona(u,'entra na');if(u.hp<=0||u.morto)break}
   if(emGuardioes(u).length){await guardioesToca(u,'entra na',de);if(u.hp<=0||u.morto)break}
-  var esA=espinhosEm(p.x,p.z);if(esA&&!noAr(u)){await danoEspinhos(u,esA,p.passo.d5,'anda sobre');if(u.hp<=0||u.morto)break}
+  var esA=espinhosEm(p.x,p.z);if(esA&&!noAr(u)){marcaEsp(u,esA,1);await danoEspinhos(u,esA,p.passo.d5,'anda sobre');if(u.hp<=0||u.morto)break}
   var grA=graxaEm(p.x,p.z);if(grA&&await escorrega(u,grA,'entra na'))break;
   if(granizoEm(p.x,p.z)){var jaC=!!u.ef.caido;await granizoToca(u,'entra na',de);if(u.ef.caido&&!jaC)break}
   var teA=teiaDe(u);if(teA&&entraNaTeia(u,teA,de)&&await teiaSalva(u,teA,'entra na'))break;
@@ -4440,7 +4444,7 @@ function previa(k){
  return '';
 }
 function passosTxt(c){var ps=R5.rota(c),qd=ps.reduce(function(t,p){var a=p.ant;return t+(p.passo.queda&&!(a&&quedaLeve(ativo,H(a.x,a.z)-H(p.x,p.z)))?p.passo.queda:0)},0),esc=ps.filter(function(p){return p.passo.teste&&!p.passo.teste.pouso}),sal=ps.filter(function(p){return p.passo.salto});
- return c.custo+' casa'+(c.custo>1?'s':'')+(esc.length?' · escalar: Atletismo CD '+esc.map(function(p){return p.passo.teste.cd}).join(', '):'')+(sal.length?' · salta '+sal.map(function(p){return R5.m(p.passo.salto.pes)}).join(', ')+(sal.some(function(p){return p.passo.teste})?' e pousa em terreno difícil (Acrobacia CD 10)':''):'')+(c.queda?' · queda: '+(qd?qd+'d6':'sem dano (Graça do Gato)'):'')+(c.fogo?' · passa pelo fogo: '+c.fogo+'d10':'')}
+ var ne=0;return c.custo+' casa'+(c.custo>1?'s':'')+(esc.length?' · escalar: Atletismo CD '+esc.map(function(p){return p.passo.teste.cd}).join(', '):'')+(sal.length?' · salta '+sal.map(function(p){return R5.m(p.passo.salto.pes)}).join(', ')+(sal.some(function(p){return p.passo.teste})?' e pousa em terreno difícil (Acrobacia CD 10)':''):'')+(c.queda?' · queda: '+(qd?qd+'d6':'sem dano (Graça do Gato)'):'')+(c.fogo-(ne=ps.filter(function(p){var a=espinhosEm(p.x,p.z);return a&&sabeEsp(ativo,a)}).length)>0?' · passa pelo fogo: '+(c.fogo-ne)+'d10':'')+(ne?' · passa pelos espinhos':'')}
 
 /* ======================================================= clique direto no mapa (sem botão Mover)
    chão: anda (no PC o caminho aparece ao passar o mouse; no toque, 1º toque mostra, 2º confirma)
@@ -5263,7 +5267,15 @@ async function catapulta(u,mg,cj,q){var ox=q[0],oz=q[1],obs=objetosEm(ox,oz),ob=
    ao aparecer, ao entrar e ao terminar o turno nela), Fogo das Fadas (Destreza ou contornado: vantagem contra, sem invisibilidade, penumbra de 3 m)
    e Névoa Obscurecente (nuvem que obscurece tudo, como a tinta do polvo, em qualquer casa) */
 /* Crescer Espinhos (etapa 8): cada 1,5 m percorridos sobre os espinhos custam 2d4 perfurante (passo.d5 conta de 1,5 em 1,5 m; a diagonal alterna 1 e 2).
-   Quem voa não toca o chão; quem é empurrado ou arrastado também sofre. Não há teste para notar os espinhos: o jogo não escolhe caminho por quem anda. */
+   Quem voa não toca o chão; quem é empurrado ou arrastado também sofre.
+   Camuflagem: quem viu a magia (e o time de quem conjurou) sabe onde eles estão; os outros fazem Percepção contra a CD na primeira vez em que iriam pisar. Passando, param antes;
+   falhando, entram. Quem sabe desvia: os caminhos tratam essas casas como as de fogo (u.viuEsp[eid]: 1 sabe, 0 falhou no teste). */
+function sabeEsp(u,a){return !!(u.viuEsp&&u.viuEsp[a.eid])}
+function marcaEsp(u,a,v){var o=Object.assign({},u.viuEsp);o[a.eid]=v;u.viuEsp=o}
+async function notaEspinhos(u,a){if(u.viuEsp&&u.viuEsp[a.eid]!==undefined)return false;
+ var r=rolaTeste(u,'sab',{per:'percepcao'}),b=perDe(u,'percepcao'),tot=r.v+b,ok=tot>=a.cd;marcaEsp(u,a,ok?1:0);
+ await mostra({titulo:u.name+': notar os espinhos camuflados',linhas:[{rot:'Percepção',chips:chipsD20(r),resto:R5.sinal(b)+' = '+tot+' contra CD '+a.cd,fim:ok?'notou':'não viu',cls:ok?'ok':'no'}]});
+ log('<b>'+u.name+'</b> '+(ok?'percebe os espinhos camuflados e para antes de pisar.':'não percebe os espinhos camuflados.'));if(ok)flutua(u,'espinhos!','#b8e070');return ok}
 function espinhosEm(x,z){return magicoEm('espinhos',x,z)}
 async function danoEspinhos(u,a,d5,como){if(!a||u.morto||u.hp<=0||dentro(u)||u.subterraneo||noAr(u))return;
  var n=Math.max(1,d5||1),r=R5.rolar((2*n)+'d4');fx('golpe',pes(u),{tinta:'#e8dcae'});
@@ -5320,7 +5332,8 @@ var ZONA={
   log('Fios de teia cobrem a área ('+ch.length+' casas de terreno difícil). Na área agora: '+(nomes(pg)||'ninguém')+'. Quem começar o turno na teia ou entrar nela no próprio turno faz Destreza (CD '+cj.cd+') ou fica impedido; a teia é inflamável: a casa exposta ao fogo queima em 1 rodada (2d4 de fogo a quem começar o turno nela).')},
  /* Crescer Espinhos: terreno difícil e 2d4 perfurante a cada 1,5 m andados (ou empurrados) na área; a transformação é camuflada */
  espinhos:async function(u,mg,cj,p,id){await gesto(u);var cel=celulas(u,mg,p),ch=cel.filter(chaoZona);iniciaConc(u,id,'espinhos',[]);u.conc.zona='espinhos';
-  ch.forEach(function(q,i){var a={tipo:'espinhos',x:q[0],z:q[1],dono:u,cd:cj.cd};MAGICO.push(a);decalMagico(a);if((q[0]+q[1])%2===0)setTimeout(function(){fx('nevoa',noChao(q[0],q[1]),{tinta:'#c9b27a'})},i*30)});await espera(450);
+  var eid='e'+rodada+'.'+U.indexOf(u)+'.'+Date.now();U.forEach(function(o){if(o.team===u.team||(!o.ef.cego&&ch.some(function(q){return visaoP(o.x,o.z,o.alt,q[0],q[1],0,false)>0&&luzPara(o,q[0],q[1])>0})))marcaEsp(o,{eid:eid},1)});
+  ch.forEach(function(q,i){var a={tipo:'espinhos',x:q[0],z:q[1],dono:u,cd:cj.cd,eid:eid};MAGICO.push(a);decalMagico(a);if((q[0]+q[1])%2===0)setTimeout(function(){fx('nevoa',noChao(q[0],q[1]),{tinta:'#c9b27a'})},i*30)});await espera(450);
   log('O chão se enche de espinhos camuflados ('+ch.length+' casas de terreno difícil, concentração, 10 minutos): quem anda ou é empurrado por ali sofre 2d4 perfurante a cada 1,5 m.')},
  calmo:async function(u,mg,cj,p,id){await gesto(u);iniciaConc(u,id,'calmo',[]);fx('runas',noChao(p[0],p[1]),{tinta:'#ffc0d8',loop:false});await espera(300);
   var L=U.filter(function(o){return !o.morto&&o.hp>0&&o.fi.humanoide&&!dentro(o)&&R5.dist(o.x,o.z,p[0],p[1])*R5.PE_CASA<=mg.raio&&!o.ef.calmo});
@@ -5506,7 +5519,7 @@ function levantaPoeira(u,a,x0,z0){var n=Math.max(1,Math.abs(a.x-x0),Math.abs(a.z
 function tiraPoeira(u){var n=NUVENS.length;NUVENS=NUVENS.filter(function(nv){return !(nv.poeira&&nv.dono===u)});if(NUVENS.length!==n)visV++;return NUVENS.length!==n}
 function moveRedemoinho(u,a,x,z){var x0=a.x,z0=a.z;a.x=x;a.z=z;log('<b>'+u.name+'</b> move o redemoinho de poeira.');levantaPoeira(u,a,x0,z0);checaVisao()}
 function juntoRedemoinho(u){return MAGICO.filter(function(a){return a.tipo==='redemoinho'&&R5.dist(a.x,a.z,u.x,u.z)*R5.PE_CASA<=5&&Math.abs(H(a.x,a.z)-altura(u))<=1.5})}
-/* Lufada de Vento: linha de 18 m por 3 m que sai de quem conjurou, na direção escolhida (muda com a ação bônus). */
+/* Lufada de Vento: linha de 18 m por 4,5 m (3 casas, decisão do Gabriel; o livro diz 3 m) que sai de quem conjurou, na direção escolhida (muda com a ação bônus). */
 function ventoCels(a){var d=a.dono;if(!d||d.morto)return [];a.x=d.x;a.z=d.z;return celulas(d,MG['lufada-vento'],[d.x+a.v[0],d.z+a.v[1]])}
 function ventoEm(x,z){return MAGICO.filter(function(a){return a.tipo==='vento'&&ventoCels(a).some(function(q){return q[0]===x&&q[1]===z})})[0]||null}
 function dirVento(a){var l=Math.hypot(a.v[0],a.v[1])||1,an=Math.round(Math.atan2(a.v[1],a.v[0])/(Math.PI/4))*Math.PI/4;return [Math.round(Math.cos(an)),Math.round(Math.sin(an))]}

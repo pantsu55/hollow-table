@@ -379,7 +379,7 @@ var MAPAS = {
     testes: [
       'Clérigo (bônus): Espírito Curativo numa casa a até 18 m: quem entrar nela (ou começar o turno ali) recupera 1d6, até 1 + modificador de Sabedoria curas (no mínimo 2). Machuque o Guerreiro e ande com ele até lá; caído ali, ele levanta no começo do turno. Os inimigos não são curados. Com a ação bônus, mova o espírito até 9 m.',
       'Maga: Redemoinho de Poeira (Força, concentração): quem termina o turno a 1,5 m dele sofre 1d8 e, se falhar, vai 3 m para longe. Mova-o com a ação bônus; passando pela terra solta (a faixa marrom), ele levanta uma nuvem de poeira que tapa a visão até o seu próximo turno.',
-      'Maga: Lufada de Vento numa direção: quem começa o turno na linha (18 m por 3 m) faz Força ou é empurrado 4,5 m; andar contra o vento custa o dobro; entrar na linha andando não pede nada; a direção muda com a ação bônus; apaga tochas (a lanterna, metade das vezes) e dispersa névoa.']
+      'Maga: Lufada de Vento numa direção: quem começa o turno na linha (18 m, 3 casas de largura) faz Força ou é empurrado 4,5 m; andar contra o vento custa o dobro; entrar na linha andando não pede nada; a direção muda com a ação bônus; apaga tochas (a lanterna, metade das vezes) e dispersa névoa.']
   },
   etapa8j: {
     id: 'etapa8j', nome: 'Etapa 8 · Magias de 2º círculo (9ª parte)', cols: 14, rows: 10, luz: 'dia',

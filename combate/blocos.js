@@ -99,6 +99,7 @@ function area(f, o, p, W, H) {
     var vx = x - o.x, vz = z - o.z, ao = vx * dx + vz * dz, la = Math.abs(vx * dz - vz * dx);
     if (ao <= E || ao > n + E) continue;
     if (f.forma === 'linha' && f.larg === 10) { var pv = vx * dz - vz * dx; if (pv <= E && pv >= -1 - E) out.push([x, z]); continue }   /* 3 m de largura: duas casas (a da linha e a ao lado) */
+    if (f.forma === 'linha' && f.larg === 15) { if (la <= 1 + E) out.push([x, z]); continue }   /* 3 casas: a da linha e uma de cada lado (Lufada de Vento, decisão do Gabriel) */
     if (la <= (f.forma === 'cone' ? ao / 2 : meia) + E) out.push([x, z]);
   }
   return out;

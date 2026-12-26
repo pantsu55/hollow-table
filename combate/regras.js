@@ -300,7 +300,7 @@ var MAGIAS = {
   'forca-fantasma': { rod: 10, nome: 'Força Fantasmagórica', en: 'Phantasmal Force', circ: 2, tempo: 'acao', alcance: 60, alvo: 'inimigo', alvos: 1, salv: 'int', conc: 1, condAlvo: { k: 'fantasma', fantasma: 1, imunes: ['mortoVivo', 'constructo'] } },
   'invocar-fera': { rod: 600, nome: 'Invocar Fera', en: 'Summon Beast', circ: 2, tempo: 'acao', alcance: 90, alvo: 'lugar', lugar: 'fera', conc: 1 },
   'vento-protetor': { rod: 100, nome: 'Vento Protetor', en: 'Warding Wind', circ: 2, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, apoio: 'ventoProt', efeito: 'ventoProt' },
-  'lufada-vento': { rod: 10, nome: 'Lufada de Vento', en: 'Gust of Wind', circ: 2, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'linha', tam: 60, larg: 10, de: 'si' }, salv: 'for', conc: 1, zona: 'vento' },
+  'lufada-vento': { rod: 10, nome: 'Lufada de Vento', en: 'Gust of Wind', circ: 2, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'linha', tam: 60, larg: 15, de: 'si' }, salv: 'for', conc: 1, zona: 'vento' },
   'prender-terra': { rod: 10, nome: 'Prender à Terra', en: 'Earthbind', circ: 2, tempo: 'acao', alcance: 300, alvo: 'inimigo', salv: 'for', conc: 1, apoio: 'terra', efeito: 'terrenado' },
   'faca-gelo': { nome: 'Faca de Gelo', en: 'Ice Knife', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '1d10', tipo: 'perfurante', tiro: 'gelo', impacto: 'gelo_hit', explode: { dano: '2d6', tipo: 'frio', salv: 'des' } }
 };
