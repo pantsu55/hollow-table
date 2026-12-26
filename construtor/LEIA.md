@@ -33,6 +33,8 @@ Uma casa do mapa mede 1,5 m e tem 22 pontos de largura. Um nível de altura mede
 
 Peça nova: gere no tamanho final, sem ampliar nem reduzir a imagem depois. O ponto da arte tem que ser igual ao ponto da miniatura.
 
+O guia completo de arte (criaturas, efeitos, estilo e como gastar menos no PixelLab) está em `ARTE.md`, nesta pasta.
+
 ## Arquivos
 
 | Arquivo | Para que serve |
