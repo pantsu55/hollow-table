@@ -33,7 +33,7 @@ function rolar(s, crit) {
   var e = typeof s === 'string' ? expr(s) : s, faces = [], soma = e.mod;
   e.termos.forEach(function (t) {
     var n = Math.abs(t.n) * (crit ? 2 : 1);
-    for (var i = 0; i < n; i++) { var v = API && API.maxDados ? t.f : d(t.f); if (API && API.rerola > 0 && v <= t.f / 2) { API.rerola--; v = d(t.f); } faces.push({ f: t.f, v: v }); soma += t.n < 0 ? -v : v }
+    for (var i = 0; i < n; i++) { var v = API && API.maxDados ? t.f : d(t.f); if (API && API.rerola > 0 && v <= t.f / 2) { API.rerola--; v = d(t.f); } if (API && API.min2 && v < 2) v = 2; faces.push({ f: t.f, v: v }); soma += t.n < 0 ? -v : v }
   });
   return { faces: faces, mod: e.mod, total: Math.max(0, soma), texto: textoExpr(e) };
 }
@@ -278,6 +278,7 @@ var MAGIAS = {
   'silencio': { rod: 100, nome: 'Silêncio', en: 'Silence', circ: 2, tempo: 'acao', alcance: 120, alvo: 'ponto', raio: 20, conc: 1, zona: 'silencio' },
   'vinculo-protecao': { rod: 600, nome: 'Vínculo de Proteção', en: 'Warding Bond', circ: 2, tempo: 'acao', alcance: 5, alvo: 'aliado', efeito: 'vinculo', apoio: 'vinculo' },
   'sopro-dragao': { rod: 10, nome: 'Sopro do Dragão', en: "Dragon's Breath", circ: 2, tempo: 'bonus', alcance: 5, alvo: 'aliado', conc: 1, efeito: 'sopro', apoio: 'sopro', dano: '3d6' },
+  'inimigo-predileto': { interna: 1, nome: 'Inimigo Predileto', en: 'Favored Foe', circ: 0, tempo: 'especial', alcance: 0, alvo: 'si', rod: 10 },
   'sopro-raca-cone': { interna: 1, nome: 'Sopro (cone)', en: 'Breath Weapon', circ: 0, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 15, de: 'si' }, salv: 'des', metade: 1, sopraRaca: 1 },
   'sopro-raca-linha': { interna: 1, nome: 'Sopro (linha)', en: 'Breath Weapon', circ: 0, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'linha', tam: 30, larg: 5, de: 'si' }, salv: 'des', metade: 1, sopraRaca: 1 },
   'sopro-exala': { interna: 1, nome: 'Sopro do Dragão (exalar)', en: 'Dragon Breath (exhale)', circ: 0, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 15, de: 'si' }, salv: 'des', metade: 1, sopro: 1 },

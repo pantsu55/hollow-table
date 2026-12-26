@@ -58,12 +58,12 @@ function desloc(ef, p) { var x = exaustao(ef); if (tem(ef, 'parado') || x >= 5) 
 
 /* dano por tipo: imunidade, depois resistência (metade, para baixo), depois vulnerabilidade (dobro).
    Fontes: a ficha (imune, resist, vuln) e os efeitos ativos (ef.x.resist, ef.x.imune, ef.x.vuln; 'tudo' vale para qualquer tipo) */
-function dano(qtd, tipo, fi, ef) {
+function dano(qtd, tipo, fi, ef, semResist) {
   function de(p) { if ((fi[p] || []).indexOf(tipo) >= 0) return true; for (var k in ef) { var l = ef[k] && ef[k][p]; if (l && (l === 'tudo' || l.indexOf(tipo) >= 0)) return true } return false }
   var pedra = tem(ef, 'pedra');
   if (de('imune') || (pedra && tipo === 'veneno')) return { q: 0, r: 'imune' };
   var q = qtd, r = [];
-  if (de('resist') || pedra) { q = Math.floor(q / 2); r.push('resiste') }
+  if (!semResist && (de('resist') || pedra)) { q = Math.floor(q / 2); r.push('resiste') }
   if (de('vuln')) { q *= 2; r.push('vulneravel') }
   return { q: q, r: r.join(' ') };
 }
@@ -107,7 +107,7 @@ function nomeArea(f) { var m = function (p) { return String(Math.round(p * 3) / 
 
 /* ------------------------------------------------------------------ descanso
    quando cada recurso volta; o que não está aqui (poções) não volta. u: { fi, hp, hpMax, rec, slots, slotsMax, dv, ef } */
-var VOLTA = { folego: 'curto', surto: 'curto', canalizar: 'curto', ki: 'curto', superioridade: 'curto', selvagem: 'curto', inspiracao: 'longo', furia: 'longo', lamento: 'longo', espirito: 'longo', punicao: 'longo', tiro: 'curto', psi: 'longo', psiTele: 'curto', psiRec: 'curto', gigante: 'longo', runa_fogo: 'curto', runa_nuvem: 'curto', runa_gelo: 'curto', runa_pedra: 'curto', feiticaria: 'longo', maos: 'longo' };
+var VOLTA = { folego: 'curto', surto: 'curto', canalizar: 'curto', ki: 'curto', superioridade: 'curto', selvagem: 'curto', inspiracao: 'longo', furia: 'longo', lamento: 'longo', espirito: 'longo', punicao: 'longo', predileto: 'longo', tiro: 'curto', psi: 'longo', psiTele: 'curto', psiRec: 'curto', gigante: 'longo', runa_fogo: 'curto', runa_nuvem: 'curto', runa_gelo: 'curto', runa_pedra: 'curto', feiticaria: 'longo', maos: 'longo' };
 function volta(fi, k) { return k === 'inspiracao' && fi.nivel >= 5 ? 'curto' : VOLTA[k] }
 function descansa(u, tipo) {
   var longo = tipo === 'longo', ganhou = [];

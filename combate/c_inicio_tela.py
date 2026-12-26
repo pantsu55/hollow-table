@@ -2,7 +2,7 @@
 import json
 def confere(nome, tem, quer): print(('   ok ' if tem==quer else 'ERR ')+nome+': '+repr(tem)+('' if tem==quer else ' devia ser '+repr(quer)))
 ev=pg.evaluate
-confere('a tela aparece com os mapas', ev("[].map.call(document.querySelectorAll('#inicio [data-m]'),function(b){return b.dataset.m})"), ['vila','etapa6','etapa7','etapa7f','etapa7g','etapa8a','etapa8b','etapa8c','etapa8d','etapa8e','etapa8f','etapa8g','etapa8h','etapa8i','etapa8j','etapa8k','etapa8l','etapa8m','etapa8n','etapa8o','etapa9a','etapa9b','etapa9c','etapa9d','etapa9e','etapa9f','etapa9g','etapa9h','etapa9i','etapa10a','etapa10b','etapa10c','etapa10d','etapa10e','etapa10f','etapa10g','etapa11a','etapa11b','etapa11c','etapa12a','etapa12b','etapa12c','etapa13a','etapa14a','etapa15a','etapa16a','etapa17a','etapa17b','etapa17c'])
+confere('a tela aparece com os mapas', ev("[].map.call(document.querySelectorAll('#inicio [data-m]'),function(b){return b.dataset.m})"), ['vila','etapa6','etapa7','etapa7f','etapa7g','etapa8a','etapa8b','etapa8c','etapa8d','etapa8e','etapa8f','etapa8g','etapa8h','etapa8i','etapa8j','etapa8k','etapa8l','etapa8m','etapa8n','etapa8o','etapa9a','etapa9b','etapa9c','etapa9d','etapa9e','etapa9f','etapa9g','etapa9h','etapa9i','etapa10a','etapa10b','etapa10c','etapa10d','etapa10e','etapa10f','etapa10g','etapa11a','etapa11b','etapa11c','etapa12a','etapa12b','etapa12c','etapa12d','etapa13a','etapa14a','etapa15a','etapa16a','etapa17a','etapa17b','etapa17c'])
 confere('o jogo ainda não começou', ev("!!window.__G"), False)
 # a lista cresce a cada etapa: cada botão tem que caber o próprio texto (a lista rola), sem um cobrir o outro
 def lista():

@@ -34,7 +34,7 @@ zera('Morte'); G("%s.hp=1;%s.pvt=0"%(u_('Goblin D'),M)); ataca(M,u_('Goblin D'))
 
 zera('Kensei'); ca=G("return G.ca(%s)"%K); poe('Goblin E',3,8); G("G.consomeAtaque(%s,G.desarmadoDe(%s))"%(K,K)); confere('Aparar do Kensei: +2 de CA', G("return G.ca(%s)"%K)-ca, 2)
 
-zera('Goblin E'); poe('Goblin E',7,3); limpalog(); h=hp('Bêbado'); d20(19); faces(10); arco="{id:'arco',nome:'Arco',distancia:[80,320],ataque:4,dano:'1d6+2',tipo:'perfurante',anim:'tiro',tiro:'flecha'}"
+zera('Goblin E'); poe('Goblin E',7,3); limpalog(); h=hp('Bêbado'); d20(19); faces(6); arco="{id:'arco',nome:'Arco',distancia:[80,320],ataque:4,dano:'1d6+2',tipo:'perfurante',anim:'tiro',tiro:'flecha'}"
 opcao('sim'); Ga("await G.atacar(%s,%s,%s)"%(u_('Goblin E'),B,arco)); pronto(); d20(); semfaces()
 confere('Desviar Projéteis: zera o dano, gasta 1 ki e devolve', [hp('Bêbado')==h, ki(B), logtem('Projétil devolvido')], [True,4,True])
 

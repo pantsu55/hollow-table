@@ -908,7 +908,7 @@ var MAPAS = {
   },
   etapa12c: {
     id: 'etapa12c', nome: 'Etapa 12 · Paladino e Patrulheiro (3ª parte)', cols: 14, rows: 10, luz: 'dia',
-    desc: 'Companheiros: o lobo do Mestre das Feras e o drake do Guardião Dracônico.',
+    desc: 'Companheiros: a fera primal do Mestre das Feras e o drake do Guardião Dracônico.',
     monta: function (a) {
       a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
     },
@@ -918,9 +918,33 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin A', x: 5, z: 2, f: [0, 1] },
       { id: 'goblin', n: 'Goblin B', x: 5, z: 6, f: [0, 1] }],
     testes: [
-      'O lobo já começa ao lado do patrulheiro e age logo depois dele. Na vez dele, só anda e se defende.',
-      'Na vez do patrulheiro, "Comandar: Mordida" troca um ataque pelo ataque do lobo.',
+      'A fera já começa ao lado do patrulheiro e age logo depois dele. Na vez dela, só anda, e fica se esquivando.',
+      'Na vez do patrulheiro, "Comandar: Pancada" troca um ataque pelo ataque da fera (ou usa a ação bônus).',
       'O drake é invocado com a ação e ataca quando comandado com a ação bônus.']
+  },
+  etapa12d: {
+    id: 'etapa12d', nome: 'Etapa 12 · Patrulheiro pelo Tasha', cols: 14, rows: 11, luz: 'dia',
+    desc: 'Companheiro Primal (terra, mar e céu), Inimigo Predileto e Adepto Elemental.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+      a.area(5, 8, 9, 10, function () { return a.tile(-0.6, 'water', a.AGUA, { walk: false, water: true }) });   /* lago: a Fera do Mar */
+    },
+    def: [
+      { id: 'zarek', n: 'Terra', x: 2, z: 1, f: [1, 0], cfg: { cls: 'patrulheiro', sub: 'bestial', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Terra', ch: { primal: ['terra'] } } },
+      { id: 'zarek', n: 'Céu', x: 2, z: 4, f: [1, 0], cfg: { cls: 'patrulheiro', sub: 'bestial', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Céu', ch: { primal: ['ceu'] } } },
+      { id: 'zarek', n: 'Mar', x: 4, z: 8, f: [1, 0], cfg: { cls: 'patrulheiro', sub: 'bestial', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Mar', ch: { primal: ['mar'] } } },
+      { id: 'zarek', n: 'Caçador', x: 2, z: 6, f: [1, 0], cfg: { cls: 'patrulheiro', sub: 'cacador', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Caçador' } },
+      { id: 'zarek', n: 'Piromante', x: 1, z: 3, f: [1, 0], cfg: { cls: 'mago', sub: 'evocacao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Piromante', asi: { 4: { t: 'feat', f: 'adepto-elemental' } }, ch: { elemento: ['fogo'] } } },
+      { id: 'goblin', n: 'Goblin A', x: 7, z: 1, f: [-1, 0] },
+      { id: 'goblin', n: 'Goblin B', x: 7, z: 4, f: [-1, 0] },
+      { id: 'goblin', n: 'Goblin C', x: 7, z: 6, f: [-1, 0] },
+      { id: 'goblin', n: 'Goblin D', x: 7, z: 9, f: [-1, 0] }],
+    testes: [
+      'Cada Mestre das Feras começa com a sua fera (terra, céu ou mar). Na vez dele, "Comandar" manda a fera atacar: troca um ataque ou usa a ação bônus. A fera vai até o alvo sozinha.',
+      'Sem ordem, a fera fica se esquivando. Na vez dela só anda. "Fera: Disparada", "Desengajar" e "Ajudar" usam a ação bônus do patrulheiro.',
+      'Fera da Terra: correndo 6 m em linha reta antes de bater, causa mais 1d6 e pode derrubar. Fera do Mar: o golpe agarra. Fera do Céu: voa e sai sem levar ataque de oportunidade.',
+      'Caçador: ao acertar, o jogo pergunta se marca o Inimigo Predileto (+1d4 uma vez por turno). O ajuste Perguntar / Sempre / Nunca fica na ficha, em "No acerto".',
+      'Piromante (Adepto Elemental: fogo): o fogo dele ignora resistência e cada 1 no dado de dano vira 2.']
   },
   etapa13a: {
     id: 'etapa13a', nome: 'Etapa 13 · Clérigo', cols: 14, rows: 10, luz: 'dia',

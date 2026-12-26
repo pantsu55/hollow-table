@@ -329,7 +329,12 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 
 - Paladino: Cura pelas Mãos (`curaMaos`), Destruição Divina (`destruicaoDivina`, pergunta depois do acerto corpo a corpo) e Canalizar Divindade dos nove juramentos no `paladinoMenu`; Golpe Guiado e Repreender os Violentos são reações. O dado do juramento fica em `fi.jura` (não em `fi.juramento`, que já é do criador).
 - Patrulheiro: as marcas das subclasses saem do `fichas.js` (`fi.horda`, `fi.gigantesMata`, `fi.emboscador`, `fi.presa`, `fi.feericoD`, `fi.enxame`); os dados extras entram no golpe em `golpePatrulheiro`, as presas e o Destruidor de Hordas no `patrulheiroMenu`, o Matador de Gigantes como duas reações.
-- Companheiros (`fichaCompanheiro`, `poeCompanheiro`): o lobo entra em `rolaIniciativa` e age logo depois do dono; o drake é invocado pelo menu. Só atacam pelo item Comandar.
+- Companheiros (`fichaCompanheiro`, `poeCompanheiro`): a fera primal entra em `rolaIniciativa` e age logo depois do dono; o drake é invocado pelo menu. Só atacam por ordem (`soComando`).
+- **Patrulheiro pelo Tasha (26/12/2026, decisão do Gabriel):** as características opcionais substituem as antigas (`TASHA_PAT` em `fichas.js`): Explorador Hábil (especialização, `ch.astuto`), Inimigo Predileto, Consciência Primal e **Companheiro Primal** (`ch.primal`: terra, mar, céu; `fichaPrimal`). O lobo antigo saiu.
+  - No começo do turno do dono (`ordemDaFera`) a fera fica esquivando; a ordem (`c.cmd`) tira a esquiva. Comandar ataque troca um ataque ou a ação bônus (`mandaFera`: a fera vai até o alvo e bate; `c.agindo` deixa a Investida valer fora do turno dela). Disparada, Desengajar e Ajudar por ação bônus. Na vez dela só anda (o que sobrou); com o dono incapacitado (`feraPresa` nulo), age como quiser.
+  - Reviver a fera (ação, toque, espaço de magia): `m.volta` = rodada + 10. Se o patrulheiro morre, a fera também cai.
+  - Terra e mar usam marcador provisório (`primal_terra`, `primal_mar`) até a arte passar pelo Gabriel; o céu usa a coruja.
+- **Ajustes "No acerto"** (`REACOES` com `mom:'golpe'`, que não são reações): Destruição Divina (Sempre usa o menor círculo) e Inimigo Predileto. O Predileto é concentração (`R5.MAGIAS['inimigo-predileto']`, `ef.predileto`, fora do Dissipar Magia).
 
 ### Clérigo (etapa 13)
 
@@ -368,8 +373,7 @@ Salto de Coelho, Bênção da Rainha Corvo, Agilidade Felina, Membros Longos, Ra
 e os talentos Alta Magia Drow e Magia do Elfo da Floresta. Depois (3ª parte): Agilidade
 Halfling (`passaPor`: passa, sem parar, pelo espaço de inimigo de porte maior; `porte` compara Mi, P, M, G, E, I),
 Furtividade Natural (`atrasDeMaior`: criatura maior adjacente, na linha até quem olha, esconde), Caminhar na Terra
-(ignora o terreno difícil que só a terra remexida causa, `soTerra`) e Resistência de Leviatã (`vantRaca`). Falta: Adepto
-Elemental (pergunta aberta sobre o tipo de dano).
+(ignora o terreno difícil que só a terra remexida causa, `soTerra`) e Resistência de Leviatã (`vantRaca`). **Adepto Elemental** (26/12/2026): o tipo vem da ficha (`ch.elemento`, `fi.adepto`; fogo se não houver). Nas magias desse tipo, `R5.min2` faz 1 no dado contar 2 e o dano ignora resistência (`B5.dano` com `semResist`). Vale para o dano causado durante a conjuração; dano de magia sustentada em turnos seguintes não leva o benefício.
 
 ### Voltar e refazer a jogada (pedido do Gabriel, 14/12/2026)
 - Botões ◂ Voltar e Refazer ▸ nas Opções (linha Jogada). `marcaJogada()` guarda uma foto em `JOG` (até 120) sempre que o jogo para esperando o jogador: no fim de `acao()` e em `menu()` (começo de turno, ações livres). Fotos iguais não repetem; uma jogada nova depois de voltar apaga o que dava para refazer.

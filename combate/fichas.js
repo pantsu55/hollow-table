@@ -24,6 +24,35 @@ function titulo(n) { return n.split(' ').map(function (p) { return /^(de|da|do|d
   IX.cls[x[0]].subs.forEach(function (s) { if (s.k === x[1]) s.ch = (s.ch || []).concat([[x[2], x[3], x[4], 1]]) });
 });
 
+/* Patrulheiro pelo Caldeirão de Tasha (decisão do Gabriel, 26/12/2026): as características opcionais substituem as antigas.
+   O criador ainda tem as do Livro do Jogador; o combate troca os textos, tira as escolhas que deixam de existir (Inimigo Favorito e terreno)
+   e põe as novas (perícia do Explorador Hábil e a fera do Companheiro Primal). */
+var TASHA_PAT = {
+  'Inimigo Favorito': ['Inimigo Predileto', 'Ao acertar um ataque, marca o alvo por até 1 minuto (concentração): o primeiro acerto nele em cada turno seu causa +1d4. Usos iguais à proficiência; voltam no descanso longo.'],
+  'Explorador Natural': ['Explorador Hábil', 'Astuto: dobra a proficiência numa perícia que você já tem, e você fala mais dois idiomas.'],
+  'Consciência Primitiva': ['Consciência Primal', 'Aprende Falar com Animais (3º) e Sentido Bestial (5º) sem contar no limite, e conjura cada um uma vez por descanso longo sem gastar espaço.'],
+  'Companheiro do Patrulheiro': ['Companheiro Primal', 'Invoca uma fera primal (da terra, do mar ou do céu). Ela anda e reage sozinha, mas só Esquiva: com a ação bônus (ou trocando um ataque, para atacar) você manda nela. Se morrer, volta com a ação e um espaço de magia.']
+};
+(function () {
+  var p = IX.cls.patrulheiro;
+  function troca(L) { return L.map(function (x) { var t = TASHA_PAT[x[1]]; return t ? [x[0], t[0], t[1]] : x }) }
+  p.f = troca(p.f);
+  p.ch = p.ch.filter(function (x) { return x[1] !== 'inimigo' && x[1] !== 'terreno' }).concat([[1, 'astuto', 'Explorador Hábil: especialização', 1]]);
+  D.opts.astuto = { t: 'Explorador Hábil', o: [['furtividade', 'Furtividade'], ['percepcao', 'Percepção'], ['atletismo', 'Atletismo'], ['sobrevivencia', 'Sobrevivência'], ['acrobacia', 'Acrobacia'], ['intuicao', 'Intuição'], ['investigacao', 'Investigação'], ['natureza', 'Natureza'], ['adestrar', 'Adestrar Animais']].map(function (s) { return [s[0], s[1], 'Proficiência em dobro em ' + s[1] + ' (se o personagem a tem).', ''] }) };
+  D.opts.primal = { t: 'Fera Primal', o: [['terra', 'Fera da Terra', 'Anda e escala 12 m; Malho e investida que derruba.', ''], ['mar', 'Fera do Mar', 'Nada 18 m, anda 1,5 m; golpe que agarra.', ''], ['ceu', 'Fera do Céu', 'Voa 18 m sem provocar ataques de oportunidade.', '']] };
+  p.subs.forEach(function (s) { if (s.k === 'bestial') { s.f = troca(s.f); s.ch = (s.ch || []).concat([[3, 'primal', 'Fera Primal', 1]]) } });
+})();
+/* Adepto Elemental (decisão do Gabriel, 26/12/2026): o tipo de dano é escolha de criação e fica na ficha; sem escolha, fogo */
+D.opts.elemento = { t: 'Adepto Elemental', o: [['fogo', 'Fogo'], ['frio', 'Frio'], ['eletrico', 'Elétrico'], ['acido', 'Ácido'], ['trovejante', 'Trovejante']].map(function (x) { return [x[0], x[1], 'Suas magias ignoram a resistência a dano ' + x[1].toLowerCase() + ', e um 1 no dado desse dano vale 2.', ''] }) };
+var TIPO_ELEM = { fogo: 'fogo', frio: 'frio', eletrico: 'elétrico', acido: 'ácido', trovejante: 'trovejante' };
+/* as escolhas que dependem de talento (o criador monta as dele em choiceDefs) */
+var defsCriador = K.choiceDefs;
+K.choiceDefs = function () {
+  var L = defsCriador(), S0 = K.featsTaken ? K.featsTaken() : [];
+  if ([].concat(S0 || []).some(function (x) { return x === 'adepto-elemental' || (x && x.f === 'adepto-elemental') })) L = L.concat([{ li: 'elemento', label: 'Adepto Elemental: tipo de dano', n: 1 }]);
+  return L;
+};
+
 /* ------------------------------------------------- escolhas sensatas por classe
    at: ordem dos atributos; bg: antecedente; sk: perícias preferidas; eq: qual opção de cada linha
    do kit inicial; arma: arma no lugar de "uma arma à escolha"; vis: miniatura provisória */
@@ -221,6 +250,14 @@ function combatente(f, op) {
   var per = {}, pericias = [], esp = [], meia = e('bardo', 2) ? Math.floor(prof / 2) : 0;
   K.SKL.forEach(function (s) { var g = sh.sk[s[0]] || 0; per[s[0]] = mods[s[2]] + (g ? g * prof : meia); if (g) pericias.push(s[0]); if (g === 2) esp.push(s[0]) });
 
+  /* Explorador Hábil (Tasha): especialização na perícia escolhida; sem ela na ficha, na primeira da lista que o personagem tem */
+  if (e('patrulheiro', 1)) {
+    var ast = ((S.ch || {}).astuto || [])[0];
+    if (pericias.indexOf(ast) < 0) ast = ['furtividade', 'percepcao', 'atletismo', 'sobrevivencia', 'acrobacia'].concat(pericias).filter(function (k) { return pericias.indexOf(k) >= 0 })[0];
+    var sk = ast && K.SKL.filter(function (s) { return s[0] === ast })[0];
+    if (sk) { per[ast] = mods[sk[2]] + 2 * prof; if (esp.indexOf(ast) < 0) esp.push(ast) }
+  }
+
   /* ataques: cada arma da mochila, uma vez; a melhor primeiro */
   var escudo = f.items.some(function (i) { return (i.data || {}).ct === 'escudo' }), profs = [].concat((c && c.wpn) || [], (sub && sub.wpn) || []);
   [r && r.wpn, sr && sr.wpn].forEach(function (x) { if (x) profs = profs.concat(x.split(',')) }); if (temTr('Treinamento Marcial')) profs.push('marcial');
@@ -287,7 +324,9 @@ function combatente(f, op) {
   if (es('patrulheiro', 'horizontes', 3)) fi.presa = { k: 'planar', d: nv >= 11 ? '2d8' : '1d8' };
   if (es('patrulheiro', 'matador', 3)) fi.presa = { k: 'matador', d: '1d6' };
   if (es('patrulheiro', 'feerico', 3)) fi.feericoD = nv >= 11 ? '1d6' : '1d4';
-  if (es('patrulheiro', 'bestial', 3)) fi.companheiro = { k: 'fera', pb: prof, nv: nv };
+  if (es('patrulheiro', 'bestial', 3)) fi.companheiro = { k: 'primal', tipo: ((S.ch || {}).primal || [])[0] || 'terra', pb: prof, nv: nv, atk: prof + mods.sab, cd: 8 + prof + mods.sab };   /* Companheiro Primal (Tasha): ataque e CD de magia de quem invoca */
+  if (e('patrulheiro', 1)) { rec.predileto = prof; fi.predileto = nv >= 14 ? '1d8' : nv >= 6 ? '1d6' : '1d4' }
+  if (feat('adepto-elemental')) fi.adepto = TIPO_ELEM[((S.ch || {}).elemento || [])[0]] || 'fogo';
   if (es('patrulheiro', 'dragao', 3)) fi.companheiro = { k: 'drake', pb: prof, nv: nv };
   if (es('patrulheiro', 'enxame', 3)) fi.enxame = { cd: 8 + prof + mods.sab };
   if (e('barbaro')) rec.furia = col('Fúrias');
@@ -374,7 +413,7 @@ function combatente(f, op) {
   var fem = !!op.fem, nomeC = c ? (fem && CL[cls] ? CL[cls].f : semEn(c.n)) : sh.cls, nomeR = nomeRaca(sh, r, sr, fem);
   var carac = [];
   if (c) c.f.concat(sub ? sub.f : []).filter(function (x) { return x[0] <= nv }).sort(function (x, y) { return x[0] - y[0] }).forEach(function (x) { carac.push({ n: x[1], t: x[2], o: 'classe' }) });
-  Object.keys(S.ch || {}).forEach(function (li) { (S.ch[li] || []).forEach(function (k) { var x = C5.com(S, function () { return K.optGet(li, k) }); if (x) carac.push({ n: semEn(x[1]), t: x[2] || '', o: 'opção' }) }) });
+  Object.keys(S.ch || {}).forEach(function (li) { if (cls === 'patrulheiro' && (li === 'inimigo' || li === 'terreno')) return; (S.ch[li] || []).forEach(function (k) { var x = C5.com(S, function () { return K.optGet(li, k) }); if (x) carac.push({ n: semEn(x[1]), t: x[2] || '', o: 'opção' }) }) });
   tr.forEach(function (t) { carac.push({ n: t[0], t: t[1], o: 'raça' }) });
   feats.forEach(function (k) { var x = IX.feat[k]; if (x) carac.push({ n: semEn(x[1]), t: x[5], o: 'talento' }) });
 

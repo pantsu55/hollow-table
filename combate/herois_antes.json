@@ -263,9 +263,10 @@
   "per": {
    "atletismo": 4,
    "acrobacia": 4,
-   "furtividade": 7,
+   "furtividade": 10,
    "percepcao": 5
   },
+  "especialista": ["furtividade"],
   "pericias": [
    "atletismo",
    "furtividade",
