@@ -30,6 +30,8 @@ with sync_playwright() as p:
     b = chromium(p)
     t = T(b, 1180, 820); c = t.c
     conf(c.locator('#tipos button').count() == 8, 'tela inicial com oito tipos')
+    # endereço que já abre num tipo
+    c.goto(BASE + '/index.html#caverna'); c.reload(); c.wait_for_function('window.pronto', timeout=60000); t.esp(300); conf(t.m('m.tipo') == 'caverna' and t.ev('()=>JSON.parse(localStorage.getItem("ht.mapas")||"[]").length') == 0, 'endereço abre direto num tipo, sem guardar nada'); c.goto(BASE + '/index.html'); c.reload(); c.wait_for_function('window.pronto', timeout=60000); t.esp(200)
     # sorteio de cada tipo, com outro tamanho e outra hora
     for k, nome in enumerate(['vilarejo', 'cidade', 'masmorra', 'caverna', 'floresta', 'riacho', 'taverna']):
         c.click('#tipos button:nth-child(%d)' % (k + 1)); t.esp(250); a = t.grava(); c.click('text=Sortear outro'); t.esp(250); d = t.grava(); conf(a != d, 'sortear outro muda o mapa: ' + nome); c.click('#sorteio >> text=Pequeno'); t.esp(250); conf(t.m('m.cols') <= 28, 'tamanho pequeno: ' + nome, t.m('m.cols'))
