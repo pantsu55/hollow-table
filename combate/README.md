@@ -356,8 +356,8 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 Teste: mapa `etapa17b`. `tal(u,'id')` diz se a ficha tem o talento. Já valem no motor: Atirador e Mestre de Armas
 Grandes (liga/desliga -5/+10), Mestre Atirador com Besta, Sentinela, Mestre de Armas de Haste, Mestre em
 Armadura Pesada, Mestre com Escudo, Conjurador de Guerra, Sortudo, Atacante Selvagem, Móvel, Atleta, Líder
-Inspirador, Curandeiro, Duelista Defensivo e Combate com Duas Armas. Faltam: talentos raciais e Adepto
-Elemental, Matador de Magos, Brigão, Investida e os de dano físico (perfurador, esmagador, retalhador).
+Inspirador, Curandeiro, Duelista Defensivo, Combate com Duas Armas, Matador de Magos, Brigão de Taverna,
+Investidor, Perfurador, Esmagador e Retalhador. Faltam: talentos raciais e Adepto Elemental.
 
 ### Voltar e refazer a jogada (pedido do Gabriel, 14/12/2026)
 - Botões ◂ Voltar e Refazer ▸ nas Opções (linha Jogada). `marcaJogada()` guarda uma foto em `JOG` (até 120) sempre que o jogo para esperando o jogador: no fim de `acao()` e em `menu()` (começo de turno, ações livres). Fotos iguais não repetem; uma jogada nova depois de voltar apaga o que dava para refazer.
