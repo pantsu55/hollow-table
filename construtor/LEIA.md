@@ -13,6 +13,8 @@ Pedido do Gabriel em 26/12/2026: um construtor para mapas de batalha, cidades, v
 3. Ajusta com as ferramentas: Mover, Chão, Relevo, Água, Casa, Paredes, Natureza, Vila, Dentro, Gente e Apagar.
 4. Toca em "Testar em batalha": o combate do jogo abre naquele mapa.
 
+O endereço da prévia terminado em `#vilarejo`, `#cidade`, `#masmorra`, `#caverna`, `#floresta`, `#riacho` ou `#taverna` já abre sorteando aquele tipo.
+
 O mapa é guardado sozinho no aparelho. Na prévia ele também fica na nuvem da página e aparece no PC e no iPad.
 
 ## Régua de proporções (não quebrar)
@@ -122,7 +124,7 @@ Foram 325 gerações, todas para o construtor. As miniaturas são as do jogo. Pa
 
 ## O que falta
 
-- Usar de verdade num iPad e num PC (até aqui, só em navegador de teste).
+- Usar as ferramentas com a mão no iPad e no PC. Em 26/12/2026 só o desenho foi conferido no PC do Gabriel; as ferramentas, só em navegador de teste.
 - Levar o construtor para dentro do app, com o mapa guardado na aventura e na mesa, quando o combate for para o app.
 - Portas que abrem, fecham e trancam; pular cerca e murinho; andar de cima das casas.
 - Sons por lugar (rio, taverna, floresta), só com gravações reais.
