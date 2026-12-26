@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Joga batalhas automáticas em mapas sorteados, na página batalha.html (monte antes com montar_batalha.py).
+"""Joga batalhas automáticas em mapas sorteados, na página batalha.html (monte antes com python3 montar_batalha.py .).
 Os heróis encerram o turno ou atacam quem estiver ao lado; os monstros usam a IA do jogo. Confere erros, tempo e paredes.
-Uso: python3 teste_batalha.py [endereço da pasta] [rodadas]"""
+Uso: python3 teste_batalha.py [endereço de uma pasta montada, ou - para esta] [rodadas]"""
 import json, subprocess, sys, time
 from playwright.sync_api import sync_playwright
-BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8791/c'; ROD = int(sys.argv[2]) if len(sys.argv) > 2 else 3
-THREE = open('/tmp/maps/three.min.js').read(); CASOS = [('vilarejo', 42, 0), ('cidade', 3, 0), ('masmorra', 3, 0), ('caverna', 4, 0), ('floresta', 9, 1), ('riacho', 2, 0), ('taverna', 2, 0), ('masmorra', 8, 1)]
+from apoio import chromium, serve, three
+BASE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] != '-' else serve(); ROD = int(sys.argv[2]) if len(sys.argv) > 2 else 3
+THREE = three(); CASOS = [('vilarejo', 42, 0), ('cidade', 3, 0), ('masmorra', 3, 0), ('caverna', 4, 0), ('floresta', 9, 1), ('riacho', 2, 0), ('taverna', 2, 0), ('masmorra', 8, 1)]
 def mapa(t, s, k): return subprocess.run(['node', '-e', "const G=require('./gera.js'),M=require('./mapa.js');process.stdout.write(M.grava(G.gera(%r,{semente:%d,tam:%d})))" % (t, s, k)], capture_output=True, text=True, check=True, cwd=__file__.rsplit('/', 1)[0] or '.').stdout
 falhas = 0
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+    b = chromium(p)
     for t, s, k in CASOS:
         x = b.new_context(viewport={'width': 900, 'height': 620}); x.route('**/three.min.js', lambda q: q.fulfill(body=THREE, content_type='text/javascript')); c = x.new_page(); er = []
         c.on('pageerror', lambda e: er.append(str(e)[:400])); c.on('console', lambda m: er.append(m.text[:300]) if m.type == 'error' and '404' not in m.text else None)

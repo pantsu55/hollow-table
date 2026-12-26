@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Confere o construtor de ponta a ponta: sorteio, ferramentas, desfazer, guardar, abrir, toque com dois dedos e telas.
-Uso: python3 teste.py [endereço da pasta]   (sirva a pasta antes: python3 -m http.server)"""
-import json, sys
+Uso: python3 teste.py [endereço de uma pasta montada]   (sem endereço, testa esta pasta; fotos em /tmp/ht-construtor)"""
+import json, os, sys
 from playwright.sync_api import sync_playwright
-BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8791/c'; THREE = open('/tmp/maps/three.min.js').read(); FOTOS = '/tmp/maps/ui/'
+from apoio import chromium, serve, three
+BASE = sys.argv[1] if len(sys.argv) > 1 else serve(); THREE = three(); FOTOS = '/tmp/ht-construtor/'; os.makedirs(FOTOS, exist_ok=True)
 n = [0]; ruins = []
 def conf(cond, nome, info=''):
     n[0] += 1
@@ -26,7 +27,7 @@ class T:
     def branco(s, tam=1): s.ev('()=>{var m=HTGera.gera("livre",{tam:%d});HTUI.abre(m);HTUI.ferramenta("mao")}' % tam); s.esp(300)
     def grava(s): return s.ev('()=>HTMapa.grava(HTUI.mapa())')
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+    b = chromium(p)
     t = T(b, 1180, 820); c = t.c
     conf(c.locator('#tipos button').count() == 8, 'tela inicial com oito tipos')
     # sorteio de cada tipo, com outro tamanho e outra hora
@@ -75,6 +76,19 @@ with sync_playwright() as p:
         tq('touchEnd', []); t.esp(500)
     c.tap('#doca button[data-f=chao]'); t.esp(500); antes = t.grava(); z0 = t.ev('()=>HTUI.V.C.PX'); dois([540, 400], [640, 400], [420, 400], [760, 400]); z1 = t.ev('()=>HTUI.V.C.PX'); conf(z1 > z0, 'pinça aproxima', (z0, z1)); conf(t.grava() == antes, 'pinça não pinta o chão'); dois([420, 400], [760, 400], [540, 400], [640, 400]); conf(t.ev('()=>HTUI.V.C.PX') < z1, 'pinça afasta'); a0 = t.ev('()=>HTUI.alvo.az'); dois([500, 400], [700, 400], [600, 300], [600, 500]); a1 = t.ev('()=>HTUI.alvo.az'); conf(abs(abs(a1 - a0) - 1.5708) < .02, 'dois dedos giram 90 graus', (a0, a1))
     q = t.pt(6.5, 6.5); r = t.pt(14.5, 6.5); tq('touchStart', [q]); [tq('touchMove', [[q[0] + (r[0] - q[0]) * i / 12, q[1] + (r[1] - q[1]) * i / 12]]) for i in range(1, 13)]; tq('touchEnd', []); t.esp(200); conf(t.m('Array.from(m.solo).filter(v=>v===H.T.terra).length') >= 14, 'um dedo pinta', t.m('Array.from(m.solo).filter(v=>v===H.T.terra).length')); c.tap('#doca button[data-f=mao]'); t.esp(400); x0 = t.ev('()=>HTUI.alvo.tx'); tq('touchStart', [[600, 400]]); [tq('touchMove', [[600 + i * 12, 400]]) for i in range(1, 10)]; tq('touchEnd', []); conf(t.ev('()=>HTUI.alvo.tx') != x0, 'um dedo anda pelo mapa'); conf(not t.er, 'sem erros no toque', t.er[:3]); t.x.close()
+    # nuvem da prévia (imitada): o mapa feito num aparelho aparece no outro, e o apagado some dos dois
+    LOJA = {}; BAIXOU = []
+    FALSO = """window.claude={use:function(n){return new Promise(function(ok){setTimeout(function(){ok(n==='downloads'?{save:function(o){return o.data.text().then(function(t){return _baixou(o.filename,t)})}}:n!=='db'?null:{
+      doc:function(p){return{set:function(v){return _poe(p,JSON.stringify(v))}}},collection:function(c){return{get:function(){return _le(c).then(function(l){return{metadata:{fromCache:false},docs:JSON.parse(l).map(function(q){return{id:q[0],data:function(){return q[1]}}})}})}}}})},900)})}}"""
+    def aparelho(L, A):
+        x = b.new_context(viewport={'width': L, 'height': A}); x.route('**/three.min.js', lambda q: q.fulfill(body=THREE, content_type='text/javascript')); c = x.new_page(); er = []; c.on('pageerror', lambda e: er.append(str(e)[:300]))
+        c.expose_function('_poe', lambda p_, v: LOJA.__setitem__(p_, v)); c.expose_function('_le', lambda col: json.dumps([[k.split('/')[1], json.loads(v)] for k, v in LOJA.items() if k.startswith(col + '/')])); c.expose_function('_baixou', lambda n_, t_: BAIXOU.append((n_, len(t_))))
+        c.add_init_script(FALSO); c.goto(BASE + '/index.html'); c.wait_for_function('window.pronto', timeout=60000); return c, er
+    A_, eA = aparelho(1600, 900); A_.evaluate('()=>{var m=HTGera.gera("taverna",{semente:3,tam:0});m.nome="Javali Manco";HTUI.abre(m);HTUI.salva(true)}'); A_.wait_for_timeout(2500); conf(len(LOJA) == 1, 'mapa sobe para a nuvem', list(LOJA)); g = A_.evaluate('()=>HTMapa.grava(HTUI.mapa())')
+    B_, eB = aparelho(1180, 820); B_.wait_for_timeout(1800); conf(B_.locator('#lista .mp').count() == 1 and 'Javali Manco' in B_.locator('#lista').inner_text(), 'mapa aparece no outro aparelho'); B_.locator('#lista .mp button').first.click(); B_.wait_for_timeout(300); conf(B_.evaluate('()=>HTMapa.grava(HTUI.mapa())') == g, 'e abre igual')
+    B_.click('#bMais'); B_.click('text=Baixar o arquivo do mapa'); B_.wait_for_timeout(1500); conf(len(BAIXOU) == 1 and BAIXOU[0][0].endswith('.json') and BAIXOU[0][1] > 1000, 'baixar pela prévia', BAIXOU); B_.keyboard.press('Escape')
+    B_.evaluate('()=>{HTUI.mapa().nome="Javali Manso";HTUI.salva(true)}'); B_.wait_for_timeout(200); A_.click('#bInicio'); A_.wait_for_timeout(500); conf('Javali Manso' in A_.locator('#lista').inner_text(), 'mudança chega no primeiro aparelho', A_.locator('#lista').inner_text())
+    B_.click('#bInicio'); B_.wait_for_timeout(300); B_.locator('#lista .mp .x').first.click(); B_.click('#cola >> text=Apagar >> nth=-1'); B_.wait_for_timeout(200); A_.evaluate('()=>HTUI.inicio()'); A_.wait_for_timeout(500); conf(A_.locator('#lista .mp').count() == 0, 'apagado some do primeiro aparelho', A_.locator('#lista').inner_text()); conf(not eA and not eB, 'sem erros na nuvem', (eA, eB)); A_.context.close(); B_.context.close()
     # telas: nada passa da borda
     for L, A, D, tq_ in ((1600, 900, 1, False), (820, 1180, 2, True), (390, 844, 3, True), (844, 390, 3, True)):
         t = T(b, L, A, D, tq_); conf(t.ev('()=>document.documentElement.scrollWidth<=innerWidth'), 'largura %d' % L); t.ev('()=>{var m=HTGera.gera("vilarejo",{semente:42,tam:0});HTUI.abre(m);HTUI.ferramenta("natureza")}'); t.esp(500); r = t.ev('()=>["#topo","#base","#cam"].map(q=>{var e=document.querySelector(q).getBoundingClientRect();return [e.left>=-1,e.right<=innerWidth+1,e.top>=-1,e.bottom<=innerHeight+1].every(Boolean)})'); conf(all(r), 'painéis dentro da tela %dx%d' % (L, A), r); t.c.screenshot(path=FOTOS + 't_%d.png' % L); conf(not t.er, 'sem erros %d' % L, t.er[:2]); t.x.close()

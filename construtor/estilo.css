@@ -112,6 +112,7 @@ canvas.px{position:absolute;left:0;top:0;display:block;image-rendering:pixelated
 .fundo .placa{width:min(520px,100%);padding:18px;display:flex;flex-direction:column;gap:12px}.fundo textarea{width:100%;height:170px;resize:none;border:0;padding:10px;background:rgba(0,0,0,.4);box-shadow:inset 0 0 0 1px rgba(201,169,97,.3);color:var(--perg);font:13px/1.4 ui-monospace,monospace;user-select:text;-webkit-user-select:text}
 .fundo h2{margin:0;font:600 22px/1.15 var(--serif);color:var(--ouro2)}.fundo p{margin:0;color:var(--mut)}
 #batalha{position:absolute;inset:0;z-index:15;background:#06070b}#batalha iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#batalha p{position:absolute;inset:0;margin:0;display:grid;place-items:center;font:600 20px var(--serif);color:var(--ouro2)}#batalha .bt i{font-style:normal}
 #batalha .bt{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 12px);z-index:2;background:rgba(10,11,17,.92)}
 /* o que aparece em cada momento */
 .no-inicio #topo,.no-inicio #cam,.no-inicio #base,.no-inicio #dica,.no-inicio #cartao{visibility:hidden}
@@ -126,12 +127,14 @@ canvas.px{position:absolute;left:0;top:0;display:block;image-rendering:pixelated
  #cartao{left:8px;right:56px;width:auto;top:auto;bottom:calc(var(--sb) + 76px);max-height:46%}
  .tipos{gap:10px}.tipos span{display:none}.tipos b{padding:9px 11px 11px;font-size:18px}
  .it{width:70px;height:90px;font-size:11.5px}.it canvas{max-height:50px}#sorteio{bottom:0;width:100%}#aviso{bottom:calc(var(--sb) + 180px)}
+ #batalha .bt{left:auto;right:12px;transform:none;bottom:calc(var(--sb) + 118px);min-height:40px;font-size:14px}#batalha .bt i{display:none}
 }
 /* tela baixa (celular deitado): tudo em uma linha a menos */
 @media(max-height:560px){
  #cam{transform:none;top:calc(var(--st) + 60px);display:grid;grid-template-columns:repeat(3,40px);gap:4px}#cam .ic{width:40px;height:40px}#cam i{display:none}
  #base{gap:5px;bottom:calc(var(--sb) + 6px)}#doca{padding:3px}#doca button{height:44px;gap:2px;font-size:12px}#doca button svg{width:19px;height:19px}
  #bandeja{padding:5px 8px 6px;gap:5px}.chip{min-height:28px;font-size:13px}.it{height:62px;padding:3px 3px 4px;font-size:11px}.it canvas{max-height:38px}.it span{-webkit-line-clamp:1}
- #dica{top:calc(var(--st) + 60px);font-size:13px}#cartao{max-height:calc(100% - 140px)}#aviso{bottom:calc(var(--sb) + 64px)}
+ #dica{top:calc(var(--st) + 60px);font-size:13px}#cartao{max-height:calc(100% - 140px)}#aviso{bottom:calc(var(--sb) + 64px)}#batalha .bt{left:auto;right:12px;transform:none;bottom:calc(var(--sb) + 8px);min-height:36px;font-size:14px}#batalha .bt i{display:none}
 }
+claude-share{display:contents}claude-share[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
