@@ -400,6 +400,7 @@ function combatente(f, op) {
     if (sub.k === 'lamina') rec.cancao = prof;
     if (sub.k === 'adivinhacao') rec.prodigio = 2;
     if (sub.k === 'abjuracao') rec.barreira = 2 * nv + mods.int;
+    if (sub.k === 'escribas') fi.arc.livro = uniq(((S.sp || {}).k || []).map(function (x) { return AUTO[x] }).filter(Boolean));   /* Grimório Desperto: vale o tipo de dano de qualquer magia do grimório, preparada ou não */
   }
   if (es('guerreiro', 'mestre', 3)) { rec.superioridade = nv >= 15 ? 6 : nv >= 7 ? 5 : 4; fi.dadoSup = nv >= 18 ? 12 : nv >= 10 ? 10 : 8; fi.cdManobra = 8 + prof + Math.max(mods.for, mods.des); fi.manobras = ((S.ch || {}).manobra || []).slice() }
   /* estilos de Tasha: Técnica Superior (uma manobra e um d6) e Combate às Cegas (percepção às cegas 3 m) */

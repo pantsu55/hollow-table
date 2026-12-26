@@ -101,6 +101,8 @@ D.classes.forEach(function (c) { c.subs.forEach(function (s) { D.feats.slice(0, 
   Object.keys(f.recursos).forEach(function (k) { if (vistoR[k] || MOCHILA[k] || /^raca_/.test(k)) return; vistoR[k] = 1; eq('recurso ' + k + ' volta num descanso', /^(curto|longo)$/.test(B5t.volta(f, k) || ''), true); eq('recurso ' + k + ' tem nome', new RegExp('\\b' + k + ":'").test(NREC), true) }) }) }) });
 var chavesEf = {}, mE, reE = /poeEf\([^,()]+(?:\([^)]*\))?,\s*'(\w+)'|\.ef\.(\w+)\s*=[^=]/g; while ((mE = reE.exec(JOGO))) chavesEf[mE[1] || mE[2]] = 1;
 Object.keys(chavesEf).forEach(function (k) { eq('efeito ' + k + ' tem nome', !!B5t.COND[k] || new RegExp('\\b' + k + ":'").test(NEF), true) });
+/* num arquivo só, uma segunda função com o mesmo nome apaga a primeira sem aviso */
+var nomesF = {}; (JOGO.match(/^(?:async )?function \w+/gm) || []).forEach(function (x) { var k = x.split(' ').pop(); nomesF[k] = (nomesF[k] || 0) + 1 }); eq('função repetida em jogo.js', Object.keys(nomesF).filter(function (k) { return nomesF[k] > 1 }).join(', '), '');
 /* Guerreiro Abençoado e Guerreiro Druídico: dois truques, com o atributo de conjuração da classe */
 [['paladino', 'devocao', 'estp', 'abencoado', ['chama-sagrada', 'orientacao'], 'car'], ['patrulheiro', 'cacador', 'estr', 'druidico', ['produzir-chama', 'shillelagh'], 'sab']].forEach(function (x) { var ch = {}; ch[x[2]] = [x[3]]; var f = sub10(x[0], x[1], 5, ch); eq('estilo ' + x[3], [x[4].every(function (m) { return f.magias.indexOf(m) >= 0 }), f.conjurador.atr], [true, x[5]]); ch[x[2]] = ['defesa']; f = sub10(x[0], x[1], 5, ch); eq('sem o estilo ' + x[3], f.magias.indexOf(x[4][0]) < 0, true) });
 var MAPAS = new Function(fs0.readFileSync(__dirname + '/mapas.js', 'utf8') + ';return MAPAS')();

@@ -368,7 +368,11 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 
 ### Feiticeiro e Mago (etapa 14)
 
-- Metamagia: armada em `u.ef.meta`; `mgDe` muda tempo, alcance e duração, e `conjurar` guarda o contexto da magia em `CONJ` (cuidadosa, elevada, gêmea, sutil, Esculpir Magias). `fi.feit` e `fi.arc` guardam a subclasse; os itens ficam no `arcanoMenu`.
+- Metamagia: armada em `u.ef.meta` (a Potencializada, que soma com outra, em `u.ef.metaP`). `metaServe(u,mt,id)` diz em que magia cada opção serve; onde não serve, nada se gasta e ela continua armada. `conjurar` guarda o contexto em `CONJ` (`meta`, `circ` conjurado, `pegos` da área, `segundo`), e `mgDe` lê a metamagia por `metaDe`: antes de conjurar, a armada; durante, a que entrou. O círculo (`u.circEsc`) fica fixo do começo ao fim da conjuração. Gêmea: `gemeavel`, segundo alvo por `alvosValidos` e uma concentração só (`iniciaConc` junta os alvos). Buscadora e Favorecido pelos Deuses perguntam no erro, em `atacar`. Transmutada: `u.metaTipo`. Cuidadosa e Esculpir Magias: `poupadoPor` (pergunta só quando a área pega aliados demais). Elevada: `elevadaEm`; nas áreas que só pedem salvaguarda depois (`ZONA_SALV`), fica em `u.conc.elev`.
+- Salvaguarda de concentração passa sempre por `salvaConc`; `extra.fora` diz que a salvaguarda não é contra a magia em curso (nem Cuidadosa nem Elevada valem nela). Uma reação pode ter mais de um momento (`mom: ['atingido','falhou']`, `momsDe`): `rola` é antes de uma salvaguarda com vantagem ou desvantagem (Restaurar o Equilíbrio), `falhou` é a salvaguarda que não passou (Deflexão Arcana).
+- `naNuvem(x,z,quem)` e `veTreva`: quem enxerga através da escuridão mágica (Olhos do Escuro pago com pontos, Visão do Diabo).
+- `protecaoArcana` ergue ou recupera a barreira em toda abjuração, também nas de reação (chamada em `reage`). Colheita Sinistra fica em `aoMatar`.
+- `fi.feit` e `fi.arc` guardam a subclasse; os itens ficam no `arcanoMenu`. Limites: Restaurar o Equilíbrio não entra em testes de atributo (`rolaTeste` não espera resposta); o Prodígio é armado no próprio turno; o efeito do Surto de Magia Selvagem do Feiticeiro (tabela de 50 linhas) é aplicado pelo mestre; Colheita Sinistra conta a morte causada na hora da conjuração. Sem efeito no combate: Fala Telepática, Conjuração Menor, Alquimia Menor, Ilusão Menor Aprimorada.
 
 ### Bruxo e Bardo (etapa 15)
 

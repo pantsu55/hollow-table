@@ -1007,6 +1007,8 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin E', x: 3, z: 5, f: [0, 1] },
       { id: 'zarek', n: 'Abjurador', x: 1, z: 6, f: [1, 0], cfg: { cls: 'mago', sub: 'abjuracao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Abjurador' } },
       { id: 'goblin', n: 'Goblin F', x: 3, z: 6, f: [0, 1] },
+      { id: 'zarek', n: 'Divina', x: 1, z: 7, f: [1, 0], cfg: { cls: 'feiticeiro', sub: 'almadivina', race: 'humano', sr: 'padrao', lvl: 5, ch: { meta: ['buscadora','transmutada'] }, nome: 'Divina' } },
+      { id: 'goblin', n: 'Goblin M', x: 3, z: 7, f: [0, 1] },
       { id: 'zarek', n: 'Adivinho', x: 6, z: 1, f: [1, 0], cfg: { cls: 'mago', sub: 'adivinhacao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Adivinho' } },
       { id: 'goblin', n: 'Goblin G', x: 8, z: 1, f: [0, 1] },
       { id: 'zarek', n: 'Encantador', x: 6, z: 2, f: [1, 0], cfg: { cls: 'mago', sub: 'encantamento', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Encantador' } },
@@ -1021,9 +1023,13 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin L', x: 8, z: 6, f: [0, 1] },
       { id: 'zumbi', n: 'Zumbi', x: 11, z: 5, f: [0, 1] }],
     testes: [
-      'Feiticeiro: arme uma metamagia e depois conjure. Crie espaços com os pontos.',
-      'Adivinho: guarde um número do Prodígio em alguém. Lâmina: Canção da Lâmina. Encantador: Olhar Hipnótico.',
-      'Abjurador: conjure uma abjuração para erguer a Proteção Arcana.']
+      'Metamagia: arme uma opção e conjure; ela só gasta pontos na magia em que serve. Dracônico tem a Cuidadosa e a Gêmea (escolhe o segundo alvo); Caos tem a Acelerada e a Potencializada, que somam.',
+      'Divina: a Transmutada pergunta o tipo do dano; quando um ataque mágico erra, o jogo oferece a Buscadora (2 pontos) e o Favorecido pelos Deuses (2d4, também nas salvaguardas).',
+      'Caos: Marés do Caos dá vantagem na próxima jogada; depois de uma magia de 1º círculo ou maior, o mestre pode pedir o surto e devolver as Marés.',
+      'Sombrio: Escuridão por 2 pontos deixa ver através dela. Tormenta: depois de conjurar, Magia Tempestuosa voa 3 m com a ação bônus. Relojoeiro: tira a vantagem de um ataque ou de uma salvaguarda.',
+      'Adivinho: guarde um número do Prodígio em alguém (um por turno). Encantador: Olhar Hipnótico prende até o fim do próximo turno e pode ser mantido com a ação.',
+      'Abjurador: uma abjuração ergue a Proteção Arcana; a zero ela continua lá, e a próxima abjuração (até o Escudo Arcano) devolve PV.',
+      'Lâmina: Canção da Lâmina (CA, concentração, +3 m). Guerra: Deflexão Arcana na CA ou na salvaguarda; depois, só truques. Evocador: Esculpir Magias poupa aliados na Bola de Fogo.']
   },
   etapa15a: {
     id: 'etapa15a', nome: 'Etapa 15 · Bruxo e Bardo', cols: 14, rows: 10, luz: 'dia',
