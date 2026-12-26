@@ -376,7 +376,15 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 
 ### Bruxo e Bardo (etapa 15)
 
-- `fi.brux` (patrono, invocações, pacto) e `fi.bard` (colégio, dado); os itens ficam no `bruxoBardoMenu`, os extras de golpe em `golpeBruxoBardo`; a Inspiração é oferecida quando o ataque ou a salvaguarda falharia por pouco (`usaInspiracao`).
+- `fi.brux` (patrono, invocações, pacto, `genio`: o tipo do dano da Ira do Gênio) e `fi.bard` (colégio, dado); os itens ficam no `bruxoBardoMenu`, os extras de golpe em `golpeBruxoBardo` (devolve o que falta fazer depois do dano: Floreio Cortante e Móvel).
+- Inspiração (`u.ef.inspirado`, 10 minutos): oferecida quando um ataque, um teste (`reforcoTeste`, que agora espera a resposta: sempre com `await`) ou uma salvaguarda falharia por pouco (`usaInspiracao(u,em,ctx)`; a Nota de Potencial depende de `ctx`). O Pacto do Talismã entra só em `reforcoTeste`.
+- Rajada Mística: `rajadaInvocada`, com Explosão Repulsiva e Garra de Hadar no ajuste Perguntar / Sempre / Nunca da ficha ("No seu ataque").
+- Maldição do Hexblade: `maisHex` soma a proficiência em toda rolagem de dano, também na das magias com salvaguarda (`danoMagia`, que recebe o total e `metade`); a cura sai em `morre` (`curaHex`), seja quem for que mate. Guerreiro Hex e Arma de Pacto Aprimorada ficam em `fichas.js` (o criador não guarda a arma escolhida: vale a melhor).
+- `barraMira(quem, alvo)`: Santuário e Entre os Mortos passam pelo mesmo caminho (Sabedoria, outro alvo ou perder o ataque).
+- Tentáculo das Profundezas: objeto no mapa (`MAGICO`, tipo `tentaculo`), com a mão mágica azulada de marcador provisório. `PODERES` (em `R5.MAGIAS`, com `poder`): habilidade de área que usa a mira das magias sem ser magia (Presença Feérica).
+- `passoReacao`: um passo na hora com a reação (Ataque de Manobra, Manto da Inspiração, Floreio Móvel).
+- Quem nada (`fi.nado`): o painel mostra o deslocamento e as casas de onde ele está (`modoAqui`).
+- Faltam (etapa em andamento): familiares do pacto; Visão Mística, Visões Nebulosas e Vigor Infernal à vontade durante a luta; Ladrão dos Cinco Destinos, Atolar a Mente e Sinal de Mau Agouro; Um com as Sombras, Manto de Moscas, Maldição Enlouquecedora, Tumba de Levistus, Repreensão do Talismã; o refúgio no Recipiente do Gênio.
 
 ### Druida e Artífice (etapa 16)
 

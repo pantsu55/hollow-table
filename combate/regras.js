@@ -281,6 +281,7 @@ var MAGIAS = {
   'invocar-duplicata': { interna: 1, nome: 'Invocar Duplicata', en: 'Invoke Duplicity', circ: 0, tempo: 'especial', alcance: 30, alvo: 'si', rod: 10 },
   'inimigo-predileto': { interna: 1, nome: 'Inimigo Predileto', en: 'Favored Foe', circ: 0, tempo: 'especial', alcance: 0, alvo: 'si', rod: 10 },
   'sopro-raca-cone': { interna: 1, nome: 'Sopro (cone)', en: 'Breath Weapon', circ: 0, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 15, de: 'si' }, salv: 'des', metade: 1, sopraRaca: 1 },
+  'presenca-feerica': { interna: 1, nome: 'Presença Feérica', en: 'Fey Presence', circ: 0, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cubo', tam: 10, de: 'si' }, salv: 'sab', poder: 'presenca' },
   'sopro-raca-linha': { interna: 1, nome: 'Sopro (linha)', en: 'Breath Weapon', circ: 0, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'linha', tam: 30, larg: 5, de: 'si' }, salv: 'des', metade: 1, sopraRaca: 1 },
   'sopro-exala': { interna: 1, nome: 'Sopro do Dragão (exalar)', en: 'Dragon Breath (exhale)', circ: 0, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 15, de: 'si' }, salv: 'des', metade: 1, sopro: 1 },
   /* etapa 8, 7ª parte */

@@ -203,7 +203,8 @@ function ataqueDe(it, o) {
   else if ((m = prop.match(/arremesso \(([\d,]+)\/([\d,]+) m\)/))) arr = [pes(+m[1].replace(',', '.')), pes(+m[2].replace(',', '.'))];   /* arma corpo a corpo que também se arremessa */
   var monge = o.monge && w && corpo && !/duas mãos|pesada/.test(prop) && (w[1][0] === 's' || w[0] === 'Espada curta');
   var sutil = d.at === 'fin', at = sutil || monge ? (o.mods.des >= o.mods.for ? 'des' : 'for') : (d.at || 'for'), md = o.mods[at];
-  var duas = /duas mãos/.test(prop), mag = +d.b || 0;
+  if (o.hex === it && o.mods.car > md) { at = 'car'; md = o.mods.car }   /* Guerreiro Hex */
+  var duas = /duas mãos/.test(prop), mag = +d.b || (o.pacto === it ? 1 : 0);   /* Arma de Pacto Aprimorada: +1, "unless it is a magic weapon that already has a bonus" */
   if (!duas && d.v2 && !o.escudo && !o.estilos.duelismo && (!monge || +d.v2.split('d')[1] >= +o.monge.split('d')[1])) { dd = d.v2; duas = true }
   if (monge && +dd.split('d')[1] < +o.monge.split('d')[1]) dd = o.monge;
   var bd = md + mag + (o.estilos.duelismo && corpo && !duas ? 2 : 0), prof = !w || temProf(w, o.profs) ? o.prof : 0;
@@ -273,6 +274,14 @@ function combatente(f, op) {
   var artes = cls === 'monge' ? c.col[0][1][nv - 1] : null;
   var qtd = {}; f.items.forEach(function (i) { if (i.kind === 'arma') qtd[i.name] = (qtd[i.name] || 0) + (i.qty || 1) });
   var o = { mods: mods, prof: prof, escudo: escudo, estilos: estilos, profs: profs, monge: artes, qtd: qtd }, vistos = {}, armas = [];
+  /* Guerreiro Hex: "touch one weapon that you are proficient with and that lacks the two-handed property. When you attack with that weapon, you can use your Charisma modifier". Pacto da Lâmina: a arma de pacto é corpo a corpo.
+     O criador não guarda a escolha: vale a melhor da mochila */
+  if (cls === 'bruxo') {
+    var melhorArma = function (serve) { var b = null, bv = -1; f.items.forEach(function (i) { if (i.kind !== 'arma' || !serve(i)) return; var a = ataqueDe(i, Object.assign({}, o, { hex: hexb ? i : null })); if (a && media(a) > bv) { b = i; bv = media(a) } }); return b },
+      hexb = !!(sub && sub.k === 'lamina'), chB = S.ch || {}, umaMao = function (i) { return !/duas mãos/.test((i.data || {}).prop || '') }, mel = function (i) { var a = ataqueDe(i, o); return !!a && !a.distancia };
+    if (hexb) o.hex = melhorArma(umaMao);
+    if (nv >= 3 && (chB.pacto || [])[0] === 'lamina' && (chB.inv || []).indexOf('arma-pacto-aprimorada') >= 0) o.pacto = o.hex && mel(o.hex) ? o.hex : melhorArma(mel);
+  }
   f.items.forEach(function (i) { if (i.kind !== 'arma' || vistos[i.name]) return; vistos[i.name] = 1; var a = ataqueDe(i, o); if (a) armas.push(a) });
   if (artes) { var mm = Math.max(mods.des, mods.for); armas.push({ id: 'desarmado', nome: 'Ataque desarmado', alcance: 5, ataque: prof + mm, dano: artes + (mm ? (mm > 0 ? '+' : '') + mm : ''), tipo: 'contundente', anim: 'corpo' }) }
   else if (!armas.length) armas.push({ id: 'desarmado', nome: 'Ataque desarmado', alcance: 5, ataque: prof + mods.for, dano: String(Math.max(0, 1 + mods.for)), tipo: 'contundente', anim: 'corpo' });
@@ -370,7 +379,8 @@ function combatente(f, op) {
     if (sub.k === 'arquifada') rec.presenca = 1;
     if (sub.k === 'celestial') rec.luzCura = 1 + nv;
     if (sub.k === 'lamina') rec.maldicaoHex = 1;
-    if (sub.k === 'insondavel') rec.tentaculo = prof;
+    if (sub.k === 'insondavel') { rec.tentaculo = prof; fi.nado = Math.max(fi.nado || 0, 40) }   /* Dádiva do Mar: natação de 12 m */
+    if (sub.k === 'genio') fi.brux.genio = { dao: 'contundente', djinni: 'trovejante', efreeti: 'fogo', marid: 'frio' }[((S.ch || {}).genio || [])[0]] || 'fogo';   /* Ira do Gênio: o dano é o do tipo de gênio */
     if (fi.brux.pacto === 'talisma') rec.talisma = prof;
   }
   if (e('monge', 2)) rec.ki = col('Ki');
@@ -451,6 +461,7 @@ function combatente(f, op) {
   });
   if (c) fi.hd = c.hd;
   fi.tam = r && r.sz === 'P' ? 'P' : 'M'; fi.desarmado = desarmado; if (escudo) fi.escudo = 1; if (estilos['duas-armas']) fi.estiloDuas = 1;
+  if (nv >= 5 && fi.brux && fi.brux.inv.indexOf('dadiva-profundezas') >= 0) fi.nado = Math.max(fi.nado || 0, fi.desloc);   /* Dádiva das Profundezas: "a swimming speed equal to your walking speed" */
   if (temTr('Imunidade a Veneno')) fi.imuneCond = ['envenenado'];
   if (fem) fi.fem = 1; if (esp.length) fi.especialista = esp; if (livres.length) fi.livres = livres; if (acoesExtras.length) fi.acoesExtras = acoesExtras;
   fi.tracosR = tr.map(function (t) { return t[0] });

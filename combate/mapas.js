@@ -1048,8 +1048,9 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin D', x: 2, z: 4, f: [0, 1] },
       { id: 'zarek', n: 'Abissal', x: 1, z: 5, f: [1, 0], cfg: { cls: 'bruxo', sub: 'insondavel', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Abissal' } },
       { id: 'goblin', n: 'Goblin E', x: 2, z: 5, f: [0, 1] },
-      { id: 'zarek', n: 'Gênio', x: 1, z: 6, f: [1, 0], cfg: { cls: 'bruxo', sub: 'genio', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Gênio' } },
+      { id: 'zarek', n: 'Gênio', x: 1, z: 6, f: [1, 0], cfg: { cls: 'bruxo', sub: 'genio', race: 'humano', sr: 'padrao', lvl: 5, ch: { genio: ['marid'], inv: ['garra-hadar', 'lanca-letargia', 'mente-mistica'] }, nome: 'Gênio' } },
       { id: 'goblin', n: 'Goblin F', x: 2, z: 6, f: [0, 1] },
+      { id: 'zarek', n: 'Imortal', x: 1, z: 7, f: [1, 0], cfg: { cls: 'bruxo', sub: 'imortal', race: 'humano', sr: 'padrao', lvl: 5, ch: { pacto: ['talisma'] }, nome: 'Imortal' } },
       { id: 'zarek', n: 'Saber', x: 6, z: 1, f: [1, 0], cfg: { cls: 'bardo', sub: 'conhecimento', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Saber' } },
       { id: 'goblin', n: 'Goblin G', x: 7, z: 1, f: [0, 1] },
       { id: 'zarek', n: 'Bravura', x: 6, z: 2, f: [1, 0], cfg: { cls: 'bardo', sub: 'bravura', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Bravura' } },
@@ -1062,11 +1063,16 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin K', x: 7, z: 5, f: [0, 1] },
       { id: 'zarek', n: 'Eloquência', x: 6, z: 6, f: [1, 0], cfg: { cls: 'bardo', sub: 'eloquencia', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Eloquência' } },
       { id: 'goblin', n: 'Goblin L', x: 7, z: 6, f: [0, 1] },
+      { id: 'zarek', n: 'Criação', x: 6, z: 7, f: [1, 0], cfg: { cls: 'bardo', sub: 'criacao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Criação' } },
       { id: 'zumbi', n: 'Zumbi', x: 11, z: 5, f: [0, 1] }],
     testes: [
-      'Corruptor: Rajada Mística soma Carisma e empurra. Hexblade: amaldiçoe e ataque (Golpe Místico).',
-      'Bardos: dê Inspiração a um aliado; quando ele errar por pouco, o jogo pergunta se soma o dado.',
-      'Saber: Palavras Cortantes. Espadas e Sussurros: o jogo pergunta no acerto.']
+      'Corruptor: a Rajada Mística soma Carisma e, no acerto, pergunta se empurra (dá para pôr Sempre ou Nunca na ficha, em "No seu ataque"). Gênio: a rajada puxa 3 m e deixa o alvo mais lento uma vez por turno; o dano extra dele é de frio (marid).',
+      'Hexblade: ataca com Carisma. Amaldiçoe um goblin (1 minuto): +3 em todo dano, crítico com 19, e cura quando ele morrer, seja quem for que o mate. No acerto, o Golpe Místico pergunta se gasta o espaço e se derruba.',
+      'Arquifada: Presença Feérica num cubo de 3 m que sai dela, com medo ou encanto à escolha (pega aliados também). Celestial: Luz Curativa pergunta quantos dados gastar.',
+      'Abissal: o Tentáculo surge a até 18 m e fica 1 minuto; nos próximos turnos, a ação bônus o move 9 m e ele ataca de novo sem gastar uso (a mão azulada é um marcador provisório).',
+      'Imortal: o Zumbi que mira nele passa antes em Sabedoria ou escolhe outro alvo; se passar, ou se ele atacar o Zumbi, isso não vale mais. O talismã soma 1d4 num teste de atributo que ia falhar.',
+      'Bardos: dê Inspiração a um aliado; quando ele errar por pouco num ataque, teste ou salvaguarda, o jogo pergunta se soma o dado. Bravura: o dado também entra no dano de arma ou na CA. Criação: no ataque, a nota estoura em volta do alvo; na salvaguarda, dá PV temporários.',
+      'Saber: Palavras Cortantes tira o dado do ataque ou do dano. Glamour: o Manto dá PV temporários e um passo com a reação. Espadas: ao Atacar, +3 m, e o acerto pergunta o floreio. Eloquência: Palavras Perturbadoras até o seu próximo turno.']
   },
   etapa16a: {
     id: 'etapa16a', nome: 'Etapa 16 · Druida e Artífice', cols: 14, rows: 10, luz: 'dia',

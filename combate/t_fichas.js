@@ -101,6 +101,14 @@ D.classes.forEach(function (c) { c.subs.forEach(function (s) { D.feats.slice(0, 
   Object.keys(f.recursos).forEach(function (k) { if (vistoR[k] || MOCHILA[k] || /^raca_/.test(k)) return; vistoR[k] = 1; eq('recurso ' + k + ' volta num descanso', /^(curto|longo)$/.test(B5t.volta(f, k) || ''), true); eq('recurso ' + k + ' tem nome', new RegExp('\\b' + k + ":'").test(NREC), true) }) }) }) });
 var chavesEf = {}, mE, reE = /poeEf\([^,()]+(?:\([^)]*\))?,\s*'(\w+)'|\.ef\.(\w+)\s*=[^=]/g; while ((mE = reE.exec(JOGO))) chavesEf[mE[1] || mE[2]] = 1;
 Object.keys(chavesEf).forEach(function (k) { eq('efeito ' + k + ' tem nome', !!B5t.COND[k] || new RegExp('\\b' + k + ":'").test(NEF), true) });
+/* Bruxo: Guerreiro Hex usa Carisma numa arma que não seja de duas mãos; a Arma de Pacto Aprimorada soma 1; Dádiva do Mar e Dádiva das Profundezas dão natação; o Gênio tem o dano do seu tipo */
+(function () { function bx(sub, ch, base) { return F.cria({ cls: 'bruxo', sub: sub, race: 'humano', sr: 'padrao', lvl: 5, ch: ch || {}, base: base }) } var B8 = { for: 8, des: 12, con: 13, int: 10, sab: 14, car: 15 };
+  var a = bx('lamina', { pacto: ['lamina'] }, B8), b = bx('corruptor', { pacto: ['lamina'] }, B8), c = bx('lamina', { pacto: ['lamina'], inv: ['arma-pacto-aprimorada'] }, B8), car = R5.mod(a.atr.car), des = R5.mod(a.atr.des);
+  function arma(f, duas) { return f.armas.filter(function (w) { return !!w.duasMaos === duas && w.id !== 'desarmado' })[0] }
+  eq('Hexblade: arma de uma mão', [arma(a, false).ataque, arma(a, false).dano.split('+')[1]], [3 + car, String(car)]); eq('Hexblade: arma de duas mãos segue com Destreza', arma(a, true) ? arma(a, true).ataque : 3 + des, 3 + des); eq('outro patrono: Destreza', arma(b, false).ataque, 3 + des);
+  eq('Arma de Pacto Aprimorada', [arma(c, false).ataque, arma(c, false).dano.split('+')[1]], [4 + car, String(car + 1)]);
+  eq('natação do Insondável', bx('insondavel').nado, 40); eq('Dádiva das Profundezas', bx('corruptor', { inv: ['dadiva-profundezas'] }).nado, 30); eq('outros bruxos não nadam', bx('corruptor').nado, undefined);
+  [['dao', 'contundente'], ['djinni', 'trovejante'], ['efreeti', 'fogo'], ['marid', 'frio']].forEach(function (x) { eq('gênio ' + x[0], bx('genio', { genio: [x[0]] }).brux.genio, x[1]) }) })();
 /* num arquivo só, uma segunda função com o mesmo nome apaga a primeira sem aviso */
 var nomesF = {}; (JOGO.match(/^(?:async )?function \w+/gm) || []).forEach(function (x) { var k = x.split(' ').pop(); nomesF[k] = (nomesF[k] || 0) + 1 }); eq('função repetida em jogo.js', Object.keys(nomesF).filter(function (k) { return nomesF[k] > 1 }).join(', '), '');
 /* Guerreiro Abençoado e Guerreiro Druídico: dois truques, com o atributo de conjuração da classe */
