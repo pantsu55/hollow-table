@@ -9,7 +9,7 @@ def lance(nome,alvo=None):
     if alvo: tocaU(alvo)
     pronto()
 ev("__G.reacoes('sempre')")
-confere('dezoito talentos', G("return G.U.filter(function(u){return u.fi.talentos&&u.fi.talentos.length}).length"), 18)
+confere('vinte e quatro talentos', G("return G.U.filter(function(u){return u.fi.talentos&&u.fi.talentos.length}).length"), 24)
 confere('Líder Inspirador no começo', G("return G.U.filter(function(u){return u.team==='a'&&u.pvt>0}).length>0"), True)
 zera('Atirador'); lance('Golpe pesado'); limpalog(); ataca('Atirador','Goblin A'); confere('golpe pesado armado', ef1('Atirador','golpePesado'), True)
 zera('Sentinela'); limpalog(); d20(15,15,15,15); Ga("await G.dano(%s,3,'cortante',%s,{ataque:true})"%(u_('Armas'),u_('Goblin C'))); pronto(); d20(); confere('Sentinela reage', U('Goblin C')['hp']<200, True)
@@ -25,3 +25,9 @@ zera('Retalha'); d20(20,20); tal_('Retalha',"Object.assign({},%s,{tipo:'cortante
 zera('Brigão'); d20(15,15); tal_('Brigão',"G.desarmadoDe(%s)"%u_('Brigão')) if False else None
 confere('desarmado 1d4', G("return %s._desarm?%s._desarm.dano.slice(0,3):'1d4'"%(u_('Brigão'),u_('Brigão'))), '1d4')
 zera('Investe'); lance('Disparada'); G("%s.reta={d:[1,0],ini:{x:%s.x-2,z:%s.z},fim:{x:%s.x,z:%s.z}}"%((u_('Investe'),)*5)); G("G.menu()"); it=item('Investida'); confere('investida disponível com +5', (bool(it and it[0])), True)
+zera('Infernal'); confere('resiste a frio e veneno', G("return ['frio','veneno'].every(function(k){return %s.fi.resist.indexOf(k)>=0})"%u_('Infernal')), True)
+confere('garras dracônicas', G("return %s.fi.armas.some(function(a){return a.id==='garrasDrac'})"%u_('Escamas')), True)
+confere('1,5 m a mais que um igual', G("return %s.fi.desloc"%u_('Atarracado'))-G("return %s.fi.desloc"%u_('Infernal')), 5)
+zera('Rugido'); d20(*([1]*40)); lance('Medo Dracônico'); d20(); confere('goblin amedrontado', ef1('Goblin U','amedrontado'), True)
+zera('Sumido'); Ga("await G.dano(%s,3,'cortante',%s,{ataque:true})"%(u_('Sumido'),u_('Goblin T'))); pronto(); confere('some depois do dano', ef1('Sumido','invisivel'), True)
+zera('Chance'); limpalog(); d20(15,2,2); Ga("await G.atacar(%s,%s,%s.fi.armas[0])"%(u_('Goblin S'),u_('Chance'),u_('Goblin S'))); pronto(); d20(); confere('Segunda Chance usada', logtem('Segunda Chance'), True)

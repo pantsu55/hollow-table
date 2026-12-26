@@ -860,7 +860,8 @@ async function atacar(u,alvo,arma,opt){
  await (opt.de?golpe(po):arma.magia?gesto(u):golpe(u));
  if(arma.tiro)await tiro(arma.tiro,peito(u),peito(alvo));
  soltaArremesso(u,alvo,arma);var flF=daAljava(arma)&&u.ef.flechas?gastaFlecha(u):false;
- var r=R5.d20(va.v);if(u.ef.presagio!=null){r={v:u.ef.presagio,dados:[u.ef.presagio]};delete u.ef.presagio;log(u.name+' usa o número do Prodígio: '+r.v+'.')}else r=sortudo(u,r);var bn=bencaoD4(u),tot=r.v+bonus+(bn?bn.total:0),crit=r.v===20;
+ var r=R5.d20(va.v);if(u.ef.presagio!=null){r={v:u.ef.presagio,dados:[u.ef.presagio]};delete u.ef.presagio;log(u.name+' usa o número do Prodígio: '+r.v+'.')}else r=sortudo(u,r);if(va.v>0&&tal(u,'precisao-elfica')&&r.dados&&r.dados.length>1&&(ehDist||arma.magia||arma.sutil)){var pe=R5.d(20),mn=Math.min.apply(null,r.dados);if(pe>mn){r={v:Math.max(r.v,pe),dados:r.dados.concat([pe])};log('<b>'+u.name+'</b> rola de novo um dado (Precisão Élfica): '+pe+'.')}}
+ var bn=bencaoD4(u),tot=r.v+bonus+(bn?bn.total:0),crit=r.v===20;
  /* reação depois da jogada, antes do resultado: muda o total (Palavras Cortantes) */
  if(pesado(u,arma,ehDist)){tot-=5}
  if(u.rec.sorte>0&&tot<ca(alvo)+cob.b&&r.v!==20&&await usaSorte(u,'o ataque')){var s3=R5.d(20);if(s3>r.v){tot+=s3-r.v;r={v:s3,dados:[r.v,s3]}}}
@@ -1472,6 +1473,17 @@ var REACOES={
   diz:function(r,c){return '<b>'+c.fonte.name+'</b> ataca '+c.alvo.name+'.'},
   prev:function(r,c){var a=ameaca(r,c.fonte,altura(c.fonte),c.fonte.alt);return 'Ataque com '+a.nome+': '+chanceTxt(r,c.fonte,a)+'.'},
   usa:async function(r,c){var o=c.fonte;await atacar(r,o,ameaca(r,o,altura(o),o.alt),{titulo:r.name+' · Sentinela',semManobra:1})}},
+ segundaChance:{nome:'Segunda Chance',mom:'atingido',tem:function(u){return tal(u,'segunda-chance')},
+  txt:'Reação, uma vez por combate: quem acertou você rola o d20 de novo e fica o resultado menor.',
+  pode:function(r,c){return c.alvo===r&&!c.misseis&&!r.segundaUsada},vale:function(r,c){return c.acerto},
+  diz:function(r,c){return '<b>'+c.atacante.name+'</b> acerta '+r.name+' (d20 '+c.d20+').'},
+  prev:function(){return 'O atacante rola o d20 de novo; vale o menor.'},
+  usa:function(r,c){r.segundaUsada=true;var n=R5.d(20),novo=c.tot-c.d20+Math.min(n,c.d20);log('<b>'+r.name+'</b> usa Segunda Chance: o novo d20 é '+n+(n<c.d20?', vale o novo.':', fica o primeiro.'));if(n<c.d20&&(n===1||novo<c.caTot)){c.crit=false;c.caTot=c.tot+1;c.caMais.push('Segunda Chance')}}},
+ sumir:{nome:'Sumir',mom:'dano',tem:function(u){return tal(u,'sumir')},
+  txt:'Reação depois de sofrer dano: fica invisível até o fim do próximo turno (uma vez por descanso).',
+  pode:function(r,c){return c.alvo===r&&r.hp>0&&!r.sumirUsado},diz:function(r,c){return r.name+' sofreu dano.'},
+  prev:function(){return 'Invisível até o fim do seu próximo turno, ou até atacar.'},
+  usa:function(r){r.sumirUsado=true;poeEf(r,'invisivel',{fonte:r,ate:{u:r,quando:'fim',turno:r.turnoNum}},true);flutua(r,'invisível','#c0c8ff');log('<b>'+r.name+'</b> some (Sumir).')}},
  matadorMagos:{nome:'Matador de Magos',mom:'conjura',tem:function(u){return tal(u,'matador-magos')},
   txt:'Reação: quem está a 1,5 m e conjura uma magia leva um ataque corpo a corpo.',
   pode:function(r,c){var o=c.quem;return !!o&&o!==r&&o.team!==r.team&&!o.morto&&o.hp>0&&!!ameaca(r,o,altura(o),o.alt)},
@@ -2935,8 +2947,11 @@ function pesado(u,arma,ehDist){if(!u.ef.golpePesado||arma.magia)return false;ret
 async function usaSorte(u,em){var v=await escolheOpcaoR('Sortudo',u.name+' falharia n'+em+'. Gastar um ponto de sorte? ('+u.rec.sorte+' restantes)',[{v:'sim',rot:'Gastar'},{v:'nao',rot:'Guardar'}]);if(v!=='sim')return false;u.rec.sorte--;log('<b>'+u.name+'</b> gasta um ponto de sorte.');return true}
 function preparaTalentos(u){if(!u.fi.talentos||u.talOk)return;u.talOk=true;
  var leves=u.fi.armas.filter(function(a){return a.leve&&!a.distancia});if(tal(u,'duas-armas')&&leves.length>1)u.fi.ca+=1;
+ if(tal(u,'constituicao-infernal'))u.fi.resist=(u.fi.resist||[]).concat(['frio','veneno']);
+ if(tal(u,'pele-draconica')){if(!u.fi.armadura){var ca0=13+R5.mod(u.fi.atr.des)+(u.fi.escudo?2:0);if(ca0>u.fi.ca)u.fi.ca=ca0}armaNatural(u,'garrasDrac','Garras Dracônicas','1d4','cortante')}
  if(tal(u,'lider-inspirador')){var q=u.fi.nivel+Math.max(0,R5.mod(u.fi.atr.car));U.filter(function(o){return o.team===u.team&&!o.criatura}).slice(0,6).forEach(function(o){poePVT(o,q)});log('<b>'+u.name+'</b> inspira o grupo: '+q+' PV temporários.')}}
 function talentoMenu(u,L,item,sec,acaoOk){var bon=u.bonus&&podeAgir(u);
+ if(tal(u,'medo-draconico')){var am=inimigos(u).filter(function(o){return o.hp>0&&R5.distPes3(u,o,altura(u),altura(o))<=30&&ve(u,o)});L.push(item('Medo Dracônico','9 m · Sabedoria ou amedrontado',acaoOk&&am.length>0&&!u.medoUsado,function(){u.medoUsado=true;gastaAcao(u);acao(async function(){var cd=8+u.fi.prof+R5.mod(u.fi.atr.car);log('<b>'+u.name+'</b> ruge (Medo Dracônico, CD '+cd+').');for(var i=0;i<am.length;i++){var o=am[i];if(!await salvaguarda(o,'sab',cd,o.name+': salvaguarda contra o medo'))poeEf(o,'amedrontado',{fonte:u,salva:{quando:'fim',atr:'sab',cd:cd,nome:'o Medo Dracônico'},dur:{n:10,u:u,quando:'inicio'}})}painel(u);menu()})},u.medoUsado?'Já foi usado.':'Ação, uma vez por descanso.',{sec:sec,custo:'a',ic:'olho'}))}
  if(tal(u,'atirador')||tal(u,'grandes-armas'))L.push(item('Golpe pesado',u.ef.golpePesado?'armado: −5 no ataque, +10 no dano':'−5 no ataque, +10 no dano',podeAgir(u),function(){if(u.ef.golpePesado)delete u.ef.golpePesado;else u.ef.golpePesado={};painel(u);menu()},tal(u,'atirador')?'Vale para ataques à distância.':'Vale para armas pesadas corpo a corpo.',{sec:sec,ic:'espada'}));
  function golpeB(nome,det,ok,arma,dica,extras){var al=arma?inimigos(u).filter(function(o){return o.hp>0&&alcanca(u,o,arma)}):[];L.push(item(nome,det,ok&&bon&&al.length>0,function(){entraModo({tipo:'alvo',nome:nome,alvos:al,msg:'Atacar quem?',prevDe:function(t){return t.name},faz:function(t){u.bonus=false;acao(async function(){await atacar(u,t,arma,{titulo:u.name+' · '+nome,extras:extras});painel(u);menu()})}})},dica,{sec:sec,custo:'b',ic:'espada'}))}
  var cc=u.fi.armas.filter(function(a){return !a.distancia})[0];
