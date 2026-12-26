@@ -577,7 +577,7 @@ async function danoBase0(alvo,qtd,tipo,fonte,opt){
  }
  if(alvo.hp>0){tocar(alvo,'hurt');setTimeout(function(){if(alvo.anim==='hurt'&&podeAgir(alvo))tocar(alvo,'idle')},durTot(alvo,'hurt'))}
  else if(alvo.team==='a'&&!alvo.criatura&&qtd-antes<alvo.hpMax){caiu(alvo)}else morre(alvo);
- if(alvo.conc&&!alvo.morto){if(alvo.hp<=0)fimConc(alvo,'caiu');else{var ok2=await salvaguarda(alvo,'con',Math.max(10,Math.floor(sofrido/2)),alvo.name+': manter a concentração',{pos:tal(alvo,'conjurador-guerra')?['Conjurador de Guerra']:[],neg:fonte&&tal(fonte,'matador-magos')?['Matador de Magos']:[]});if(!ok2)fimConc(alvo,'perdeu a concentração')}}
+ if(alvo.conc&&!alvo.morto){if(alvo.hp<=0)fimConc(alvo,'caiu');else{var ok2=await salvaguarda(alvo,'con',Math.max(10,Math.floor(sofrido/2)),alvo.name+': manter a concentração',{pos:tal(alvo,'conjurador-guerra')?['Conjurador de Guerra']:[],neg:fonte&&tal(fonte,'matador-magos')?['Matador de Magos']:[]});var ai=alvo.fi.artif;if(!ok2&&ai&&ai.inf.indexOf('afiador-mente')>=0&&(alvo.afiou||0)<4){alvo.afiou=(alvo.afiou||0)+1;ok2=true;log('<b>'+alvo.name+'</b> gasta uma carga do Afiador de Mente e mantém a concentração.')}if(!ok2)fimConc(alvo,'perdeu a concentração')}}
  orderBar();painel(alvo);
  /* reação ao sofrer dano (Repreensão Infernal, Absorver Elementos) */
  if(alvo.ef.incapacitado&&alvo.ef.incapacitado.padrao&&!alvo.morto)fimPadrao(alvo,alvo.name+' sofre dano e acorda do Padrão Hipnótico.');
@@ -1840,6 +1840,9 @@ function rolaIniciativa(){
  U.forEach(function(u){var a=u.fi.artif;if(!a||a.aplicado)return;a.aplicado=1;
   if(a.inf.indexOf('defesa-aprimorada')>=0)u.fi.ca+=1;
   if(a.inf.indexOf('arma-aprimorada')>=0&&u.fi.armas[0]){var w=u.fi.armas[0];w.ataque+=1;w.dano=w.dano+'+1'}
+  if(a.inf.indexOf('foco-aprimorado')>=0&&u.fi.conjurador)u.fi.conjurador=Object.assign({},u.fi.conjurador,{ataque:u.fi.conjurador.ataque+1});
+  var tiro=u.fi.armas.filter(function(x){return x.distancia&&!x.consome})[0];if(a.inf.indexOf('disparo-repetidor')>=0&&tiro){tiro.ataque+=1;tiro.dano=tiro.dano+'+1';delete tiro.volta;if(u.carga)delete u.carga[tiro.id]}
+  var arr=u.fi.armas.filter(function(x){return x.consome})[0];if(a.inf.indexOf('arma-retornavel')>=0&&arr){arr.ataque+=1;arr.dano=arr.dano+'+1';arr.consome=false;arr.arremessada=false;if(u.qtd)delete u.qtd[arr.id]}
   if(a.k==='armeiro'&&!u.fi.armas.some(function(x){return x.id==='manoplaTrovao'}))u.fi.armas.unshift({id:'manoplaTrovao',nome:'Manopla Trovejante',alcance:5,ataque:a.pb+a.int,dano:'1d8+'+a.int,tipo:'trovejante',anim:'corpo'})});
  U.forEach(function(u){if(temInv(u,'armadura-sombras')&&!u.fi.armadura&&!u.ef.armaduraArcana)u.ef.armaduraArcana={fonte:u};if(temInv(u,'vigor-infernal')&&!u.pvt)poePVT(u,8);
   if(temInv(u,'visao-diabo'))u.ef.visaoDiabo=true;if(temInv(u,'lamina-sedenta')&&u.fi.brux.pacto==='lamina'&&u.fi.brux.nv>=5)u.fi.extra=2});
@@ -2018,6 +2021,7 @@ var MAIS_CIRCULO={'flecha-relampago':function(x,k){x.dano=(4+k)+'d8';x.dano2=(2+
 function circulosPossiveis(u,id){var m=MG[id];if(!m||!m.circ)return [];var kc=kiDaMagia(u,id);if(kc)return u.rec.ki>=kc?[m.circ]:[];if(u.fi.pacto)return u.fi.pacto>=m.circ&&u.slots[u.fi.pacto]>0?[u.fi.pacto]:[];var r=[];for(var c=m.circ;c<=9;c++)if(u.slots[c]>0)r.push(c);return r}
 /* área em faixa (Maremoto): quem conjura a deixa deitada ou em pé (u.giroArea, o botão Girar da barra de escolha) */
 function mgDe(u,id){var x=mgNivel(u,id),mt=u.ef.meta;
+ var tr=u.fi.arc&&u.fi.arc.k==='escribas'&&u.ef.tipoTroca;if(tr&&x.circ&&x.dano&&x.tipo&&x.tipo!==tr.t&&tiposDoCirculo(u,x.circ).indexOf(tr.t)>=0){x=Object.create(x);x.tipo=tr.t}
  if(id==='rajada-mistica'&&temInv(u,'lanca-mistica')){x=Object.create(x);x.alcance=300}
  if(mt==='acelerada'&&x.tempo==='acao'){x=Object.create(x);x.tempo='bonus'}
  else if(mt==='distante'&&x.alcance){x=Object.create(x);x.alcance=x.alcance<=5?30:x.alcance*2}
@@ -2849,7 +2853,10 @@ var DET_META={cuidadosa:'aliados passam na salvaguarda',distante:'alcance em dob
 function custoMeta(mt,mg){return mt==='acelerada'?2:mt==='elevada'?3:mt==='gemea'?Math.max(1,mg.circ||1):1}
 function alvosGemeos(u,id,alvo){var mg=mgDe(u,id);if(mg.area||mg.alvos>1||mg.misseis||mg.raios>1||!(mg.alvo==='inimigo'||mg.alvo==='aliado'))return [];
  return U.filter(function(o){return o!==alvo&&o!==u&&!o.morto&&o.hp>0&&o.team===alvo.team&&!ocultoDe(o,u.team)&&R5.distPes3(u,o,altura(u),altura(o))<=Math.max(5,mg.alcance||5)&&ve(u,o)})}
+function tiposDoCirculo(u,c){var T=[];u.fi.magias.forEach(function(id){var m=MG[id];if(m&&m.circ===c&&m.dano&&m.tipo&&T.indexOf(m.tipo)<0)T.push(m.tipo)});return T}
 function arcanoMenu(u,L,item,sec,acaoOk){var pode=podeAgir(u),f=u.fi.feit,a=u.fi.arc;
+ if(a&&a.k==='escribas'){var TT=[];[1,2,3].forEach(function(c){var t=tiposDoCirculo(u,c);if(t.length>1)t.forEach(function(x){if(TT.indexOf(x)<0)TT.push(x)})});
+  if(TT.length)L.push(item('Grimório Desperto',u.ef.tipoTroca?'dano: '+u.ef.tipoTroca.t:'dano normal',pode,async function(){var v=await escolheOpcaoR('Grimório Desperto','Que tipo de dano usar? Vale para magias de um círculo em que você tenha outra com esse tipo.',[{v:'normal',rot:'Normal'}].concat(TT.map(function(t){return {v:t,rot:t}})));if(v==='normal')delete u.ef.tipoTroca;else u.ef.tipoTroca={t:v};painel(u);menu()},'Troca o tipo de dano das próximas magias (pelas magias do grimório).',{sec:sec,ic:'magia'}))}
  if(u.rec.feiticaria!=null){var pt=u.rec.feiticaria;
   (u.fi.meta||[]).forEach(function(m){var on=u.ef.meta===m,c=custoMeta(m,{circ:1});L.push(item(NOME_META[m],on?'armada':DET_META[m]+' · '+pt+' pts',pode&&(on||pt>=c),function(){if(on)delete u.ef.meta;else u.ef.meta=m;painel(u);menu()},on?'Toque para desarmar.':'Vale para a próxima magia.',{sec:sec,ic:'bonus'}))});
   [1,2,3].forEach(function(c){var custo=[0,2,3,5][c];if(!(u.slotsMax&&u.slotsMax[c]))return;

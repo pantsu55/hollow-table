@@ -969,6 +969,7 @@ var MAPAS = {
     },
     def: [
       { id: 'zarek', n: 'Dracônico', x: 1, z: 1, f: [1, 0], cfg: { cls: 'feiticeiro', sub: 'draconica', race: 'humano', sr: 'padrao', lvl: 5, ch: { meta: ['cuidadosa','gemea'] }, nome: 'Dracônico' } },
+      { id: 'zarek', n: 'Escriba', x: 6, z: 8, f: [1, 0], cfg: { cls: 'mago', sub: 'escribas', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Escriba' } },
       { id: 'goblin', n: 'Goblin A', x: 3, z: 1, f: [0, 1] },
       { id: 'zarek', n: 'Caos', x: 1, z: 2, f: [1, 0], cfg: { cls: 'feiticeiro', sub: 'selvagem', race: 'humano', sr: 'padrao', lvl: 5, ch: { meta: ['acelerada','potencializada'] }, nome: 'Caos' } },
       { id: 'goblin', n: 'Goblin B', x: 3, z: 2, f: [0, 1] },
@@ -1062,6 +1063,7 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin I', x: 10, z: 3, f: [0, 1] },
       { id: 'zarek', n: 'Artilheiro', x: 7, z: 4, f: [1, 0], cfg: { cls: 'artifice', sub: 'artilheiro', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Artilheiro' } },
       { id: 'goblin', n: 'Goblin J', x: 10, z: 4, f: [0, 1] },
+      { id: 'zarek', n: 'Focado', x: 7, z: 7, f: [1, 0], cfg: { cls: 'artifice', sub: 'alquimista', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Focado', ch: { infusao: ['foco-aprimorado', 'afiador-mente'] } } },
       { id: 'zarek', n: 'Ferreiro', x: 7, z: 5, f: [1, 0], cfg: { cls: 'artifice', sub: 'ferreiro', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Ferreiro' } },
       { id: 'goblin', n: 'Goblin K', x: 10, z: 5, f: [0, 1] },
       { id: 'zumbi', n: 'Zumbi', x: 11, z: 7, f: [0, 1] }],
