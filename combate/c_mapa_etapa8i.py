@@ -45,15 +45,15 @@ confere('é ação bônus (usa magiaBonus)', G("return !!G.U[1].magiaBonus"), Tr
 # o Guerreiro ferido entra na casa
 G("G.U[2].hp=10"); poe('Guerreiro',5,7)
 faces(4); cura('Guerreiro','entra'); semfaces()
-confere('o Guerreiro entra no espírito e recupera 1d6 (deu 4)', hp('Guerreiro'), 14)
+confere('o Guerreiro entra no espírito e recupera 1d6 (deu 4) + 4 do Discípulo da Vida (2 + o círculo, porque o Clérigo é do domínio da Vida)', hp('Guerreiro'), 18)
 confere('gastou um uso', G("return G.magico().filter(function(a){return a.tipo==='espirito'})[0].usos"), usos-1)
 confere('o registro conta a cura', logtem('espírito curativo de'), True)
 faces(6); cura('Guerreiro','entra'); semfaces()
-confere('na mesma vez, entrar de novo não cura outra vez', hp('Guerreiro'), 14)
+confere('na mesma vez, entrar de novo não cura outra vez', hp('Guerreiro'), 18)
 # começar o turno na casa cura (de verdade)
 G("G.U[2].hp=9;window.__LOG=[]")
 faces(3); vez('Guerreiro'); semfaces()
-confere('começar o turno na casa do espírito cura (deu 3)', hp('Guerreiro'), 12)
+confere('começar o turno na casa do espírito cura (deu 3, + 4)', hp('Guerreiro'), 16)
 # inteiro: não gasta
 novo('Guerreiro'); poe('Guerreiro',5,7)
 u0=G("return G.magico().filter(function(a){return a.tipo==='espirito'})[0].usos")
@@ -66,7 +66,7 @@ G("delete G.U[1].ef.cego")
 # acabou os usos: o espírito some e a magia acaba
 G("G.magico().filter(function(a){return a.tipo==='espirito'})[0].usos=1;G.U[2].hp=5"); poe('Guerreiro',5,7); G("G.magico().filter(function(a){return a.tipo==='espirito'})[0].vez=new Map()")
 faces(2); cura('Guerreiro','começa'); semfaces()
-confere('a última cura funcionou', hp('Guerreiro'), 7)
+confere('a última cura funcionou', hp('Guerreiro'), 11)
 confere('sem usos o espírito some', magicos('espirito'), 0)
 confere('e a concentração acaba', U('Clérigo')['conc'], None)
 

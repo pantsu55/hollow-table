@@ -27,11 +27,11 @@ poe('Goblin A',12,1)
 volta(); poe('Guerreiro',6,7); G("G.U[2].hp=10"); conj('Clérigo','espirito-curativo',None,[6,7])
 confere('conjurado em cima do Guerreiro ferido: ainda não cura', (hp('Guerreiro'),usos()), (10,u0))
 faces(4); vez('Guerreiro'); faces()
-confere('no começo do turno dele, cura uma vez só', (hp('Guerreiro'),usos()), (14,u0-1))
+confere('no começo do turno dele, cura uma vez só (4, + 4 do Discípulo da Vida)', (hp('Guerreiro'),usos()), (18,u0-1))
 # caído a 0 PV: começa o turno na casa, a cura vem antes da salvaguarda contra a morte
 volta(); poe('Guerreiro',6,7); conj('Clérigo','espirito-curativo',None,[6,7]); G("var u=G.U[2];u.hp=0;u.ef.caido={}")
 faces(3); vez('Guerreiro'); faces()
-confere('o Guerreiro caído volta a si com 3 PV no começo do turno e pode agir, sem salvaguarda contra a morte', (hp('Guerreiro'),U('Guerreiro')['acao'],logtem('salvaguarda contra a morte'),usos()), (3,True,False,u0-1))
+confere('o Guerreiro caído volta a si com 7 PV (3 + 4) no começo do turno e pode agir, sem salvaguarda contra a morte', (hp('Guerreiro'),U('Guerreiro')['acao'],logtem('salvaguarda contra a morte'),usos()), (7,True,False,u0-1))
 # morto-vivo do próprio lado: o livro não deixa
 volta(); poe('Zumbi',6,7); conj('Clérigo','espirito-curativo',None,[6,7]); G("G.U[5].team='a';G.U[5].hp=3")
 Ga("await G.espiritoCura(G.U[5],'começa')")
@@ -40,7 +40,7 @@ G("G.U[5].team='b'")
 # entrar empurrado também é entrar
 volta(); poe('Guerreiro',5,7); G("G.U[2].hp=10"); conj('Clérigo','espirito-curativo',None,[6,7]); faces(5)
 Ga("await G.moveForcado(G.U[2],6,7,null)"); faces()
-confere('empurrado para a casa do espírito, cura', hp('Guerreiro'), 15)
+confere('empurrado para a casa do espírito, cura (5 + 4)', hp('Guerreiro'), 19)
 
 # ================= Redemoinho de Poeira =================
 # quem termina o turno dentro da casa dele também é jogado 3 m

@@ -983,7 +983,8 @@ var MAPAS = {
       { id: 'zumbi', n: 'Zumbi', x: 11, z: 5, f: [0, 1] }],
     testes: [
       'Canalizar Divindade no menu de cada clérigo: Preservar a Vida, Radiância da Aurora, Duplicata, Caminho para a Sepultura e os outros.',
-      'Luz e Tempestade têm reações (Labareda Protetora, Ira da Tempestade). Guerra: ataque bônus e Golpe Dirigido.',
+      'Luz e Tempestade têm reações (Labareda Protetora quando ela é atacada, Ira da Tempestade). Guerra: ataque bônus depois de atacar e Golpe Dirigido.',
+      'Trapaça: a Duplicata fica numa casa à sua escolha e dá vantagem contra quem está ao lado dos dois. Paz: Elo e Bálsamo (anda curando). Crepúsculo: o santuário age no fim de cada turno.',
       'Forja: +1 de CA. Crepúsculo: vantagem na iniciativa. Ordem: ao conjurar num aliado, ele pode atacar.']
   },
   etapa14a: {

@@ -329,6 +329,8 @@ function combatente(f, op) {
     if (sub.k === 'tempestade') rec.ira = fi.dom.sab;
     if (sub.k === 'guerra') rec.sacerdote = fi.dom.sab;
     if (sub.k === 'paz') rec.elo = prof;
+    if (sub.k === 'tumulo') rec.olhosSep = fi.dom.sab;
+    if (sub.k === 'crepusculo') rec.olhosNoite = 1;
   }
   if (es('patrulheiro', 'cacador', 3) && opc('cac3', 'colosso')) fi.colosso = '1d8';
   if (es('patrulheiro', 'cacador', 3) && opc('cac3', 'gigantes')) fi.gigantesMata = 1;
@@ -409,6 +411,7 @@ function combatente(f, op) {
   if (estilos.grande) fi.armasGrandes = 1; if (estilos.interceptacao) fi.interceptacao = 1; if (estilos.arremesso) fi.arremesso = 1; if (estilos.protecao && escudo) fi.protecao = 1;
   if (estilos.desarmado) { fi.estiloDesarmado = 1; desarmado.dano = '1d' + (!escudo && !armas.some(function (a) { return a.id !== 'desarmado' }) ? 8 : 6) + (mods.for ? (mods.for > 0 ? '+' : '') + mods.for : '') }
   if (fi.umbral) fi.escuro = fi.escuro ? fi.escuro + 30 : 60;
+  if (es('clerigo', 'crepusculo')) fi.escuro = 300;   /* Olhos da Noite: "You have darkvision out to a range of 300 feet" */
   if (e('paladino')) { rec.maos = 5 * nv; rec.sentido = Math.max(0, 1 + mods.car) }   /* Sentido Divino: "a number of times equal to 1 + your Charisma modifier" */
   if (e('paladino', 3)) rec.canalizar = 1;
   if (e('paladino', 2)) fi.smite = 1;

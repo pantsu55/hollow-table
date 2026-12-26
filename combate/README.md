@@ -354,7 +354,17 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 
 ### Clérigo (etapa 13)
 
-- `fi.dom` (domínio, nível, Sabedoria) sai do `fichas.js`; o Canalizar Divindade e as ações dos domínios ficam no `clericoMenu`; Labareda Protetora, Ira da Tempestade e Golpe Dirigido são reações. `R5.maxDados` faz os dados saírem no máximo (Fúria Destrutiva).
+- `fi.dom` (domínio, nível, Sabedoria) sai do `fichas.js`; o Canalizar Divindade e as ações dos domínios ficam no `clericoMenu`; Labareda Protetora (só quando ela é o alvo) e Ira da Tempestade são reações, o Golpe Dirigido não (`REACOES.golpeDirigido` copia o Golpe Guiado). `R5.maxDados` faz os dados saírem no máximo.
+- **Revisão (26/12/2026, `c_mapa_etapa13a_revisao`):**
+  - Expulsar Mortos-Vivos, Expulsar do paladino e Abjuração Arcana usam `poeExpulso`; banido de vez (`banido` com `deVez`) não volta.
+  - Fúria Destrutiva é armada e só gasta o uso quando um dano elétrico ou trovejante é rolado (`armaDestrutiva`, `fimDestrutiva`, `R5.maxUsou`). `d4Solto` rola Bênção, Perdição, Resistência e Lasca Mental fora do dano máximo, da Magia Potencializada e do Adepto Elemental.
+  - Invocar Duplicata: `MAGICO` com `tipo:'duplicata'` (o boneco do clérigo, pontilhado como toda ilusão conhecida), concentração `invocar-duplicata`, casa livre, ação bônus para mover. `origemMagia(u, mg, p, altura, alvo)` diz de onde a magia sai (do clérigo ou da cópia) e vale para magias miradas em criatura ou num ponto. Limite: cones, linhas e o que sai "de si" continuam saindo do clérigo.
+  - Santuário do Crepúsculo é uma aura (`ef.crepusculo`, `crepusculoToca` no fim de cada turno). Bálsamo da Paz cura durante o movimento (`ef.balsamoPaz`, `balsamoToca` em `andar`). Elo Encorajador liga até a proficiência e só rola o d4 quando ele pode virar o resultado (`eloD4`; nos testes de perícia, por `reforcoTeste`).
+  - Caminho para a Sepultura é vulnerabilidade (`resistDeste`) ao golpe do clérigo ou de um aliado. `curaMax(alvo, r, qtd, mago)` junta Sinal de Esperança e Círculo da Mortalidade; `maisVida(u, circ)` é o Discípulo da Vida, em toda cura de magia.
+  - Voz da Autoridade pergunta quem ataca e quem é atacado. Olhos da Sepultura, Olhos da Noite (visão de 90 m, repartida) e Conhecimento das Eras (`ef.eras`, em `perDe`) entraram.
+  - `alvosValidos` e o menu usam `mgDe` (a magia como ela sai agora): Magia Distante e Lança Mística mudam o alcance, e Poupar os Moribundos do Domínio da Sepultura é ação bônus a 9 m.
+  - `escolheVariosR` (até n criaturas) e `pegaAlvoR` (uma; nos testes, `window.__variosR` e `window.__alvoR`).
+  - Limites: a Bênção da Forja vai sempre na armadura do próprio clérigo e a Bênção Vigilante, nele mesmo; o Bálsamo cura sozinho cada aliado ferido por quem passa.
 
 ### Feiticeiro e Mago (etapa 14)
 
