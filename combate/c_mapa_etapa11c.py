@@ -3,7 +3,7 @@ exec(open('/tmp/vila/c_etapa9_base.py').read())
 P={'Assassina':(2,1),'Inquisidor':(2,3),'Mentora':(2,5),'Batedor':(2,7),'Espada':(8,1),'Fantasma':(8,3),'Lâmina':(8,5),'Trapaceiro':(8,7),'Goblin A':(3,1),'Goblin B':(3,3),'Goblin C':(3,7),'Goblin D':(9,1),'Goblin E':(9,3),'Goblin F':(11,5)}
 confere('elenco', sorted(N), sorted(P))
 def zera(q):
-    volta(P); G("G.U.forEach(function(u){Object.assign(u.rec,u.fi.recursos);u.furtivoUsado=false;u.acaoLamina=null;u.semOAde=null})"); vez(q)
+    volta(P); G("G.U.forEach(function(u){Object.assign(u.rec,u.fi.recursos);u.furtivoUsado=false;u.usouAcao=null;u.semOAde=null})"); vez(q)
 def ataca(q,t,d=15):
     d20(d,d); Ga("await G.atacar(%s,%s,%s.fi.armas[0])"%(u_(q),u_(t),u_(q))); pronto(); d20()
 ev("__G.reacoes('sempre')")

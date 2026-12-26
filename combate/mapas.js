@@ -803,10 +803,10 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin D', x: 4, z: 7, f: [0, 1] },
       { id: 'goblin', n: 'Goblin E', x: 9, z: 8, f: [0, 1] }],
     testes: [
-      'Ataque com a ação (bordão, espada curta ou desarmado) e depois use o golpe desarmado bônus ou, gastando ki, a Rajada de Golpes.',
+      'Ataque com a ação (espada curta ou desarmado) e depois use o golpe desarmado bônus ou, gastando ki, a Rajada de Golpes (depois da ação inteira).',
       'Mão Aberta: cada golpe da Rajada pode derrubar, empurrar 4,5 m ou tirar as reações.',
       'Golpe Atordoante: arme antes de atacar. Defesa Paciente e Passo do Vento gastam 1 ki.',
-      'Curandeira: Mão Danosa (necrótico no acerto desarmado) e Mão Curativa (ação, ou no lugar de um golpe da Rajada).',
+      'Curandeira: Mão Danosa (necrótico no acerto desarmado) e Mão Curativa (ação, ou no lugar de um golpe da Rajada). Kensei: Aparar (golpe desarmado na ação) e Tiro do Kensei com o dardo.',
       'Desviar Projéteis aparece quando um ataque à distância acerta um monge; a Queda Lenta, quando ele cai.']
   },
   etapa11b: {
@@ -826,8 +826,8 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin D', x: 4, z: 8, f: [0, 1] }],
     testes: [
       'Sombra: Escuridão, Visão no Escuro, Passos sem Pegadas e Silêncio custam 2 ki; Ilusão Menor é truque.',
-      'Elemental: Punho de Ar e Chicote d’Água (2 ki), Presas da Serpente de Fogo (1 ki) e Mãos Flamejantes por 2 ki.',
-      'Solar: o Raio Solar é um ataque à distância; depois dele, mais dois raios por 1 ki.',
+      'Elemental: Punho de Ar e Chicote d’Água (2 ki, mais 1d10 por ki a mais), Presas da Serpente de Fogo (1 ki, alcance 4,5 m) e Mãos Flamejantes por 2 ki (3 no 2º círculo).',
+      'Solar: o Raio Solar é um ataque de magia à distância; depois de usá-lo na ação, mais dois raios por 1 ki.',
       'Astral: Braços do Eu Astral (ação bônus, 1 ki): dano em volta, alcance 3 m e Sabedoria nos golpes.']
   },
   etapa11c: {
@@ -853,9 +853,9 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin F', x: 11, z: 5, f: [0, 1] }],
     testes: [
       'Assassina: vantagem contra quem ainda não agiu. Inquisidor: Luta Perspicaz (ação bônus) libera o Ataque Furtivo.',
-      'Mentora: Ajudar a até 9 m como ação bônus. Batedor: quando um goblin termina o turno ao lado, ele se afasta.',
+      'Mentora: Ajudar como ação bônus (inimigo a até 9 m ou aliado ao lado). Batedor: quando um goblin termina o turno ao lado, ele se afasta.',
       'Espada: Ataque Furtivo num um contra um e sem ataque de oportunidade de quem atacou. Fantasma: o Furtivo respinga em outro.',
-      'Lâmina: a segunda lâmina como ação bônus. Trapaceiro: magias de mago.']
+      'Lâmina: a segunda lâmina como ação bônus; o dado psiônico entra sozinho no teste de perícia que falhou. Trapaceiro: magias de mago e Mãos Mágicas com a ação bônus.']
   },
   etapa12a: {
     id: 'etapa12a', nome: 'Etapa 12 · Paladino e Patrulheiro (1ª parte)', cols: 14, rows: 10, luz: 'dia',

@@ -91,7 +91,7 @@ var SUBCL = {
 };
 /* opções preferidas (só o que muda o combate; o resto pega a primeira que servir) */
 var PREF_CH = { estg: ['defesa', 'duelismo'], estp: ['defesa', 'duelismo'], estr: ['arquearia', 'defesa'], estb: ['duelismo'], cac3: ['colosso'], totem3: ['urso'], pacto: ['lamina'], inv: ['explosao-agonizante', 'explosao-repulsiva', 'armadura-sombras'],
-  manobra: ['ataque-derrubar', 'ataque-preciso', 'contra-ataque'], manobraT: ['ataque-derrubar'], tiro: ['explosao', 'debilitante'], runa: ['fogo', 'pedra'], meta: ['acelerada', 'gemea'], infusao: ['defesa-aprimorada', 'arma-aprimorada', 'disparo-repetidor', 'arma-retornavel'], terra: ['floresta'], ancestral: ['vermelho'] };
+  disc: ['punho-ar', 'chicote-agua', 'presas-serpente'], manobra: ['ataque-derrubar', 'ataque-preciso', 'contra-ataque'], manobraT: ['ataque-derrubar'], tiro: ['explosao', 'debilitante'], runa: ['fogo', 'pedra'], meta: ['acelerada', 'gemea'], infusao: ['defesa-aprimorada', 'arma-aprimorada', 'disparo-repetidor', 'arma-retornavel'], terra: ['floresta'], ancestral: ['vermelho'] };
 var TRUQUES = ['eldritch-blast', 'fire-bolt', 'sacred-flame', 'ray-of-frost', 'shocking-grasp', 'spare-the-dying', 'vicious-mockery', 'produce-flame', 'thorn-whip', 'shillelagh', 'toll-the-dead', 'chill-touch', 'guidance', 'mage-hand', 'minor-illusion', 'light', 'mending', 'prestidigitation'];
 var MAGIAS = ['magic-missile', 'bless', 'cure-wounds', 'healing-word', 'guiding-bolt', 'hunters-mark', 'sleep', 'fireball', 'mass-healing-word', 'haste', 'fly', 'scorching-ray', 'hold-person', 'misty-step', 'spider-climb', 'longstrider', 'expeditious-retreat',
   'shield', 'mage-armor', 'hex', 'burning-hands', 'thunderwave', 'faerie-fire', 'entangle', 'dissonant-whispers', 'shield-of-faith', 'armor-of-agathys', 'hellish-rebuke', 'heroism', 'command', 'bane', 'goodberry', 'ensnaring-strike', 'divine-favor', 'wrathful-smite',
@@ -316,8 +316,10 @@ function combatente(f, op) {
   if (e('ladino', 5)) fi.esquivaSobrenatural = 1;
   [['assassino', 'assassino'], ['inquisitivo', 'inquisitivo'], ['mentor', 'mentor'], ['batedor', 'batedor'], ['espadachim', 'espadachim'], ['fantasma', 'fantasma']].forEach(function (x) { if (es('ladino', x[0], 3)) fi[x[1]] = 1 });
   if (fi.fantasma) rec.lamento = prof;
-  if (es('ladino', 'lamina', 3)) { var lm = Math.max(mods.des, mods.for), fx2 = lm ? (lm > 0 ? '+' : '') + lm : '', lb = { id: 'lamina-psi', nome: 'Lâmina Psíquica', alcance: 5, ataque: prof + lm, dano: '1d6' + fx2, tipo: 'psíquico', sutil: 1, anim: 'corpo', psiLamina: 1 }; armas.splice(0, 0, lb, Object.assign({}, lb, { id: 'lamina-psi-arr', nome: 'Lâmina Psíquica (arremesso)', distancia: [60, 60], tiro: 'magia', anim: 'tiro' })); fi.laminaPsi = { dano: '1d4' + fx2 } }
-  if (es('ladino', 'ladrao', 3)) { fi.escaladaLadra = 1; bonus.push('pocao_bonus') }
+  if (es('ladino', 'lamina', 3)) { var lm = Math.max(mods.des, mods.for), fx2 = lm ? (lm > 0 ? '+' : '') + lm : '', lb = { id: 'lamina-psi', nome: 'Lâmina Psíquica', alcance: 5, ataque: prof + lm, dano: '1d6' + fx2, tipo: 'psíquico', sutil: 1, anim: 'corpo', psiLamina: 1 }; armas.splice(0, 0, lb, Object.assign({}, lb, { id: 'lamina-psi-arr', nome: 'Lâmina Psíquica (arremesso)', distancia: [60, 60], tiro: 'magia', anim: 'tiro' })); fi.laminaPsi = { dano: '1d4' + fx2 };
+    rec.psi = 2 * prof; rec.psiRec = 1; fi.psiL = { dado: nv >= 17 ? 12 : nv >= 11 ? 10 : nv >= 5 ? 8 : 6 } }   /* Poder Psiônico: 2 x proficiência dados (d6; d8 no 5º nível) */
+  if (es('ladino', 'ladrao', 3)) { fi.escaladaLadra = 1; fi.saltoLadrao = Math.max(0, mods.des); bonus.push('pocao_bonus') }   /* "when you make a running jump, the distance you cover increases by a number of feet equal to your Dexterity modifier" */
+  if (es('ladino', 'trapaceiro', 3)) fi.maoLadra = 1;   /* controla a mão mágica com a ação bônus */
   if (e('clerigo', 2)) { rec.canalizar = 1; acoesExtras.push('expulsar') }
   if (e('clerigo', 5)) fi.destroi = 0.5;
   if (es('clerigo', 'vida')) fi.discipuloVida = 1;
@@ -372,8 +374,15 @@ function combatente(f, op) {
   if (e('monge', 2)) rec.ki = col('Ki');
   if (cls === 'monge') {
     fi.monge = { dado: artes, nivel: nv, cd: 8 + prof + mods.sab, sab: mods.sab, des: mods.des, prof: prof };
-    armas.forEach(function (a) { var w = D.weapons.filter(function (x) { return x[0].toLowerCase() === a.id })[0]; if (a.id === 'desarmado' || (w && !/duas mãos|pesada/.test(String(w[3])) && (w[1][0] === 's' || w[0] === 'Espada curta'))) a.monge = 1 }); desarmado.monge = 1;
-    [['maoaberta', 'maoAberta'], ['bebado', 'bebado'], ['misericordia', 'misericordia'], ['longamorte', 'longaMorte'], ['kensei', 'kensei']].forEach(function (x) { if (es('monge', x[0], 3)) fi[x[1]] = 1 })
+    armas.forEach(function (a) { var w = D.weapons.filter(function (x) { return x[0].toLowerCase() === a.id })[0]; if (a.id === 'desarmado' || (w && w[1][1] === 'c' && !/duas mãos|pesada/.test(String(w[3])) && (w[1][0] === 's' || w[0] === 'Espada curta'))) a.monge = 1 });   /* "shortswords and any simple melee weapons that don't have the two-handed or heavy property" */ desarmado.monge = 1;
+    [['maoaberta', 'maoAberta'], ['bebado', 'bebado'], ['misericordia', 'misericordia'], ['longamorte', 'longaMorte'], ['kensei', 'kensei']].forEach(function (x) { if (es('monge', x[0], 3)) fi[x[1]] = 1 });
+    /* Kensei: uma arma corpo a corpo e uma à distância, "any simple or martial weapon that lacks the heavy and special properties"; "Weapons of the chosen types are monk weapons for you".
+       O criador não guarda a escolha: valem as primeiras da ficha de cada tipo */
+    if (fi.kensei) [0, 1].forEach(function (dist) {
+      var a = armas.filter(function (x) { return !!x.distancia === !!dist && x.id !== 'desarmado' && !x.pesada })[0]; if (!a) return;
+      var mk = Math.max(mods.des, mods.for), dm = String(a.dano).split(/[+-]/)[0], q = function (d) { var p = d.split('d'); return +p[0] * (+p[1] + 1) / 2 };
+      a.kensei = 1; a.monge = 1; if (q(artes) > q(dm)) dm = artes; a.dano = dm + (mk ? (mk > 0 ? '+' : '') + mk : ''); a.ataque = Math.max(a.ataque, prof + mk);
+    });
   }
   if (e('feiticeiro', 2)) rec.feiticaria = col('Pontos de feitiçaria');
   if (e('feiticeiro', 3)) fi.meta = ((S.ch || {}).meta || []).slice();
@@ -451,7 +460,7 @@ function combatente(f, op) {
     if (!porKi) { porKi = {}; var disc = ((S.ch || {}).disc || []); [['punho-trovoes', 'onda-trovejante'], ['corrida-vendaval', 'lufada-vento'], ['golpe-brasas', 'maos-flamejantes']].forEach(function (x) { if (disc.indexOf(x[0]) >= 0) porKi[x[1]] = 2 }); fi.disc = disc.slice() }
     if (!conj) conj = cj('sab'); fi.kiMagias = porKi; Object.keys(porKi).forEach(function (id) { magias.push(id) }); if (es('monge', 'sombra', 3)) magias.push('ilusao-menor');
   }
-  if (es('monge', 'almasolar', 3)) { var rs = { id: 'raio-solar', nome: 'Raio Solar Radiante', distancia: [30, 30], ataque: prof + mods.des, dano: artes + (mods.des ? (mods.des > 0 ? '+' : '') + mods.des : ''), tipo: 'radiante', tiro: 'magia', anim: 'tiro', monge: 1 }; armas.splice(1, 0, rs); fi.almaSolar = 1 }
+  if (es('monge', 'almasolar', 3)) { var rs = { id: 'raio-solar', nome: 'Raio Solar Radiante', distancia: [30, 30], ataque: prof + mods.des, dano: artes + (mods.des ? (mods.des > 0 ? '+' : '') + mods.des : ''), tipo: 'radiante', tiro: 'magia', anim: 'tiro', magia: 1, magiaDist: 1, atk: prof + mods.des, atkP: [{ n: 'Destreza', v: mods.des }, { n: 'proficiência', v: prof }] }; armas.splice(1, 0, rs);   /* "a ranged spell attack with a range of 30 feet": não é arma, nem arma de monge */ fi.almaSolar = 1 }
   if (es('monge', 'eu-astral', 3)) fi.astral = 1;
   if (conj) { fi.conjurador = conj; fi.magias = uniq(magias); if (Object.keys(conjDe).length) fi.conjDe = conjDe }
   if (!op.semMagiaRaca) [['alta-magia-drow', ['levitacao', 'dissipar-magia'], 'car'], ['magia-elfo-floresta', ['pele-arvore', 'passos-sem-pegadas'], 'sab']].forEach(function (x) { if (feats.indexOf(x[0]) < 0) return; if (!fi.conjurador) fi.conjurador = cj(x[2]); if (!fi.magias) fi.magias = []; x[1].forEach(function (id) { if (fi.magias.indexOf(id) < 0) { fi.magias.push(id); racLimite.push(id); if (fi.conjurador.atr !== x[2]) (fi.conjDe || (fi.conjDe = {}))[id] = cj(x[2]) } }) });

@@ -4,7 +4,7 @@ P={'Mão Aberta':(3,1),'Bêbado':(3,3),'Curandeira':(3,5),'Morte':(3,7),'Kensei'
 confere('elenco', sorted(N), sorted(P))
 A,B,C,M,K=u_('Mão Aberta'),u_('Bêbado'),u_('Curandeira'),u_('Morte'),u_('Kensei')
 def zera(q):
-    volta(P); G("G.U.forEach(function(u){Object.assign(u.rec,u.fi.recursos);u.acaoMonge=null;u.rajada=0;u.maoUsada=false})"); vez(q)
+    volta(P); G("G.U.forEach(function(u){Object.assign(u.rec,u.fi.recursos);u.usouAcao=null;u.rajada=0;u.maoUsada=false})"); vez(q)
 def ataca(q,t,d=15,arma='G.desarmadoDe(%s)'):
     d20(d,d); Ga("await G.atacar(%s,%s,%s)"%(q,t,arma%q)); pronto(); d20()
 def acao(q): G("G.consomeAtaque(%s,%s.fi.armas[0])"%(q,q)); G("G.menu()")
