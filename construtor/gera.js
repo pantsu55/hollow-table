@@ -234,7 +234,7 @@ var HTGera = (function () {
     /* nivela cada margem com a água ao lado, para a queda ficar reta */
     G.todos(function (x, z, i) { if (m.agua[i]) { m.alt[i] = z < corte ? 4 : 0; m.duro[i] = 1 } }); var zz = Math.round(R * .74); G.via_([[-1, zz + G.n(-2, 2)], [C * .3, zz], [C * .7, zz + G.n(-1, 1)], [C + 1, zz + G.n(-2, 2)]], 2, 'terra', 1.2); G.todos(function (x, z, i) { if (G.via[i] && !m.agua[i]) m.alt[i] = 0 }); G.pontes(G.ch(.5) ? 'ponte_pedra' : 'ponte'); G.ret(0, zz + 4, C, 2, function (x, z, i) { if (m.agua[i]) m.agua[i] = 2 });
     G.todos(function (x, z, i) { if (m.agua[i] && !G.via[i] && G.ch(.05)) { m.objs.push({ id: G.id(), t: G.um(['pedra', 'pedras', 'pedra_musgo']), x: x, z: z, r: 0 }) } }); G.todos(function (x, z) { if (G.livre(x, z) && G.ch(.05)) G.poe(G.peso(['pedra_musgo', 3, 'rochedo', 1, 'rochedos', 1.5, 'pedras', 2, 'rocha_pontuda', 1, 'tronco_caido', 1, 'toco', 1]), x, z, { f: G.ch(.5) ? 1 : 0 }) });
-    bosque(G, tipo, 2.7, function (x, z) { return Math.abs(x - mx) < 5 ? .08 : .3 }); rasteira(G, tipo, function () { return .2 }); margem(G, .6); G.grupo(HEROIS, 2, zz, [1, 0]); G.grupo(['goblin', 'goblin', 'goblin', 'zumbi', 'zumbi'], C - 4, zz, [-1, 0]); m.nome = o.nome || 'Riacho'; return m
+    bosque(G, tipo, 2.7, function (x, z) { return Math.abs(x - mx) < 5 ? .08 : .3 }); rasteira(G, tipo, function () { return .2 }); margem(G, .6); G.grupo(HEROIS, 2, zz, [1, 0]); G.grupo(['goblin', 'goblin', 'goblin', 'zumbi', 'zumbi'], C - 4, zz, [-1, 0]); m.nome = o.nome || 'Rio e cachoeira'; return m
   }
 
   /* ============================================================= taverna */
