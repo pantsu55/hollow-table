@@ -109,6 +109,20 @@ Object.keys(chavesEf).forEach(function (k) { eq('efeito ' + k + ' tem nome', !!B
   eq('Arma de Pacto Aprimorada', [arma(c, false).ataque, arma(c, false).dano.split('+')[1]], [4 + car, String(car + 1)]);
   eq('natação do Insondável', bx('insondavel').nado, 40); eq('Dádiva das Profundezas', bx('corruptor', { inv: ['dadiva-profundezas'] }).nado, 30); eq('outros bruxos não nadam', bx('corruptor').nado, undefined);
   [['dao', 'contundente'], ['djinni', 'trovejante'], ['efreeti', 'fogo'], ['marid', 'frio']].forEach(function (x) { eq('gênio ' + x[0], bx('genio', { genio: [x[0]] }).brux.genio, x[1]) }) })();
+/* Artífice: infusões ("no object can bear more than one of your infusions at a time"; duas itens infundidos até o 5º nível; a partir do 2º nível), Ataque Extra só do Armeiro e do Ferreiro, Inteligência na arma mágica do Ferreiro, os dois modelos do Armeiro */
+(function () { function ar(sub, inf, l, mod) { return F.cria({ cls: 'artifice', sub: sub, race: 'humano', sr: 'padrao', lvl: l || 5, ch: { infusao: inf || [], modelo3: mod || [] } }) }
+  function besta(f) { return f.armas.filter(function (w) { return /Besta/.test(w.nome) })[0] } function res(w) { return [w.ataque, +(/\+(\d+)$/.exec(w.dano) || [0, 0])[1], !!w.recarga, !!w.magica] }
+  var z = ar('artilheiro', ['servo-homunculo', 'afiador-mente']), des = R5.mod(z.atr.des), int = R5.mod(z.atr.int);
+  eq('besta sem infusão', res(besta(z)), [3 + des, des, true, false]); eq('Disparo Repetidor', res(besta(ar('artilheiro', ['disparo-repetidor']))), [4 + des, des + 1, false, true]);
+  eq('Arma Aprimorada', res(besta(ar('artilheiro', ['arma-aprimorada']))), [4 + des, des + 1, true, true]); eq('duas infusões não somam na mesma arma', res(besta(ar('artilheiro', ['arma-aprimorada', 'disparo-repetidor']))), [4 + des, des + 1, false, true]);
+  eq('no 1º nível não há infusão', res(besta(ar('', ['arma-aprimorada'], 1))), [2 + des, des, true, false]); eq('só as duas primeiras valem', res(besta(ar('artilheiro', ['servo-homunculo', 'defesa-aprimorada', 'arma-aprimorada']))), [3 + des, des, true, false]);
+  eq('Defesa Aprimorada: +1 na CA', ar('alquimista', ['defesa-aprimorada']).ca - ar('alquimista', ['servo-homunculo', 'afiador-mente']).ca, 1);
+  var fo = ar('alquimista', ['foco-aprimorado']).conjurador, fz = ar('alquimista', ['servo-homunculo', 'afiador-mente']).conjurador; eq('Foco Aprimorado: +1 no ataque mágico, não na CD', [fo.ataque - fz.ataque, fo.cd - fz.cd], [1, 0]);
+  [['armeiro', 2], ['ferreiro', 2], ['artilheiro', undefined], ['alquimista', undefined]].forEach(function (x) { eq('Ataque Extra ' + x[0], [ar(x[0], [], 4).extra, ar(x[0], [], 5).extra], [undefined, x[1]]) });
+  eq('Pronto para a Batalha: Inteligência na arma mágica', res(besta(ar('ferreiro', ['arma-aprimorada']))), [4 + int, int + 1, true, true]); eq('sem magia na arma: Destreza', res(besta(ar('ferreiro', ['servo-homunculo', 'afiador-mente']))).slice(0, 2), [3 + des, des]);
+  var g = ar('armeiro', [], 5, ['guardiao']), i5 = ar('armeiro', [], 5, ['infiltrador']); eq('Guardião: manoplas', [g.armas[0].nome, g.armas[0].dano, g.armas[0].ataque, g.desloc, g.recursos.manopla], ['Manopla Trovejante', '1d8+' + int, 3 + int, 30, 3]);
+  eq('Infiltrador: lançador', [i5.armas[0].nome, i5.armas[0].dano, i5.armas[0].ataque, i5.armas[0].distancia, i5.desloc, i5.recursos.manopla], ['Lançador de Raios', '1d6+' + int, 3 + int, [90, 300], 35, undefined]);
+  eq('sem escolha: Guardião', ar('armeiro').armas[0].nome, 'Manopla Trovejante') })();
 /* num arquivo só, uma segunda função com o mesmo nome apaga a primeira sem aviso */
 var nomesF = {}; (JOGO.match(/^(?:async )?function \w+/gm) || []).forEach(function (x) { var k = x.split(' ').pop(); nomesF[k] = (nomesF[k] || 0) + 1 }); eq('função repetida em jogo.js', Object.keys(nomesF).filter(function (k) { return nomesF[k] > 1 }).join(', '), '');
 /* Guerreiro Abençoado e Guerreiro Druídico: dois truques, com o atributo de conjuração da classe */

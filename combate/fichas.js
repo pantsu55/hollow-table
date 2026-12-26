@@ -20,7 +20,9 @@ function titulo(n) { return n.split(' ').map(function (p) { return /^(de|da|do|d
    [classe, subclasse, nível, lista, título, opções] */
 [['barbaro', 'fanatico', 3, 'divina3', 'Fúria Divina', [['radiante', 'Radiante', 'O dano a mais da Fúria Divina é radiante.', ''], ['necrotico', 'Necrótico', 'O dano a mais da Fúria Divina é necrótico.', '']]],
  /* "Choose desert, sea, or tundra ... You can change your environment choice whenever you gain a level in this class": é da ficha, não da batalha */
- ['barbaro', 'tempestade', 3, 'ambiente3', 'Aura da Tempestade', [['deserto', 'Deserto', 'A aura queima todos ao redor, amigos também.', ''], ['mar', 'Mar', 'Um raio numa criatura à sua escolha na aura (Destreza para metade).', ''], ['tundra', 'Tundra', 'PV temporários para você e para quem escolher na aura.', '']]]].forEach(function (x) {
+ ['barbaro', 'tempestade', 3, 'ambiente3', 'Aura da Tempestade', [['deserto', 'Deserto', 'A aura queima todos ao redor, amigos também.', ''], ['mar', 'Mar', 'Um raio numa criatura à sua escolha na aura (Destreza para metade).', ''], ['tundra', 'Tundra', 'PV temporários para você e para quem escolher na aura.', '']]],
+ /* "You can change the armor's model whenever you finish a short or long rest": é da ficha */
+ ['artifice', 'armeiro', 3, 'modelo3', 'Modelo de Armadura', [['guardiao', 'Guardião', 'Manoplas trovejantes (1d8; quem apanha ataca os outros com desvantagem) e PV temporários com a ação bônus.', ''], ['infiltrador', 'Infiltrador', 'Lançador de raios (1d6 elétrico, 27/90 m, +1d6 uma vez por turno), +1,5 m de deslocamento e vantagem em Furtividade.', '']]]].forEach(function (x) {
   if (D.opts[x[3]]) return;
   D.opts[x[3]] = { t: x[4], o: x[5] };
   IX.cls[x[0]].subs.forEach(function (s) { if (s.k === x[1]) s.ch = (s.ch || []).concat([[x[2], x[3], x[4], 1]]) });
@@ -204,7 +206,8 @@ function ataqueDe(it, o) {
   var monge = o.monge && w && corpo && !/duas mãos|pesada/.test(prop) && (w[1][0] === 's' || w[0] === 'Espada curta');
   var sutil = d.at === 'fin', at = sutil || monge ? (o.mods.des >= o.mods.for ? 'des' : 'for') : (d.at || 'for'), md = o.mods[at];
   if (o.hex === it && o.mods.car > md) { at = 'car'; md = o.mods.car }   /* Guerreiro Hex */
-  var duas = /duas mãos/.test(prop), mag = +d.b || (o.pacto === it ? 1 : 0);   /* Arma de Pacto Aprimorada: +1, "unless it is a magic weapon that already has a bonus" */
+  if (o.ferreiro && (+d.b || o.infusa === it || o.repete === it || o.retorna === it) && o.mods.int > md) { at = 'int'; md = o.mods.int }   /* Pronto para a Batalha: "When you attack with a magic weapon, you can use your Intelligence modifier" */
+  var duas = /duas mãos/.test(prop), mag = +d.b || (o.pacto === it || o.infusa === it || o.repete === it || o.retorna === it ? 1 : 0);   /* Arma de Pacto Aprimorada: +1, "unless it is a magic weapon that already has a bonus" */
   if (!duas && d.v2 && !o.escudo && !o.estilos.duelismo && (!monge || +d.v2.split('d')[1] >= +o.monge.split('d')[1])) { dd = d.v2; duas = true }
   if (monge && +dd.split('d')[1] < +o.monge.split('d')[1]) dd = o.monge;
   var bd = md + mag + (o.estilos.duelismo && corpo && !duas ? 2 : 0), prof = !w || temProf(w, o.profs) ? o.prof : 0;
@@ -215,9 +218,10 @@ function ataqueDe(it, o) {
   if (mag) a.mag = mag;
   a.atkP = [{ n: R5.NOME_ATR[at], v: md }, { n: 'proficiência', v: prof }, { n: 'arma mágica', v: mag }, { n: 'Arquearia', v: alvoDist && o.estilos.arquearia ? 2 : 0 }].filter(function (p) { return p.v });
   a.dano = dd + (bd ? (bd > 0 ? '+' : '') + bd : ''); a.tipo = d.dt; a.anim = alvoDist ? 'tiro' : 'corpo';
-  if (alvoDist) a.tiro = 'flecha'; if (sutil) a.sutil = 1; if (/recarga/.test(prop)) a.recarga = 1; if (/pesada/.test(prop)) a.pesada = 1;
+  if (alvoDist) a.tiro = 'flecha'; if (sutil) a.sutil = 1; if (/recarga/.test(prop) && o.repete !== it) a.recarga = 1; if (/pesada/.test(prop)) a.pesada = 1;
   if (arr) a.arremesso = arr;
-  if (arr || (alvoDist && /arremesso/.test(prop))) a.consome = 1;     /* arremessada, vai para o chão */
+  if ((arr || (alvoDist && /arremesso/.test(prop))) && o.retorna !== it) a.consome = 1;     /* arremessada, vai para o chão (a Arma Retornável volta) */
+  if (mag) a.magica = 1;
   if (corpo && /(^|, )leve(,|$)/.test(prop)) a.leve = 1;
   if (w) a.material = R5.materialArma(d.src || it.name);
   a.qtd = o.qtd[it.name] || 1;
@@ -282,6 +286,15 @@ function combatente(f, op) {
     if (hexb) o.hex = melhorArma(umaMao);
     if (nv >= 3 && (chB.pacto || [])[0] === 'lamina' && (chB.inv || []).indexOf('arma-pacto-aprimorada') >= 0) o.pacto = o.hex && mel(o.hex) ? o.hex : melhorArma(mel);
   }
+  /* infusões do Artífice em armas ("no object can bear more than one of your infusions at a time"): Arma Aprimorada (+1), Disparo Repetidor (arma com munição: +1, sem recarga) e Arma Retornável (de arremesso: +1 e volta
+     para a mão). Valem as duas primeiras infusões escolhidas ("Infused Items: 2" até o 5º nível), cada uma na melhor arma que serve */
+  if (cls === 'artifice') {
+    var inf = nv >= 2 ? ((S.ch || {}).infusao || []).slice(0, 2) : [], usadas = [];
+    o.ferreiro = nv >= 3 && sub && sub.k === 'ferreiro';
+    if (o.ferreiro) o.profs = o.profs.concat(['marcial']);
+    [['disparo-repetidor', 'repete', /munição/], ['arma-retornavel', 'retorna', /arremesso/], ['arma-aprimorada', 'infusa', /(?:)/]].forEach(function (x) { if (inf.indexOf(x[0]) < 0) return; var b = null, bv = -1;
+      f.items.forEach(function (i) { if (i.kind !== 'arma' || usadas.indexOf(i) >= 0 || (+(i.data || {}).b) || !x[2].test((i.data || {}).prop || '')) return; var t = {}; t[x[1]] = i; var a = ataqueDe(i, Object.assign({}, o, t)); if (a && media(a) > bv) { b = i; bv = media(a) } }); if (b) { usadas.push(b); o[x[1]] = b } });
+  }
   f.items.forEach(function (i) { if (i.kind !== 'arma' || vistos[i.name]) return; vistos[i.name] = 1; var a = ataqueDe(i, o); if (a) armas.push(a) });
   if (artes) { var mm = Math.max(mods.des, mods.for); armas.push({ id: 'desarmado', nome: 'Ataque desarmado', alcance: 5, ataque: prof + mm, dano: artes + (mm ? (mm > 0 ? '+' : '') + mm : ''), tipo: 'contundente', anim: 'corpo' }) }
   else if (!armas.length) armas.push({ id: 'desarmado', nome: 'Ataque desarmado', alcance: 5, ataque: prof + mods.for, dano: String(Math.max(0, 1 + mods.for)), tipo: 'contundente', anim: 'corpo' });
@@ -319,7 +332,7 @@ function combatente(f, op) {
   if (e('guerreiro')) { rec.folego = 1; bonus.push('folego') }
   if (e('guerreiro', 2)) { rec.surto = 1; livres.push('surto') }
   if (es('guerreiro', 'campeao', 3)) fi.critico = 19
-  if (['barbaro', 'guerreiro', 'monge', 'paladino', 'patrulheiro'].indexOf(cls) >= 0 && nv >= 5) fi.extra = 2;
+  if ((['barbaro', 'guerreiro', 'monge', 'paladino', 'patrulheiro'].indexOf(cls) >= 0 || es('artifice', 'armeiro', 3) || es('artifice', 'ferreiro', 3)) && nv >= 5) fi.extra = 2;
   if (e('ladino')) fi.furtivo = c.col[0][1][nv - 1];
   if (e('ladino', 2)) bonus.push('astuta_disparada', 'astuta_desengajar', 'astuta_esconder');
   if (e('ladino', 5)) fi.esquivaSobrenatural = 1;
@@ -432,12 +445,14 @@ function combatente(f, op) {
     fi.druida = { k: sub.k, nv: nv, sab: Math.max(1, mods.sab), pb: prof };
     if (sub.k === 'sonhos') rec.balsamo = nv;
     if (sub.k === 'pastor') rec.totem = 1;
+    if (sub.k === 'estrelas') { rec.mapa = prof; fi.gratis = { 'raio-guia': 'mapa' } }   /* Mapa Estelar: "cast guiding bolt without expending a spell slot [...] a number of times equal to your proficiency bonus" */
     if (sub.k === 'fogoselvagem') fi.companheiro = { k: 'fogo', pb: prof, nv: nv, sab: Math.max(1, mods.sab) };
   }
   if (e('artifice', 1)) {
     fi.artif = { k: nv >= 3 && sub ? sub.k : '', nv: nv, int: Math.max(1, mods.int), pb: prof, inf: nv >= 2 ? ((S.ch || {}).infusao || []).slice(0, 2) : [] };
-    if (fi.artif.k === 'alquimista') rec.elixir = 1;
-    if (fi.artif.k === 'armeiro') rec.manopla = prof;
+    if (fi.artif.k === 'armeiro') { fi.artif.modelo = ((S.ch || {}).modelo3 || [])[0] === 'infiltrador' ? 'infiltrador' : 'guardiao'; if (fi.artif.modelo === 'guardiao') rec.manopla = prof }
+    if (fi.artif.k === 'artilheiro') rec.canhao = 1;
+    if (conj && fi.artif.inf.indexOf('foco-aprimorado') >= 0) { conj = Object.assign({}, conj, { ataque: conj.ataque + 1 }); fi.focoArcano = 1 }   /* Foco Arcano Aprimorado: "a +1 bonus to spell attack rolls [...] ignores half cover when making a spell attack" */
     if (fi.artif.k === 'ferreiro') fi.companheiro = { k: 'aco', pb: prof, nv: nv, int: Math.max(1, mods.int) };
   }
   if (temTr('Máscara da Natureza')) fi.mascara = 1;
@@ -488,6 +503,15 @@ function combatente(f, op) {
   /* armadura vestida (o escudo não conta): Armadura Arcana só vale em quem está sem armadura */
   if (f.items.some(function (i) { return i.kind === 'armadura' && (i.data || {}).ct !== 'escudo' })) fi.armadura = 1;
   var vArm = f.items.filter(function (i) { return i.kind === 'armadura' && (i.data || {}).ct !== 'escudo' })[0];
+  /* Armeiro: a arma do modelo usa Inteligência; o Infiltrador anda 1,5 m a mais. Defesa Aprimorada: +1 na CA da armadura ou do escudo */
+  if (fi.artif) {
+    if (fi.artif.k === 'armeiro' && vArm) {
+      var pI = fi.artif.pb + mods.int, sI = mods.int ? (mods.int > 0 ? '+' : '') + mods.int : '', gI = fi.artif.modelo === 'guardiao';
+      fi.armas = [gI ? { id: 'manoplaTrovao', nome: 'Manopla Trovejante', alcance: 5, ataque: pI, dano: '1d8' + sI, tipo: 'trovejante', anim: 'corpo', magica: 1 } : { id: 'lancaRaios', nome: 'Lançador de Raios', distancia: [90, 300], ataque: pI, dano: '1d6' + sI, tipo: 'elétrico', anim: 'tiro', tiro: 'luz', magica: 1 }].concat(fi.armas); if (!gI) fi.desloc += 5;
+      fi.armas[0].atkP = [{ n: 'Inteligência', v: mods.int }, { n: 'proficiência', v: fi.artif.pb }].filter(function (p) { return p.v });
+    }
+    if (fi.artif.inf.indexOf('defesa-aprimorada') >= 0 && (vArm || escudo)) fi.ca += 1;
+  }
   if (vArm) fi.vestes = { arm: { nome: vArm.nome || vArm.name, ct: (vArm.data || {}).ct, mat: R5.materialArmadura(vArm.name) } };
   if (op.armaduraArcana) { fi.ca = Math.max(fi.ca, 13 + mods.des + (escudo ? 2 : 0)); fi.armaduraArcanaJa = 1 }
   if (fi.dom && fi.dom.k === 'forja' && sh.ac > 10 + mods.des) fi.ca += 1;   /* Bênção da Forja na armadura */
