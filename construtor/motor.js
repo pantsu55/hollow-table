@@ -40,27 +40,27 @@ var HTMotor = (function () {
   function Quadro(ox, oy, oz, dx, dz, nx, nz) { return { p: function (u, y, n) { return [ox + dx * u + nx * n, oy + y, oz + dz * u + nz * n] }, n: [nx, 0, nz], m: [-nx, 0, -nz], d: [dx, 0, dz], e: [-dx, 0, -dz] } }
 
   /* ================================================================ programas de vídeo */
-  var COMUM = 'precision highp float;uniform sampler2D uTex,uChao,uLuz;uniform vec2 uTam,uMapa;uniform vec3 uCeu;uniform vec4 uFoco;uniform float uTempo,uGrade,uAcesa,uFant;' +
-    'vec3 luzEm(vec2 p){return texture2D(uLuz,clamp((p+uMapa*.5)/uMapa,.001,.999)).rgb*2.;}' +
-    'bool raioX(){if(uFoco.z<=0.||gl_FragCoord.z>uFoco.w)return false;float d=distance(gl_FragCoord.xy,uFoco.xy);if(d>uFoco.z)return false;vec2 q=mod(floor(gl_FragCoord.xy),2.);return d<uFoco.z*.72?!(q.x<1.&&q.y<1.):mod(q.x+q.y,2.)<1.;}' +
-    'bool fant(){return uFant>.5&&mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<1.;}';
-  var VS_S = 'attribute vec4 ret;attribute vec3 ex;varying vec2 vUv;varying vec4 vRet;varying vec3 vPos,vNor,vEx;void main(){vUv=uv;vRet=ret;vEx=ex;vNor=normal;vPos=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}';
+  var COMUM = 'precision highp float;uniform sampler2D uTex,uChao,uLuz;uniform vec2 uTam,uMapa;uniform vec3 uCeu;uniform vec4 uFoco[16];uniform int uNF;uniform sampler2D uJogo;uniform float uTempo,uGrade,uAcesa,uFant,uUsaJ;' +
+    'vec3 luzEm(vec2 p){vec2 q=clamp((p+uMapa*.5)/uMapa,.001,.999);vec3 l=texture2D(uLuz,q).rgb*2.;if(uUsaJ>.5)l=max(l,texture2D(uJogo,q).rgb);return l;}' +
+    'bool raioX(){for(int i=0;i<16;i++){if(i>=uNF)break;vec4 f=uFoco[i];if(gl_FragCoord.z>f.w)continue;float d=distance(gl_FragCoord.xy,f.xy);if(d>f.z)continue;vec2 q=mod(floor(gl_FragCoord.xy),2.);if(d<f.z*.72?!(q.x<1.&&q.y<1.):mod(q.x+q.y,2.)<1.)return true;}return false;}' +
+    'bool fant(){vec2 q=mod(floor(gl_FragCoord.xy),2.);return uFant>.5&&q.x<1.&&q.y<1.;}';
+  var VS_S = 'uniform float uY0;attribute vec4 ret;attribute vec3 ex;varying vec2 vUv;varying vec4 vRet;varying vec3 vPos,vNor,vEx;void main(){vUv=uv;vRet=ret;vEx=ex;vNor=normal;vPos=position;gl_Position=projectionMatrix*viewMatrix*vec4(position.x,position.y+uY0,position.z,1.);}';
   var FS_S = COMUM + 'uniform vec3 uSol,uTinta,uSom;uniform float uTampa;varying vec2 vUv;varying vec4 vRet;varying vec3 vPos,vNor,vEx;void main(){if(fant())discard;if(uTampa>.5&&raioX())discard;vec4 c;vec4 r=floor(vRet+.5);' +
     'if(vRet.z<0.){c=texture2D(uChao,vUv);if(c.a<.5)discard;if(uGrade>0.){vec2 g=mod((vPos.xz+uMapa*.5)*16.,16.);if(g.x<1.||g.y<1.)c.rgb*=1.-.2*uGrade;}}else{vec2 t=floor(mod(vUv,r.zw));c=texture2D(uTex,(r.xy+t+.5)/uTam);if(c.a<.5)discard;}' +
     'float nd=dot(vNor,uSol);vec3 l=mix(luzEm(vPos.xz+vNor.xz*.42),nd>0.?uCeu:uSom,smoothstep(1.2,4.,vEx.y));float so=clamp((dot(uCeu,vec3(1.))-dot(l,vec3(1.)))/max(.05,dot(uCeu-uSom,vec3(1.))),0.,1.),f=nd>.02?min(1.08,.56+.55*nd):mix(.6,.9,so);' +
     'if(vEx.z>.5&&uAcesa>.5&&c.b>c.r+.04){float m=(c.r+c.g+c.b)/3.;c.rgb=vec3(.67+m*.5,.37+m*.62,.08+m*.3);l=vec3(1.05);f=1.;}' +
-    'gl_FragColor=vec4(mix(c.rgb*l*f*vEx.x,uTinta,uFant*.45),1.);}';
+    'gl_FragColor=vec4(mix(c.rgb*l*f*vEx.x,uTinta,uFant*.24),1.);}';
   /* figuras de pé: posição presa à grade de pontos da tela, profundidade de plano em pé (ou do chão, para o que está deitado) */
-  var VS_F = 'precision highp float;attribute vec3 anc;attribute vec2 canto;attribute vec4 ret;attribute vec4 pe;attribute vec4 anim;attribute vec4 cfg;uniform mat4 uPV;uniform vec3 uFr;uniform vec2 uRes;uniform float uTempo;varying vec2 vUv;varying vec4 vRet;varying vec4 vCfg;varying vec3 vBase;varying float vAlt,vSw;void main(){' +
-    'float k=anim.x>1.5?floor(mod(uTempo/anim.y+anim.z*anim.x,anim.x)):0.;vRet=vec4(ret.x+k*ret.z,ret.yzw);vec4 a=uPV*vec4(anc,1.);vec2 px=floor((a.xy*.5+.5)*uRes+.5);vec2 of=vec2(canto.x*ret.z-pe.x,canto.y*ret.w-pe.y+pe.z);' +
-    'float al=(canto.y*ret.w+pe.z)/' + PPU.toFixed(1) + '/' + CE.toFixed(5) + ';vec3 w=cfg.x>3.5?anc-uFr*((canto.y*ret.w-pe.y)/' + (PPU * SE).toFixed(5) + ')+vec3(0.,.05,0.):anc+uFr*(pe.y/' + (PPU * SE).toFixed(5) + '+pe.w)+vec3(0.,al,0.);vec4 b=uPV*vec4(w,1.);' +
+  var VS_F = 'precision highp float;attribute vec3 anc;attribute vec2 canto;attribute vec4 ret;attribute vec4 pe;attribute vec4 anim;attribute vec4 cfg;uniform mat4 uPV;uniform vec3 uFr;uniform vec2 uRes;uniform float uTempo,uY0;varying vec2 vUv;varying vec4 vRet;varying vec4 vCfg;varying vec3 vBase;varying float vAlt,vSw;void main(){' +
+    'float k=anim.x>1.5?floor(mod(uTempo/anim.y+anim.z*anim.x,anim.x)):0.;vRet=vec4(ret.x+k*ret.z,ret.yzw);vec3 an=anc+vec3(0.,uY0,0.);vec4 a=uPV*vec4(an,1.);vec2 px=floor((a.xy*.5+.5)*uRes+.5);vec2 of=vec2(canto.x*ret.z-pe.x,canto.y*ret.w-pe.y+pe.z);' +
+    'float al=(canto.y*ret.w+pe.z)/' + PPU.toFixed(1) + '/' + CE.toFixed(5) + ';vec3 w=cfg.x>3.5?an-uFr*((canto.y*ret.w-pe.y)/' + (PPU * SE).toFixed(5) + ')+vec3(0.,.05,0.):an+uFr*(pe.y/' + (PPU * SE).toFixed(5) + '+pe.w)+vec3(0.,al,0.);vec4 b=uPV*vec4(w,1.);' +
     'gl_Position=vec4((px+of)/uRes*2.-1.,b.z,1.);vUv=vec2(canto.x*ret.z,(1.-canto.y)*ret.w);vCfg=cfg;vBase=anc;vAlt=al;vSw=anim.w+anim.z*6.28;}';
   var FS_F = COMUM + 'uniform vec2 uTamF;uniform float uCopas;varying vec2 vUv;varying vec4 vRet;varying vec4 vCfg;varying vec3 vBase;varying float vAlt,vSw;void main(){if(fant())discard;vec2 t=floor(vUv);vec4 r=floor(vRet+.5);bool ar=vCfg.x>.5&&vCfg.x<1.5;' +
     'if(ar){if(raioX())discard;float al=r.w-t.y;float s=smoothstep(.3,.75,al/r.w);t.x+=floor(sin(uTempo*.0011+vSw+al*.05)*s*.95+.5);if(uCopas>.5&&al>24.){vec2 q=mod(floor(gl_FragCoord.xy),2.);if(!(q.x<1.&&q.y<1.))discard;}}' +
     'if(vCfg.y>.5)t.x=r.z-1.-t.x;if(t.x<0.||t.x>=r.z||t.y<0.||t.y>=r.w)discard;vec4 c=texture2D(uTex,(r.xy+t+.5)/uTamF);if(c.a<.5)discard;vec3 l=vCfg.x>2.5&&vCfg.x<3.5?vec3(1.1):mix(luzEm(vBase.xz),uCeu,smoothstep(1.4,4.6,vAlt));' +
     'c.rgb*=l;if(vCfg.z>.5)c.rgb=mix(c.rgb,vec3(1.,.93,.6),.32+.16*sin(uTempo*.006));gl_FragColor=vec4(c.rgb,1.);}';
   /* água: a parede da margem é traçada ponto a ponto na pintura do chão (margens tortas com profundidade de verdade) */
-  var VS_A = 'attribute float tipo;varying vec3 vPos;varying float vT;void main(){vPos=position;vT=tipo;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}';
+  var VS_A = 'uniform float uY0;attribute float tipo;varying vec3 vPos;varying float vT;void main(){vPos=position;vT=tipo;gl_Position=projectionMatrix*viewMatrix*vec4(position.x,position.y+uY0,position.z,1.);}';
   var FS_A = COMUM + 'uniform vec3 uFr;uniform vec4 rAg,rBr,rLv,rSo,rBe;varying vec3 vPos;varying float vT;' +
     'vec4 tx(vec4 r,vec2 p){return texture2D(uTex,(r.xy+floor(mod(p,r.zw))+.5)/uTam);}' +
     'float terra(vec2 p){vec2 q=(p+uMapa*.5)/uMapa;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)return 0.;return texture2D(uChao,q).a;}' +
@@ -78,25 +78,26 @@ var HTMotor = (function () {
   var FS_C = 'precision highp float;uniform sampler2D uCor,uProf;uniform vec2 uRes;uniform float uLiga;varying vec2 v;float pr(vec2 d){return texture2D(uProf,v+d/uRes).x*300.;}void main(){vec4 c=texture2D(uCor,v);if(uLiga>.5&&c.a>.5){float p=pr(vec2(0.));float m=max(max(pr(vec2(1.,0.)),pr(vec2(-1.,0.))),max(pr(vec2(0.,1.)),pr(vec2(0.,-1.))))-p;if(m>.55)c.rgb*=m>2.2?.42:.62;}gl_FragColor=c;}';
 
   /* ================================================================ o motor */
-  function cria(palco, arte, img) {
-    var renderer = new T3.WebGLRenderer({ antialias: false, alpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(1); renderer.setClearColor(0, 0); renderer.autoClear = false; var cnv = renderer.domElement; cnv.className = 'px'; palco.insertBefore(cnv, palco.firstChild);
-    var cena = new T3.Scene(), cam = new T3.OrthographicCamera(-10, 10, 10, -10, -100, 200); cena.autoUpdate = false;
+  function cria(palco, arte, img, hosp) {
+    var renderer = hosp ? hosp.renderer : new T3.WebGLRenderer({ antialias: false, alpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
+    var cnv = renderer.domElement; if (!hosp) { renderer.setPixelRatio(1); renderer.setClearColor(0, 0); renderer.autoClear = false; cnv.className = 'px'; palco.insertBefore(cnv, palco.firstChild) }
+    var cena = hosp ? hosp.scene : new T3.Scene(), cam = hosp ? hosp.cam : new T3.OrthographicCamera(-10, 10, 10, -10, -100, 200); if (!hosp) cena.autoUpdate = false; var Y0 = hosp ? .5 : 0;
     var SQ = arte.solidos.q, FQ = arte.sprites.q, solPx = pontos(img.solidos), solW = img.solidos.width, sprPx = pontos(img.sprites), sprW = img.sprites.width;
-    var U = { uTex: { value: textura(img.solidos) }, uTam: { value: new T3.Vector2(img.solidos.width, img.solidos.height) }, uChao: { value: null }, uLuz: { value: null }, uMapa: { value: new T3.Vector2(1, 1) }, uCeu: { value: new T3.Vector3(1, 1, 1) }, uFoco: { value: new T3.Vector4(0, 0, 0, 0) },
+    var U = { uTex: { value: textura(img.solidos) }, uTam: { value: new T3.Vector2(img.solidos.width, img.solidos.height) }, uChao: { value: null }, uLuz: { value: null }, uMapa: { value: new T3.Vector2(1, 1) }, uCeu: { value: new T3.Vector3(1, 1, 1) }, uFoco: { value: Array.from({ length: 16 }, function () { return new T3.Vector4(0, 0, 0, 0) }) }, uNF: { value: 0 }, uY0: { value: Y0 }, uJogo: { value: null }, uUsaJ: { value: 0 },
       uTempo: { value: 0 }, uGrade: { value: 1 }, uAcesa: { value: 0 }, uSol: { value: SOL }, uSom: { value: new T3.Vector3(.6, .66, .82) }, uFr: { value: new T3.Vector3() }, uPV: { value: new T3.Matrix4() }, uRes: { value: new T3.Vector2(1, 1) }, uCopas: { value: 0 } };
-    function mat(vs, fs, ex, o) { return new T3.ShaderMaterial(Object.assign({ vertexShader: vs, fragmentShader: fs, uniforms: Object.assign({}, U, { uFant: { value: 0 }, uTinta: { value: new T3.Vector3(1, 1, 1) }, uTampa: { value: 0 } }, ex) }, o || {})) }
+    function mat(vs, fs, ex, o) { var m = new T3.ShaderMaterial(Object.assign({ vertexShader: vs, fragmentShader: fs, uniforms: Object.assign({}, U, { uFant: { value: 0 }, uTinta: { value: new T3.Vector3(1, 1, 1) }, uTampa: { value: 0 } }, ex) }, o || {})); m.__luz = 1; return m }
     var texF = textura(img.sprites), v4 = function (n) { var r = SQ[n]; return { value: new T3.Vector4(r[0], r[1], r[2], r[3]) } };
     var mChao = mat(VS_S, FS_S), mSol = mat(VS_S, FS_S, { uTampa: { value: 1 } }), mMov = mat(VS_S, FS_S), mFant = mat(VS_S, FS_S, { uFant: { value: 1 } }),
       mFig = mat(VS_F, FS_F, { uTex: { value: texF }, uTamF: { value: new T3.Vector2(sprW, img.sprites.height) } }), mFigF = mat(VS_F, FS_F, { uTex: { value: texF }, uTamF: { value: new T3.Vector2(sprW, img.sprites.height) }, uFant: { value: 1 } }),
       mAgua = mat(VS_A, FS_A, { rAg: v4('agua'), rBr: v4('pantano'), rLv: v4('lava'), rSo: v4('solo'), rBe: v4('terra') }), mReal = new T3.ShaderMaterial({ vertexShader: VS_R, fragmentShader: FS_R, uniforms: { uTempo: U.uTempo }, transparent: true, depthWrite: false, side: T3.DoubleSide });
     var alvo = null, tri = new T3.Mesh(new T3.PlaneGeometry(2, 2), new T3.ShaderMaterial({ vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: FS_C, uniforms: { uCor: { value: null }, uProf: { value: null }, uRes: U.uRes, uLiga: { value: 1 } }, depthTest: false, depthWrite: false })); tri.frustumCulled = false; var cenaC = new T3.Scene(); cenaC.add(tri);
 
-    var C = { az: Math.PI / 4, tx: 0, ty: 0, tz: 0, PX: 3 }, V = { C: C, cnv: cnv, mapa: null, vista: { telhado: 1, copas: 1, grade: 1, contorno: 1 }, foraFoco: null, PPU: PPU, LV: LV, EL: EL, selo: null, sel: null };
+    var C = hosp ? hosp.C : { az: Math.PI / 4, tx: 0, ty: 0, tz: 0, PX: 3 }, V = { C: C, cnv: cnv, mapa: null, vista: { telhado: 1, copas: 1, grade: 1, contorno: 1 }, foraFoco: null, PPU: PPU, LV: LV, EL: EL, selo: null, sel: null };
     var mp, COLS, ROWS, N, chao, tipo, chaoT, luzB, luzT, dono /* índice da casa em cada casa do mapa, +1 */, BASE = -1.6;
     var gChao = new T3.Group(), gMacico = [], gCasas = new T3.Group(), gPar = [], mesh = {}, ped = null; cena.add(gChao); cena.add(gCasas);
     function WX(x) { return x - COLS / 2 } function WZ(z) { return z - ROWS / 2 }
     function novaMalha(M, m, pai) { var o = new T3.Mesh(M.geo(), m); o.frustumCulled = false; o.matrixAutoUpdate = false; (pai || cena).add(o); return o }
+    function sobe(o) { o.userData.chao = 1; if (Y0) { o.matrix.makeTranslation(0, Y0, 0); o.matrixWorld.copy(o.matrix) } return o }
     function limpa(g) { while (g.children.length) { var o = g.children.pop(); o.parent = null; if (o.geometry) o.geometry.dispose(); if (o.children && o.children.length) limpa(o) } }
     function troca(k, M, m, pai) { if (mesh[k]) { (mesh[k].parent || cena).remove(mesh[k]); mesh[k].geometry.dispose(); mesh[k] = null } if (M && M.k) mesh[k] = novaMalha(M, m, pai); return mesh[k] }
 
@@ -197,7 +198,7 @@ var HTMotor = (function () {
       var ch = bx + ',' + bz; if (blocos[ch]) blocos[ch].forEach(function (o) { gChao.remove(o); o.geometry.dispose() }); var L2 = [];
       if (M.k) L2.push(novaMalha(M, mChao, gChao));
       if (A.k) { var g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(A.p, 3)); g.setAttribute('tipo', new T3.Float32BufferAttribute(A.t, 1)); g.setIndex(A.i); var w = new T3.Mesh(g, mAgua); w.frustumCulled = false; w.matrixAutoUpdate = false; gChao.add(w); L2.push(w) }
-      L2.forEach(function (o) { o.userData.chao = 1 }); blocos[ch] = L2;
+      L2.forEach(sobe); blocos[ch] = L2;
     }
     function terreno(x0, z0, x1, z1) { for (var bz = Math.max(0, z0 - 1) / BL | 0; bz <= Math.min(ROWS - 1, z1 + 1) / BL; bz++) for (var bx = Math.max(0, x0 - 1) / BL | 0; bx <= Math.min(COLS - 1, x1 + 1) / BL; bx++) bloco(bx, bz) }
 
@@ -220,7 +221,7 @@ var HTMotor = (function () {
             M.q([A[0], yb, A[1]], [B[0], yb, B[1]], [B[0], y, B[1]], [A[0], y, A[1]], [u, 480], [u + 16, 480], [u + 16, 480 - (y - yb) * 16], [u, 480 - (y - yb) * 16], ret, NORM[s], [luz * .84, luz * .84, luz, luz]);
           }
         }
-        gMacico[q] = novaMalha(M, mChao); gMacico[q].userData.chao = 1;
+        gMacico[q] = sobe(novaMalha(M, mChao));
       }
     }
 
@@ -314,10 +315,10 @@ var HTMotor = (function () {
     }
     function interior(g, q) { if (!g.userData.q[q]) { var M = new Malha(); paredesCasa(M, g.userData.c, q); g.userData.q[q] = novaMalha(M, mSol, g) } return g.userData.q[q] }
     function quadrante() { var s = Math.sin(C.az), c = Math.cos(C.az); return s >= 0 ? (c >= 0 ? 0 : 1) : (c < 0 ? 2 : 3) }
-    function semTelhado(c) { return !V.vista.telhado || (V.aberta && V.aberta === c.id) }
+    function semTelhado(c) { return !V.vista.telhado || (V.aberta && V.aberta === c.id) || !!(V.dentroDe && V.dentroDe[c.id]) }
     function mostra() {
       var q = quadrante(); gMacico.forEach(function (o, i) { if (o) o.visible = i === q });
-      var abertas = mp.luz === 'escuro' || !V.vista.telhado || !!V.aberta; gPar.forEach(function (o, i) { if (o) o.visible = abertas ? i === q : i === 4 });
+      var abertas = mp.luz === 'escuro' || !V.vista.telhado || !!V.aberta || !!V.dentroDe; gPar.forEach(function (o, i) { if (o) o.visible = abertas ? i === q : i === 4 });
       gCasas.children.forEach(function (g) { var a = semTelhado(g.userData.c); g.userData.fora.visible = !a; if (a) interior(g, q); g.userData.q.forEach(function (o, i) { if (o) o.visible = a && i === q }) });
     }
 
@@ -401,12 +402,12 @@ var HTMotor = (function () {
     }
     function fantasma(o, bom) {   /* prévia pontilhada do que vai ser posto: objeto, casa ou miniatura */
       if (mesh.fant) { cena.remove(mesh.fant); mesh.fant.geometry.dispose(); mesh.fant = null } if (mesh.fantF) { cena.remove(mesh.fantF); mesh.fantF.geometry.dispose(); mesh.fantF = null } if (!o) return;
-      var F = new Figs(), M = new Malha(); if (o.casa) { paredesCasa(M, o.casa, 'fora'); telhado(M, o.casa) } else if (o.gente) { var d = o.gente.f || [1, 0], mi = arte.mini[o.gente.t]; F.f('mini_' + o.gente.t + '_F', WX(o.gente.x + .5), chaoY(o.gente.x, o.gente.z), WZ(o.gente.z + .5), { tipo: 2, px: mi.px, dur: mi.dur, frente: .28 }) } else { var k = OBJ[o.t], p = lugar(o); if (k.g) { M.y0 = p[1]; MOVEIS.objeto(M, F, k, o, p, false) } if (k.s) F.f(k.s, p[0], p[1], p[2], { vira: o.f, tipo: k.chato ? 4 : 0 }) }
+      var F = new Figs(), M = new Malha(); if (o.paredes) { o.paredes.forEach(function (q) { if (q[0]) solta(M, 'fora', q[3], Quadro(WX(q[1]), 0, WZ(q[2]) + 1, 0, -1, 1, 0), q[1], q[2], 1); else solta(M, 'fora', q[3], Quadro(WX(q[1]), 0, WZ(q[2]), 1, 0, 0, 1), q[1], q[2], 0) }) } else if (o.casa) { paredesCasa(M, o.casa, 'fora'); telhado(M, o.casa) } else if (o.gente) { var d = o.gente.f || [1, 0], mi = arte.mini[o.gente.t]; F.f('mini_' + o.gente.t + '_F', WX(o.gente.x + .5), chaoY(o.gente.x, o.gente.z), WZ(o.gente.z + .5), { tipo: 2, px: mi.px, dur: mi.dur, frente: .28 }) } else { var k = OBJ[o.t], p = lugar(o); if (k.g) { M.y0 = p[1]; MOVEIS.objeto(M, F, k, o, p, false) } if (k.s) F.f(k.s, p[0], p[1], p[2], { vira: o.f, tipo: k.chato ? 4 : 0 }) }
       mFant.uniforms.uTinta.value.set(bom ? .5 : 1, bom ? 1 : .35, bom ? .6 : .3); if (M.k) { mesh.fant = novaMalha(M, mFant); mesh.fant.renderOrder = 3 } if (F.k) { trocaF('fantF', F, mFigF); mesh.fantF.renderOrder = 3 }
     }
 
     /* ------------------------------------------------ câmera e quadro */
-    function tela() { return [palco.clientWidth || 1, palco.clientHeight || 1] }
+    var telaFixa = null; function tela() { return telaFixa || [palco.clientWidth || 1, palco.clientHeight || 1] }
     function ajusta() {
       var w = tela(), lw = Math.ceil(w[0] / C.PX), lh = Math.ceil(w[1] / C.PX); if (cnv.width !== lw || cnv.height !== lh) { renderer.setSize(lw, lh, false); if (alvo) { alvo.depthTexture.dispose(); alvo.dispose() } alvo = new T3.WebGLRenderTarget(lw, lh, { minFilter: T3.NearestFilter, magFilter: T3.NearestFilter, format: T3.RGBAFormat }); alvo.depthTexture = new T3.DepthTexture(lw, lh); alvo.depthTexture.type = T3.UnsignedIntType; U.uRes.value.set(lw, lh) }
       cnv.style.width = lw * C.PX + 'px'; cnv.style.height = lh * C.PX + 'px';
@@ -419,9 +420,21 @@ var HTMotor = (function () {
     V.foco = null;   /* [x,z] em casas do mapa: abre um furo pontilhado nas copas e nos telhados que tapam esse ponto */
     function quadro(t) {
       if (!mp) return; if (ped) aplica(); U.uTempo.value = t % 1e7; U.uGrade.value = V.vista.grade ? 1 : 0; U.uCopas.value = V.vista.copas ? 0 : 1; ajusta(); var q = quadrante(); if (ultQ !== q) { ultQ = q; mostra() } if (ultAz == null || Math.abs(ultAz - C.az) > .02) { ultAz = C.az; gente() }
-      if (V.foco) { var y = chaoY(V.foco[0], V.foco[1]), p = projeta(WX(V.foco[0] + .5), y + .6, WZ(V.foco[1] + .5)); U.uFoco.value.set(p[0] / C.PX, U.uRes.value.y - p[1] / C.PX, 30, p[2] - .0035) } else U.uFoco.value.z = 0;
+      if (V.foco) { var y = chaoY(V.foco[0], V.foco[1]), p = projeta(WX(V.foco[0] + .5), y + .6, WZ(V.foco[1] + .5)); U.uFoco.value[0].set(p[0] / C.PX, U.uRes.value.y - p[1] / C.PX, 30, p[2] - .0035); U.uNF.value = 1 } else U.uNF.value = 0;
       renderer.setRenderTarget(alvo); renderer.clear(); renderer.render(cena, cam); renderer.setRenderTarget(null); tri.material.uniforms.uCor.value = alvo.texture; tri.material.uniforms.uProf.value = alvo.depthTexture; tri.material.uniforms.uLiga.value = V.vista.contorno ? 1 : 0; renderer.clear(); renderer.render(cenaC, cam);
     }
+
+    /* dentro do combate: acompanha a câmera do jogo. focos: [[x, y, z do mundo]] dos bonecos à vista; dentro: casas do mapa com alguém */
+    var contagem = '';
+    function acompanha(t, focos, dentro) {
+      cam.updateMatrixWorld(true); U.uTempo.value = t % 1e7; U.uGrade.value = V.vista.grade ? 1 : 0; U.uCopas.value = V.vista.copas ? 0 : 1; U.uRes.value.set(renderer._lw || cnv.width, renderer._lh || cnv.height); U.uFr.value.set(Math.sin(C.az), 0, Math.cos(C.az)); var inv = cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); U.uPV.value.multiplyMatrices(cam.projectionMatrix, inv);
+      var k = Object.keys(dentro).sort().join(); if (k !== contagem) { contagem = k; V.dentroDe = k ? dentro : null; ultQ = null; objetos() } var q = quadrante(); if (ultQ !== q) { ultQ = q; mostra() }
+      var w = U.uRes.value, n = Math.min(16, focos.length); for (var i = 0; i < n; i++) { v3.set(focos[i][0], focos[i][1], focos[i][2]).applyMatrix4(U.uPV.value); U.uFoco.value[i].set((v3.x + 1) / 2 * w.x, (v3.y + 1) / 2 * w.y, 25, v3.z * .5 + .5 - .0035) } U.uNF.value = n
+    }
+    /* desenha a cena do jogo com o mesmo contorno escuro do construtor */
+    function rende() { var w = U.uRes.value; if (!alvo || alvo.width !== w.x || alvo.height !== w.y) { if (alvo) { alvo.depthTexture.dispose(); alvo.dispose() } alvo = new T3.WebGLRenderTarget(w.x, w.y, { minFilter: T3.NearestFilter, magFilter: T3.NearestFilter, format: T3.RGBAFormat }); alvo.texture.encoding = T3.sRGBEncoding; alvo.depthTexture = new T3.DepthTexture(w.x, w.y); alvo.depthTexture.type = T3.UnsignedIntType } renderer.setRenderTarget(alvo); renderer.clear(); renderer.render(cena, cam); renderer.setRenderTarget(null); tri.material.uniforms.uCor.value = alvo.texture; tri.material.uniforms.uProf.value = alvo.depthTexture; renderer.clear(); renderer.render(cenaC, cam) }
+    function pegaveis() { return gChao.children.concat(gMacico.filter(function (o) { return o && o.visible })) }
+    function luzJogo(dados_, cols, rows, usa) { if (!U.uJogo.value || U.uJogo.value.image.data !== dados_) U.uJogo.value = dados(dados_, cols, rows); U.uJogo.value.needsUpdate = true; U.uUsaJ.value = usa ? 1 : 0 }
 
     /* ------------------------------------------------ mudanças pedidas (juntas, uma vez por quadro) */
     function marca(m) { if (!ped) ped = { x0: 1e9, z0: 1e9, x1: -1, z1: -1 }; ['chao', 'alt', 'casas', 'objs', 'luz', 'gente', 'macico'].forEach(function (k) { if (m[k]) ped[k] = 1 }); if (m.x0 != null) { ped.x0 = Math.min(ped.x0, m.x0); ped.z0 = Math.min(ped.z0, m.z0); ped.x1 = Math.max(ped.x1, m.x1); ped.z1 = Math.max(ped.z1, m.z1) } else if (m.chao || m.alt) { ped.x0 = ped.z0 = 0; ped.x1 = COLS - 1; ped.z1 = ROWS - 1 } }
@@ -443,17 +456,34 @@ var HTMotor = (function () {
     function pega(cx, cy) {   /* coordenadas dentro do palco */
       var w = U.uRes.value, sx = cx / C.PX, sy = cy / C.PX; ndc.set(sx / w.x * 2 - 1, 1 - sy / w.y * 2); raio.setFromCamera(ndc, cam); var r = { t: null, o: null, g: null, c: null }, ts = raio.intersectObjects(gChao.children.concat(gMacico.filter(function (o) { return o && o.visible })), false), h = ts[0];
       if (h) { var n = h.face.normal, p = h.point.clone().addScaledVector(n, -.02), x = Math.floor(p.x + COLS / 2), z = Math.floor(p.z + ROWS / 2); if (H.dentro(mp, x, z)) { r.t = [x, z]; r.fx = p.x + COLS / 2; r.fz = p.z + ROWS / 2; r.prof = projeta(h.point.x, h.point.y, h.point.z)[2] } }
-      var cs = raio.intersectObjects(gCasas.children.map(function (g) { return semTelhado(g.userData.c) ? g.userData.q[ultQ] : g.userData.fora }).filter(Boolean), false)[0]; if (cs) { var pc = projeta(cs.point.x, cs.point.y, cs.point.z)[2]; if (r.prof == null || pc < r.prof) { r.c = cs.object.parent.userData.c; r.profC = pc } } if (!r.c && r.t) { var dn = dono[r.t[1] * COLS + r.t[0]]; if (dn) r.c = mp.casas[dn - 1] }
+      var cs = raio.intersectObjects(gCasas.children.map(function (g) { return semTelhado(g.userData.c) ? g.userData.q[ultQ] : g.userData.fora }).filter(Boolean), false)[0]; if (cs) { var pc = projeta(cs.point.x, cs.point.y, cs.point.z)[2]; if (r.prof == null || pc < r.prof) { r.c = cs.object.parent.userData.c; r.profC = pc; var cn = cs.face.normal; if (Math.abs(cn.y) < .3) { var lx = cs.point.x + COLS / 2, lz = cs.point.z + ROWS / 2, ld = Math.abs(cn.z) > Math.abs(cn.x) ? (cn.z < 0 ? 0 : 2) : (cn.x > 0 ? 1 : 3); if (semTelhado(r.c)) { var dN = Math.abs(lz - r.c.z), dS = Math.abs(lz - r.c.z - r.c.d), dO = Math.abs(lx - r.c.x), dL = Math.abs(lx - r.c.x - r.c.w), mn = Math.min(dN, dS, dO, dL); ld = mn === dN ? 0 : mn === dL ? 1 : mn === dS ? 2 : 3 } r.pc = [ld, Math.max(0, Math.min((ld % 2 ? r.c.d : r.c.w) - 1, Math.floor(ld % 2 ? lz - r.c.z : lx - r.c.x)))] } } } var ps = raio.intersectObjects(gPar.filter(function (o) { return o && o.visible }), false)[0]; if (ps) { var pp = projeta(ps.point.x, ps.point.y, ps.point.z)[2]; if ((r.prof == null || pp < r.prof + .0006) && (r.profC == null || pp < r.profC)) { var px0 = ps.point.x + COLS / 2, pz0 = ps.point.z + ROWS / 2, fx0 = Math.abs(px0 - Math.round(px0)), fz0 = Math.abs(pz0 - Math.round(pz0)), ve = fx0 < fz0 ? 1 : 0; r.p = ve ? [1, Math.round(px0), Math.floor(pz0)] : [0, Math.floor(px0), Math.round(pz0)]; if (!(ve ? mp.mv[r.p[2] * (COLS + 1) + r.p[1]] : mp.mh[r.p[2] * COLS + r.p[1]])) r.p = null } }
+      if (!r.c && r.t) { var dn = dono[r.t[1] * COLS + r.t[0]]; if (dn) r.c = mp.casas[dn - 1] }
       /* figuras: testa o ponto da imagem */
       function testa(nome, x, y, z, o, prof) { var q = FQ[nome]; if (!q) return null; var a = projeta(x, y, z), px = Math.round(a[0] / C.PX), py = Math.round(a[1] / C.PX), mx = o.px == null ? Math.round(q[2] / 2) : Math.round(o.vira ? q[2] - o.px : o.px), u = Math.floor(sx - (px - mx)), v = Math.floor(sy - (py + q[4] - q[3])); if (u < 0 || v < 0 || u >= q[2] || v >= q[3]) return null; if (o.vira) u = q[2] - 1 - u; if ((sprPx[(q[1] + v) * sprW + q[0] + u] >>> 24) < 128) return null; return a[2] }
       var melhor = 9; (mp.gente || []).forEach(function (g) { if (escondido(g)) return; var mi = arte.mini[g.t], d = testa('mini_' + g.t + '_F', WX(g.x + .5), chaoY(g.x, g.z), WZ(g.z + .5), { px: mi.px }); if (d != null && d < melhor) { melhor = d; r.g = g; r.o = null } });
       mp.objs.forEach(function (o) { var k = OBJ[o.t]; if (escondido(o)) return; var p = lugar(o), d = null; if (k.s) { d = testa(k.s, p[0], p[1], p[2], { vira: o.f }); if (d != null && k.ar && !V.vista.copas) { var a = projeta(p[0], p[1], p[2]); if (cy < a[1] - 26 * C.PX) d = null } } else if (k.g && r.t) { var q = H.ocupa(o), yb = projeta(p[0], p[1] + k.h * .5, p[2]); if (r.t[0] >= q.x && r.t[1] >= q.z && r.t[0] < q.x + q.w && r.t[1] < q.z + q.d) d = projeta(p[0], p[1], p[2])[2]; else if (Math.abs(cx - yb[0]) < q.w * PPU * C.PX * .5 && Math.abs(cy - yb[1]) < Math.max(.3, k.h * .5) * PPU * C.PX * CE) d = yb[2] + .001 } else if (k.p && r.t) { var q2 = H.ocupa(o); if (r.t[0] >= q2.x && r.t[1] >= q2.z && r.t[0] < q2.x + q2.w && r.t[1] < q2.z + q2.d) d = 5 } if (d != null && d < melhor) { melhor = d; r.o = o; r.g = null } });
       return r
     }
+    /* ------------------------------------------------ figurinhas do painel e foto do mapa inteiro */
+    var branco = null;
+    function icone(o) {   /* {t} objeto do catálogo ou {casa}: devolve um canvas do tamanho certo */
+      var M = new Malha(), F = new Figs(), k = o.t ? OBJ[o.t] : { w: o.casa.w, d: o.casa.d, h: 7 }, gu = { l: U.uLuz.value, c: U.uCeu.value.clone(), r: U.uRes.value.clone(), f: U.uFr.value.clone(), p: U.uPV.value.clone(), z: U.uNF.value, a: U.uAcesa.value }, mpG = mp, dn = dono, cc = [COLS, ROWS];
+      if (o.casa) { mp = Object.assign({}, H.novo({ cols: 16, rows: 16 })); COLS = ROWS = 16; dono = new Uint16Array(256); ponteEm = ponteEm || new Uint8Array(256); var c = Object.assign({}, o.casa, { x: 8 - (o.casa.w >> 1), z: 8 - (o.casa.d >> 1) }); paredesCasa(M, c, 'fora'); telhado(M, c); mp = mpG; COLS = cc[0]; ROWS = cc[1]; dono = dn } else if (k.g) MOVEIS.objeto(M, F, k, { t: o.t, x: -9, z: -9, r: o.r || 0 }, [0, 0, 0], false);
+      var L = (k.w + k.d) * .7071 * PPU, alt = k.g ? Math.max(k.h || 0, k.g === 'cama' ? 1.1 : k.g === 'cadeira' ? 1.3 : k.g === 'ponte' ? 1.1 : k.g === 'banco' ? .6 : .4) : k.h, w = Math.ceil(L + 12), h = Math.ceil(L * SE + alt * PPU * CE + 14), rt = new T3.WebGLRenderTarget(w, h, { minFilter: T3.NearestFilter, magFilter: T3.NearestFilter }), sc = new T3.Scene(), cm = new T3.OrthographicCamera(-w / 2 / PPU, w / 2 / PPU, h / 2 / PPU, -h / 2 / PPU, -100, 200), a = Math.PI / 4;
+      if (!branco) branco = dados(new Uint8Array([134, 134, 134, 255]), 1, 1); U.uLuz.value = branco; U.uCeu.value.set(1.05, 1.05, 1.05); U.uRes.value.set(w, h); U.uFr.value.set(Math.sin(a), 0, Math.cos(a)); U.uNF.value = 0; U.uAcesa.value = 0; var yc = alt / 2; cm.position.set(60 * CE * Math.sin(a), yc + 60 * SE, 60 * CE * Math.cos(a)); cm.lookAt(0, yc, 0); cm.updateMatrixWorld(true); U.uPV.value.multiplyMatrices(cm.projectionMatrix, cm.matrixWorldInverse);
+      if (M.k) { var g = new T3.Mesh(M.geo(), mMov); g.frustumCulled = false; sc.add(g) } if (F.k) { var f = new T3.Mesh(F.geo(), mFig); f.frustumCulled = false; sc.add(f) } renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc, cm); var b = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(rt, 0, 0, w, h, b); renderer.setRenderTarget(null); rt.dispose(); if (M.k) g.geometry.dispose(); if (F.k) f.geometry.dispose();
+      U.uLuz.value = gu.l; U.uCeu.value.copy(gu.c); U.uRes.value.copy(gu.r); U.uFr.value.copy(gu.f); U.uPV.value.copy(gu.p); U.uNF.value = gu.z; U.uAcesa.value = gu.a;
+      var cv = document.createElement('canvas'); cv.width = w; cv.height = h; var x = cv.getContext('2d'), im = x.createImageData(w, h); for (var y = 0; y < h; y++) im.data.set(b.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); x.putImageData(im, 0, 0); return cv
+    }
+    function foto(larg, alt, px, centro) {   /* sem medidas: o mapa inteiro; devolve um canvas */
+      var g = { PX: C.PX, x: C.tx, y: C.ty, z: C.tz, gr: V.vista.grade, f: V.foco, a: C.az }, top = 0; for (var i = 0; i < N; i++) top = Math.max(top, mp.alt[i]); var L = (COLS + ROWS) * .7071 * PPU; telaFixa = [larg || Math.ceil(L + 90), alt || Math.ceil(L * SE + top * LV * PPU * CE + 250)]; C.PX = px || 1; if (!centro) { C.tx = C.tz = 0; C.ty = top * LV / 2 + 2.6 } V.foco = null; realce(null); quadro(performance.now()); var c = document.createElement('canvas'); c.width = cnv.width; c.height = cnv.height; c.getContext('2d').drawImage(cnv, 0, 0); telaFixa = null; C.PX = g.PX; C.tx = g.x; C.ty = g.y; C.tz = g.z; V.foco = g.f; quadro(performance.now()); return c
+    }
     Object.assign(V, { usa: usa, marca: marca, quadro: quadro, luzes: luzes, pega: pega, projeta: function (x, z, y) { return projeta(WX(x), y == null ? chaoY(x, z) : y, WZ(z)) }, realce: realce, fantasma: fantasma, mostra: function () { ultQ = null; objetos() }, chaoY: chaoY, tela: tela, ajusta: ajusta, renderer: renderer, sq: SQ, fq: FQ, img: img, gente: gente, objetos: objetos, luzJa: ilumina, cantos: cantos,
-      foto: function (w, h, px) { var g = { PX: C.PX, w: palco.style.cssText }; quadro(performance.now()); return cnv.toDataURL('image/png') } });
+      icone: icone, foto: foto, quadrante: quadrante, acompanha: acompanha, rende: rende, pegaveis: pegaveis, luzJogo: luzJogo });
     return V
   }
   function abre(palco) { return Promise.all([imagem(ARTE.sprites.src), imagem(ARTE.solidos.src)]).then(function (i) { return cria(palco, ARTE, { sprites: i[0], solidos: i[1] }) }) }
-  return { abre: abre, hash: hash }
+  function imagens() { return Promise.all([imagem(ARTE.sprites.src), imagem(ARTE.solidos.src)]).then(function (i) { return { sprites: i[0], solidos: i[1] } }) }
+  function hospeda(img, hosp, mapa) { var V = cria(null, ARTE, img, hosp); V.usa(mapa, false); return V }
+  return { abre: abre, hash: hash, imagens: imagens, hospeda: hospeda }
 })();

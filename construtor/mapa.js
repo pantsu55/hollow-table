@@ -51,7 +51,7 @@ var HTMapa = (function () {
     enxaimel: { nome: 'Enxaimel', t: ['enx_liso', 'enx_esq', 'enx_dir'], a: ['enx_liso_a', 'enx_esq_a', 'enx_dir_a'], int: 'int_reboco', topo: 'topo_mad', porta: 'porta', jan: 'jan_marrom', emp: 'enx_liso_a', balanco: .1 },
     pedra: { nome: 'Pedra', t: ['ped_t'], a: ['ped_t'], int: 'int_reboco', topo: 'topo_pedra', porta: 'porta_pedra', jan: 'jan_pedra', emp: 'pedra' },
     madeira: { nome: 'Madeira', t: ['tab_t'], a: ['tab_a'], int: 'int_tab', topo: 'topo_mad', porta: 'porta_escura', jan: 'jan_verde', emp: 'tabua' },
-    mista: { nome: 'Pedra e enxaimel', t: ['ped_t'], a: ['enx_liso_a', 'enx_esq_a', 'enx_dir_a'], int: 'int_reboco', topo: 'topo_mad', porta: 'porta_pedra', jan: 'jan_marrom', emp: 'enx_liso_a', balanco: .12 }
+    mista: { nome: 'Mista', t: ['ped_t'], a: ['enx_liso_a', 'enx_esq_a', 'enx_dir_a'], int: 'int_reboco', topo: 'topo_mad', porta: 'porta_pedra', jan: 'jan_marrom', emp: 'enx_liso_a', balanco: .12 }
   };
   var TELHADO = { telha: { nome: 'Telha' }, ardosia: { nome: 'Ardósia' }, palha: { nome: 'Palha' }, madeirite: { nome: 'Tabuinha' }, telha_verde: { nome: 'Verde' } };
 
