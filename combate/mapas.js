@@ -875,8 +875,8 @@ var MAPAS = {
       { id: 'zumbi', n: 'Zumbi', x: 6, z: 2, f: [0, 1] },
       { id: 'goblin', n: 'Goblin D', x: 4, z: 7, f: [0, 1] }],
     testes: [
-      'Cura pelas Mãos: ação, escolha quantos PV gastar da reserva.',
-      'Destruição Divina: ao acertar corpo a corpo, o jogo pergunta se gasta um espaço (mais dado contra mortos-vivos).',
+      'Cura pelas Mãos: ação, escolha quantos PV gastar da reserva (ou 5 PV para tirar um veneno). Sentido Divino acha o zumbi escondido.',
+      'Destruição Divina: ao acertar corpo a corpo, o jogo pergunta se gasta um espaço (mais um dado contra mortos-vivos; no crítico, os dados dobram).',
       'Canalizar Divindade: Arma Sagrada ou Expulsar o Profano (Devota), Voto ou Abjurar (Vingador), vinhas (Ancião), Presença ou Golpe Guiado (Conquista), Reverter a Maré ou Desafio (Coroa).']
   },
   etapa12b: {
@@ -902,10 +902,10 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin G', x: 4, z: 7, f: [0, 1] },
       { id: 'goblin', n: 'Goblin H', x: 5, z: 1, f: [0, 1] }],
     testes: [
-      'Caçador: depois de atacar, Destruidor de Hordas ataca outro inimigo colado no primeiro. Gigantes: revida quem for Grande.',
-      'Sombrio: no primeiro turno anda mais e tem um ataque a mais.',
-      'Horizonte e Matador: marque com a ação bônus e ataque.',
-      'Feérico: dano psíquico extra sozinho. Enxame: o jogo pergunta o que o enxame faz.']
+      'Caçador: depois de atacar, mesmo errando, Destruidor de Hordas ataca outro inimigo colado no primeiro. Gigantes: revida quem for Grande.',
+      'Sombrio: no primeiro turno anda 3 m a mais e tem um ataque a mais, com 1d8. À noite, sem luz, quem só tem visão no escuro não o vê.',
+      'Horizonte e Matador: marque com a ação bônus e ataque. O Matador também tem o Sentido do Caçador (ação), que mostra as defesas no registro.',
+      'Feérico: dano psíquico extra sozinho, uma vez por alvo no turno. Enxame: o jogo pergunta se ele morde, leva o alvo ou leva o patrulheiro.']
   },
   etapa12c: {
     id: 'etapa12c', nome: 'Etapa 12 · Paladino e Patrulheiro (3ª parte)', cols: 14, rows: 10, luz: 'dia',
@@ -921,7 +921,7 @@ var MAPAS = {
     testes: [
       'A fera já começa ao lado do patrulheiro e age logo depois dele. Na vez dela, só anda, e fica se esquivando.',
       'Na vez do patrulheiro, "Comandar: Pancada" troca um ataque pelo ataque da fera (ou usa a ação bônus).',
-      'O drake é invocado com a ação e ataca quando comandado com a ação bônus.']
+      'O drake é invocado com a ação (elemento e casa à escolha) e ataca quando comandado com a ação bônus. Quando um aliado perto dele acerta com arma, ele pode somar 1d6 do elemento.']
   },
   etapa12d: {
     id: 'etapa12d', nome: 'Etapa 12 · Patrulheiro pelo Tasha', cols: 14, rows: 11, luz: 'dia',
@@ -944,7 +944,7 @@ var MAPAS = {
       'Cada Mestre das Feras começa com a sua fera (terra, céu ou mar). Na vez dele, "Comandar" manda a fera atacar: troca um ataque ou usa a ação bônus. A fera vai até o alvo sozinha.',
       'Sem ordem, a fera fica se esquivando. Na vez dela só anda. "Fera: Disparada", "Desengajar" e "Ajudar" usam a ação bônus do patrulheiro.',
       'Fera da Terra: correndo 6 m em linha reta antes de bater, causa mais 1d6 e pode derrubar. Fera do Mar: o golpe agarra. Fera do Céu: voa e sai sem levar ataque de oportunidade.',
-      'Caçador: ao acertar, o jogo pergunta se marca o Inimigo Predileto (+1d4 uma vez por turno). O ajuste Perguntar / Sempre / Nunca fica na ficha, em "No acerto".',
+      'Caçador: ao acertar, o jogo pergunta se marca o Inimigo Predileto (+1d4 uma vez por turno). O ajuste Perguntar / Sempre / Nunca fica na ficha, em "No seu ataque".',
       'Piromante (Adepto Elemental: fogo): o fogo dele ignora resistência e cada 1 no dado de dano vira 2.']
   },
   etapa13a: {

@@ -95,6 +95,14 @@ function sub10(cls, sub, lvl, ch) { return F.cria({ cls: cls, sub: sub, race: 'h
   eq('Dragão Púrpura ' + l, dp.gritoGuerra, tem ? l : undefined);   /* "hit points equal to your fighter level" */
 });
 /* mapas de teste: a classe, a subclasse, a raça e a sub-raça de cada personagem existem no criador (com a chave errada ele virava humano, sem aviso) */
+/* todo recurso das fichas volta em algum descanso e tem nome na ficha completa; todo efeito do jogo tem nome (na tela nunca aparece a chave, tipo "visaoDiabo"). Sem descanso: o que é da mochila */
+var B5t = require('./blocos.js'), NREC = /var NOME_REC=\{(.*?)\};/s.exec(JOGO)[1], NEF = /var NOMES_EF=\{(.*?)\};/s.exec(JOGO)[1], MOCHILA = { pocao: 1, kit: 1, oleo: 1, tocha: 1, lanterna: 1, vela: 1 }, vistoR = {};
+D.classes.forEach(function (c) { c.subs.forEach(function (s) { D.feats.slice(0, 1).concat([['sortudo'], ['adepto-marcial'], ['alerta']]).forEach(function (t) { var f; try { f = F.cria({ cls: c.k, sub: s.k, race: 'draconato', lvl: 5, asi: { 4: { t: 'feat', f: t[0] } } }) } catch (e) { return }
+  Object.keys(f.recursos).forEach(function (k) { if (vistoR[k] || MOCHILA[k] || /^raca_/.test(k)) return; vistoR[k] = 1; eq('recurso ' + k + ' volta num descanso', /^(curto|longo)$/.test(B5t.volta(f, k) || ''), true); eq('recurso ' + k + ' tem nome', new RegExp('\\b' + k + ":'").test(NREC), true) }) }) }) });
+var chavesEf = {}, mE, reE = /poeEf\([^,()]+(?:\([^)]*\))?,\s*'(\w+)'|\.ef\.(\w+)\s*=[^=]/g; while ((mE = reE.exec(JOGO))) chavesEf[mE[1] || mE[2]] = 1;
+Object.keys(chavesEf).forEach(function (k) { eq('efeito ' + k + ' tem nome', !!B5t.COND[k] || new RegExp('\\b' + k + ":'").test(NEF), true) });
+/* Guerreiro Abençoado e Guerreiro Druídico: dois truques, com o atributo de conjuração da classe */
+[['paladino', 'devocao', 'estp', 'abencoado', ['chama-sagrada', 'orientacao'], 'car'], ['patrulheiro', 'cacador', 'estr', 'druidico', ['produzir-chama', 'shillelagh'], 'sab']].forEach(function (x) { var ch = {}; ch[x[2]] = [x[3]]; var f = sub10(x[0], x[1], 5, ch); eq('estilo ' + x[3], [x[4].every(function (m) { return f.magias.indexOf(m) >= 0 }), f.conjurador.atr], [true, x[5]]); ch[x[2]] = ['defesa']; f = sub10(x[0], x[1], 5, ch); eq('sem o estilo ' + x[3], f.magias.indexOf(x[4][0]) < 0, true) });
 var MAPAS = new Function(fs0.readFileSync(__dirname + '/mapas.js', 'utf8') + ';return MAPAS')();
 Object.keys(MAPAS).forEach(function (m) { (MAPAS[m].def || []).forEach(function (d) {
   var x = d.cfg; if (!x) return; var c = CRIADOR5.IX.cls[x.cls], r = CRIADOR5.IX.race[x.race], onde = 'mapa ' + m + ', ' + d.n + ': ';

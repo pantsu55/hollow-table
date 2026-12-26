@@ -335,8 +335,8 @@ function combatente(f, op) {
   if (es('patrulheiro', 'cacador', 3) && opc('cac3', 'horda')) fi.horda = 1;
   if (es('patrulheiro', 'sombrio', 3)) { fi.emboscador = 1; fi.umbral = 1; }
   if (es('patrulheiro', 'horizontes', 3)) fi.presa = { k: 'planar', d: nv >= 11 ? '2d8' : '1d8' };
-  if (es('patrulheiro', 'matador', 3)) fi.presa = { k: 'matador', d: '1d6' };
-  if (es('patrulheiro', 'feerico', 3)) fi.feericoD = nv >= 11 ? '1d6' : '1d4';
+  if (es('patrulheiro', 'matador', 3)) { fi.presa = { k: 'matador', d: '1d6' }; rec.sentidoC = Math.max(1, mods.sab) }
+  if (es('patrulheiro', 'feerico', 3)) { fi.feericoD = nv >= 11 ? '1d6' : '1d4'; ['enganacao', 'intimidacao', 'atuacao', 'persuasao'].forEach(function (k) { per[k] += Math.max(1, mods.sab) }) }   /* Encanto Sobrenatural: "whenever you make a Charisma check, you gain a bonus ... equal to your Wisdom modifier (minimum of +1)" */
   if (es('patrulheiro', 'bestial', 3)) fi.companheiro = { k: 'primal', tipo: ((S.ch || {}).primal || [])[0] || 'terra', pb: prof, nv: nv, atk: prof + mods.sab, cd: 8 + prof + mods.sab };   /* Companheiro Primal (Tasha): ataque e CD de magia de quem invoca */
   if (e('patrulheiro', 1)) { rec.predileto = prof; fi.predileto = nv >= 14 ? '1d8' : nv >= 6 ? '1d6' : '1d4' }
   if (feat('adepto-elemental')) fi.adepto = TIPO_ELEM[((S.ch || {}).elemento || [])[0]] || 'fogo';
@@ -409,7 +409,7 @@ function combatente(f, op) {
   if (estilos.grande) fi.armasGrandes = 1; if (estilos.interceptacao) fi.interceptacao = 1; if (estilos.arremesso) fi.arremesso = 1; if (estilos.protecao && escudo) fi.protecao = 1;
   if (estilos.desarmado) { fi.estiloDesarmado = 1; desarmado.dano = '1d' + (!escudo && !armas.some(function (a) { return a.id !== 'desarmado' }) ? 8 : 6) + (mods.for ? (mods.for > 0 ? '+' : '') + mods.for : '') }
   if (fi.umbral) fi.escuro = fi.escuro ? fi.escuro + 30 : 60;
-  if (e('paladino')) rec.maos = 5 * nv;
+  if (e('paladino')) { rec.maos = 5 * nv; rec.sentido = Math.max(0, 1 + mods.car) }   /* Sentido Divino: "a number of times equal to 1 + your Charisma modifier" */
   if (e('paladino', 3)) rec.canalizar = 1;
   if (e('paladino', 2)) fi.smite = 1;
   if (e('paladino', 3) && sub) fi.jura = { k: sub.k, cd: 8 + prof + mods.car, car: Math.max(1, mods.car), nivel: nv };
@@ -462,6 +462,9 @@ function combatente(f, op) {
   }
   if (es('monge', 'almasolar', 3)) { var rs = { id: 'raio-solar', nome: 'Raio Solar Radiante', distancia: [30, 30], ataque: prof + mods.des, dano: artes + (mods.des ? (mods.des > 0 ? '+' : '') + mods.des : ''), tipo: 'radiante', tiro: 'magia', anim: 'tiro', magia: 1, magiaDist: 1, atk: prof + mods.des, atkP: [{ n: 'Destreza', v: mods.des }, { n: 'proficiência', v: prof }] }; armas.splice(1, 0, rs);   /* "a ranged spell attack with a range of 30 feet": não é arma, nem arma de monge */ fi.almaSolar = 1 }
   if (es('monge', 'eu-astral', 3)) fi.astral = 1;
+  /* Guerreiro Abençoado (paladino) e Guerreiro Druídico (patrulheiro): "You learn two cantrips of your choice from the cleric spell list ... Charisma is your spellcasting ability for them" (druida, Sabedoria).
+     O criador não guarda quais: valem dois de combate */
+  if (conj && estilos.abencoado) magias.push('chama-sagrada', 'orientacao'); if (conj && estilos.druidico) magias.push('produzir-chama', 'shillelagh');
   if (conj) { fi.conjurador = conj; fi.magias = uniq(magias); if (Object.keys(conjDe).length) fi.conjDe = conjDe }
   if (!op.semMagiaRaca) [['alta-magia-drow', ['levitacao', 'dissipar-magia'], 'car'], ['magia-elfo-floresta', ['pele-arvore', 'passos-sem-pegadas'], 'sab']].forEach(function (x) { if (feats.indexOf(x[0]) < 0) return; if (!fi.conjurador) fi.conjurador = cj(x[2]); if (!fi.magias) fi.magias = []; x[1].forEach(function (id) { if (fi.magias.indexOf(id) < 0) { fi.magias.push(id); racLimite.push(id); if (fi.conjurador.atr !== x[2]) (fi.conjDe || (fi.conjDe = {}))[id] = cj(x[2]) } }) });
   if (racLimite.length) { fi.racaMagias = racLimite; racLimite.forEach(function (id) { rec['raca_' + id] = 1 }) }
