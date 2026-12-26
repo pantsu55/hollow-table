@@ -1197,6 +1197,13 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin G', x: 5, z: 7, f: [0, 1] },
       { id: 'zarek', n: 'Casco', x: 2, z: 8, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'tartaruga', lvl: 5, nome: 'Casco' } },
       { id: 'goblin', n: 'Goblin H', x: 5, z: 8, f: [0, 1] },
+      { id: 'zarek', n: 'Corvo', x: 1, z: 9, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'elfo', sr: 'shadarkai', lvl: 5, nome: 'Corvo' } },
+      { id: 'zarek', n: 'Gata', x: 3, z: 9, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'tabaxi', lvl: 5, nome: 'Gata' } },
+      { id: 'zarek', n: 'Braços', x: 5, z: 9, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'bugbear', lvl: 5, nome: 'Braços' } },
+      { id: 'zarek', n: 'Kobold', x: 7, z: 9, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'kobold', lvl: 5, nome: 'Kobold' } },
+      { id: 'zarek', n: 'Vampiro', x: 9, z: 9, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'dhampir', lvl: 5, nome: 'Vampiro' } },
+      { id: 'zarek', n: 'Aranha', x: 1, z: 10, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'alta-magia-drow' } }, nome: 'Aranha' } },
+      { id: 'zarek', n: 'Bosque', x: 3, z: 10, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'magia-elfo-floresta' } }, nome: 'Bosque' } },
       { id: 'zumbi', n: 'Zumbi', x: 11, z: 5, f: [0, 1] }],
     testes: [
       'Draconato: Sopro (cone ou linha). Tiefling e Drow: magia da raça uma vez, sem espaço. Meio-orc não cai na primeira vez.',

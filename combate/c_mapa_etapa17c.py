@@ -16,3 +16,11 @@ G("G.gastaEspaco(%s,G.mgDe(%s,'escuridao'))"%(u_('Diabo'),u_('Diabo'))); confere
 confere('magias do drow', len(G("return %s.fi.racaMagias||[]"%u_('Drow')))>0, True)
 zera('Casco'); c0=G("return G.ca(%s)"%u_('Casco')); G("G.menu()"); escolhe('Recolher na carapaça'); pronto(); confere('+4 de CA', G("return G.ca(%s)"%u_('Casco'))-c0, 4)
 zera('Hobgoblin'); G("%s.x=2;%s.z=2"%(u_('Meio-Orc'),u_('Meio-Orc'))); limpalog(); d20(8,8); Ga("await G.salvaguarda(%s,'sab',11,'teste')"%u_('Hobgoblin')); pronto(); d20(); confere('Salvar as Aparências', logtem('Salvar as Aparências'), True)
+for q,a in (('Aranha',['dissipar-magia','levitacao']),('Bosque',['passos-sem-pegadas','pele-arvore'])):
+    confere('talento dá as magias: '+q, sorted(G("return %s.fi.racaMagias||[]"%u_(q))), a)
+zera('Gata'); m0=U('Gata')['mov']; G("G.menu()"); escolhe('Agilidade Felina'); pronto(); confere('dobra o deslocamento', U('Gata')['mov'], m0*2)
+zera('Braços'); poe('Goblin E',U('Braços')['x'],U('Braços')['z']-2); confere('alcance de 3 m no turno dele', G("return G.alcanca(%s,%s,%s.fi.armas[0])"%(u_('Braços'),u_('Goblin E'),u_('Braços'))), True)
+zera('Kobold'); poe('Goblin F',U('Kobold')['x'],U('Kobold')['z']-1); G("G.menu()"); escolhe('Rastejar Implorando'); pronto(); confere('inimigo ao lado fica exposto', ef1('Goblin F','rastejado'), True)
+zera('Vampiro'); poe('Goblin G',U('Vampiro')['x'],U('Vampiro')['z']-1); G("%s.hp=10"%u_('Vampiro')); d20(18,18); Ga("await G.atacar(%s,%s,%s.fi.armas.filter(function(a){return a.id==='mordidaVamp'})[0])"%(u_('Vampiro'),u_('Goblin G'),u_('Vampiro'))); pronto(); d20(); confere('mordida cura', U('Vampiro')['hp']>10, True)
+zera('Corvo'); G("G.menu()"); it=item('Bênção da Rainha Corvo'); confere('teleporte no menu', bool(it and it[0]), True); G("%s.ef.corvo={}"%u_('Corvo')); h=U('Corvo')['hp']; Ga("await G.dano(%s,10,'fogo')"%u_('Corvo')); pronto(); confere('metade do dano', h-U('Corvo')['hp'], 5)
+zera('Lebre'); G("G.menu()"); it=item('Salto de Coelho'); confere('Salto no menu', bool(it and it[0]), True)

@@ -389,7 +389,6 @@ function combatente(f, op) {
   if (temTr('Imunidade a Veneno')) fi.imuneCond = ['envenenado'];
   if (fem) fi.fem = 1; if (esp.length) fi.especialista = esp; if (livres.length) fi.livres = livres; if (acoesExtras.length) fi.acoesExtras = acoesExtras;
   fi.tracosR = tr.map(function (t) { return t[0] });
-  if (racLimite.length) { fi.racaMagias = racLimite; racLimite.forEach(function (id) { rec['raca_' + id] = 1 }) }
   if (temTr('Sopro') && sr && sr.dmg) fi.sopro = { tipo: sr.dmg, linha: ['negro', 'azul', 'latao', 'bronze', 'cobre'].indexOf(sr.k) >= 0, salv: ['verde', 'prata', 'branco'].indexOf(sr.k) >= 0 ? 'con' : 'des', cd: 8 + prof + mods.con };
   if (fi.sopro) rec.soproRaca = 1;
   if (feats.length) { fi.talentos = feats.slice(); if (feats.indexOf('sortudo') >= 0) rec.sorte = 3; if (feats.indexOf('atirador') >= 0) fi.ignoraCob = 1; }
@@ -403,6 +402,8 @@ function combatente(f, op) {
   if (es('monge', 'almasolar', 3)) { var rs = { id: 'raio-solar', nome: 'Raio Solar Radiante', distancia: [30, 30], ataque: prof + mods.des, dano: artes + (mods.des ? (mods.des > 0 ? '+' : '') + mods.des : ''), tipo: 'radiante', tiro: 'magia', anim: 'tiro', monge: 1 }; armas.splice(1, 0, rs); fi.almaSolar = 1 }
   if (es('monge', 'eu-astral', 3)) fi.astral = 1;
   if (conj) { fi.conjurador = conj; fi.magias = uniq(magias); if (Object.keys(conjDe).length) fi.conjDe = conjDe }
+  if (!op.semMagiaRaca) [['alta-magia-drow', ['levitacao', 'dissipar-magia'], 'car'], ['magia-elfo-floresta', ['pele-arvore', 'passos-sem-pegadas'], 'sab']].forEach(function (x) { if (feats.indexOf(x[0]) < 0) return; if (!fi.conjurador) fi.conjurador = cj(x[2]); if (!fi.magias) fi.magias = []; x[1].forEach(function (id) { if (fi.magias.indexOf(id) < 0) { fi.magias.push(id); racLimite.push(id); if (fi.conjurador.atr !== x[2]) (fi.conjDe || (fi.conjDe = {}))[id] = cj(x[2]) } }) });
+  if (racLimite.length) { fi.racaMagias = racLimite; racLimite.forEach(function (id) { rec['raca_' + id] = 1 }) }
   if (Object.keys(espacos).length) fi.espacos = espacos; if (pacto) fi.pacto = pacto;
   if (op.vis) fi.vis = op.vis;
   /* armadura vestida (o escudo não conta): Armadura Arcana só vale em quem está sem armadura */
