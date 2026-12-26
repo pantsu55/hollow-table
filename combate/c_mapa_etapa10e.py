@@ -17,6 +17,7 @@ vez('Psiônico'); escolhe('Golpe Psíquico'); d20(2); ataca('Psiônico','Goblin 
 d20(15); faces(3,5); a=ataca('Psiônico','Goblin A'); d20(); semfaces()
 confere('"deal extra force damage" no acerto, e gasta o dado', [rec('Psiônico','psi'), logtem('Golpe Psíquico')], [5,True])
 G("G.menu()"); confere('"once per turn"', bool(item('Golpe Psíquico')[0]), False)
+G("%s.rec.runa_nuvem=0"%Z)   # sem a Runa da Nuvem, que tiraria o golpe do Rúnico antes do dano
 h=hp('Rúnico'); d20(20); faces(6); Ga("await G.atacar(%s,%s,%s.fi.armas[0])"%(u_('Goblin B'),R,u_('Goblin B'))); pronto(); d20(); semfaces()
 confere('Campo Protetor: reação reduz o dano do aliado e gasta um dado', [rec('Psiônico','psi'), logtem('Campo Protetor')], [4,True])
 passa('Psiônico'); G("G.menu()"); escolhe('Recuperar dado psiônico'); confere('"as a bonus action, regain one expended die"', [rec('Psiônico','psi'),rec('Psiônico','psiRec')], [5,0])

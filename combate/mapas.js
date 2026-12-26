@@ -739,9 +739,9 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin D', x: 9, z: 4, f: [0, 1] },
       { id: 'goblin', n: 'Goblin E', x: 9, z: 6, f: [0, 1] }],
     testes: [
-      'Psiônico: arme o Golpe Psíquico e ataque (1d8+mod de energia no acerto). Quando um herói for acertado, aparece a reação Campo Protetor. Movimento Telecinético move um aliado até 9 m.',
+      'Psiônico: arme o Golpe Psíquico e ataque (1d8+mod de energia no acerto, em quem estiver a até 9 m). Quando um herói sofrer dano, de qualquer fonte, aparece a reação Campo Protetor. Movimento Telecinético move um aliado até 9 m, para onde o Psiônico vê.',
       'Rúnico: Poder do Gigante (ação bônus) dá vantagem em Força e +1d6 por turno; a Runa do Fogo prende e queima; a Runa da Pedra reage quando um goblin termina o turno perto.',
-      'Gélido: Runa da Nuvem passa um golpe para um goblin; Runa do Gelo dá +2 em Força e Constituição.']
+      'Gélido: Runa da Nuvem passa um golpe para outro goblin, à sua escolha; Runa do Gelo dá +2 em Força e Constituição.']
   },
   etapa10f: {
     id: 'etapa10f', nome: 'Etapa 10 · Guerreiro e Bárbaro (6ª parte)', cols: 14, rows: 10, luz: 'dia',
@@ -760,10 +760,11 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin D', x: 9, z: 5, f: [0, 1] },
       { id: 'goblin', n: 'Goblin E', x: 9, z: 7, f: [0, 1] }],
     testes: [
-      'Arauto: ao entrar em Fúria, escolha o ambiente (deserto, mar ou tundra); a aura age na hora e, depois, a cada turno com a ação bônus.',
+      'Arauto: a Aura da Tempestade (a do deserto queima todos a 3 m, amigos também) age ao entrar em Fúria e, depois, a cada turno com a ação bônus. Mar e tundra: Trocar personagem → Aura da Tempestade.',
       'Fera: ao entrar em Fúria, escolha mordida (cura quando está abaixo da metade), garras (um ataque a mais) ou cauda (reação na CA).',
-      'Selvagem: cada Fúria rola um efeito de magia selvagem no d8; o registro explica qual saiu.',
-      'Furioso: em Fúria, os espinhos da armadura viram um ataque de ação bônus, e agarrar fere o alvo.']
+      'Fera, com as garras: o ataque a mais é só delas; quando ele é o último que sobra, as outras armas apagam.',
+      'Selvagem: cada Fúria rola um efeito de magia selvagem no d8; o registro explica qual saiu. O espírito (3) pede onde surgir; a arma do 4 ganha arremesso e volta à mão no fim do turno; o raio (8) cai já ao entrar em Fúria.',
+      'Furioso: em Fúria, os espinhos da armadura viram um ataque de ação bônus; agarrar causa 3 de dano, com ou sem Fúria.']
   },
   etapa10g: {
     id: 'etapa10g', nome: 'Etapa 10 · Guerreiro e Bárbaro (7ª parte)', cols: 14, rows: 10, luz: 'dia',
@@ -782,7 +783,7 @@ var MAPAS = {
       'Mestre: em Manobras, a Finta, o Reunir, a Troca Tática e o Lançamento Rápido usam a ação bônus; o Ataque Comandado faz um aliado atacar.',
       'Mestre: arme Desarmar, Ataque de Manobra, Ataque com Investida (alcança a 3 m) ou Passo Evasivo (soma na CA ao andar) antes de atacar ou andar.',
       'Mestre: quando um goblin chegar ao alcance, a reação Firmar Posição é oferecida.',
-      'Técnico: o estilo Técnica Superior dá uma manobra e um dado d6. Vendado: Combate às Cegas enxerga a até 3 m mesmo sem ver.']
+      'Técnico: o estilo Técnica Superior dá uma manobra (escolhida em Trocar personagem) e um dado d6. Vendado: Combate às Cegas enxerga a até 3 m mesmo sem ver.']
   },
   etapa11a: {
     id: 'etapa11a', nome: 'Etapa 11 · Ladino e Monge (1ª parte)', cols: 14, rows: 10, luz: 'dia',

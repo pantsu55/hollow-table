@@ -18,7 +18,9 @@ function titulo(n) { return n.split(' ').map(function (p) { return /^(de|da|do|d
 /* escolhas que o livro pede e o criador do app ainda não guarda: entram no formato das dele (lista de opções e linha "ch" da subclasse), e daí em diante
    são uma opção de classe como as outras, na tela Trocar personagem e na ficha. Se o criador ganhar a mesma lista, vale a dele.
    [classe, subclasse, nível, lista, título, opções] */
-[['barbaro', 'fanatico', 3, 'divina3', 'Fúria Divina', [['radiante', 'Radiante', 'O dano a mais da Fúria Divina é radiante.', ''], ['necrotico', 'Necrótico', 'O dano a mais da Fúria Divina é necrótico.', '']]]].forEach(function (x) {
+[['barbaro', 'fanatico', 3, 'divina3', 'Fúria Divina', [['radiante', 'Radiante', 'O dano a mais da Fúria Divina é radiante.', ''], ['necrotico', 'Necrótico', 'O dano a mais da Fúria Divina é necrótico.', '']]],
+ /* "Choose desert, sea, or tundra ... You can change your environment choice whenever you gain a level in this class": é da ficha, não da batalha */
+ ['barbaro', 'tempestade', 3, 'ambiente3', 'Aura da Tempestade', [['deserto', 'Deserto', 'A aura queima todos ao redor, amigos também.', ''], ['mar', 'Mar', 'Um raio numa criatura à sua escolha na aura (Destreza para metade).', ''], ['tundra', 'Tundra', 'PV temporários para você e para quem escolher na aura.', '']]]].forEach(function (x) {
   if (D.opts[x[3]]) return;
   D.opts[x[3]] = { t: x[4], o: x[5] };
   IX.cls[x[0]].subs.forEach(function (s) { if (s.k === x[1]) s.ch = (s.ch || []).concat([[x[2], x[3], x[4], 1]]) });
@@ -45,10 +47,16 @@ var TASHA_PAT = {
 /* Adepto Elemental (decisão do Gabriel, 26/12/2026): o tipo de dano é escolha de criação e fica na ficha; sem escolha, fogo */
 D.opts.elemento = { t: 'Adepto Elemental', o: [['fogo', 'Fogo'], ['frio', 'Frio'], ['eletrico', 'Elétrico'], ['acido', 'Ácido'], ['trovejante', 'Trovejante']].map(function (x) { return [x[0], x[1], 'Suas magias ignoram a resistência a dano ' + x[1].toLowerCase() + ', e um 1 no dado desse dano vale 2.', ''] }) };
 var TIPO_ELEM = { fogo: 'fogo', frio: 'frio', eletrico: 'elétrico', acido: 'ácido', trovejante: 'trovejante' };
-/* as escolhas que dependem de talento (o criador monta as dele em choiceDefs) */
+/* Técnica Superior: "You learn one maneuver of your choice from among those available to the Battle Master" (a mais, para quem já é Mestre de Batalha) */
+if (D.opts.manobra) D.opts.manobraT = { t: 'Técnica Superior', o: D.opts.manobra.o };
+/* o estado do criador que está sendo calculado (C5.com), para as escolhas que dependem de outra escolha */
+var comCriador = C5.com, S_AGORA = null;
+C5.com = function (st, fn) { return comCriador(st, function (S) { var a = S_AGORA; S_AGORA = S; try { return fn(S) } finally { S_AGORA = a } }) };
+/* as escolhas que dependem de talento ou de estilo de luta (o criador monta as dele em choiceDefs) */
 var defsCriador = K.choiceDefs;
 K.choiceDefs = function () {
-  var L = defsCriador(), S0 = K.featsTaken ? K.featsTaken() : [];
+  var L = defsCriador(), S0 = K.featsTaken ? K.featsTaken() : [], ch = (S_AGORA || {}).ch || {};
+  if (['estg', 'estp', 'estr', 'estb'].some(function (k) { return (ch[k] || []).indexOf('superior') >= 0 && L.some(function (d) { return d.li === k }) })) L = L.concat([{ li: 'manobraT', label: 'Técnica Superior: manobra', n: 1 }]);
   if ([].concat(S0 || []).some(function (x) { return x === 'adepto-elemental' || (x && x.f === 'adepto-elemental') })) L = L.concat([{ li: 'elemento', label: 'Adepto Elemental: tipo de dano', n: 1 }]);
   return L;
 };
@@ -76,13 +84,14 @@ var CL = {
 var SUBCL = {
   'guerreiro:arqueiro': { at: 'des con int sab for car', eq: [1, 1, 0, 0], arma: 'Rapieira', ch: { estg: ['arquearia'] } },
   'guerreiro:eldritch': { at: 'for con int des sab car', eq: [0, 0, 1, 0] },
+  'guerreiro:psiquico': { at: 'for con int des sab car' },   /* a Inteligência soma no Golpe Psíquico e no Campo Protetor */
   'ladino:trapaceiro': { at: 'des int con car sab for' },
   'bardo:espadas': { at: 'car des con sab int for' },
   'clerigo:guerra': { at: 'sab for con des car int' }, 'clerigo:tempestade': { at: 'sab for con des car int' }
 };
 /* opções preferidas (só o que muda o combate; o resto pega a primeira que servir) */
 var PREF_CH = { estg: ['defesa', 'duelismo'], estp: ['defesa', 'duelismo'], estr: ['arquearia', 'defesa'], estb: ['duelismo'], cac3: ['colosso'], totem3: ['urso'], pacto: ['lamina'], inv: ['explosao-agonizante', 'explosao-repulsiva', 'armadura-sombras'],
-  manobra: ['ataque-derrubar', 'ataque-preciso', 'contra-ataque'], tiro: ['explosao', 'debilitante'], runa: ['fogo', 'pedra'], meta: ['acelerada', 'gemea'], infusao: ['defesa-aprimorada', 'arma-aprimorada', 'disparo-repetidor', 'arma-retornavel'], terra: ['floresta'], ancestral: ['vermelho'] };
+  manobra: ['ataque-derrubar', 'ataque-preciso', 'contra-ataque'], manobraT: ['ataque-derrubar'], tiro: ['explosao', 'debilitante'], runa: ['fogo', 'pedra'], meta: ['acelerada', 'gemea'], infusao: ['defesa-aprimorada', 'arma-aprimorada', 'disparo-repetidor', 'arma-retornavel'], terra: ['floresta'], ancestral: ['vermelho'] };
 var TRUQUES = ['eldritch-blast', 'fire-bolt', 'sacred-flame', 'ray-of-frost', 'shocking-grasp', 'spare-the-dying', 'vicious-mockery', 'produce-flame', 'thorn-whip', 'shillelagh', 'toll-the-dead', 'chill-touch', 'guidance', 'mage-hand', 'minor-illusion', 'light', 'mending', 'prestidigitation'];
 var MAGIAS = ['magic-missile', 'bless', 'cure-wounds', 'healing-word', 'guiding-bolt', 'hunters-mark', 'sleep', 'fireball', 'mass-healing-word', 'haste', 'fly', 'scorching-ray', 'hold-person', 'misty-step', 'spider-climb', 'longstrider', 'expeditious-retreat',
   'shield', 'mage-armor', 'hex', 'burning-hands', 'thunderwave', 'faerie-fire', 'entangle', 'dissonant-whispers', 'shield-of-faith', 'armor-of-agathys', 'hellish-rebuke', 'heroism', 'command', 'bane', 'goodberry', 'ensnaring-strike', 'divine-favor', 'wrathful-smite',
@@ -295,6 +304,8 @@ function combatente(f, op) {
 
   /* habilidades que o combate já sabe jogar; as outras aparecem na ficha, com os usos */
   var rec = { pocao: 1 }, bonus = [], livres = [], acoesExtras = [], fi = {};
+  /* visão no escuro da raça, em pés (etapa 5c): 18 m = 60 pés. Vem antes das classes, que aumentam a que já existe (Visão Umbral, Olhos das Trevas, Runa da Pedra) */
+  var dvm = (sr && sr.dv) || (r && r.dv) || 0; if (dvm) fi.escuro = Math.round(dvm / 0.3);
   function col(nome) { var x = [].concat((c && c.col) || [], (sub && sub.col) || []).filter(function (y) { return y[0] === nome })[0]; return x ? parseInt(x[1][nv - 1], 10) || 0 : 0 }
   if (e('guerreiro')) { rec.folego = 1; bonus.push('folego') }
   if (e('guerreiro', 2)) { rec.surto = 1; livres.push('surto') }
@@ -336,7 +347,7 @@ function combatente(f, op) {
   if (es('barbaro', 'totem', 3)) fi.totem = ((S.ch || {}).totem3 || [])[0] || 'urso';
   if (es('barbaro', 'fanatico', 3)) fi.furiaDivina = { dano: '1d6+' + Math.floor(nv / 2), tipo: opc('divina3', 'necrotico') ? 'necrótico' : 'radiante' };   /* "necrotic or radiant; you choose the type of damage when you gain this feature" */
   if (es('barbaro', 'ancestral', 3)) fi.ancestrais = 1;
-  if (es('barbaro', 'tempestade', 3)) fi.tempestade = { nv: nv, cd: 8 + prof + mods.con };
+  if (es('barbaro', 'tempestade', 3)) fi.tempestade = { nv: nv, cd: 8 + prof + mods.con, amb: opc('ambiente3', 'mar') ? 'mar' : opc('ambiente3', 'tundra') ? 'tundra' : 'deserto' };
   if (es('barbaro', 'fera', 3)) fi.fera = { forma: prof };   /* forma: PV que a mordida recupera */
   if (es('barbaro', 'magiaselvagem', 3)) fi.selvagemF = { cd: 8 + prof + mods.con };
   if (es('barbaro', 'batalha', 3)) fi.espinhosB = 1;
@@ -345,8 +356,8 @@ function combatente(f, op) {
   if (es('guerreiro', 'cavaleiro', 3)) { rec.punicao = Math.max(1, mods.for); fi.marcaCav = Math.floor(nv / 2) }   /* dano extra do golpe de punição */
   if (es('guerreiro', 'eldritch', 3)) fi.vinculoArma = 1;
   /* Psiônico (TCoE): dados = 2 x proficiência (o criador mostra 4d8 no 5º nível; o livro dá 6d8) */
-  if (es('guerreiro', 'psiquico', 3)) { rec.psi = 2 * prof; rec.psiTele = 1; rec.psiRec = 1; fi.psi = { dado: nv >= 17 ? 12 : nv >= 11 ? 10 : nv >= 5 ? 8 : 6, mod: Math.max(1, mods.int) } }
-  if (es('guerreiro', 'runico', 3)) { fi.gigante = 1; rec.gigante = prof; fi.cdRuna = 8 + prof + mods.con; fi.runas = ((S.ch || {}).runa || []).slice(); fi.runas.forEach(function (r) { rec['runa_' + r] = 1 }) }
+  if (es('guerreiro', 'psiquico', 3)) { rec.psi = 2 * prof; rec.psiTele = 1; rec.psiRec = 1; fi.psi = { dado: nv >= 17 ? 12 : nv >= 11 ? 10 : nv >= 5 ? 8 : 6, mod: mods.int } }   /* no Campo Protetor, o jogo garante o mínimo de 1 */
+  if (es('guerreiro', 'runico', 3)) { fi.gigante = 1; rec.gigante = prof; fi.cdRuna = 8 + prof + mods.con; fi.runas = ((S.ch || {}).runa || []).slice(); fi.runas.forEach(function (r) { rec['runa_' + r] = 1 }); if (fi.runas.indexOf('pedra') >= 0) fi.escuro = Math.max(fi.escuro || 0, 120) }   /* Runa da Pedra: "you have darkvision out to a range of 120 feet" */
   if (es('guerreiro', 'arqueiro', 3)) { rec.tiro = 2; fi.tiros = ((S.ch || {}).tiro || []).slice(); fi.cdTiro = 8 + prof + mods.int }
   if (e('bardo')) rec.inspiracao = Math.max(1, mods.car);
   if (e('bardo')) fi.bard = { k: nv >= 3 && sub ? sub.k : '', die: nv >= 5 ? 8 : 6, car: Math.max(1, mods.car), nv: nv };
@@ -381,7 +392,10 @@ function combatente(f, op) {
   }
   if (es('guerreiro', 'mestre', 3)) { rec.superioridade = nv >= 15 ? 6 : nv >= 7 ? 5 : 4; fi.dadoSup = nv >= 18 ? 12 : nv >= 10 ? 10 : 8; fi.cdManobra = 8 + prof + Math.max(mods.for, mods.des); fi.manobras = ((S.ch || {}).manobra || []).slice() }
   /* estilos de Tasha: Técnica Superior (uma manobra e um d6) e Combate às Cegas (percepção às cegas 3 m) */
-  if (estilos.superior) { if (rec.superioridade) { rec.superioridade++; fi.dadoExtra = 1 } else { rec.superioridade = 1; fi.dadoSup = 6; fi.cdManobra = 8 + prof + Math.max(mods.for, mods.des); fi.manobras = (((S.ch || {}).manobra || []).slice(0, 1)); if (!fi.manobras.length) fi.manobras = ['ataque-derrubar'] } }
+  if (estilos.superior) {
+    var mT = ((S.ch || {}).manobraT || [])[0] || 'ataque-derrubar';
+    if (rec.superioridade) { rec.superioridade++; fi.dadoExtra = 1; if (fi.manobras.indexOf(mT) < 0) fi.manobras.push(mT) } else { rec.superioridade = 1; fi.dadoSup = 6; fi.cdManobra = 8 + prof + Math.max(mods.for, mods.des); fi.manobras = [mT] }
+  }
   if (estilos['combate-cego']) fi.sentidos = Object.assign({}, fi.sentidos, { blindsight: Math.max(10, (fi.sentidos || {}).blindsight || 0) });
   if (estilos.grande) fi.armasGrandes = 1; if (estilos.interceptacao) fi.interceptacao = 1; if (estilos.arremesso) fi.arremesso = 1; if (estilos.protecao && escudo) fi.protecao = 1;
   if (estilos.desarmado) { fi.estiloDesarmado = 1; desarmado.dano = '1d' + (!escudo && !armas.some(function (a) { return a.id !== 'desarmado' }) ? 8 : 6) + (mods.for ? (mods.for > 0 ? '+' : '') + mods.for : '') }
@@ -404,7 +418,6 @@ function combatente(f, op) {
     if (fi.artif.k === 'ferreiro') fi.companheiro = { k: 'aco', pb: prof, nv: nv, int: Math.max(1, mods.int) };
   }
   if (temTr('Máscara da Natureza')) fi.mascara = 1;
-  var dvm = (sr && sr.dv) || (r && r.dv) || 0; if (dvm) fi.escuro = Math.round(dvm / 0.3);   /* visão no escuro em pés (etapa 5c): 18 m = 60 pés */
   /* objetos de usar em combate, da mochila */
   f.items.forEach(function (i) { if (/^Kit de curandeiro/.test(i.name)) rec.kit = (rec.kit || 0) + (i.qty || 0); if (/^Óleo \(frasco\)/.test(i.name)) rec.oleo = (rec.oleo || 0) + (i.qty || 0); if (/^Tocha/.test(i.name)) rec.tocha = (rec.tocha || 0) + (i.qty || 0); if (/^Lanterna/.test(i.name)) rec.lanterna = 1; if (/^Vela/.test(i.name)) rec.vela = (rec.vela || 0) + (i.qty || 0) });
   if (temTr('Fuga Ágil')) bonus.push('agil_desengajar', 'agil_esconder');
