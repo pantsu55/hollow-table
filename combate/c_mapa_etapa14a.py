@@ -14,3 +14,7 @@ zera('Lâmina'); c0=G("return G.ca(%s)"%u_('Lâmina')); G("G.menu()"); escolhe('
 zera('Encantador'); poe('Goblin H',7,2); G("G.menu()"); d20(2); escolhe('Olhar Hipnótico'); tocaU('Goblin H'); pronto(); d20(); confere('Olhar Hipnótico', ef1('Goblin H','incapacitado'), True)
 zera('Abjurador'); Ga("await G.conjurar(%s,'armadura-arcana',%s)"%(u_('Abjurador'),u_('Abjurador'))); pronto(); confere('Proteção Arcana ergue', G("return !!%s.ef.barreira"%u_('Abjurador')), True)
 h=U('Abjurador')['hp']; Ga("await G.dano(%s,5,'cortante')"%u_('Abjurador')); pronto(); confere('absorve o dano', U('Abjurador')['hp'], h)
+# Restaurar o Equilíbrio dentro de um ataque com vantagem: a jogada sai sem nada e o ataque segue (antes parava com erro)
+zera('Relojoeiro'); ev("__G.reacoes('sempre')"); poe('Goblin H',U('Relojoeiro')['x']+1,U('Relojoeiro')['z']); setu('Goblin H','u.ef.caido={}'); limpalog(); d20(15,15,15)
+poe('Lâmina',U('Goblin H')['x']+1,U('Goblin H')['z']); G("%s.ef={}"%u_('Goblin H')); G("%s.ef.caido={}"%u_('Lâmina')); Ga("await G.atacar(%s,%s,%s.fi.armas[0])"%(u_('Lâmina'),u_('Goblin H'),u_('Lâmina'))); pronto(); d20()
+confere('Restaurar o Equilíbrio sem erro no ataque', logtem('restaura o equilíbrio') and not logtem('Erro:'), True)

@@ -854,7 +854,7 @@ async function atacar(u,alvo,arma,opt){
  var zefA=!!(u.ef.zefiro&&!u.ef.zefiro.usado&&!arma.magia&&u===ativo),va=vantagemDe(u,alvo,arma,ehDist,null,po),bonus=bonusAtaque(u,arma),cob=coberturaAtaque(opt.origem?Object.assign(Object.create(u),{x:opt.origem.x,z:opt.origem.z}):po,alvo,arma),caTot=ca(alvo)+cob.b,cobTxt=cob.b?', com cobertura '+cob.n:'',aparou=false,oculto=escondido(u);
  if(oculto)revela(u,'<b>'+u.name+'</b> sai do esconderijo para atacar (com vantagem).');
  /* reação antes da jogada: pode dar vantagem ou desvantagem (Labareda Protetora, Proteção) */
- var cA={atacante:u,alvo:alvo,arma:arma,dist:ehDist,oculto:oculto,pos:opt.pos?opt.pos.slice():[],neg:opt.oportunidade?contraOport(alvo):[]};await reage('antes',cA);if(cA.pos.length||cA.neg.length)va=vantagemDe(u,alvo,arma,ehDist,cA,po);if(cA.plano)va={v:0,pos:[],neg:[]};
+ var cA={atacante:u,alvo:alvo,arma:arma,dist:ehDist,oculto:oculto,pos:opt.pos?opt.pos.slice():[],neg:opt.oportunidade?contraOport(alvo):[]};await reage('antes',cA);if(cA.pos.length||cA.neg.length)va=vantagemDe(u,alvo,arma,ehDist,cA,po);if(cA.plano)va={v:0,pos:[],neg:[],mo:[]};
  fimInvis(u,'ataca');contaAtaque(u,alvo);
  if((arma.base||arma).fera==='garras')golpeFera(u,alvo,'garras');
  await (opt.de?golpe(po):arma.magia?gesto(u):golpe(u));
