@@ -365,8 +365,11 @@ Teste: mapa `etapa17c`. Sopro do draconato (`fi.sopro`, `exalaRaca`), magias de 
 descanso sem gastar espaço (`fi.racaMagias`; os heróis de exemplo ficam como estavam, `semMagiaRaca`), Resistência
 Implacável, Ataques Selvagens, Defesa da Carapaça, Salvar as Aparências (só salvaguardas), Pés com Sorte, Gatilho de Lebre,
 Salto de Coelho, Bênção da Rainha Corvo, Agilidade Felina, Membros Longos, Rastejar Implorando, Mordida Vampírica (só a cura)
-e os talentos Alta Magia Drow e Magia do Elfo da Floresta. Faltam: passar por criaturas maiores (halfling), Resistência de
-Leviatã e Caminhar na Terra.
+e os talentos Alta Magia Drow e Magia do Elfo da Floresta. Depois (3ª parte): Agilidade
+Halfling (`passaPor`: passa, sem parar, pelo espaço de inimigo de porte maior; `porte` compara Mi, P, M, G, E, I),
+Furtividade Natural (`atrasDeMaior`: criatura maior adjacente, na linha até quem olha, esconde), Caminhar na Terra
+(ignora o terreno difícil que só a terra remexida causa, `soTerra`) e Resistência de Leviatã (`vantRaca`). Falta: Adepto
+Elemental (pergunta aberta sobre o tipo de dano).
 
 ### Voltar e refazer a jogada (pedido do Gabriel, 14/12/2026)
 - Botões ◂ Voltar e Refazer ▸ nas Opções (linha Jogada). `marcaJogada()` guarda uma foto em `JOG` (até 120) sempre que o jogo para esperando o jogador: no fim de `acao()` e em `menu()` (começo de turno, ações livres). Fotos iguais não repetem; uma jogada nova depois de voltar apaga o que dava para refazer.

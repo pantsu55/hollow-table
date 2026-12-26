@@ -1204,9 +1204,13 @@ var MAPAS = {
       { id: 'zarek', n: 'Vampiro', x: 9, z: 9, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'dhampir', lvl: 5, nome: 'Vampiro' } },
       { id: 'zarek', n: 'Aranha', x: 1, z: 10, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'alta-magia-drow' } }, nome: 'Aranha' } },
       { id: 'zarek', n: 'Bosque', x: 3, z: 10, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'magia-elfo-floresta' } }, nome: 'Bosque' } },
+      { id: 'zarek', n: 'Pequeno', x: 8, z: 2, f: [1, 0], cfg: { cls: 'ladino', sub: 'ladrao', race: 'halfling', sr: 'pesleves', lvl: 5, nome: 'Pequeno' } },
+      { id: 'zarek', n: 'Pedra', x: 8, z: 4, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'genasi', sr: 'terra', lvl: 5, nome: 'Pedra' } },
+      { id: 'zarek', n: 'Peixe', x: 8, z: 6, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'locathah', lvl: 5, nome: 'Peixe' } },
       { id: 'zumbi', n: 'Zumbi', x: 11, z: 5, f: [0, 1] }],
     testes: [
       'Draconato: Sopro (cone ou linha). Tiefling e Drow: magia da raça uma vez, sem espaço. Meio-orc não cai na primeira vez.',
-      'Hobgoblin e Leporino corrigem salvaguarda que falharia. Tartaruga se recolhe na carapaça.']
+      'Hobgoblin e Leporino corrigem salvaguarda que falharia. Tartaruga se recolhe na carapaça.',
+      'Pequeno (halfling) passa por dentro de quem é maior e se esconde atrás dele. Pedra ignora o Tremor de Terra. Peixe resiste melhor a veneno e paralisia.']
   }
 };

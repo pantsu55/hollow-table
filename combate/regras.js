@@ -361,7 +361,7 @@ function caminhos(u, info, ocup, W, H) {
       if (u.voa) { if (dif) base *= 2 }
       else {
         if (tb.agua && !u.nada) base *= 2;
-        else if (tb.dificil || dif) base *= 2;
+        else if ((tb.dificil && !(u.pedra && tb.soTerra)) || dif) base *= 2;
         if (u.rasteja) base += un;   /* caído: cada casa custa mais uma */
         var dh = tb.h - ta.h;
         if (dh > 1 + 1e-6) {
@@ -405,7 +405,7 @@ function caminhos(u, info, ocup, W, H) {
           var cs = 0, pp = c.p; for (var q = 0; q <= k; q++) { cs += dg ? (pp ? 2 : 1) : 1; if (dg) pp = 1 - pp }
           var custoS = c.custo + cs; if (custoS > u.mov || (u.meio && u.meio.em(c.x, c.z) && custoS > u.meio.lim)) break;
           if (u.lim && custoS > u.lim.terra) break;
-          var tst = tl.dificil ? { per: 'acrobacia', cd: 10, pouso: 1 } : null, fg = tl.fogo ? 1 : 0;
+          var tst = tl.dificil && !(u.pedra && tl.soTerra) ? { per: 'acrobacia', cd: 10, pouso: 1 } : null, fg = tl.fogo ? 1 : 0;
           var ns = { x: lx, z: lz, p: pp, custo: custoS, testes: c.testes + (tst ? 1 : 0), fogo: c.fogo + fg, queda: c.queda, diag: c.diag + (dg ? k + 1 : 0), run: 0, ant: c,
             passo: { teste: tst, queda: 0, fogo: fg, custo: cs, salto: { pes: vao, corrida: c.run >= 2, casas: k + 1 } } };
           var ks = chave(lx, lz, pp, ns.testes, ns.fogo, 0), bs = best[ks];
