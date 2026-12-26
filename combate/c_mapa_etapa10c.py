@@ -91,6 +91,7 @@ vez('Totêmico'); furia(); confere('Lobo: vantagem do amigo no corpo a corpo con
 confere('não dá a ele mesmo, nem à distância, nem contra o Goblin A, a 3 m dele', (lobo('Totêmico','Goblin B'),lobo('Fanático','Goblin B','true'),lobo('Berserker','Goblin A')), (False,)*3)
 confere('"melee attack rolls": o ataque mágico corpo a corpo do amigo também', lobo('Fanático','Goblin B','false',"{nome:'Toque',dano:'1d8',tipo:'elétrico',magia:1,atk:5}"), True)
 confere('os inimigos não ganham nada contra os amigos dele', van('Goblin B','Fanático'), 0)
+setu('Totêmico','u.implacavelUsado=true')  # meio-orc: sem a Resistência Implacável, para cair de verdade
 leva('Totêmico',60,'psíquico'); confere('ele caiu: acabou', van('Fanático','Goblin B'), 0)
 # Águia: "While you're raging and aren't wearing heavy armor, other creatures have disadvantage on opportunity attack rolls against you, and you can use the Dash action as a bonus action on your turn"
 def sai(k,arm=False):
