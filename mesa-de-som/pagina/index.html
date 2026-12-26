@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Sons do Hollow Table</title>
+<meta name="claude:search" content="Mesa de som para narrar RPG: climas prontos em camadas (taverna, floresta, masmorra, batalha…), efeitos sonoros com variações e trilha sonora. A pessoa toca, mistura os volumes, muda o tempo e a tensão, e marca o que gostou e o que quer trocar. Fundo escuro, painel de mixagem ao lado; também serve como soundboard de ambientes de fantasia.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="mesa.css">
+</head>
+<body>
+<header>
+  <h1>Sons</h1>
+  <nav role="tablist" aria-label="O que ouvir">
+    <button type="button" role="tab" id="t-climas" aria-controls="climas" aria-selected="true">Climas</button>
+    <button type="button" role="tab" id="t-efeitos" aria-controls="efeitos" aria-selected="false">Efeitos</button>
+    <button type="button" role="tab" id="t-trilha" aria-controls="trilha" aria-selected="false">Trilha</button>
+  </nav>
+</header>
+
+<main id="palco" tabindex="-1">
+  <section id="climas" role="tabpanel" aria-labelledby="t-climas"></section>
+  <section id="efeitos" role="tabpanel" aria-labelledby="t-efeitos" hidden>
+    <div class="busca"><input id="busca" type="search" placeholder="Buscar efeito" aria-label="Buscar efeito" autocomplete="off"><div id="saltos"></div></div>
+    <div id="fx"></div>
+    <p id="nada" class="nota" hidden>Nenhum efeito com esse nome. Escreva embaixo, em "Faltou algum som?", que eu procuro.</p>
+  </section>
+  <section id="trilha" role="tabpanel" aria-labelledby="t-trilha" hidden></section>
+  <section id="fim">
+    <label for="recado">Faltou algum som? Algum ficou estranho?</label>
+    <textarea id="recado" rows="3" placeholder="Escreva aqui. Fica guardado sozinho."></textarea>
+    <p class="nota" id="salvo" role="status"></p>
+    <details id="creditos"><summary>De onde vêm os sons</summary><div></div></details>
+  </section>
+</main>
+
+<div id="ouvido" hidden role="region" aria-label="Último som que você ouviu">
+  <span id="ou-ic"></span>
+  <p><b id="ou-nome"></b><small id="ou-det"></small></p>
+  <button type="button" id="ou-outra">Outra</button>
+  <button type="button" class="voto bom" id="ou-bom" aria-pressed="false"></button>
+  <button type="button" class="voto ruim" id="ou-ruim" aria-pressed="false"></button>
+</div>
+
+<aside id="mesa" aria-label="Na mesa agora">
+  <button type="button" id="puxa" aria-expanded="false" aria-controls="corpo"><span id="px-ic"></span><b id="px-nome">Nenhum clima</b><i></i></button>
+  <div id="corpo">
+    <div id="agora"><span id="ag-ic"></span><div><h2 id="ag-nome">Nenhum clima tocando</h2><p id="ag-det">Toque num clima para ouvir. No que for ouvindo, marque Gostei ou Trocar.</p><label id="eco" hidden><span>Eco:</span><select aria-label="Eco do lugar"></select></label></div></div>
+    <ul id="camadas"></ul>
+    <fieldset id="tempo"><legend>Tempo lá fora <small></small></legend><div class="fila"></div>
+      <label class="risca" id="tempo-v" hidden><span>Volume do tempo</span><input type="range" min="0" max="100" value="50"></label></fieldset>
+    <label class="risca" id="tensao"><span>Tensão <small>os bichos se calam e sobe um fundo grave</small></span><input type="range" min="0" max="100" value="0"></label>
+    <div id="mus"></div>
+  </div>
+  <footer>
+    <button type="button" id="falando" aria-pressed="false">Falando</button>
+    <button type="button" id="silencio" disabled>Silêncio</button>
+  </footer>
+</aside>
+<div id="aviso" role="status" hidden></div>
+
+<script src="dados.js"></script>
+<script src="climas.js"></script>
+<script src="efeitos.js"></script>
+<script src="som.js"></script>
+<script src="mesa.js"></script>
+</body>
+</html>

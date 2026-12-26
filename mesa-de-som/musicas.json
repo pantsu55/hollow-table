@@ -1,0 +1,182 @@
+[
+ {
+  "id": "hearthfire",
+  "nome": "Hearthfire",
+  "autor": "Vindsvept",
+  "grupo": "tavern",
+  "dur": 196,
+  "url": "https://assets.atlas-vtt.dev/starter/vindsvept-1/tavern/hearthfire.opus",
+  "sha256": "30de4dea72602c167a7f3f88e5f23e3d2d22572e295df908f6aabb3a56281658"
+ },
+ {
+  "id": "troubadour-s-calling",
+  "nome": "Troubadour's Calling",
+  "autor": "Vindsvept",
+  "grupo": "tavern",
+  "dur": 232,
+  "url": "https://assets.atlas-vtt.dev/starter/vindsvept-1/tavern/troubadour-s-calling.opus",
+  "sha256": "8f4e4dd7d17dffb6b850f3e79f6286da6f44cbd201439c1012daae94fb00b799"
+ },
+ {
+  "id": "for-those-who-still-wander",
+  "nome": "For Those Who Still Wander",
+  "autor": "Vindsvept",
+  "grupo": "journey",
+  "dur": 201,
+  "url": "https://assets.atlas-vtt.dev/starter/vindsvept-1/journey/for-those-who-still-wander.opus",
+  "sha256": "30964b0045f39f9bb68c72d4988f7e6cb46cac067d92e365f8b21b8c85238ae6"
+ },
+ {
+  "id": "deeper-into-the-woods",
+  "nome": "Deeper into the Woods",
+  "autor": "Vindsvept",
+  "grupo": "wilds",
+  "dur": 206,
+  "url": "https://assets.atlas-vtt.dev/starter/vindsvept-1/wilds/deeper-into-the-woods.opus",
+  "sha256": "7c978fa5e4016adaee59ebcb5ee451970c9c8cbdefdcbafb5c855ada87a1c45e"
+ },
+ {
+  "id": "fireside-nap",
+  "nome": "Fireside Nap",
+  "autor": "Vindsvept",
+  "grupo": "calm",
+  "dur": 296,
+  "url": "https://assets.atlas-vtt.dev/starter/vindsvept-1/calm/fireside-nap.opus",
+  "sha256": "1615bf93ebba227c69030b629365216776bc562baaae7cc9d7ebe0c1703c6908"
+ },
+ {
+  "id": "farewell-to-the-lowlands",
+  "nome": "Farewell to the Lowlands",
+  "autor": "Vindsvept",
+  "grupo": "sorrow",
+  "dur": 195,
+  "url": "https://assets.atlas-vtt.dev/starter/vindsvept-1/sorrow/farewell-to-the-lowlands.opus",
+  "sha256": "f032c4edcf061e46dc7bcee6b15cd5a405a0c4eaaae14319e263d54478ce4d6e"
+ },
+ {
+  "id": "elder-magic",
+  "nome": "Elder Magic",
+  "autor": "Vindsvept",
+  "grupo": "mystery",
+  "dur": 235,
+  "url": "https://assets.atlas-vtt.dev/starter/vindsvept-1/mystery/elder-magic.opus",
+  "sha256": "8775052c7732021383ce9dfc7454e527835c50c9fc14c9018981be4ce7aa4815"
+ },
+ {
+  "id": "necromancer",
+  "nome": "Necromancer",
+  "autor": "Vindsvept",
+  "grupo": "dread",
+  "dur": 249,
+  "url": "https://assets.atlas-vtt.dev/starter/vindsvept-1/dread/necromancer.opus",
+  "sha256": "0bc02156f0f6e4ec4beafdfb405c374eba41adb6dc30ac5d51d146830d6f3cf7"
+ },
+ {
+  "id": "last-stand",
+  "nome": "Last Stand",
+  "autor": "Vindsvept",
+  "grupo": "battle",
+  "dur": 249,
+  "url": "https://assets.atlas-vtt.dev/starter/vindsvept-1/battle/last-stand.opus",
+  "sha256": "255561f569cfafd23994a4ba3cf1a0af66262044064dbaa5844f7f0d334930d4"
+ },
+ {
+  "id": "the-lucent-rime",
+  "nome": "The Lucent Rime",
+  "autor": "Vindsvept",
+  "grupo": "winter",
+  "dur": 253,
+  "url": "https://assets.atlas-vtt.dev/starter/vindsvept-1/winter/the-lucent-rime.opus",
+  "sha256": "3e90a56ce0cf96ab76303cb083dd892a6e75c04da05005312829aa62a9755cda"
+ },
+ {
+  "id": "three-sheets-to-the-wind",
+  "nome": "Three Sheets to the Wind",
+  "autor": "Scott Buckley",
+  "grupo": "tavern",
+  "dur": 200,
+  "url": "https://assets.atlas-vtt.dev/starter/scott-buckley-1/tavern/three-sheets-to-the-wind.opus",
+  "sha256": "357ab1074d434e1ea2a55bf46bf63e86c551b2b8358db8d8ea741b4ee492201a"
+ },
+ {
+  "id": "into-the-wilds",
+  "nome": "Into The Wilds",
+  "autor": "Scott Buckley",
+  "grupo": "journey",
+  "dur": 247,
+  "url": "https://assets.atlas-vtt.dev/starter/scott-buckley-1/journey/into-the-wilds.opus",
+  "sha256": "1c4adee5afab46cd7d1335d0dcf9116a3ce18d7f0ca31b292506003b64e88b35"
+ },
+ {
+  "id": "amberlight",
+  "nome": "Amberlight",
+  "autor": "Scott Buckley",
+  "grupo": "calm",
+  "dur": 283,
+  "url": "https://assets.atlas-vtt.dev/starter/scott-buckley-1/calm/amberlight.opus",
+  "sha256": "23b64a7752b15775e2168507d1ef21abddbb269a1a831c2351263b0fb2788ccf"
+ },
+ {
+  "id": "undertow",
+  "nome": "Undertow",
+  "autor": "Scott Buckley",
+  "grupo": "sorrow",
+  "dur": 250,
+  "url": "https://assets.atlas-vtt.dev/starter/scott-buckley-1/sorrow/undertow.opus",
+  "sha256": "6ce295667a1f98b3bed41e281aa7cee902ab1ecf205fa291e274b585a3aead10"
+ },
+ {
+  "id": "the-illusionist",
+  "nome": "The Illusionist",
+  "autor": "Scott Buckley",
+  "grupo": "mystery",
+  "dur": 215,
+  "url": "https://assets.atlas-vtt.dev/starter/scott-buckley-1/mystery/the-illusionist.opus",
+  "sha256": "4fd24d8989d2a6243b759c4497f3f51c7b48fd4ed6fa842771412da1602cb296"
+ },
+ {
+  "id": "the-old-ones",
+  "nome": "The Old Ones",
+  "autor": "Scott Buckley",
+  "grupo": "dread",
+  "dur": 302,
+  "url": "https://assets.atlas-vtt.dev/starter/scott-buckley-1/dread/the-old-ones.opus",
+  "sha256": "8dde08542904d1919e2d91b5fdea2f547c4a6b1af92d027f645d1ff1e11663c8"
+ },
+ {
+  "id": "juggernaut",
+  "nome": "Juggernaut",
+  "autor": "Scott Buckley",
+  "grupo": "battle",
+  "dur": 222,
+  "url": "https://assets.atlas-vtt.dev/starter/scott-buckley-1/battle/juggernaut.opus",
+  "sha256": "75771f5971d6fbe59fd0073146025b0f3f738e686d2bd1737085b05c08894655"
+ },
+ {
+  "id": "snowfall",
+  "nome": "Snowfall",
+  "autor": "Scott Buckley",
+  "grupo": "winter",
+  "dur": 248,
+  "url": "https://assets.atlas-vtt.dev/starter/scott-buckley-1/winter/snowfall.opus",
+  "sha256": "22d01637e22367aeb72b0740561122c1053846b05e89ac01a0e8d4245a1700f7"
+ },
+ {
+  "id": "petrichor",
+  "nome": "Petrichor",
+  "autor": "Scott Buckley",
+  "grupo": "realms",
+  "dur": 271,
+  "url": "https://assets.atlas-vtt.dev/starter/scott-buckley-1/realms/petrichor.opus",
+  "sha256": "40f07d9a6837540ce3f7e916862eaceb49bb1532bcf77109d3373d514aa9d022"
+ },
+ {
+  "id": "shadows-and-dust",
+  "nome": "Shadows and Dust",
+  "autor": "Scott Buckley",
+  "grupo": "realms",
+  "dur": 408,
+  "url": "https://assets.atlas-vtt.dev/starter/scott-buckley-1/realms/shadows-and-dust.opus",
+  "sha256": "3f08a66fafb54951d27606bca8fc23dd5c443657e3970a0b8758342294a7e600"
+ }
+]
