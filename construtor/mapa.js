@@ -133,8 +133,8 @@ var HTMapa = (function () {
     mp.casas = (o.casas || []).filter(function (c) { return CASA[c.p] && TELHADO[c.t] && c.w > 0 && c.d > 0 }); mp.objs = (o.objs || []).filter(function (q) { return OBJ[q.t] }); mp.gente = (o.gente || []).filter(function (q) { return GENTE[q.t] }); return mp;
   }
   /* fotografia para desfazer: cópia rasa dos vetores e o texto das listas */
-  function foto(mp) { var f = { nome: mp.nome, luz: mp.luz, seq: mp.seq, l: JSON.stringify([mp.casas, mp.objs, mp.gente]) }; ARR.forEach(function (k) { f[k] = mp[k].slice() }); return f }
-  function volta(mp, f) { mp.nome = f.nome; mp.luz = f.luz; mp.seq = f.seq; ARR.forEach(function (k) { mp[k].set(f[k]) }); var l = JSON.parse(f.l); mp.casas = l[0]; mp.objs = l[1]; mp.gente = l[2] }
+  function foto(mp) { var f = { cols: mp.cols, rows: mp.rows, tipo: mp.tipo, nome: mp.nome, luz: mp.luz, seq: mp.seq, l: JSON.stringify([mp.casas, mp.objs, mp.gente]) }; ARR.forEach(function (k) { f[k] = mp[k].slice() }); return f }
+  function volta(mp, f) { mp.cols = f.cols; mp.rows = f.rows; mp.tipo = f.tipo; mp.nome = f.nome; mp.luz = f.luz; mp.seq = f.seq; ARR.forEach(function (k) { if (mp[k].length === f[k].length) mp[k].set(f[k]); else mp[k] = f[k].slice() }); var l = JSON.parse(f.l); mp.casas = l[0]; mp.objs = l[1]; mp.gente = l[2] }
 
   /* ------------------------------------------------------------- perguntas ao mapa */
   function dentro(mp, x, z) { return x >= 0 && z >= 0 && x < mp.cols && z < mp.rows }

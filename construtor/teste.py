@@ -36,6 +36,7 @@ with sync_playwright() as p:
         if nome not in ('masmorra', 'caverna'): c.click('#sorteio >> text=Noite'); t.esp(200); conf(t.m('m.luz') == 'noite', 'hora: ' + nome)
         c.click('text=Usar este mapa'); t.esp(300); conf(t.ev('()=>!document.getElementById("app").classList.contains("sorteando")'), 'usar o mapa: ' + nome); c.click('#bInicio'); t.esp(200)
     conf(c.locator('#lista .mp').count() == 7, 'sete mapas guardados', c.locator('#lista .mp').count())
+    t.ev('()=>{var m=HTGera.gera("vilarejo",{semente:9,tam:0});HTUI.abre(m);HTUI.salva(true)}'); g0 = t.grava(); c.click('#bMais'); c.click('text=Sortear de novo'); t.esp(200); c.click('#sorteio >> text=Grande'); t.esp(300); c.click('text=Usar este mapa'); t.esp(200); conf(t.m('m.cols') > 28, 'sortear de novo com outro tamanho'); c.click('#bDesfaz'); t.esp(300); conf(t.m('H.grava(m)').split('"solo"')[1].split('"seq"')[0] == g0.split('"solo"')[1].split('"seq"')[0] and t.m('m.cols') == json.loads(g0)['cols'], 'o mapa anterior volta com desfazer', (t.m('m.cols'), json.loads(g0)['cols'])); c.click('#bRefaz'); t.esp(300); conf(t.m('m.cols') > 28, 'e o novo volta com refazer')
     # chão
     t.branco(); t.ferr('chao'); zero = t.grava(); t.arrasta((3.5, 12.5), (20.5, 12.5)); terra = t.m('Array.from(m.solo).filter(v=>v===H.T.terra).length'); conf(terra >= 34, 'pincel pinta sem falhas', terra)
     c.click('#bandeja >> text=Área'); c.click('#bandeja .it:has-text("Laje de pedra")'); t.arrasta((5.5, 3.5), (9.5, 6.5)); conf(t.m('Array.from(m.solo).filter(v=>v===H.T.laje).length') == 20, 'área 5 x 4')
