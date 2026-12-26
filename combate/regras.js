@@ -278,6 +278,8 @@ var MAGIAS = {
   'silencio': { rod: 100, nome: 'Silêncio', en: 'Silence', circ: 2, tempo: 'acao', alcance: 120, alvo: 'ponto', raio: 20, conc: 1, zona: 'silencio' },
   'vinculo-protecao': { rod: 600, nome: 'Vínculo de Proteção', en: 'Warding Bond', circ: 2, tempo: 'acao', alcance: 5, alvo: 'aliado', efeito: 'vinculo', apoio: 'vinculo' },
   'sopro-dragao': { rod: 10, nome: 'Sopro do Dragão', en: "Dragon's Breath", circ: 2, tempo: 'bonus', alcance: 5, alvo: 'aliado', conc: 1, efeito: 'sopro', apoio: 'sopro', dano: '3d6' },
+  'sopro-raca-cone': { interna: 1, nome: 'Sopro (cone)', en: 'Breath Weapon', circ: 0, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 15, de: 'si' }, salv: 'des', metade: 1, sopraRaca: 1 },
+  'sopro-raca-linha': { interna: 1, nome: 'Sopro (linha)', en: 'Breath Weapon', circ: 0, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'linha', tam: 30, larg: 5, de: 'si' }, salv: 'des', metade: 1, sopraRaca: 1 },
   'sopro-exala': { interna: 1, nome: 'Sopro do Dragão (exalar)', en: 'Dragon Breath (exhale)', circ: 0, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 15, de: 'si' }, salv: 'des', metade: 1, sopro: 1 },
   /* etapa 8, 7ª parte */
   'passos-sem-pegadas': { rod: 600, nome: 'Passos sem Pegadas', en: 'Pass without Trace', circ: 2, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, efeito: 'passosSP', apoio: 'passosSP' },

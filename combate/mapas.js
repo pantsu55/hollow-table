@@ -1173,5 +1173,33 @@ var MAPAS = {
     testes: [
       'Golpe pesado (Atirador e Armas Grandes). Sentinela e Duelista reagem. Sortudo pergunta quando o golpe erraria.',
       'Líder começa dando PV temporários a todos. Kit de curandeiro, empurrão com escudo, golpe com o cabo.']
+  },
+  etapa17c: {
+    id: 'etapa17c', nome: 'Etapa 17 · Raças (2ª)', cols: 14, rows: 11, luz: 'dia',
+    desc: 'Sopro, magias da raça e traços.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Vermelho', x: 2, z: 1, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'draconato', sr: 'vermelho', lvl: 5, nome: 'Vermelho' } },
+      { id: 'goblin', n: 'Goblin A', x: 5, z: 1, f: [0, 1] },
+      { id: 'zarek', n: 'Negro', x: 2, z: 2, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'draconato', sr: 'negro', lvl: 5, nome: 'Negro' } },
+      { id: 'goblin', n: 'Goblin B', x: 5, z: 2, f: [0, 1] },
+      { id: 'zarek', n: 'Meio-Orc', x: 2, z: 3, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'meioorc', lvl: 5, nome: 'Meio-Orc' } },
+      { id: 'goblin', n: 'Goblin C', x: 5, z: 3, f: [0, 1] },
+      { id: 'zarek', n: 'Diabo', x: 2, z: 4, f: [1, 0], cfg: { cls: 'ladino', sub: 'ladrao', race: 'tiferino', sr: 'asmodeus', lvl: 5, nome: 'Diabo' } },
+      { id: 'goblin', n: 'Goblin D', x: 5, z: 4, f: [0, 1] },
+      { id: 'zarek', n: 'Drow', x: 2, z: 5, f: [1, 0], cfg: { cls: 'ladino', sub: 'ladrao', race: 'elfo', sr: 'drow', lvl: 5, nome: 'Drow' } },
+      { id: 'goblin', n: 'Goblin E', x: 5, z: 5, f: [0, 1] },
+      { id: 'zarek', n: 'Hobgoblin', x: 2, z: 6, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'hobgoblin', lvl: 5, nome: 'Hobgoblin' } },
+      { id: 'goblin', n: 'Goblin F', x: 5, z: 6, f: [0, 1] },
+      { id: 'zarek', n: 'Lebre', x: 2, z: 7, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'leporino', lvl: 5, nome: 'Lebre' } },
+      { id: 'goblin', n: 'Goblin G', x: 5, z: 7, f: [0, 1] },
+      { id: 'zarek', n: 'Casco', x: 2, z: 8, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'tartaruga', lvl: 5, nome: 'Casco' } },
+      { id: 'goblin', n: 'Goblin H', x: 5, z: 8, f: [0, 1] },
+      { id: 'zumbi', n: 'Zumbi', x: 11, z: 5, f: [0, 1] }],
+    testes: [
+      'Draconato: Sopro (cone ou linha). Tiefling e Drow: magia da raça uma vez, sem espaço. Meio-orc não cai na primeira vez.',
+      'Hobgoblin e Leporino corrigem salvaguarda que falharia. Tartaruga se recolhe na carapaça.']
   }
 };

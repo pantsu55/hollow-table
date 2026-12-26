@@ -1,0 +1,18 @@
+# Etapa 17 (raças, 2ª parte): sopro, magias da raça, Resistência Implacável, Ataques Selvagens, carapaça
+exec(open('/tmp/vila/c_etapa9_base.py').read())
+def zera(q):
+    G("G.U.forEach(function(u){Object.assign(u.rec,u.fi.recursos);u.hp=u.hpMax;u.ef={};u.implacavelUsado=false;u.aparenciasUsado=false;u.morto=false;u.reacao=true;if(u.team==='b')u.hp=u.hpMax=200})"); vez(q)
+ev("__G.reacoes('sempre')")
+zera('Vermelho'); confere('sopro de fogo em cone', G("return [%s.fi.sopro.tipo,%s.fi.sopro.linha,%s.fi.sopro.salv]"%((u_('Vermelho'),)*3)), ['fogo',False,'des'])
+G("G.menu()"); confere('Sopro no menu', bool(item('Sopro')), True)
+h=U('Goblin A')['hp']; d20(*([1]*8)); Ga("await G.conjurar(%s,'sopro-raca-cone',null,[%s.x+2,%s.z])"%((u_('Vermelho'),)*3)); pronto(); d20(); confere('sopro fere e gasta o uso', (U('Goblin A')['hp']<h, G("return %s.rec.soproRaca"%u_('Vermelho'))), (True, 0))
+confere('negro sopra em linha', G("return %s.fi.sopro.linha"%u_('Negro')), True)
+zera('Meio-Orc'); G("%s.hp=3"%u_('Meio-Orc')); Ga("await G.dano(%s,5,'cortante')"%u_('Meio-Orc')); pronto(); confere('Resistência Implacável', U('Meio-Orc')['hp'], 1)
+Ga("await G.dano(%s,5,'cortante')"%u_('Meio-Orc')); pronto(); confere('só uma vez', U('Meio-Orc')['hp'], 0)
+zera('Meio-Orc'); poe('Goblin C',U('Meio-Orc')['x']+1,U('Meio-Orc')['z']); limpalog(); d20(20,20); Ga("await G.atacar(%s,%s,%s.fi.armas[0])"%(u_('Meio-Orc'),u_('Goblin C'),u_('Meio-Orc'))); pronto(); d20(); confere('Ataques Selvagens no crítico', logtem('Ataques Selvagens'), True)
+zera('Diabo'); ids=G("return %s.fi.racaMagias||[]"%u_('Diabo')); confere('Repreensão e Escuridão da raça', sorted(ids), ['escuridao','repreensao-infernal'])
+confere('conjura sem espaço', G("return G.circulosPossiveis(%s,'escuridao')"%u_('Diabo')), [2])
+G("G.gastaEspaco(%s,G.mgDe(%s,'escuridao'))"%(u_('Diabo'),u_('Diabo'))); confere('uma vez só', G("return G.circulosPossiveis(%s,'escuridao')"%u_('Diabo')), [])
+confere('magias do drow', len(G("return %s.fi.racaMagias||[]"%u_('Drow')))>0, True)
+zera('Casco'); c0=G("return G.ca(%s)"%u_('Casco')); G("G.menu()"); escolhe('Recolher na carapaça'); pronto(); confere('+4 de CA', G("return G.ca(%s)"%u_('Casco'))-c0, 4)
+zera('Hobgoblin'); G("%s.x=2;%s.z=2"%(u_('Meio-Orc'),u_('Meio-Orc'))); limpalog(); d20(8,8); Ga("await G.salvaguarda(%s,'sab',11,'teste')"%u_('Hobgoblin')); pronto(); d20(); confere('Salvar as Aparências', logtem('Salvar as Aparências'), True)

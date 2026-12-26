@@ -244,13 +244,14 @@ function combatente(f, op) {
   var conjDe = {}, magias = [], outras = [], grat = {}, rac = {}, atRac = sr && sr.spat || r && r.spat; if (atRac === 'esc') atRac = S.rspat;
   if (c) C5.com(S, function () { K.freeSpells().forEach(function (x) { grat[x[0]] = 1 }); K.raceSpells().forEach(function (x) { if (x[0]) rac[x[0]] = 1 }) });
   ((S.sp || {}).rc || []).forEach(function (x) { rac[x] = 1 });
-  var prep = null, conta = c && k5 && k5.m === 'book' ? C5.com(S, function () { return K.spCounts() }) : null;
+  var racLimite = [], prep = null, conta = c && k5 && k5.m === 'book' ? C5.com(S, function () { return K.spCounts() }) : null;
   if (conta) { var gk = (S.sp.k || []).slice(); prep = (S.sp.prep || gk.filter(function (x) { return AUTO[x] }).concat(gk.filter(function (x) { return !AUTO[x] }))).slice(0, conta.prep) }
   (sh.spl || []).forEach(function (key) {
     var x = IX.sp[key]; if (!x) return; var daRaca = rac[key] && !grat[key] && !((S.sp || {}).c || []).some(function (y) { return y === key }) && !((S.sp || {}).k || []).some(function (y) { return y === key });
     var fora = prep && x[2] > 0 && !grat[key] && !daRaca && prep.indexOf(key) < 0;
     /* magia de círculo dada pela raça tem uso próprio (sem espaço): fica para a etapa das raças */
     if (AUTO[key] && !fora && !(daRaca && x[2] > 0)) { magias.push(AUTO[key]); if (daRaca && atRac && (!conj || conj.atr !== atRac)) conjDe[AUTO[key]] = cj(atRac) }
+    else if (!op.semMagiaRaca && AUTO[key] && daRaca && x[2] > 0 && x[2] <= 2) { magias.push(AUTO[key]); racLimite.push(AUTO[key]); if (atRac && (!conj || conj.atr !== atRac)) conjDe[AUTO[key]] = cj(atRac) }
     else outras.push({ k: key, nome: semEn(x[1]), en: (x[1].match(/\(([^)]*)\)\s*$/) || [])[1] || '', circ: x[2], texto: x[10], tempo: x[4], alcance: x[5], obs: fora ? 'no grimório, não preparada' : daRaca ? 'da raça' : '' });
   });
   if (!conj && magias.length && atRac) { conj = cj(atRac); conjDe = {} }
@@ -388,6 +389,9 @@ function combatente(f, op) {
   if (temTr('Imunidade a Veneno')) fi.imuneCond = ['envenenado'];
   if (fem) fi.fem = 1; if (esp.length) fi.especialista = esp; if (livres.length) fi.livres = livres; if (acoesExtras.length) fi.acoesExtras = acoesExtras;
   fi.tracosR = tr.map(function (t) { return t[0] });
+  if (racLimite.length) { fi.racaMagias = racLimite; racLimite.forEach(function (id) { rec['raca_' + id] = 1 }) }
+  if (temTr('Sopro') && sr && sr.dmg) fi.sopro = { tipo: sr.dmg, linha: ['negro', 'azul', 'latao', 'bronze', 'cobre'].indexOf(sr.k) >= 0, salv: ['verde', 'prata', 'branco'].indexOf(sr.k) >= 0 ? 'con' : 'des', cd: 8 + prof + mods.con };
+  if (fi.sopro) rec.soproRaca = 1;
   if (feats.length) { fi.talentos = feats.slice(); if (feats.indexOf('sortudo') >= 0) rec.sorte = 3; if (feats.indexOf('atirador') >= 0) fi.ignoraCob = 1; }
   if (resist.length) fi.resist = uniq(resist); if (temTr('Imunidade a Veneno')) fi.imune = ['veneno']; if (r && r.sz === 'P') fi.pequeno = 1;
   /* monge da Sombra e dos Quatro Elementos: magias pagas com ki (CD e ataque pela Sabedoria); Alma Solar e Eu Astral */
@@ -426,7 +430,7 @@ function cria(cfg) {
 var HEROIS = {
   zarek: { nome: 'Zarek', cls: 'guerreiro', sub: 'mestre', race: 'tiferino', sr: 'asmodeus', lvl: 5, m: 'man', vis: 'zarek', bg: 'soldado', base: { for: 14, des: 12, con: 16, int: 10, sab: 12, car: 12 }, asi: { 4: { t: 'asi', a: 'for', b: 'for' } }, sk: { cls: ['percepcao', 'sobrevivencia'] }, ch: { estg: ['defesa'] },
     itens: [{ n: 'Cota de malha' }, { n: 'Machado de batalha', id: 'machado' }, { n: 'Tocha', q: 10 }],
-    op: { fixo: { classe: 'Guerreiro 5 · tiefling', texto: 'Ataque Extra; Retomar o Fôlego; Surto de Ação. Resistência a fogo.' } } },
+    op: { semMagiaRaca: 1, fixo: { classe: 'Guerreiro 5 · tiefling', texto: 'Ataque Extra; Retomar o Fôlego; Surto de Ação. Resistência a fogo.' } } },
   vesh: { nome: 'Vesh', cls: 'ladino', sub: 'ladrao', race: 'humano', sr: 'padrao', lvl: 5, m: 'man', vis: 'vesh', bg: 'criminoso', base: { for: 9, des: 15, con: 13, int: 11, sab: 11, car: 13 }, asi: { 4: { t: 'asi', a: 'des', b: 'des' } }, skExato: 1, sk: { cls: ['acrobacia', 'atletismo', 'investigacao', 'percepcao', 'prestidigitacao'] }, exp: ['furtividade', 'prestidigitacao'],
     itens: [{ n: 'Couro batido' }, { n: 'Rapieira', id: 'rapieira' }, { n: 'Tocha', q: 10 }],
     op: { fixo: { classe: 'Ladina 5 · ladra', texto: 'Ataque Furtivo 3d6; Ação Ardilosa; Esquiva Sobrenatural; Mãos Rápidas (poção como ação bônus); escalar não custa movimento extra.' } } },
