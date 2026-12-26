@@ -10,8 +10,9 @@ Nada daqui vai ao ar sem o Gabriel aprovar.
   `git fetch && git checkout app && git merge origin/main && git push`. Conflito: não force; descreva no Andamento.
 - Cada etapa num ramo próprio, `app-a1`, `app-a2`…, criado a partir do `app`. Se a etapa depende de outra que ainda
   não foi publicada (coluna "Depende de" na tabela), crie a partir do ramo dela e diga isso no Andamento.
-- Rodada automática nunca faz commit, merge ou push no `main`, nem aplica migração no banco: a publicação é feita na
-  conversa do projeto, com o Gabriel (abaixo).
+- Desde 26/12/2026 as melhorias do app são feitas com o Gabriel, na conversa do projeto, nunca por rodada automática.
+  Publicação e migração no banco, só com o ok dele (abaixo).
+- `sons`: o teste da nova mesa de som (pasta `mesa-de-som/`, guia em `mesa-de-som/LEIA.md`). `mapas`: o construtor de mapas.
 
 ## Mapa do código
 
@@ -96,8 +97,8 @@ Nada daqui vai ao ar sem o Gabriel aprovar.
 3. Na conversa do projeto, com o ok dele: merge do ramo da etapa no `main`; `APP_VER` +0.00.01 e o mesmo número no
    `tactics.js?v=` do `jogar.html` e no `estilo.css?v=` das quatro páginas; `?v=` de `mapa.js`/`canal.js` e `CR_VER` (em
    `jogar.html`, para `criador*.js`) se mudaram; a pasta `dev/` não vai para o `main`; migrações da etapa aplicadas no
-   Supabase; `python3 dev/fumaca.py .` ok; push no `main`. Depois: merge do `main` no `app`, Situação **Publicada**,
-   uma linha no Andamento com a versão.
+   Supabase; `python3 dev/fumaca.py .` ok; push no `main`. Depois: merge do `main` no `app` (confira que `git diff --stat main app -- . ':!dev'`
+   sai vazio), Situação **Publicada**, uma linha no Andamento com a versão.
 4. Etapa que depende de outra não publicada só sai junto com ela, e as duas precisam estar aprovadas.
 
 ## Músicas (etapa A10)
@@ -117,7 +118,9 @@ Nada daqui vai ao ar sem o Gabriel aprovar.
 ## Referências do Atlas VTT (só ideias)
 
 As melhorias vieram do Atlas VTT (plugin do Obsidian). O código dele é AGPL-3.0: **não copie código nem arquivos**,
-escreva do jeito do Hollow Table. Documentação: https://atlas-vtt.dev/docs. O que vale saber:
+escreva do jeito do Hollow Table. Exceção pedida pelo Gabriel em 26/12/2026: os sons que ele oferece têm licença própria e
+podem ser usados, com crédito: seis ambientes (CC0) e as músicas de Vindsvept e Scott Buckley (CC BY 4.0). O som do
+cronômetro dele é AGPL e não entra. Documentação: https://atlas-vtt.dev/docs. O que vale saber:
 
 - **Clima (mood)**: mistura salva com nome, cor, música e até oito ambientes, cada um com volume e eco. Ao trocar, o que
   os dois climas têm em comum continua sem corte; transição de 4 s entre faixas de música. "Parar tudo" vira
