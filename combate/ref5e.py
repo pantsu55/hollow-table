@@ -35,6 +35,8 @@ def limpa(t):
     # {@damage 3d8} -> 3d8 ; {@condition blinded|PHB|cego} -> cego/blinded
     def tag(m):
         partes = m.group(2).split("|")
+        if m.group(1) == "quickref":   # {@quickref difficult terrain||3}: o 3 é a página, não o texto
+            return partes[4] if len(partes) > 4 and partes[4] else partes[0]
         return partes[2] if len(partes) > 2 and partes[2] else partes[0]
     return re.sub(r"\{@(\w+) ([^}]*)\}", tag, t)
 
