@@ -160,5 +160,23 @@ Object.keys(MAPAS).forEach(function (m) { (MAPAS[m].def || []).forEach(function 
   if (r && x.sr) eq(onde + 'sub-raça ' + x.sr, r.subs.some(function (s) { return s.k === x.sr }), true);
 }) });
 console.log(tot + ' fichas, ' + n + ' contas conferidas');
+/* etapa 17: talentos que dão magia, manobra, estilo, metamagia ou invocação, em todas as classes e com cada classe do Iniciado em Magia */
+['adepto-marcial', 'iniciado-luta', 'adepto-metamagia', 'adepto-mistico', 'toque-feerico', 'toque-sombrio', 'iniciado-magia', 'iniciado-artifice', 'cozinheiro', 'envenenador', 'telepatico'].forEach(function (t) {
+  D.classes.forEach(function (c) { confere({ cls: c.k, sub: c.subs[0].k, race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: t } } }) });
+});
+['bardo', 'bruxo', 'clerigo', 'druida', 'feiticeiro', 'mago'].forEach(function (k) {
+  var f = confere({ cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'iniciado-magia' } }, ch: { iniC: [k] } });
+  if (f) eq('Iniciado em Magia de ' + k + ': uma magia de 1º com um uso e dois truques', [(f.racaMagias || []).length, (f.magias || []).length], [1, 3]);
+});
+/* Adepto Místico: quem não é bruxo só recebe invocação sem pré-requisito */
+var am = F.cria({ cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'adepto-mistico' } }, ch: { inv: ['explosao-agonizante'] } });
+eq('sem pré-requisito', am.invT, ['armadura-sombras']);
+/* Iniciado em Luta no guerreiro: um segundo estilo, diferente do da classe */
+var il = F.monta({ cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'iniciado-luta' } }, ch: { estg: ['defesa', 'arquearia'] } });
+eq('dois estilos', il.ch.estg, ['defesa', 'arquearia']);
+/* Adepto Marcial com Técnica Superior: dois d6 a mais para o Mestre de Batalha */
+var mm = F.cria({ cls: 'guerreiro', sub: 'mestre', race: 'humano', sr: 'padrao', lvl: 5, ch: { estg: ['superior'] }, asi: { 4: { t: 'feat', f: 'adepto-marcial' } } });
+eq('dados de superioridade', [mm.recursos.superioridade, mm.dadoExtra, mm.dadoSup], [6, 2, 8]);
+
 if (erros.length) { console.log('ERR ' + erros.length + ' problemas'); erros.slice(0, 40).forEach(function (e) { console.log('ERR ' + e) }); process.exit(1) }
 console.log('fichas ok');

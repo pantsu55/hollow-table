@@ -406,7 +406,7 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 
 ### Raças e talentos (etapa 17, revista pelo texto dos livros em 26/12/2026)
 
-Mapas `etapa17a` e `etapa17c` (raças), `etapa17b` e `etapa17d` (talentos). Testes: `c_mapa_etapa17?.py`, as revisões `c_mapa_etapa17a_revisao`, `17b_revisao` e `17c_revisao`, e as fichas em `t_fichas.js`.
+Mapas `etapa17a` e `etapa17c` (raças), `etapa17b`, `etapa17d` e `etapa17e` (talentos). Testes: `c_mapa_etapa17?.py`, as revisões `c_mapa_etapa17a_revisao`, `17b_revisao` e `17c_revisao`, e as fichas em `t_fichas.js`.
 
 **Raças**
 - `rt(u, nome)` diz se a pessoa tem o traço (os nomes são os do criador). Os que têm usos são recursos da ficha: tabela `USOS_RACA` (`fichas.js`), descanso em `VOLTA` (`blocos.js`), nome em `NOME_REC`. Traço novo com usos = uma linha em cada uma.
@@ -426,7 +426,12 @@ Mapas `etapa17a` e `etapa17c` (raças), `etapa17b` e `etapa17d` (talentos). Test
 
 **Diferenças entre o livro e o texto do criador** (o jogo segue o livro): Magia do Elfo da Floresta dá Passos Longos e Passos sem Pegadas (o criador diz Pele de Árvore); a Resistência de Leviatã também vale contra encanto, medo, atordoamento e sono; o Renascido tem vantagem nas salvaguardas contra a morte.
 
-**Ainda faltam:** Adepto Marcial, Iniciado em Luta, Adepto em Metamagia, Adepto Místico, Tocado pelas Fadas, Tocado pelas Sombras, Iniciado em Magia, Iniciado Artífice, Telepático, os petiscos do Cozinheiro e os venenos do Envenenador. Sem efeito enquanto o jogo não tiver o que pedem: Combatente Montado (montaria), Explorador de Masmorras (portas secretas), Pistoleiro além de atirar de perto (armas de fogo), Camuflagem Rochosa (terreno rochoso). O Ataque Surpresa do bugbear só vale para quem ataca escondido um inimigo que ainda não agiu: marcar a surpresa no começo da batalha depende do Gabriel.
+**Talentos que dão escolhas (mapa `etapa17e`, teste `c_mapa_etapa17e`)**
+- Adepto Marcial, Adepto Místico, Adepto em Metamagia e Iniciado em Luta usam as listas que o criador já guarda (`ch.manobra`, `ch.inv`, `ch.meta`, `ch.estg`). Os dados d6 a mais ficam em `fi.dadoExtra` (quantos) e saem por último (`dadoDe`). Os 2 pontos do Adepto em Metamagia são o recurso `metaTal` (`pontosMeta`, `gastaMeta`): só pagam metamagia. Invocação de quem não é bruxo: `fi.invT` (`temInv` olha as duas listas), só sem pré-requisito (`d.filtro` na escolha). O guerreiro ganha um segundo estilo.
+- Tocado pelas Fadas e pelas Sombras, Iniciado em Magia e Iniciado Artífice: a escolha é do combate (`feericaM`, `sombriaM`, `iniC`, `iniT_<classe>`, `iniM_<classe>`, `artT`, `artM`), porque o criador ainda não a guarda; aparece sozinha no Trocar personagem. As listas têm só o que o combate já joga. A magia de 1º sai uma vez por descanso longo (`racaMagias`); com os espaços, conforme o texto de cada um.
+- Cozinheiro: petiscos (`rec.petiscos`; os dados a um aliado ficam em `u.petiscos`), `petiscoMenu`. Envenenador: `rec.venenoDoses`, efeito `venenoArma`, `venenoNoGolpe` (chamado por `atacar`).
+
+**Sem efeito no combate:** Telepático (Detectar Pensamentos não é magia de combate) e a ferramenta ou os utensílios que alguns talentos dão; o dado extra do Cozinheiro no descanso curto. Sem efeito enquanto o jogo não tiver o que pedem: Combatente Montado (montaria), Explorador de Masmorras (portas secretas), Pistoleiro além de atirar de perto (armas de fogo), Camuflagem Rochosa (terreno rochoso). O Ataque Surpresa do bugbear só vale para quem ataca escondido um inimigo que ainda não agiu: a marca de surpresa na preparação (decisão de 27/12) ainda está por fazer.
 
 ### Voltar e refazer a jogada (pedido do Gabriel, 14/12/2026)
 - Botões ◂ Voltar e Refazer ▸ nas Opções (linha Jogada). `marcaJogada()` guarda uma foto em `JOG` (até 120) sempre que o jogo para esperando o jogador: no fim de `acao()` e em `menu()` (começo de turno, ações livres). Fotos iguais não repetem; uma jogada nova depois de voltar apaga o que dava para refazer.

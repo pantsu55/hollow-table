@@ -1335,5 +1335,38 @@ var MAPAS = {
       'Agarra tem vantagem contra quem agarra e pode imobilizar (os dois ficam impedidos). Alerta: quem ataca escondido não ganha vantagem.',
       'Duas ataca com a outra mão mesmo sem armas leves e tem +1 de CA com uma arma em cada mão. Besteiro não recarrega e, depois da ação de Atacar com uma mão, atira com a besta de mão.',
       'Espreita se esconde no escuro mesmo de quem enxerga no escuro (ponha a luz em Noite) e, errando à distância, continua escondida. Mira dobra o alcance das magias de ataque. Mente empurra ou puxa com a ação bônus.']
+  },
+  etapa17e: {
+    id: 'etapa17e', nome: 'Etapa 17 · Talentos (3ª)', cols: 14, rows: 9, luz: 'dia',
+    desc: 'Talentos que dão manobra, estilo, metamagia, invocação ou magia; Cozinheiro e Envenenador.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Marcial', x: 1, z: 1, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'adepto-marcial' } }, nome: 'Marcial', ch: { manobra: ['ataque-derrubar', 'aparar'] } } },
+      { id: 'zarek', n: 'Lutador', x: 1, z: 2, f: [1, 0], cfg: { cls: 'barbaro', sub: 'berserker', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'iniciado-luta' } }, nome: 'Lutador', ch: { estg: ['defesa'] }, itens: [{ n: 'Camisão de malha' }, { n: 'Machado grande' }] } },
+      { id: 'zarek', n: 'Arcana', x: 1, z: 3, f: [1, 0], cfg: { cls: 'mago', sub: 'evocacao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'adepto-metamagia' } }, nome: 'Arcana', ch: { meta: ['sutil', 'acelerada'] } } },
+      { id: 'zarek', n: 'Mística', x: 1, z: 4, f: [1, 0], cfg: { cls: 'mago', sub: 'abjuracao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'adepto-mistico' } }, nome: 'Mística', ch: { inv: ['armadura-sombras'] } } },
+      { id: 'zarek', n: 'Fada', x: 1, z: 5, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'toque-feerico' } }, nome: 'Fada', ch: { feericaM: ['bane'] } } },
+      { id: 'zarek', n: 'Sombra', x: 1, z: 6, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'toque-sombrio' } }, nome: 'Sombra', ch: { sombriaM: ['false-life'] } } },
+      { id: 'zarek', n: 'Aprendiz', x: 7, z: 1, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'iniciado-magia' } }, nome: 'Aprendiz', ch: { iniC: ['mago'], iniT_mago: ['fire-bolt', 'mage-hand'], iniM_mago: ['shield'] } } },
+      { id: 'zarek', n: 'Inventora', x: 7, z: 3, f: [1, 0], cfg: { cls: 'ladino', sub: 'ladrao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'iniciado-artifice' } }, nome: 'Inventora', ch: { artT: ['fire-bolt'], artM: ['cure-wounds'] } } },
+      { id: 'zarek', n: 'Cozinheira', x: 7, z: 5, f: [1, 0], cfg: { cls: 'clerigo', sub: 'vida', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'cozinheiro' } }, nome: 'Cozinheira' } },
+      { id: 'zarek', n: 'Envenenadora', x: 7, z: 6, f: [1, 0], cfg: { cls: 'ladino', sub: 'assassino', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'envenenador' } }, nome: 'Envenenadora', itens: [{ n: 'Couro batido' }, { n: 'Rapieira' }, { n: 'Arco curto' }] } },
+      { id: 'goblin', n: 'Goblin A', x: 2, z: 1, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 2, z: 2, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 2, z: 3, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin D', x: 9, z: 1, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin E', x: 8, z: 6, f: [0, 1] }],
+    testes: [
+      'Marcial (guerreira campeã): dois golpes de manobra e um dado d6 (Derrubar e Aparar).',
+      'Lutador (bárbaro): estilo Defesa pelo talento, +1 de CA com armadura.',
+      'Arcana (maga): Magia Sutil e Acelerada com 2 pontos só de metamagia.',
+      'Mística (maga): Armadura das Sombras, sempre de Armadura Arcana.',
+      'Fada e Sombra: Passo Nebuloso ou Invisibilidade e uma magia de 1º, uma vez cada sem espaço.',
+      'Aprendiz e Inventora: truques e uma magia de 1º de outra classe.',
+      'Cozinheira: coma um petisco (ação bônus) ou dê a quem está ao lado.',
+      'Envenenadora: envenene a rapieira (ação bônus) e ataque.'
+    ]
   }
 };

@@ -56,10 +56,23 @@ var comCriador = C5.com, S_AGORA = null;
 C5.com = function (st, fn) { return comCriador(st, function (S) { var a = S_AGORA; S_AGORA = S; try { return fn(S) } finally { S_AGORA = a } }) };
 /* as escolhas que dependem de talento ou de estilo de luta (o criador monta as dele em choiceDefs) */
 var defsCriador = K.choiceDefs;
+function semPedido(o) { return !o[3] || o[3] === 'TCoE' }
 K.choiceDefs = function () {
   var L = defsCriador(), S0 = K.featsTaken ? K.featsTaken() : [], ch = (S_AGORA || {}).ch || {};
   if (['estg', 'estp', 'estr', 'estb'].some(function (k) { return (ch[k] || []).indexOf('superior') >= 0 && L.some(function (d) { return d.li === k }) })) L = L.concat([{ li: 'manobraT', label: 'Técnica Superior: manobra', n: 1 }]);
   if ([].concat(S0 || []).some(function (x) { return x === 'adepto-elemental' || (x && x.f === 'adepto-elemental') })) L = L.concat([{ li: 'elemento', label: 'Adepto Elemental: tipo de dano', n: 1 }]);
+  var tem = function (k) { return [].concat(S0 || []).some(function (x) { return x === k || (x && x.f === k) }) }, cls = (S_AGORA || {}).cls;
+  function de(li, label, n) { L = L.concat([{ li: li, label: label, n: n }]) }
+  /* Adepto Marcial, Adepto Místico, Adepto em Metamagia e Iniciado em Luta: o criador já os pede, nas listas das classes (manobra, inv, meta, estg). Aqui só se acerta o que falta nele */
+  if (tem('iniciado-luta') && cls === 'guerreiro') L = L.map(function (d) { return d.li === 'estg' ? { li: 'estg', label: d.label, n: d.n + 1 } : d });   /* "If you already have a style, the one you choose must be different" */
+  if (tem('adepto-mistico') && cls !== 'bruxo') L = L.map(function (d) { return d.li === 'inv' ? { li: 'inv', label: d.label, n: d.n, filtro: semPedido } : d });   /* "If the invocation has a prerequisite of any kind, you can choose that invocation only if you're a warlock who meets the prerequisite" */
+  if (tem('toque-feerico')) de('feericaM', 'Tocado pelas Fadas: magia de 1º', 1);
+  if (tem('toque-sombrio')) de('sombriaM', 'Tocado pelas Sombras: magia de 1º', 1);
+  if (tem('iniciado-magia')) {
+    var ic = (ch.iniC || [])[0] || 'mago'; if (!D.opts['iniT_' + ic]) ic = 'mago';
+    de('iniC', 'Iniciado em Magia: classe', 1); de('iniT_' + ic, 'Iniciado em Magia: truques', 2); de('iniM_' + ic, 'Iniciado em Magia: magia de 1º', 1);
+  }
+  if (tem('iniciado-artifice')) { de('artT', 'Iniciado Artífice: truque', 1); de('artM', 'Iniciado Artífice: magia de 1º', 1) }
   return L;
 };
 
@@ -92,7 +105,7 @@ var SUBCL = {
   'clerigo:guerra': { at: 'sab for con des car int' }, 'clerigo:tempestade': { at: 'sab for con des car int' }
 };
 /* opções preferidas (só o que muda o combate; o resto pega a primeira que servir) */
-var PREF_CH = { estg: ['defesa', 'duelismo'], estp: ['defesa', 'duelismo'], estr: ['arquearia', 'defesa'], estb: ['duelismo'], cac3: ['colosso'], totem3: ['urso'], pacto: ['lamina'], inv: ['explosao-agonizante', 'explosao-repulsiva', 'armadura-sombras'],
+var PREF_CH = { feericaM: ['bane', 'bless'], sombriaM: ['false-life', 'inflict-wounds'], iniC: ['mago'], iniT_mago: ['fire-bolt', 'mage-hand'], iniM_mago: ['shield'], artT: ['fire-bolt'], artM: ['cure-wounds'], estg: ['defesa', 'duelismo'], estp: ['defesa', 'duelismo'], estr: ['arquearia', 'defesa'], estb: ['duelismo'], cac3: ['colosso'], totem3: ['urso'], pacto: ['lamina'], inv: ['explosao-agonizante', 'explosao-repulsiva', 'armadura-sombras'],
   disc: ['punho-ar', 'chicote-agua', 'presas-serpente'], manobra: ['ataque-derrubar', 'ataque-preciso', 'contra-ataque'], manobraT: ['ataque-derrubar'], tiro: ['explosao', 'debilitante'], runa: ['fogo', 'pedra'], meta: ['acelerada', 'gemea'], infusao: ['defesa-aprimorada', 'arma-aprimorada', 'disparo-repetidor', 'arma-retornavel'], terra: ['floresta'], ancestral: ['vermelho'] };
 var TRUQUES = ['eldritch-blast', 'fire-bolt', 'sacred-flame', 'ray-of-frost', 'shocking-grasp', 'spare-the-dying', 'vicious-mockery', 'produce-flame', 'thorn-whip', 'shillelagh', 'toll-the-dead', 'chill-touch', 'guidance', 'mage-hand', 'minor-illusion', 'light', 'mending', 'prestidigitation'];
 var MAGIAS = ['magic-missile', 'bless', 'cure-wounds', 'healing-word', 'guiding-bolt', 'hunters-mark', 'sleep', 'fireball', 'mass-healing-word', 'haste', 'fly', 'scorching-ray', 'hold-person', 'misty-step', 'spider-climb', 'longstrider', 'expeditious-retreat',
@@ -101,6 +114,19 @@ var MAGIAS = ['magic-missile', 'bless', 'cure-wounds', 'healing-word', 'guiding-
 /* magias que o combate já sabe jogar: chave do criador -> id em R5.MAGIAS */
 var AUTO = {};
 Object.keys(R5.MAGIAS).forEach(function (id) { AUTO[R5.MAGIAS[id].ck || R5.MAGIAS[id].en.toLowerCase().replace(/'/g, '').replace(/\s+/g, '-')] = id });
+
+/* talentos que dão magia: as listas têm só o que o combate já sabe jogar */
+var INI_CLASSE = { bardo: ['brd', 'car', 'Bardo'], bruxo: ['bru', 'car', 'Bruxo'], clerigo: ['clr', 'sab', 'Clérigo'], druida: ['drd', 'sab', 'Druida'], feiticeiro: ['fei', 'car', 'Feiticeiro'], mago: ['mag', 'int', 'Mago'] };
+(function () {
+  function lista(circ, filtro) { return D.spells.filter(function (x) { return x[2] === circ && AUTO[x[0]] && filtro(x) }).map(function (x) { return [x[0], semEn(x[1]), x[10] || '', ''] }) }
+  function da(li) { return function (x) { return x[9].indexOf(li) >= 0 } }
+  function escola(a, b) { return function (x) { return x[3] === a || x[3] === b } }
+  D.opts.iniC = { t: 'Iniciado em Magia', o: Object.keys(INI_CLASSE).map(function (k) { return [k, INI_CLASSE[k][2], '', ''] }) };
+  Object.keys(INI_CLASSE).forEach(function (k) { D.opts['iniT_' + k] = { t: 'Truques', o: lista(0, da(INI_CLASSE[k][0])) }; D.opts['iniM_' + k] = { t: 'Magia de 1º círculo', o: lista(1, da(INI_CLASSE[k][0])) } });
+  D.opts.artT = { t: 'Truque de artífice', o: lista(0, da('art')) }; D.opts.artM = { t: 'Magia de artífice', o: lista(1, da('art')) };
+  D.opts.feericaM = { t: 'Adivinhação ou encantamento', o: lista(1, escola('adv', 'enc')) };
+  D.opts.sombriaM = { t: 'Ilusão ou necromancia', o: lista(1, escola('ilu', 'nec')) };
+})();
 
 /* completa(escolhidos, n, opcoes, preferidas): guarda o que vale e completa até n */
 function completa(tem, n, pode, pref) {
@@ -143,7 +169,7 @@ function monta(cfg) {
     /* opções de classe (estilo de luta, manobras, invocações...) */
     var ch = {};
     for (var vez = 0; vez < 2; vez++) K.choiceDefs().forEach(function (d) {
-      var pode = D.opts[d.li].o.filter(function (o) { return K.reqOk(o[3]) }).map(function (o) { return o[0] });
+      var pode = D.opts[d.li].o.filter(function (o) { return K.reqOk(o[3]) && (!d.filtro || d.filtro(o)) }).map(function (o) { return o[0] });
       S.ch[d.li] = ch[d.li] = completa(cfg.ch && cfg.ch[d.li], d.n, pode, ((P.ch && P.ch[d.li]) || []).concat(PREF_CH[d.li] || []));
     });
     /* perícias, especialização, idiomas e ferramentas */
@@ -441,6 +467,12 @@ function combatente(f, op) {
     var mT = ((S.ch || {}).manobraT || [])[0] || 'ataque-derrubar';
     if (rec.superioridade) { rec.superioridade++; fi.dadoExtra = 1; if (fi.manobras.indexOf(mT) < 0) fi.manobras.push(mT) } else { rec.superioridade = 1; fi.dadoSup = 6; fi.cdManobra = 8 + prof + Math.max(mods.for, mods.des); fi.manobras = [mT] }
   }
+  /* Adepto Marcial: "You gain one superiority die, which is a d6 (this die is added to any superiority dice you have from another source)"; CD 8 + proficiência + Força ou Destreza */
+  if (feat('adepto-marcial')) {
+    var mA = ((S.ch || {}).manobra || []).slice();
+    if (rec.superioridade) { rec.superioridade++; fi.dadoExtra = (fi.dadoExtra || 0) + 1 } else { rec.superioridade = 1; fi.dadoSup = 6; fi.cdManobra = 8 + prof + Math.max(mods.for, mods.des); fi.manobras = [] }
+    mA.forEach(function (k) { if (fi.manobras.indexOf(k) < 0) fi.manobras.push(k) });
+  }
   if (estilos['combate-cego']) fi.sentidos = Object.assign({}, fi.sentidos, { blindsight: Math.max(10, (fi.sentidos || {}).blindsight || 0) });
   if (estilos.grande) fi.armasGrandes = 1; if (estilos.interceptacao) fi.interceptacao = 1; if (estilos.arremesso) fi.arremesso = 1; if (estilos.protecao && escudo) fi.protecao = 1;
   if (estilos.desarmado) { fi.estiloDesarmado = 1; desarmado.dano = '1d' + (!escudo && !armas.some(function (a) { return a.id !== 'desarmado' }) ? 8 : 6) + (mods.for ? (mods.for > 0 ? '+' : '') + mods.for : '') }
@@ -499,6 +531,14 @@ function combatente(f, op) {
   if (feats.length) { fi.talentos = feats.slice(); if (feats.indexOf('sortudo') >= 0) rec.sorte = 3; if (feats.indexOf('furia-orc') >= 0) rec.furiaOrc = 1; if (feats.indexOf('sumir') >= 0) rec.sumir = 1;
     /* Telecinético: CD 8 + proficiência + o atributo que o talento aumentou */
     if (feats.indexOf('telecinetico') >= 0) { var tT = Object.keys(S.asi || {}).map(function (l) { return S.asi[l] }).concat(S.rfeat || []).filter(function (x) { return x && x.f === 'telecinetico' })[0]; fi.telecin = 8 + prof + mods[(tT && tT.fa) || 'int'] } }
+  function faDe(k) { var t = Object.keys(S.asi || {}).map(function (l) { return S.asi[l] }).concat(S.rfeat || []).filter(function (x) { return x && x.f === k })[0]; return (t && t.fa) || 'int' }
+  /* Adepto em Metamagia: duas opções e 2 pontos que "can be used only on Metamagic"; voltam no descanso longo */
+  if (feat('adepto-metamagia')) { fi.meta = ((S.ch || {}).meta || []).slice(); rec.metaTal = 2 }
+  /* Adepto Místico em quem não é bruxo: a invocação sem pré-requisito fica em fi.invT (no bruxo, ela já vem junto das dele) */
+  if (feat('adepto-mistico') && !fi.brux) { var livresI = D.opts.inv.o.filter(semPedido).map(function (o) { return o[0] }); fi.invT = ((S.ch || {}).inv || []).filter(function (k) { return livresI.indexOf(k) >= 0 }) }
+  /* Cozinheiro: petiscos feitos no descanso longo, tantos quanto a proficiência. Envenenador: doses iguais à proficiência */
+  if (feat('cozinheiro')) rec.petiscos = prof;
+  if (feat('envenenador')) rec.venenoDoses = prof;
   if (temTr('Tipo Feérico')) { fi.fada = 1; fi.humanoide = 0 }   /* fada e sangue de bruxa: "Your creature type is fey": magia que só pega humanoide não os alcança */
   if (resist.length) fi.resist = uniq(resist); if (temTr('Imunidade a Veneno')) fi.imune = ['veneno']; if (r && r.sz === 'P') fi.pequeno = 1;
   /* monge da Sombra e dos Quatro Elementos: magias pagas com ki (CD e ataque pela Sabedoria); Alma Solar e Eu Astral */
@@ -514,8 +554,8 @@ function combatente(f, op) {
   if (conj && estilos.abencoado) magias.push('chama-sagrada', 'orientacao'); if (conj && estilos.druidico) magias.push('produzir-chama', 'shillelagh');
   /* Invocações que dão magias (etapa 15): à vontade, sem espaço (Visão Mística, Visões Nebulosas, Vigor Infernal: "You can cast ... at will ... without expending a spell slot or material components")
      e uma vez por descanso longo com um espaço do pacto (Ladrão dos Cinco Destinos, Atolar a Mente, Sinal de Mau Agouro: "once using a warlock spell slot") */
-  if (fi.brux) {
-    var temI = function (k, n) { return fi.brux.inv.indexOf(k) >= 0 && fi.brux.nv >= (n || 2) }, aV = {}, uV = {}, sabe = magias.slice();
+  if (fi.brux || fi.invT) {
+    var temI = function (k, n) { if (fi.invT && fi.invT.indexOf(k) >= 0) return true; return !!fi.brux && fi.brux.inv.indexOf(k) >= 0 && fi.brux.nv >= (n || 2) }, aV = {}, uV = {}, sabe = magias.slice();
     if (temI('visao-mistica')) aV['detectar-magia'] = 1;
     if (temI('visoes-nebulosas')) aV['imagem-silenciosa'] = 1;
     if (temI('vigor-infernal')) aV['vitalidade-falsa'] = 1;
@@ -524,18 +564,31 @@ function combatente(f, op) {
     if (temI('sinal-agouro', 5)) { uV['rogar-maldicao'] = 'agouro'; rec.agouro = 1 }
     if (temI('manto-moscas', 5)) rec.moscas = 1;
     if (temI('tumba-levistus', 5)) rec.tumba = 1;
-    if (fi.brux.k === 'genio') rec.vaso = 1;   /* Recipiente do Gênio (Refúgio Engarrafado): uma vez por descanso longo */
-    Object.keys(aV).forEach(function (id) { if (sabe.indexOf(id) >= 0) aV[id] = 2 });   /* a classe também a conhece (Vitalidade Falsa, no Imortal): dá para gastar o espaço do pacto, no círculo dele */
+    if (fi.brux && fi.brux.k === 'genio') rec.vaso = 1;   /* Recipiente do Gênio (Refúgio Engarrafado): uma vez por descanso longo */
+    Object.keys(aV).forEach(function (id) { if (sabe.indexOf(id) >= 0 && fi.brux) aV[id] = 2 });   /* a classe também a conhece (Vitalidade Falsa, no Imortal): dá para gastar o espaço do pacto, no círculo dele */
     Object.keys(aV).concat(Object.keys(uV)).forEach(function (id) { magias.push(id) });
-    if (fi.brux.pacto === 'corrente') magias.push('encontrar-familiar');   /* Pacto da Corrente: "You learn the find familiar spell and can cast it as a ritual" */
+    if (fi.brux && fi.brux.pacto === 'corrente') magias.push('encontrar-familiar');   /* Pacto da Corrente: "You learn the find familiar spell and can cast it as a ritual" */
     fi.aVontade = aV; fi.umaVez = uV;
-    if (!conj && magias.length) conj = cj('car');
+    if (!conj && magias.length) conj = cj(fi.brux ? 'car' : faDe('adepto-mistico'));
   }
   /* Servo Homúnculo (infusão do Artífice, Caldeirão de Tasha p. 22): usa o bônus de ataque mágico, o nível e o bônus de proficiência dele */
   if (fi.artif && fi.artif.inf.indexOf('servo-homunculo') >= 0) fi.homunculo = { k: 'homunculo', pb: prof, nv: nv, int: mods.int, atq: prof + mods.int };   /* "your spell attack modifier": sem o +1 do Foco Aprimorado, que é só das jogadas de ataque mágico do artífice */
   if (conj) { fi.conjurador = conj; fi.magias = uniq(magias); if (Object.keys(conjDe).length) fi.conjDe = conjDe }
   /* talentos que dão magia uma vez por descanso, sem espaço. Magia do Elfo da Floresta: "You also learn the longstrider and pass without trace spells" (Xanathar, p. 75; o criador do app diz Pele de Árvore no lugar de Passos Longos) */
-  if (!op.semMagiaRaca) [['alta-magia-drow', ['levitacao', 'dissipar-magia'], 'car'], ['magia-elfo-floresta', ['passos-longos', 'passos-sem-pegadas'], 'sab'], ['teleporte-feerico', ['passo-nebuloso'], 'int']].forEach(function (x) { if (feats.indexOf(x[0]) < 0) return; if (!fi.conjurador) fi.conjurador = cj(x[2]); if (!fi.magias) fi.magias = []; x[1].forEach(function (id) { if (fi.magias.indexOf(id) < 0) { fi.magias.push(id); racLimite.push(id); if (fi.conjurador.atr !== x[2]) (fi.conjDe || (fi.conjDe = {}))[id] = cj(x[2]) } else if (racLimite.indexOf(id) < 0) { racLimite.push(id); racaMais[id] = 1 } }) });
+  /* [talento, magias de 1 uso, atributo, também com os espaços (Tasha e Iniciado em Magia da própria classe: "You can also cast the spell using any spell slots you have"), truques] */
+  var talMg = [['alta-magia-drow', ['levitacao', 'dissipar-magia'], 'car'], ['magia-elfo-floresta', ['passos-longos', 'passos-sem-pegadas'], 'sab'], ['teleporte-feerico', ['passo-nebuloso'], 'int']];
+  var chT = S.ch || {}, um = function (li) { return AUTO[(chT[li] || [])[0]] };
+  if (feat('toque-feerico')) talMg.push(['toque-feerico', ['passo-nebuloso', um('feericaM')], faDe('toque-feerico'), 1]);
+  if (feat('toque-sombrio')) talMg.push(['toque-sombrio', [AUTO.invisibility, um('sombriaM')], faDe('toque-sombrio'), 1]);
+  if (feat('iniciado-magia')) { var ic = INI_CLASSE[(chT.iniC || [])[0]] ? chT.iniC[0] : 'mago'; talMg.push(['iniciado-magia', [um('iniM_' + ic)], INI_CLASSE[ic][1], cls === ic, (chT['iniT_' + ic] || []).map(function (k) { return AUTO[k] })]) }
+  if (feat('iniciado-artifice')) talMg.push(['iniciado-artifice', [um('artM')], 'int', 1, [um('artT')]]);
+  if (feat('telepatico') && AUTO['detect-thoughts']) talMg.push(['telepatico', [AUTO['detect-thoughts']], faDe('telepatico'), 1]);
+  if (!op.semMagiaRaca) talMg.forEach(function (x) {
+    if (feats.indexOf(x[0]) < 0) return; if (!fi.conjurador) fi.conjurador = cj(x[2]); if (!fi.magias) fi.magias = [];
+    function poe(id) { if (fi.magias.indexOf(id) >= 0) return false; fi.magias.push(id); if (fi.conjurador.atr !== x[2]) (fi.conjDe || (fi.conjDe = {}))[id] = cj(x[2]); return true }
+    x[1].filter(Boolean).forEach(function (id) { var nova = poe(id); if (racLimite.indexOf(id) < 0) { racLimite.push(id); if (!nova || x[3]) racaMais[id] = 1 } });
+    (x[4] || []).filter(Boolean).forEach(poe);
+  });
   if (racLimite.length) { fi.racaMagias = racLimite; racLimite.forEach(function (id) { rec['raca_' + id] = 1 }); if (Object.keys(racaCirc).length) fi.racaCirc = racaCirc;
     if (S.race === 'fada' || S.race === 'hexblood') racLimite.forEach(function (id) { racaMais[id] = 1 });   /* "You can also cast either of those spells using any spell slots you have" */
     if (Object.keys(racaMais).length) fi.racaEspaco = racaMais;

@@ -73,7 +73,7 @@ function pericias() {
     h += '</div>';
     var defs = K.choiceDefs(); if (defs.length) {
       h += '<div class="bloco"><h3>Opções de classe</h3>';
-      defs.forEach(function (d) { var tem = S.ch[d.li] || [], ops = D.opts[d.li].o.filter(function (o) { return K.reqOk(o[3]) });
+      defs.forEach(function (d) { var tem = S.ch[d.li] || [], ops = D.opts[d.li].o.filter(function (o) { return K.reqOk(o[3]) && (!d.filtro || d.filtro(o)) });
         for (var i = 0; i < d.n; i++) h += '<label>' + n1(d.label) + (d.n > 1 ? ' ' + (i + 1) : '') + '<select data-t="ch" data-k="' + d.li + '" data-i="' + i + '">' + ops.map(function (o) { return opt(o[0], n1(o[1]), tem[i] === o[0]) }).join('') + '</select></label>' });
       h += '</div>';
     }
