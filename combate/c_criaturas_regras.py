@@ -1,5 +1,6 @@
 # Regras dos blocos de estatísticas das criaturas (etapa 5)
 exec(open('/tmp/vila/c_acao_base.py').read())
+semMagiaRaca()
 so('Zarek','Vesh','Goblin'); pv('Zarek',200); pv('Vesh',200)
 vez('Zarek'); poe('Zarek',5,7); poe('Vesh',2,12); poe('Goblin',2,2)
 def cria(k,x,z,t='b'): return ev("__G.poeCriatura(%s,%d,%d,%s)"%(json.dumps(k),x,z,json.dumps(t)))

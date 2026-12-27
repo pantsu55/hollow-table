@@ -2,6 +2,7 @@
 # (elas chegam com as magias, classes e talentos), o teste registra reações de mentira no Pip e confere que
 # cada momento chama a reação e que o efeito dela vale: desvantagem, total menor, CA, dano de volta, magia anulada, queda sem dano.
 exec(open('/tmp/vila/c_acao_base.py').read())
+semMagiaRaca()
 ev('__G.reacoes("sempre")')
 so('Zarek','Ilyra','Pip','Goblin'); pv('Goblin',80)
 vez('Zarek'); poe('Zarek',5,7); poe('Goblin',6,7); poe('Pip',4,8); poe('Ilyra',2,11)

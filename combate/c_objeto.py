@@ -1,6 +1,7 @@
 # Usar um Objeto: Poção de Cura (beber ou dar a um aliado a 1,5 m, até caído), kit de curandeiro (estabiliza sem teste),
 # primeiros socorros (Medicina CD 10) e frasco de óleo (ataque improvisado; o próximo dano de fogo soma +5)
 exec(open('/tmp/vila/c_acao_base.py').read())
+semMagiaRaca()
 so('Zarek','Senna','Pip','Ilyra','Goblin'); pv('Goblin',60)
 def L(): return ev('window.__LOG')
 # 1) ferido e sem ninguém por perto: bebe na hora

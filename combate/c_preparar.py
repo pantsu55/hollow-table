@@ -1,6 +1,7 @@
 # Preparar (ação): um ataque ou uma magia para a reação, disparados quando um inimigo chega ao alcance;
 # a magia é conjurada na hora (gasta o espaço e segura a concentração); tudo se perde no começo do próximo turno
 exec(open('/tmp/vila/c_acao_base.py').read())
+semMagiaRaca()
 so('Zarek','Ilyra','Senna','Goblin'); pv('Goblin',80)
 vez('Zarek'); poe('Zarek',5,7); poe('Goblin',8,7); poe('Ilyra',2,11); poe('Senna',2,12); G("G.menu()")
 escolhe('Preparar'); confere('página do Preparar', ev('__G.menu()'), ['Machado de Batalha','Ataque desarmado','◂ Voltar'])

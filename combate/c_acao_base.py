@@ -19,3 +19,6 @@ def item(rot):
     return ev("__G.item(%s)"%json.dumps(rot))
 def prev(): return ev("(function(){var p=document.querySelector('#pede .pv');return p?p.textContent:''})()")
 def tela(nome): pg.locator('#stage').screenshot(path='/tmp/vila/ui/%s.png'%nome)
+def semMagiaRaca(n='Zarek'):
+    """para os cenários que medem outra coisa: sem as magias da raça (Repreensão Infernal e Escuridão do tiefling), que abrem reação e entram no menu"""
+    G("var u=G.U[%d];u.fi.magias=[];u.fi.racaMagias=null"%N[n])

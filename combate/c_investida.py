@@ -1,5 +1,6 @@
 # Investida, Bote, Investida Atropelante e Implacável (etapa 5)
 exec(open('/tmp/vila/c_acao_base.py').read())
+semMagiaRaca()
 so('Zarek','Goblin'); pv('Zarek',300)
 vez('Zarek'); poe('Zarek',9,7); poe('Goblin',2,2)
 def cria(k,x,z,t='b'): return ev("__G.poeCriatura(%s,%d,%d,%s)"%(json.dumps(k),x,z,json.dumps(t)))

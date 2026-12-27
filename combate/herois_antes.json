@@ -58,7 +58,7 @@
   "livres": [
    "surto"
   ],
-  "texto": "Ataque Extra; Retomar o Fôlego; Surto de Ação. Resistência a fogo.",
+  "texto": "Ataque Extra; Retomar o Fôlego; Surto de Ação. Resistência a fogo; Repreensão Infernal e Escuridão uma vez por descanso longo.",
   "id": "zarek",
   "salvBonus": {
    "for": 6,
@@ -69,7 +69,16 @@
    "car": 2
   },
   "ini": 1,
-  "pp": 14
+  "pp": 14,
+  "conjurador": {
+   "atr": "car",
+   "cd": 13,
+   "ataque": 5
+  },
+  "magias": [
+   "repreensao-infernal",
+   "escuridao"
+  ]
  },
  "vesh": {
   "nome": "Vesh",
@@ -81,12 +90,12 @@
   "ca": 16,
   "desloc": 30,
   "atr": {
-   "for": 10,
+   "for": 9,
    "des": 18,
    "con": 14,
-   "int": 12,
-   "sab": 12,
-   "car": 14
+   "int": 11,
+   "sab": 11,
+   "car": 13
   },
   "prof": 3,
   "salv": [
@@ -94,10 +103,10 @@
    "int"
   ],
   "per": {
-   "atletismo": 3,
+   "atletismo": 2,
    "acrobacia": 7,
    "furtividade": 10,
-   "percepcao": 4
+   "percepcao": 3
   },
   "pericias": [
    "acrobacia",
@@ -136,18 +145,21 @@
    "astuta_esconder",
    "pocao_bonus"
   ],
-  "texto": "Ataque Furtivo 3d6; Ação Ardilosa; Esquiva Sobrenatural; Mãos Rápidas (poção como ação bônus); escalar não custa movimento extra.",
+  "texto": "Alerta (+5 na iniciativa); Ataque Furtivo 3d6; Ação Ardilosa; Esquiva Sobrenatural; Mãos Rápidas (poção como ação bônus); escalar não custa movimento extra.",
   "id": "vesh",
   "salvBonus": {
-   "for": 0,
+   "for": -1,
    "des": 7,
    "con": 2,
-   "int": 4,
-   "sab": 1,
-   "car": 2
+   "int": 3,
+   "sab": 0,
+   "car": 1
   },
-  "ini": 4,
-  "pp": 14
+  "ini": 9,
+  "pp": 13,
+  "talentos": [
+   "alerta"
+  ]
  },
  "ilyra": {
   "nome": "Ilyra",
@@ -209,14 +221,13 @@
    "raio-fogo",
    "raio-gelo",
    "toque-chocante",
+   "maos-magicas",
+   "badalar",
    "misseis",
    "sono",
    "escudo",
-   "passos-longos",
-   "recuo",
    "passo-nebuloso",
    "raio-ardente",
-   "patas-aranha",
    "bola-fogo",
    "voo",
    "velocidade"
@@ -266,10 +277,13 @@
    "furtividade": 10,
    "percepcao": 5
   },
-  "especialista": ["furtividade"],
+  "especialista": [
+   "furtividade"
+  ],
   "pericias": [
    "atletismo",
    "furtividade",
+   "intuicao",
    "natureza",
    "percepcao",
    "sobrevivencia"
@@ -301,10 +315,10 @@
    "2": 2
   },
   "magias": [
-   "crescer-espinhos",
    "marca",
    "passos-longos",
-   "curar"
+   "curar",
+   "crescer-espinhos"
   ],
   "recursos": {
    "pocao": 1
@@ -329,14 +343,14 @@
   "nivel": 5,
   "pv": 38,
   "ca": 16,
-  "desloc": 30,
+  "desloc": 25,
   "atr": {
-   "for": 14,
-   "des": 10,
+   "for": 13,
+   "des": 11,
    "con": 14,
-   "int": 10,
+   "int": 9,
    "sab": 18,
-   "car": 12
+   "car": 11
   },
   "prof": 3,
   "salv": [
@@ -344,7 +358,7 @@
    "car"
   ],
   "per": {
-   "atletismo": 2,
+   "atletismo": 1,
    "acrobacia": 0,
    "furtividade": 0,
    "percepcao": 4
@@ -360,8 +374,8 @@
     "id": "maca",
     "nome": "Maça",
     "alcance": 5,
-    "ataque": 5,
-    "dano": "1d6+2",
+    "ataque": 4,
+    "dano": "1d6+1",
     "tipo": "contundente",
     "anim": "corpo"
    }
@@ -378,24 +392,24 @@
   },
   "discipuloVida": 1,
   "magias": [
-   "acalmar-emocoes",
-   "arma-espiritual",
-   "auxilio",
-   "badalar",
-   "bencao",
    "chama-sagrada",
-   "curar",
-   "dissipar-magia",
-   "escudo-fe",
-   "espiritos-guardioes",
-   "imobilizar",
-   "orientacao",
-   "palavra",
-   "palavra-massa",
    "poupar",
-   "raio-guia",
+   "badalar",
+   "orientacao",
+   "bencao",
+   "curar",
    "restauracao-menor",
-   "sinal-esperanca"
+   "arma-espiritual",
+   "sinal-esperanca",
+   "palavra",
+   "raio-guia",
+   "imobilizar",
+   "palavra-massa",
+   "espiritos-guardioes",
+   "auxilio",
+   "dissipar-magia",
+   "acalmar-emocoes",
+   "escudo-fe"
   ],
   "recursos": {
    "pocao": 1,
@@ -404,17 +418,20 @@
   "acoesExtras": [
    "expulsar"
   ],
-  "texto": "Discípulo da Vida (+2 + círculo nas curas); Canalizar Divindade: Expulsar Mortos-Vivos (destrói até ND 1/2).",
+  "texto": "Halfling robusto (Sortudo, Corajoso, resiste a veneno); Discípulo da Vida (+2 + círculo nas curas); Canalizar Divindade: Expulsar Mortos-Vivos (destrói até ND 1/2).",
   "id": "pip",
   "salvBonus": {
-   "for": 2,
+   "for": 1,
    "des": 0,
    "con": 2,
-   "int": 0,
+   "int": -1,
    "sab": 7,
-   "car": 4
+   "car": 3
   },
   "ini": 0,
-  "pp": 14
+  "pp": 14,
+  "resist": [
+   "veneno"
+  ]
  }
 }

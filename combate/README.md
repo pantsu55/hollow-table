@@ -431,6 +431,8 @@ Mapas `etapa17a` e `etapa17c` (raças), `etapa17b`, `etapa17d` e `etapa17e` (tal
 - Tocado pelas Fadas e pelas Sombras, Iniciado em Magia e Iniciado Artífice: a escolha é do combate (`feericaM`, `sombriaM`, `iniC`, `iniT_<classe>`, `iniM_<classe>`, `artT`, `artM`), porque o criador ainda não a guarda; aparece sozinha no Trocar personagem. As listas têm só o que o combate já joga. A magia de 1º sai uma vez por descanso longo (`racaMagias`); com os espaços, conforme o texto de cada um.
 - Cozinheiro: petiscos (`rec.petiscos`; os dados a um aliado ficam em `u.petiscos`), `petiscoMenu`. Envenenador: `rec.venenoDoses`, efeito `venenoArma`, `venenoNoGolpe` (chamado por `atacar`).
 
+**Heróis de exemplo** (`HEROIS`, em `fichas.js`): seguem a classe e a raça como no livro (Zarek com as magias de tiefling, Vesh humana variante com Alerta, Ilyra com 9 magias preparadas, Senna com as três perícias, Pip halfling robusto). `herois_antes.json` guarda os números de referência. Cenário que mede outra coisa e não quer a reação do Zarek chama `semMagiaRaca()` (`c_acao_base.py`).
+
 **Sem efeito no combate:** Telepático (Detectar Pensamentos não é magia de combate) e a ferramenta ou os utensílios que alguns talentos dão; o dado extra do Cozinheiro no descanso curto. Sem efeito enquanto o jogo não tiver o que pedem: Combatente Montado (montaria), Explorador de Masmorras (portas secretas), Pistoleiro além de atirar de perto (armas de fogo), Camuflagem Rochosa (terreno rochoso). O Ataque Surpresa do bugbear só vale para quem ataca escondido um inimigo que ainda não agiu: a marca de surpresa na preparação (decisão de 27/12) ainda está por fazer.
 
 ### Voltar e refazer a jogada (pedido do Gabriel, 14/12/2026)
