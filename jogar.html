@@ -734,11 +734,12 @@ html { background: var(--bg); } body { background: transparent; }
       const r = await api('/rest/v1/pdocs?campaign_id=eq.' + cid + '&kind=eq.sheet&user_id=eq.' + me().id + '&select=data');
       if (!r.ok) return;
       const j = await r.json();
-      if (cur && cur.id === cid && j[0] && j[0].data) sumMine(j[0].data, true);
+      if (cur && cur.id === cid && j[0] && j[0].data && !pend(skey(me().id))) sumMine(j[0].data, true);
     } catch (e) { /* fica o resumo deste aparelho */ }
   }
   async function ping() {
     if (!cur || EMBED || !partyT) return;
+    retryPending();
     if (pingBusy) { pingAgain = true; return; }
     if (partyOff && Date.now() - partyOff < 120000) return;
     const cid = cur.id, mine = isOwner() ? {} : MYSUM, s = mine ? JSON.stringify(mine) : '';
@@ -760,6 +761,12 @@ html { background: var(--bg); } body { background: transparent; }
     } catch (e) { /* sem rede: tenta no próximo ciclo */ }
     finally { pingBusy = false; if (pingAgain) { pingAgain = false; ping(); } }
   }
+  function retryPending() {
+    if (!cur || EMBED || !me()) return;
+    if (pend(skey(me().id)) && !shT && !shSaving) flushSheet(cur.id);
+    if (pend(nkey()) && !noteT) flushNotes(cur.id);
+  }
+  window.addEventListener('online', retryPending);
   /* ao fechar a página: avisa a saída na hora (sem esperar os 70 s) */
   function pingBye(cid) {
     const x = lsGet('cdm-sb', null);
@@ -996,27 +1003,79 @@ html { background: var(--bg); } body { background: transparent; }
       (n ? '<div class="edit"><div class="field"><label for="nt">Título</label><input id="nt" maxlength="80" value="' + esc(n.title) + '"></div><div class="field"><label for="nx">Texto</label><textarea id="nx">' + esc(n.text) + '</textarea></div><div class="row"><button type="button" class="btn q sm" data-a="ndel">' + (noteDelArm ? 'Confirmar excluir' : 'Excluir nota') + '</button></div></div>' : '<p class="muted">Crie a sua primeira nota. Só você vê as suas anotações.</p>');
     const sv = $('#sv'); if (sv) sv.textContent = noteSv;
   }
+  /* ---------- o que ainda não subiu para a nuvem ----------
+     Uma marca ao lado da cópia do aparelho guarda a versão de onde a mudança partiu. Enquanto ela existir, a nuvem
+     não passa por cima: as duas são juntadas e só então a marca sai. */
+  let noteBase = null;
+  const pend = function (k) { return lsGet(k + ':pend', null); };
+  const pendSet = function (k, base) { lsSet(k + ':pend', { base: base }); };
+  const pendDel = function (k) { try { localStorage.removeItem(k + ':pend'); } catch (e) { /* ok */ } };
+  const flying = {};
+  function once(k, fn) { return flying[k] || (flying[k] = fn().catch(function () { return false; }).then(function (ok) { delete flying[k]; return ok; })); }
+  /* junta as notas pela identidade de cada uma; se o mesmo texto mudou nos dois lugares, o outro vira uma nota à parte */
+  function mergeNotes(base, mine, theirs) {
+    const by = function (d) { const o = {}; ((d && d.notes) || []).forEach(function (n) { o[n.id] = n; }); return o; };
+    const b = by(base), m = by(mine), t = by(theirs), out = [];
+    ((theirs && theirs.notes) || []).forEach(function (n) { if (!m[n.id] && !(b[n.id] && same(b[n.id], n))) out.push(n); });
+    ((mine && mine.notes) || []).forEach(function (n) {
+      const o = t[n.id], was = b[n.id];
+      if (!o) { if (!(was && same(was, n))) out.push(n); return; }
+      const j = merge3(was || {}, n, o);
+      out.push(j);
+      if (o.text !== n.text && (!was || (o.text !== was.text && n.text !== was.text))) out.push(Object.assign({}, o, { id: n.id + '-2', title: (o.title || 'Sem título').slice(0, 64) + ' (outra versão)' }));
+    });
+    return { notes: out };
+  }
+  function flushNotes(cid) {
+    const u = me(); if (!u || !cid) return Promise.resolve(false);
+    const k = 'ht-notes-' + cid + '-' + u.id;
+    return once(k, async function () {
+      for (let i = 0; i < 4; i++) {
+        const p = pend(k), local = lsGet(k, null);
+        if (!p || !local) return true;
+        const g = await api('/rest/v1/pdocs?campaign_id=eq.' + cid + '&kind=eq.notes&user_id=eq.' + u.id + '&select=data');
+        if (!g.ok) return false;
+        const row = (await g.json())[0];
+        const doc = row && row.data && Array.isArray(row.data.notes) ? mergeNotes(p.base, local, row.data) : local;
+        const r = await api('/rest/v1/pdocs?on_conflict=campaign_id,user_id,kind', { method: 'POST', headers: Object.assign({ Prefer: 'resolution=merge-duplicates,return=minimal' }, JSONH), body: JSON.stringify({ campaign_id: cid, kind: 'notes', data: doc }) });
+        if (!r.ok) return false;
+        const now = lsGet(k, local), next = same(now, local) ? doc : mergeNotes(local, now, doc);
+        lsSet(k, next);
+        if (same(now, local)) pendDel(k); else pendSet(k, doc);
+        if (cur && cur.id === cid && notesFor === cid) {
+          noteBase = jclone(doc);
+          if (!same(notes, next)) {
+            notes = next; if (!curNote()) noteId = notes.notes[0] ? notes.notes[0].id : null;
+            const a = document.activeElement;
+            if (!(a && (a.id === 'nt' || a.id === 'nx'))) paintNotes();
+          }
+        }
+      }
+      return !pend(k);
+    });
+  }
   async function loadNotes() {
     notes = lsGet(nkey(), { notes: [] }); notesFor = cur.id;
+    noteBase = pend(nkey()) ? pend(nkey()).base : jclone(notes);
     if (!noteId || !curNote()) noteId = notes.notes[0] ? notes.notes[0].id : null;
     paintNotes();
     try {
+      if (pend(nkey()) && !(await flushNotes(cur.id))) throw new Error('x');
       const r = await api('/rest/v1/pdocs?campaign_id=eq.' + cur.id + '&kind=eq.notes&user_id=eq.' + me().id + '&select=data');
       if (!r.ok) throw new Error('x');
       const j = await r.json();
-      if (notesFor !== cur.id || tab !== 'notas' || noteT) return;
-      if (j[0] && j[0].data && Array.isArray(j[0].data.notes)) { notes = j[0].data; lsSet(nkey(), notes); if (!curNote()) noteId = notes.notes[0] ? notes.notes[0].id : null; noteSv = 'Salvo na nuvem'; paintNotes(); }
-      else if (notes.notes.length) saveNotes();
+      if (notesFor !== cur.id || tab !== 'notas' || noteT || pend(nkey())) return;
+      if (j[0] && j[0].data && Array.isArray(j[0].data.notes)) { notes = j[0].data; noteBase = jclone(notes); lsSet(nkey(), notes); if (!curNote()) noteId = notes.notes[0] ? notes.notes[0].id : null; noteSv = 'Salvo na nuvem'; paintNotes(); }
+      else if (notes.notes.length) { pendSet(nkey(), { notes: [] }); saveNotes(); }
     } catch (e) { noteSv = 'Sem conexão. Mostrando o que está neste aparelho.'; paintNotes(); }
   }
-  function saveSoon() { noteSv = 'Salvando…'; const sv = $('#sv'); if (sv) sv.textContent = noteSv; clearTimeout(noteT); noteT = setTimeout(saveNotes, 900); }
+  function saveSoon() {
+    lsSet(nkey(), notes); if (!pend(nkey())) pendSet(nkey(), noteBase || { notes: [] });
+    noteSv = 'Salvando…'; const sv = $('#sv'); if (sv) sv.textContent = noteSv; clearTimeout(noteT); noteT = setTimeout(saveNotes, 900); }
   async function saveNotes() {
-    noteT = null; lsSet(nkey(), notes);
-    try {
-      const r = await api('/rest/v1/pdocs?on_conflict=campaign_id,user_id,kind', { method: 'POST', headers: Object.assign({ Prefer: 'resolution=merge-duplicates,return=minimal' }, JSONH), body: JSON.stringify({ campaign_id: cur.id, kind: 'notes', data: notes }) });
-      if (!r.ok) throw new Error('x');
-      noteSv = 'Salvo na nuvem';
-    } catch (e) { noteSv = 'Sem conexão. Salvo neste aparelho.'; }
+    noteT = null;
+    const ok = await flushNotes(cur.id);
+    noteSv = ok ? 'Salvo na nuvem' : 'Sem conexão. Salvo neste aparelho.';
     const sv = $('#sv'); if (sv) sv.textContent = noteSv;
   }
 
@@ -1043,7 +1102,7 @@ html { background: var(--bg); } body { background: transparent; }
   }
   let SH = null, shFor = null, shSv = '', shT = null, shView = null, shRO = false, shOwner = null, shErr = '';
   /* versão da ficha na nuvem: grava só se ninguém gravou depois; se gravou, junta as mudanças dos dois */
-  let shBase = null, shRev = 0, shSaving = false, shPollT = null, shPollBusy = false, shStale = null;
+  let shBase = null, shRev = 0, shKnown = false, shSaving = false, shPollT = null, shPollBusy = false, shStale = null;
   const jclone = function (x) { return x == null ? x : JSON.parse(JSON.stringify(x)); };
   const isObj = function (x) { return !!x && typeof x === 'object' && !Array.isArray(x); };
   function same(a, b) {
@@ -1564,21 +1623,70 @@ html { background: var(--bg); } body { background: transparent; }
     return '<div class="sheet-wrap"><div class="row" style="justify-content:space-between;align-items:center">' + (head || '<h2>Editar ficha</h2>') + '<span class="row" style="align-items:center"><span class="sv" id="shsv" role="status">' + esc(shSv) + '</span><span id="shmode"></span></span></div>' + (shErr ? '<p class="bad">' + esc(shErr) + '</p>' : '') + '<nav class="secnav" id="secnav" aria-label="Seções da ficha" hidden></nav><div class="sheet" id="sheet"><p class="muted">Carregando a ficha…</p></div></div>';
   }
   const skey = function (uidv) { return 'ht-sheet-' + cur.id + '-' + uidv; };
+  /* manda para a nuvem a própria ficha que ficou só no aparelho, juntando com o que o Mestre mudou nesse meio-tempo */
+  function flushSheet(cid) {
+    const u = me(); if (!u || !cid) return Promise.resolve(false);
+    const k = 'ht-sheet-' + cid + '-' + u.id;
+    return once(k, async function () {
+      for (let i = 0; i < 4; i++) {
+        const p = pend(k), local = lsGet(k, null);
+        if (!p || !local) return true;
+        const g = await api('/rest/v1/pdocs?campaign_id=eq.' + cid + '&kind=eq.sheet&user_id=eq.' + u.id + '&select=data,rev');
+        if (!g.ok) return false;
+        const row = (await g.json())[0];
+        const doc = row && row.data ? merge3(p.base || {}, local, row.data) : local;
+        const r = await api('/rest/v1/rpc/save_sheet', { method: 'POST', headers: JSONH, body: JSON.stringify({ cid: cid, uid: u.id, doc: doc, base: row ? row.rev || 0 : 0 }) });
+        let rev = 0;
+        if (r.status === 404) {
+          const o = await api('/rest/v1/pdocs?on_conflict=campaign_id,user_id,kind', { method: 'POST', headers: Object.assign({ Prefer: 'resolution=merge-duplicates,return=minimal' }, JSONH), body: JSON.stringify({ campaign_id: cid, kind: 'sheet', data: doc }) });
+          if (!o.ok) return false;
+        } else {
+          if (!r.ok) return false;
+          const j = (await r.json())[0] || {};
+          if (!j.ok) continue;
+          rev = j.rev || 0;
+        }
+        const now = lsGet(k, local);
+        lsSet(k, same(now, local) ? doc : merge3(local, now, doc));
+        if (same(now, local)) pendDel(k); else pendSet(k, doc);
+        if (cur && cur.id === cid) {
+          if (SH && shFor === cid + ':' + u.id) {
+            const shown = SH; SH = merge3(local, SH, doc); shBase = jclone(doc); shRev = rev; shKnown = true;
+            if (!same(shown, SH) && $('#sheet')) { if (shEditing()) shPatchInputs(); else paintSheet(); }
+            if (same(now, local)) { shSv = 'Salvo na nuvem'; paintSv(); }
+          }
+          sumMine(doc);
+        }
+      }
+      return !pend(k);
+    });
+  }
   async function loadSheet(uidv, ro) {
     if (shT) { clearTimeout(shT); saveSheet(); }
     if (shFor !== cur.id + ':' + uidv) shEdit = false;
     shRO = !!ro; shOwner = uidv; shFor = cur.id + ':' + uidv; shErr = ''; shBase = null; shRev = 0; shStale = null;
     const mine = uidv === me().id;
     SH = mine ? lsGet(skey(uidv), null) : null;
+    shKnown = false;
+    const left = mine ? pend(skey(uidv)) : null;
+    shBase = left ? left.base : jclone(SH);
     shSv = '';
     if (SH) paintSheet();
     const want = shFor;
     try {
+      if (left) await flushSheet(cur.id);
+      if (want !== shFor) return;
       const r = await api('/rest/v1/pdocs?campaign_id=eq.' + cur.id + '&kind=eq.sheet&user_id=eq.' + uidv + '&select=data,rev');
       if (!r.ok) throw new Error('x');
       const j = await r.json();
       if (want !== shFor || shT) return;
-      if (j[0] && j[0].data) {
+      shKnown = true;
+      const still = mine ? pend(skey(uidv)) : null;
+      if (still && SH) {
+        const server = j[0] && j[0].data;
+        if (server) SH = merge3(still.base || {}, SH, server);
+        shBase = jclone(server || {}); shRev = j[0] ? j[0].rev || 0 : 0; shSv = 'Salvo neste aparelho.';
+      } else if (j[0] && j[0].data) {
         SH = j[0].data; shBase = jclone(SH); shRev = j[0].rev || 0; shSv = mine ? 'Salvo na nuvem' : '';
         if (mine) lsSet(skey(uidv), SH); else if (isOwner()) pushSum(uidv, SH, true);
       }
@@ -1586,7 +1694,10 @@ html { background: var(--bg); } body { background: transparent; }
     } catch (e) { if (!SH) SH = { name: '' }; shSv = 'Sem conexão. Mostrando o que está neste aparelho.'; }
     if (want === shFor) { paintSheet(); paintSv(); shPollStart(); }
   }
-  function saveSheetSoon() { if (shRO) return; shSv = 'Salvando…'; paintSv(); clearTimeout(shT); shT = setTimeout(saveSheet, 900); }
+  function saveSheetSoon() {
+    if (shRO) return;
+    if (SH && cur && shOwner === me().id) { const k = skey(shOwner); lsSet(k, SH); if (!pend(k)) pendSet(k, shBase || {}); }
+    shSv = 'Salvando…'; paintSv(); clearTimeout(shT); shT = setTimeout(saveSheet, 900); }
   /* gravação antiga (sem versão), para o caso de o banco ainda não ter a função nova */
   async function saveSheetOld(doc) {
     const r = await api('/rest/v1/pdocs?on_conflict=campaign_id,user_id,kind', { method: 'POST', headers: Object.assign({ Prefer: 'resolution=merge-duplicates,return=minimal' }, JSONH), body: JSON.stringify({ campaign_id: cur.id, kind: 'sheet', data: doc }) });
@@ -1596,16 +1707,23 @@ html { background: var(--bg); } body { background: transparent; }
     shT = null;
     if (!SH || !cur) return;
     const owner = shOwner, key = shFor, mine = owner === me().id;
-    if (mine) lsSet(skey(owner), SH);
+    if (mine) {
+      lsSet(skey(owner), SH);
+      if (!pend(skey(owner))) pendSet(skey(owner), shBase || {});
+      /* a ficha foi aberta sem internet: antes de gravar é preciso ver o que há na nuvem */
+      if (!shKnown) { if (!(await flushSheet(cur.id)) && key === shFor) { shSv = 'Sem conexão. Salvo neste aparelho.'; paintSv(); } return; }
+    }
+    const mineSaved = function (sent) { if (!mine) return; const k = skey(owner); if (same(lsGet(k, sent), sent)) pendDel(k); else pendSet(k, sent); };
     let done = false;
     shSaving = true;
     try {
       for (let k = 0; k < 4 && !done; k++) {
         const sent = jclone(SH);
         const r = await api('/rest/v1/rpc/save_sheet', { method: 'POST', headers: JSONH, body: JSON.stringify({ cid: cur.id, uid: owner, doc: sent, base: shRev }) });
-        if (r.status === 404 && mine) { await saveSheetOld(sent); shBase = sent; done = true; break; }
+        if (r.status === 404 && mine) { await saveSheetOld(sent); shBase = sent; done = true; mineSaved(sent); break; }
         if (!r.ok) throw new Error(await errText(r));
         const j = (await r.json())[0] || {};
+        if (j.ok) mineSaved(sent);
         if (key !== shFor) return;
         if (j.ok) { shRev = j.rev || 0; shBase = sent; done = true; }
         else shTake(j.data || {}, j.rev, j.edited_by);
@@ -2211,7 +2329,7 @@ html { background: var(--bg); } body { background: transparent; }
       const r = await api('/rest/v1/pdocs?campaign_id=eq.' + cur.id + '&kind=eq.sheet&user_id=eq.' + who + '&select=data');
       if (r.ok) { const j = await r.json(); data = j[0] && j[0].data ? j[0].data : null; }
     } catch (e) { /* sem rede: usa a cópia local */ }
-    if (!data && who === me().id) data = lsGet(skey(who), null);
+    if (who === me().id && (!data || pend(skey(who)))) data = lsGet(skey(who), null) || data;
     if (bsFor !== key) return;
     BS = data; paintBag();
   }
@@ -2283,14 +2401,17 @@ html { background: var(--bg); } body { background: transparent; }
   /* muda a própria ficha (poções, defesa) sem depender da aba Ficha estar aberta */
   async function sheetEdit(fn) {
     const uid = me().id, s = cur.system;
+    const key = skey(uid);
+    if (pend(key)) await flushSheet(cur.id);
     for (let k = 0; k < 4; k++) {
       let full = null, rev = 0, online = false;
-      try {
+      if (!pend(key)) try {
         const r = await api('/rest/v1/pdocs?campaign_id=eq.' + cur.id + '&kind=eq.sheet&user_id=eq.' + uid + '&select=data,rev');
         if (r.ok) { const j = await r.json(); full = j[0] && j[0].data ? j[0].data : null; rev = j[0] ? (j[0].rev || 0) : 0; online = true; }
       } catch (e) { /* tenta a cópia local */ }
       if (!full) full = lsGet(skey(uid), null);
       if (!full) return '';
+      const before = jclone(full);
       full[s] = deepFill(full[s] || {}, sheetDefault(s));
       const msg = fn(full[s]);
       if (!msg) return '';
@@ -2303,6 +2424,7 @@ html { background: var(--bg); } body { background: transparent; }
         } catch (e) { /* fica neste aparelho */ }
       }
       lsSet(skey(uid), full);
+      if (saved) pendDel(key); else if (!pend(key)) pendSet(key, before);
       BS = full;
       if (SH && shOwner === uid) {
         if (saved) { SH = merge3(shBase || {}, SH, full); shBase = jclone(full); shRev = rev; } else SH = jclone(full);
