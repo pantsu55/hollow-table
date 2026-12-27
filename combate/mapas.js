@@ -1074,6 +1074,37 @@ var MAPAS = {
       'Bardos: dê Inspiração a um aliado; quando ele errar por pouco num ataque, teste ou salvaguarda, o jogo pergunta se soma o dado. Bravura: o dado também entra no dano de arma ou na CA. Criação: no ataque, a nota estoura em volta do alvo; na salvaguarda, dá PV temporários.',
       'Saber: Palavras Cortantes tira o dado do ataque ou do dano. Glamour: o Manto dá PV temporários e um passo com a reação. Espadas: ao Atacar, +3 m, e o acerto pergunta o floreio. Eloquência: Palavras Perturbadoras até o seu próximo turno.']
   },
+  etapa15b: {
+    id: 'etapa15b', nome: 'Etapa 15 · Bruxo (2ª parte)', cols: 12, rows: 10, luz: 'penumbra', prep: true, prepC: [2, 2],
+    desc: 'Pacto da Corrente, o Recipiente do Gênio e as invocações de combate que faltavam.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'zarek', n: 'Corrente', x: 1, z: 1, f: [1, 0], cfg: { cls: 'bruxo', sub: 'corruptor', race: 'humano', sr: 'padrao', lvl: 5, ch: { pacto: ['corrente'], inv: ['investidura-corrente','dadiva-eternos','visao-diabo'] }, nome: 'Corrente' } },
+      { id: 'goblin', n: 'Goblin A', x: 4, z: 1, f: [0, 1] },
+      { id: 'zarek', n: 'Sombras', x: 1, z: 3, f: [1, 0], cfg: { cls: 'bruxo', sub: 'arquifada', race: 'humano', sr: 'padrao', lvl: 5, ch: { inv: ['um-sombras','manto-moscas','visao-mistica'] }, nome: 'Sombras' } },
+      { id: 'goblin', n: 'Goblin B', x: 2, z: 3, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 2, z: 4, f: [0, 1] },
+      { id: 'zarek', n: 'Maldições', x: 1, z: 6, f: [1, 0], cfg: { cls: 'bruxo', sub: 'corruptor', race: 'humano', sr: 'padrao', lvl: 5, ch: { inv: ['sinal-agouro','maldicao-enlouquecedora','vigor-infernal'] }, nome: 'Maldições' } },
+      { id: 'goblin', n: 'Goblin D', x: 5, z: 6, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin E', x: 6, z: 6, f: [0, 1] },
+      { id: 'zarek', n: 'Ladrão', x: 1, z: 8, f: [1, 0], cfg: { cls: 'bruxo', sub: 'arquifada', race: 'humano', sr: 'padrao', lvl: 5, ch: { inv: ['ladrao-destinos','atolar-mente','visoes-nebulosas'] }, nome: 'Ladrão' } },
+      { id: 'goblin', n: 'Goblin F', x: 6, z: 8, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin G', x: 7, z: 8, f: [0, 1] },
+      { id: 'zarek', n: 'Levistus', x: 7, z: 1, f: [1, 0], cfg: { cls: 'bruxo', sub: 'corruptor', race: 'humano', sr: 'padrao', lvl: 5, ch: { inv: ['tumba-levistus','armadura-sombras','visao-diabo'] }, nome: 'Levistus' } },
+      { id: 'goblin', n: 'Goblin H', x: 8, z: 1, f: [0, 1] },
+      { id: 'zarek', n: 'Talismã', x: 7, z: 3, f: [1, 0], cfg: { cls: 'bruxo', sub: 'celestial', race: 'humano', sr: 'padrao', lvl: 5, ch: { pacto: ['talisma'], inv: ['repreensao-talisma','armadura-sombras','visao-diabo'] }, nome: 'Talismã' } },
+      { id: 'goblin', n: 'Goblin I', x: 8, z: 3, f: [0, 1] },
+      { id: 'zarek', n: 'Gênio', x: 7, z: 5, f: [1, 0], cfg: { cls: 'bruxo', sub: 'genio', race: 'humano', sr: 'padrao', lvl: 5, ch: { genio: ['djinni'], inv: ['armadura-sombras','visao-diabo','mascara-faces'] }, nome: 'Gênio' } },
+      { id: 'goblin', n: 'Goblin J', x: 9, z: 5, f: [0, 1] }],
+    testes: [
+      'Corrente: na tela de preparação, chame o familiar (diabrete, pseudodragão, quasit, sprite ou uma fera) e escolha voo ou natação. No turno do bruxo, "Familiar: ..." ataca no lugar do ataque dele (reação do familiar) e "Ordenar: ..." usa a ação bônus. Quando o familiar sofre dano, o jogo pergunta se protege. Com o familiar a até 30 m, os dados de cura no bruxo saem no máximo.',
+      'No turno do familiar: Invisibilidade (diabrete, quasit, sprite) e Susto (quasit, uma vez por dia).',
+      'Sombras: a luz do mapa é penumbra; Um com as Sombras deixa invisível até andar ou usar a ação ou a reação. Manto de Moscas fere quem começa o turno ao lado. Detectar Magia sai à vontade.',
+      'Maldições: Sinal de Mau Agouro (Rogar Maldição uma vez), Maldição Enlouquecedora no amaldiçoado, Vitalidade Falsa à vontade. Ladrão: Perdição e Lentidão uma vez cada por descanso longo; Imagem Silenciosa à vontade.',
+      'Levistus: ao sofrer dano, o jogo oferece a Tumba de Levistus. Talismã: ao ser acertado, oferece a Repreensão (dano e empurrão). Gênio: entre no recipiente (ação) e saia com a ação bônus.']
+  },
   etapa16a: {
     id: 'etapa16a', nome: 'Etapa 16 · Druida e Artífice', cols: 14, rows: 10, luz: 'dia',
     desc: 'Forma Selvagem, círculos de Druida e especialidades de Artífice.',

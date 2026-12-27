@@ -287,6 +287,38 @@ for x in SRD:
     if faltam: fi['faltam'] = faltam
     OUT[k] = fi
 
+# Formas do Pacto da Corrente (etapa 15): diabrete, pseudodragão, quasit e sprite, do Livro dos Monstros (também no SRD 5.1). Escritas à mão porque o recorte do
+# SRD acima só tem as feras e o esqueleto. `soFamiliar`: não aparecem em "Pôr criatura"; o desenho é o marcador (a arte fica para a conversa dos sprites, decisão de 26/12)
+def atrs(f, d, c, i, s, ca): return {'for': f, 'des': d, 'con': c, 'int': i, 'sab': s, 'car': ca}
+def arma(i, nome, atq, dano, tipo, dist=None, **mais):
+    w = {'id': i, 'nome': nome, 'ataque': atq, 'anim': 'tiro' if dist else 'corpo', 'dano': dano, 'tipo': tipo}
+    if dist: w['distancia'] = dist; w['tiro'] = 'flecha'
+    else: w['alcance'] = 5
+    w.update(mais); return w
+def pacto(k, nome, gen, classe, pv, dv, ca, desloc, voo, atr, per, armas, pp, sent, texto, **mais):
+    md = lambda a: (atr[a] - 10) // 2
+    p = {'atletismo': md('for'), 'acrobacia': md('des'), 'furtividade': md('des'), 'percepcao': md('sab')}; p.update(per)
+    fi = {'nome': nome, 'classe': classe, 'time': 'b', 'tam': 'MI', 'pv': pv, 'dv': dv, 'ca': ca, 'desloc': desloc, 'voo': voo, 'atr': atr, 'prof': 2, 'salv': [], 'per': p,
+          'armas': armas, 'sentidos': sent, 'ppSrd': pp, 'fem': gen, 'soFamiliar': 1, 'texto': texto}
+    fi.update(mais); OUT[k] = fi
+MAGIA_RES = 'Resistência à Magia: vantagem nas salvaguardas contra magias e efeitos mágicos.'
+pacto('cr_imp', 'Diabrete', 0, 'Corruptor minúsculo (diabo) · ND 1', 10, '3d4', 13, 20, 40, atrs(6, 17, 13, 11, 12, 14), {'furtividade': 5},
+      [arma('sting', 'Ferrão', 5, '1d4+3', 'perfurante', veneno={'cd': 11, 'dano': '3d6', 'tipo': 'veneno', 'metade': 1})], 11, {'darkvision': 120},
+      'Deslocamento: 6 m, voo 12 m. Visão do Diabo: enxerga no escuro, inclusive na escuridão mágica, a até 36 m. ' + MAGIA_RES + ' Resiste a frio e a ataques não mágicos de dano físico; imune a fogo, veneno e à condição envenenado. Invisibilidade (ação): até atacar ou perder a concentração. Metamorfo (rato, corvo ou aranha): o mestre narra.',
+      resist=['frio'], resistNaoMagico=1, imune=['fogo', 'veneno'], imuneCond=['envenenado'], tracosR=['Resistência à Magia'], invisivelAcao=1, visaoDiabo=1)
+pacto('cr_pseudodragon', 'Pseudodragão', 0, 'Dragão minúsculo · ND 1/4', 7, '2d4', 13, 15, 60, atrs(6, 15, 13, 10, 12, 10), {'percepcao': 3, 'furtividade': 4},
+      [arma('bite', 'Mordida', 4, '1d4+2', 'perfurante'), arma('sting', 'Ferrão', 4, '1d4+2', 'perfurante', envenena={'cd': 11, 'rod': 600, 'dormeMargem': 5})], 13, {'blindsight': 10, 'darkvision': 60},
+      'Deslocamento: 4,5 m, voo 18 m. Percepção às cegas 3 m, visão no escuro 18 m. Sentidos aguçados. ' + MAGIA_RES + ' Ferrão: Constituição CD 11 ou envenenado por 1 hora; falhando por 5 ou mais, também desacordado (acorda com dano ou sacudido).',
+      tracos=['agucado'], tracosR=['Resistência à Magia'])
+pacto('cr_quasit', 'Quasit', 0, 'Corruptor minúsculo (demônio) · ND 1', 7, '3d4', 13, 40, 0, atrs(5, 17, 10, 7, 10, 10), {'furtividade': 5},
+      [arma('claw', 'Garras', 4, '1d4+3', 'perfurante', envenena={'cd': 10, 'rod': 10, 'dano': '2d4', 'repete': 1})], 10, {'darkvision': 120},
+      'Deslocamento: 12 m. Visão no escuro 36 m. ' + MAGIA_RES + ' Resiste a frio, fogo, elétrico e a ataques não mágicos de dano físico; imune a veneno e à condição envenenado. Garras: Constituição CD 10 ou 2d4 de veneno e envenenado por 1 minuto (repete no fim do turno). Susto (1/dia) e Invisibilidade (ação). Metamorfo (morcego, centopeia ou sapo): o mestre narra.',
+      resist=['frio', 'fogo', 'elétrico'], resistNaoMagico=1, imune=['veneno'], imuneCond=['envenenado'], tracosR=['Resistência à Magia'], invisivelAcao=1, susto={'cd': 10})
+del OUT['cr_quasit']['voo']
+pacto('cr_sprite', 'Sprite', 0, 'Fada minúscula · ND 1/4', 2, '1d4', 15, 10, 40, atrs(3, 18, 10, 14, 13, 11), {'percepcao': 3, 'furtividade': 8},
+      [arma('longsword', 'Espada', 2, '1', 'cortante'), arma('shortbow', 'Arco Curto', 6, '1', 'perfurante', dist=[40, 160], envenena={'cd': 10, 'rod': 10, 'dormeAte': 5})], 13, {},
+      'Deslocamento: 3 m, voo 12 m. Arco Curto: Constituição CD 10 ou envenenado por 1 minuto; com 5 ou menos na salvaguarda, também desacordado (acorda com dano ou sacudido). Invisibilidade (ação): até atacar ou conjurar. Visão do Coração: o mestre narra.',
+      invisivelAcao=1)
 prontas = [k for k in OUT if 'faltam' not in OUT[k]]
 js = ('/* GERADO por gera_criaturas.py a partir do SRD 5.1 (srd/monstros_srd.json): não edite à mão.\n'
       '   Fichas das feras até ND 1 e do esqueleto; as que têm `faltam` ainda não entram no combate. */\n'

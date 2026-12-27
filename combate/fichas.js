@@ -512,6 +512,24 @@ function combatente(f, op) {
   /* Guerreiro Abençoado (paladino) e Guerreiro Druídico (patrulheiro): "You learn two cantrips of your choice from the cleric spell list ... Charisma is your spellcasting ability for them" (druida, Sabedoria).
      O criador não guarda quais: valem dois de combate */
   if (conj && estilos.abencoado) magias.push('chama-sagrada', 'orientacao'); if (conj && estilos.druidico) magias.push('produzir-chama', 'shillelagh');
+  /* Invocações que dão magias (etapa 15): à vontade, sem espaço (Visão Mística, Visões Nebulosas, Vigor Infernal: "You can cast ... at will ... without expending a spell slot or material components")
+     e uma vez por descanso longo com um espaço do pacto (Ladrão dos Cinco Destinos, Atolar a Mente, Sinal de Mau Agouro: "once using a warlock spell slot") */
+  if (fi.brux) {
+    var temI = function (k, n) { return fi.brux.inv.indexOf(k) >= 0 && fi.brux.nv >= (n || 2) }, aV = {}, uV = {};
+    if (temI('visao-mistica')) aV['detectar-magia'] = 1;
+    if (temI('visoes-nebulosas')) aV['imagem-silenciosa'] = 1;
+    if (temI('vigor-infernal')) aV['vitalidade-falsa'] = 1;
+    if (temI('ladrao-destinos')) { uV.perdicao = 'ladrao'; rec.ladrao = 1 }
+    if (temI('atolar-mente', 5)) { uV.lentidao = 'atolar'; rec.atolar = 1 }
+    if (temI('sinal-agouro', 5)) { uV['rogar-maldicao'] = 'agouro'; rec.agouro = 1 }
+    if (temI('manto-moscas', 5)) rec.moscas = 1;
+    if (temI('tumba-levistus', 5)) rec.tumba = 1;
+    if (fi.brux.k === 'genio') rec.vaso = 1;   /* Recipiente do Gênio (Refúgio Engarrafado): uma vez por descanso longo */
+    Object.keys(aV).concat(Object.keys(uV)).forEach(function (id) { magias.push(id) });
+    if (fi.brux.pacto === 'corrente') magias.push('encontrar-familiar');   /* Pacto da Corrente: "You learn the find familiar spell and can cast it as a ritual" */
+    fi.aVontade = aV; fi.umaVez = uV;
+    if (!conj && magias.length) conj = cj('car');
+  }
   if (conj) { fi.conjurador = conj; fi.magias = uniq(magias); if (Object.keys(conjDe).length) fi.conjDe = conjDe }
   /* talentos que dão magia uma vez por descanso, sem espaço. Magia do Elfo da Floresta: "You also learn the longstrider and pass without trace spells" (Xanathar, p. 75; o criador do app diz Pele de Árvore no lugar de Passos Longos) */
   if (!op.semMagiaRaca) [['alta-magia-drow', ['levitacao', 'dissipar-magia'], 'car'], ['magia-elfo-floresta', ['passos-longos', 'passos-sem-pegadas'], 'sab'], ['teleporte-feerico', ['passo-nebuloso'], 'int']].forEach(function (x) { if (feats.indexOf(x[0]) < 0) return; if (!fi.conjurador) fi.conjurador = cj(x[2]); if (!fi.magias) fi.magias = []; x[1].forEach(function (id) { if (fi.magias.indexOf(id) < 0) { fi.magias.push(id); racLimite.push(id); if (fi.conjurador.atr !== x[2]) (fi.conjDe || (fi.conjDe = {}))[id] = cj(x[2]) } else if (racLimite.indexOf(id) < 0) { racLimite.push(id); racaMais[id] = 1 } }) });
