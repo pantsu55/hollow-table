@@ -515,7 +515,7 @@ function combatente(f, op) {
   /* Invocações que dão magias (etapa 15): à vontade, sem espaço (Visão Mística, Visões Nebulosas, Vigor Infernal: "You can cast ... at will ... without expending a spell slot or material components")
      e uma vez por descanso longo com um espaço do pacto (Ladrão dos Cinco Destinos, Atolar a Mente, Sinal de Mau Agouro: "once using a warlock spell slot") */
   if (fi.brux) {
-    var temI = function (k, n) { return fi.brux.inv.indexOf(k) >= 0 && fi.brux.nv >= (n || 2) }, aV = {}, uV = {};
+    var temI = function (k, n) { return fi.brux.inv.indexOf(k) >= 0 && fi.brux.nv >= (n || 2) }, aV = {}, uV = {}, sabe = magias.slice();
     if (temI('visao-mistica')) aV['detectar-magia'] = 1;
     if (temI('visoes-nebulosas')) aV['imagem-silenciosa'] = 1;
     if (temI('vigor-infernal')) aV['vitalidade-falsa'] = 1;
@@ -525,6 +525,7 @@ function combatente(f, op) {
     if (temI('manto-moscas', 5)) rec.moscas = 1;
     if (temI('tumba-levistus', 5)) rec.tumba = 1;
     if (fi.brux.k === 'genio') rec.vaso = 1;   /* Recipiente do Gênio (Refúgio Engarrafado): uma vez por descanso longo */
+    Object.keys(aV).forEach(function (id) { if (sabe.indexOf(id) >= 0) aV[id] = 2 });   /* a classe também a conhece (Vitalidade Falsa, no Imortal): dá para gastar o espaço do pacto, no círculo dele */
     Object.keys(aV).concat(Object.keys(uV)).forEach(function (id) { magias.push(id) });
     if (fi.brux.pacto === 'corrente') magias.push('encontrar-familiar');   /* Pacto da Corrente: "You learn the find familiar spell and can cast it as a ritual" */
     fi.aVontade = aV; fi.umaVez = uV;

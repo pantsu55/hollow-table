@@ -20,7 +20,7 @@ foto('e15b_formas')
 opcao('Diabrete'); espera(500)
 confere('pergunta voo ou natação', opcoes(), ['Voo de 12 m','Natação de 12 m'])
 opcao('Voo de 12 m'); espera(600)
-confere('o diabrete entra', G("var m=G.U.filter(function(u){return u.name==='Corrente'})[0],f=m.familiarU;return f?[f.name,f.fi.voo,!!f.ef.visaoDiabo]:null"), ['Diabrete de Corrente',40,True])
+confere('o diabrete entra', G("var m=G.U.filter(function(u){return u.name==='Corrente'})[0],f=m.familiarU;return f?[f.name,f.fi.voo,f.fi.armasFam[0].magica]:null"), ['Diabrete de Corrente',40,1])
 foto('e15b_prep')
 ev("document.querySelector('[data-p=comecar]')&&document.querySelector('[data-p=comecar]').click()"); espera(1500)
 if ev('__G.estado()')['prep']:

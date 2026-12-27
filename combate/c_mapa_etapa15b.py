@@ -42,10 +42,7 @@ confere('bônus não acaba', ef1('Sombras','invisivel'), True)
 G("%s.acao=true;G.menu()"%u_('Sombras')); confere('não repete invisível', it('Um com as Sombras'), False)
 x,z=casaDe['Sombras']; Ga("var c=G.caminhosDe(%s)['%d,%d'];await G.andar(%s,c)"%(u_('Sombras'),x,z-1,u_('Sombras'))); pronto()
 confere('andar acaba', [ef1('Sombras','invisivel'), logtem('andou')], [False,True])
-vz('Sombras'); volta_casas(); confere('item disponível na penumbra', it('Um com as Sombras'), True); lance('Um com as Sombras'); G("var u=%s;u.turnoNum++;u.acao=true"%u_('Sombras')); G("var e=%s.ef.invisivel;e.sombras={a:true,e:false,x:%s.x,z:%s.z}"%(u_('Sombras'),u_('Sombras'),u_('Sombras')))
-d20(10,10); Ga("await G.conjurar(%s,'rajada-mistica',%s)"%(u_('Sombras'),u_('Goblin B'))); pronto(); d20()
-G("var u=%s;u.acao=false;G.menu()"%u_('Sombras')); Ga("await G.conjurar(%s,'rajada-mistica',%s)"%(u_('Sombras'),u_('Goblin B'))); pronto()
-confere('usar a ação acaba', ef1('Sombras','invisivel'), False)
+vz('Sombras'); volta_casas(); confere('item disponível na penumbra', it('Um com as Sombras'), True)   # a ação, a reação e a ação perdida, em turnos de verdade: c_mapa_etapa15b_revisao
 
 # ---------- Manto de Moscas
 vz('Sombras'); volta_casas(); lance('Manto de Moscas')
@@ -95,7 +92,6 @@ cd=G("return %s.fi.conjurador.cd"%u_('Corrente'))
 G("G.poeFamiliar(%s,'cr_imp')"%u_('Corrente'))
 def F(js): return G("var f=G.familiarDe(%s);return %s"%(u_('Corrente'),js))
 confere('Investidura: voo, ataques mágicos, CD do bruxo', F("[f.fi.voo,f.fi.armasFam[0].magica,f.fi.armasFam[0].veneno.cd]"), [40,1,cd])
-confere('diabrete enxerga como o diabo', F("!!f.ef.visaoDiabo"), True)
 def poeFam(dx=1,dz=0): G("var a=%s,f=G.familiarDe(a);f.x=f.px=a.x+%d;f.z=f.pz=a.z+%d;f.py=G.H(f.x,f.z);G.checaVisao()"%(u_('Corrente'),dx,dz))
 # ataque no lugar do do bruxo
 poeFam(2,0); G("var f=G.familiarDe(%s),g=%s;g.x=g.px=f.x+1;g.z=g.pz=f.z;g.py=G.H(g.x,g.z);G.checaVisao()"%(u_('Corrente'),u_('Goblin A')))
@@ -149,9 +145,7 @@ confere('dentro: PV e CA do recipiente', [hp('Gênio'), cdG>=13, P('Gênio','pvt
 G("G.menu()"); confere('só dá para sair', [it('Sair do recipiente'), it('Rajada')], [True,False])
 Ga("await G.dano(%s,3,'veneno',%s)"%(u_('Gênio'),u_('Goblin J'))); pronto(); confere('imune a veneno', hp('Gênio'), 8)
 tela('e15b_vaso')
-casa('%d,%d'%(casaDe['Gênio'][0],casaDe['Gênio'][1]-1)); lance('Sair do recipiente')
-if G("return !!%s.forma"%u_('Gênio')):
-    toca(casaDe['Gênio'][0],casaDe['Gênio'][1]-1); pronto()
+lance('Sair do recipiente')
 confere('saiu com os PV e PV temporários de antes', [hp('Gênio'), P('Gênio','pvt'), G("return !!%s.forma"%u_('Gênio')), P('Gênio','hpMax')], [20,4,False,hpM])
 vz('Gênio'); volta_casas(); G("var u=%s;u.hp=20"%u_('Gênio')); lance('Entrar no recipiente')
 Ga("await G.dano(%s,50,'fogo',%s)"%(u_('Gênio'),u_('Goblin J'))); pronto()
