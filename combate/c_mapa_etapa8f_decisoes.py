@@ -34,5 +34,12 @@ Ga("var u=G.U[3];await G.andar(u,G.caminhosDe(u)['8,2'])")
 confere('passou na Percepção: para antes de pisar, sem dano e com o deslocamento que sobrou', ((G("return [G.U[3].x,G.U[3].z]")),hp('Goblin A'),viu('Goblin A'),G("return G.U[3].mov>=12"),logtem('percebe os espinhos camuflados e para')), ([8,0],200,1,True,True))
 confere('e o caminho dele passa a contar os espinhos', fogo('Goblin A')>0, True)
 G("window.__LOG=[]"); d20(1); faces(1,1); Ga("var u=G.U[3];await G.andar(u,G.caminhosDe(u)['8,1'])"); semfaces()
-confere('não testa de novo: agora ele pisa sabendo', (logtem('notar'),logtem('não percebe'),200-hp('Goblin A')>0), (False,False,True))
+confere('não testa de novo: pisa sabendo e sofre só os 2d4 (nada de fogo)', (logtem('notar'),logtem('não percebe'),200-hp('Goblin A')), (False,False,2))
+# o livro: "Any creature that can't see the area at the time the spell is cast": quem está no escuro também não viu; e "moves into" vale para quem é empurrado, que então passa a saber
+G("G.fimConc(G.U[0],'solta');G.U.forEach(function(u){u.viuEsp={}});G.trocaLuzBat('noite')"); poe('Goblin A',8,0)
+G("window.__se=[G.U[3].fi.sentidos,G.U[3].fi.escuro];G.U[3].fi.sentidos={};G.U[3].fi.escuro=0"); escuro=G("return G.luzPara(G.U[3],8,3)"); conj('Maga','crescer-espinhos',None,[8,5])
+confere('no escuro, sem visão no escuro: não viu a magia', (escuro,viu('Goblin A')), (0,None)); G("G.U[3].fi.sentidos=window.__se[0];G.U[3].fi.escuro=window.__se[1];G.trocaLuzBat('dia')")
+prepara(); poe('Goblin A',8,1); faces(1,1); G("G.U[3].hp=200"); Ga("await G.moveForcado(G.U[3],8,2,'empurrão')"); semfaces(); confere('empurrado para dentro: 2d4, sem teste, e passa a saber', (200-hp('Goblin A'),logtem('notar'),viu('Goblin A')), (2,False,1))
 G("G.fimConc(G.U[0],'solta')")
+# Lufada de Vento na diagonal: também três faixas (a do meio e uma de cada lado), só para a frente
+cs=G("return G.B5.area({forma:'linha',tam:60,larg:15,de:'si'},{x:2,z:2},{x:6,z:6},14,14)"); confere('na diagonal, três faixas para a frente', (sorted(set(x-z for x,z in cs)),all(x+z>4 for x,z in cs),[3,3] in cs,[2,2] in cs), ([-1,0,1],True,True,False))

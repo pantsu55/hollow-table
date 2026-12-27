@@ -62,7 +62,7 @@ Ga("await G.moveForcado(%s,10,9,null)"%GD); pronto(); confere('empurrado para al
 G("G.poeEf(%s,'desafiado',{fonte:%s},true);G.poeEf(%s,'atordoado',{})"%(GD,K,K)); confere('paladino incapacitado: acaba', ef1('Goblin D','desafiado'), False)
 
 # Atleta Inigualável: "advantage on Strength (Athletics) and Dexterity (Acrobatics) checks"
-troca('Coroa','gloria'); zera('Coroa'); s0=G("return G.saltoPes(%s)"%K); escolhe('Atleta Inigualável'); pronto(); confere('Atletismo e Acrobacia, não Furtividade nem Força pura', [G("return G.motivosTeste(%s,'%s',%s).v"%(K,a,json.dumps({'per':p}) if p else 'null')) for a,p in (('for','atletismo'),('des','acrobacia'),('des','furtividade'),('for',None))], [1,1,0,0])
+troca('Coroa','gloria'); zera('Coroa'); s0=G("return G.saltoPes(%s)"%K); escolhe('Atleta Inigualável'); pronto(); confere('Atletismo e Acrobacia; Furtividade, não (só a desvantagem da cota de malha), nem Força pura', [G("return G.motivosTeste(%s,'%s',%s).v"%(K,a,json.dumps({'per':p}) if p else 'null')) for a,p in (('for','atletismo'),('des','acrobacia'),('des','furtividade'),('for',None))], [1,1,-1,0])
 s1=G("return G.saltoPes(%s)"%K); confere('salta 3 m a mais, com e sem corrida, por 10 minutos', (s1['corrida']-s0['corrida'],s1['parado']-s0['parado'],dura('Coroa','atleta')), (10,10,100))
 # Destruição Inspiradora: "2d8 + your level ... divided among the chosen creatures"
 zera('Coroa'); poe('Ancião',3,8); poe('Goblin D',4,9); opcao(1); ataca(K,GD); G("G.menu()"); ev("window.__variosR=[['Coroa','Ancião']]"); faces(4,3); escolhe('Destruição Inspiradora'); pronto(); semfaces(); confere('4+3+5 repartidos entre os dois escolhidos', (G("return %s.pvt"%K),G("return %s.pvt"%A),G("return %s.pvt"%C)), (6,6,0))

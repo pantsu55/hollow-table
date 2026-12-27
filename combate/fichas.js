@@ -129,11 +129,11 @@ function monta(cfg) {
     /* raça: bônus livres e talento */
     var fx = K.raceFixed(), livre = !r.flex, pos = ordem.filter(function (a) { return !livre || !(fx[a] > 0) });
     var nra = K.raceSlots().length; S.ra = completa(cfg.ra, nra, pos, pos);
-    if (K.rget('feat')) S.rfeat = IX.feat[cfg.rfeat && cfg.rfeat.f] ? talento(cfg.rfeat, ordem) : { f: 'robusto', fa: '' };
+    if (K.rget('feat')) S.rfeat = IX.feat[cfg.rfeat && cfg.rfeat.f] ? talento(cfg.rfeat, ordem, c.sv) : { f: 'robusto', fa: '' };
     /* aumento do 4º nível: o atributo principal; ímpar com outro ímpar vira +1/+1 */
     K.asiLevels().forEach(function (l) {
       var t = cfg.asi && cfg.asi[l];
-      if (t && t.t === 'feat' && IX.feat[t.f] && !(S.rfeat && S.rfeat.f === t.f)) { var x = talento(t, ordem); S.asi[l] = { t: 'feat', f: x.f, fa: x.fa }; return }
+      if (t && t.t === 'feat' && IX.feat[t.f] && !(S.rfeat && S.rfeat.f === t.f)) { var x = talento(t, ordem, c.sv); S.asi[l] = { t: 'feat', f: x.f, fa: x.fa }; return }
       if (t && t.t === 'asi' && t.a) { S.asi[l] = { t: 'asi', a: t.a, b: t.b || t.a }; return }
       var sc = K.scores(), p = ordem[0], q = ordem[1];
       if (sc[p] >= 20) p = ordem[1];
@@ -172,7 +172,7 @@ function monta(cfg) {
       var pt = D.spells.filter(function (x) { return x[2] === 0 && lista[x[0]] && gratis.indexOf(x[0]) < 0 }).map(function (x) { return x[0] });
       S.sp.c = completa(cfg.truques, cn.cant, pt, TRUQUES);
       var esc = sub === 'eldritch' ? ['abj', 'evo'] : sub === 'trapaceiro' ? ['enc', 'ilu'] : null;
-      var pm = D.spells.filter(function (x) { return x[2] > 0 && x[2] <= mx && lista[x[0]] && gratis.indexOf(x[0]) < 0 });
+      var pm = D.spells.filter(function (x) { return x[2] > 0 && x[2] <= mx && lista[x[0]] && (gratis.indexOf(x[0]) < 0 || ((cfg.magias || []).indexOf(x[0]) >= 0 && K.freeSpells().every(function (y) { return y[0] !== x[0] }))) });   /* a da raça só entra na lista da classe se a pessoa a escolheu */
       S.sp.k = completa(cfg.magias, cn.n, pm.map(function (x) { return x[0] }), emRodizio(pm, mx, esc));
     }
     var rs = K.rget('spch'), ss = K.SUB() && K.SUB().spch;
@@ -181,7 +181,8 @@ function monta(cfg) {
     var res = copia(S); res.vis = cfg.vis || P.vis; return res;
   });
 }
-function talento(t, ordem) { var f = IX.feat[t.f], ops = f[4][0] === '*' ? K.AT.map(function (a) { return a[0] }) : f[4]; return { f: t.f, fa: ops.length ? (ops.indexOf(t.fa) >= 0 ? t.fa : ordem.filter(function (a) { return ops.indexOf(a) >= 0 })[0]) : '' } }
+function talento(t, ordem, ja) { var f = IX.feat[t.f], ops = f[4][0] === '*' ? K.AT.map(function (a) { return a[0] }) : f[4];
+  if (t.f === 'resiliente' && ja) ordem = ordem.filter(function (a) { return ja.indexOf(a) < 0 }).concat(ja);   /* sem escolha, um atributo em que a classe ainda não tem a salvaguarda */ return { f: t.f, fa: ops.length ? (ops.indexOf(t.fa) >= 0 ? t.fa : ordem.filter(function (a) { return ops.indexOf(a) >= 0 })[0]) : '' } }
 /* a lista de preferência, um círculo de cada vez (do maior para o menor) */
 function emRodizio(pm, mx, escolas) {
   var f = {}, out = [], c;
@@ -194,7 +195,11 @@ function emRodizio(pm, mx, escolas) {
 function problemas(S) { return C5.com(S, function () { var L = []; K.stepsVisible().forEach(function (s) { if (S.m === 'man' && s[0] === 'at') return; K.stepIssues(s[0]).forEach(function (t) { L.push(t) }) }); return L }) }
 
 /* ------------------------------------------------------------ ficha do app -> combatente */
-var RES_RACA = { 'Resiliência Anã': ['veneno'], 'Resiliência dos Robustos': ['veneno'], 'Resistência Infernal': ['fogo'], 'Resistência Celestial': ['necrótico', 'radiante'], 'Resistência Necrótica': ['necrótico'], 'Guardiões das Profundezas': ['frio'], 'Resistência ao Fogo': ['fogo'], 'Resistência ao Ácido': ['ácido'], 'Natureza Imortal': ['veneno'] };
+/* traços de raça com número de usos: [recurso, usos ('p' = bônus de proficiência), nível em que aparece]. O descanso em que cada um volta está em VOLTA (blocos.js); o nome, em NOME_REC (jogo.js) */
+var USOS_RACA = { 'Mãos Curativas': ['maosCura', 1], 'Alma Radiante': ['revelacao', 1, 3], 'Consumo Radiante': ['revelacao', 1, 3], 'Mortalha Necrótica': ['revelacao', 1, 3], 'Mandíbulas Famintas': ['mandibulas', 1], 'Salto de Coelho': ['coelho', 'p'], 'Bênção da Rainha Corvo': ['corvo', 1], 'Passo Oculto': ['passoOculto', 1], 'Rastejar Implorando': ['rastejar', 1], 'Passo Feérico': ['passoFeerico', 1], 'Fúria dos Pequenos': ['furiaPeq', 1], 'Salvar as Aparências': ['aparencias', 1], 'Resistência da Pedra': ['pedraGolias', 1], 'Resistência Implacável': ['implacavel', 1], 'Mordida Vampírica': ['vampirica', 'p'], 'Conhecimento de Vida Passada': ['vidaPassada', 'p'] };
+/* magias da raça que saem num círculo acima do mínimo ("as a 2nd-level spell") */
+var CIRC_RACA = { asmodeus: ['hellish-rebuke'], baalzebul: ['ray-of-sickness'], fierna: ['charm-person'], levistus: ['armor-of-agathys'], mefisto: ['burning-hands'], zariel: ['searing-smite'], agua: ['create-or-destroy-water'] };
+var RES_RACA = { 'Nascido na Montanha': ['frio'], 'Resiliência Anã': ['veneno'], 'Resiliência dos Robustos': ['veneno'], 'Resistência Infernal': ['fogo'], 'Resistência Celestial': ['necrótico', 'radiante'], 'Resistência Necrótica': ['necrótico'], 'Guardiões das Profundezas': ['frio'], 'Resistência ao Fogo': ['fogo'], 'Resistência ao Ácido': ['ácido'], 'Natureza Imortal': ['veneno'] };
 function temProf(w, nomes) { var n = w[0].toLowerCase(); return nomes.some(function (p) { p = p.toLowerCase().trim(); return p === n || (p === 'simples' && w[1][0] === 's') || (p === 'marcial' && w[1][0] === 'm') || (p.indexOf('corpo a corpo de uma mão') >= 0 && w[1].slice(1) === 'c' && !/duas mãos/.test(w[7])) }) }
 
 /* um item de arma da mochila -> ataque */
@@ -216,9 +221,10 @@ function ataqueDe(it, o) {
   a.ataque = prof + md + mag + (alvoDist && o.estilos.arquearia ? 2 : 0);
   /* as partes do bônus de ataque, para o registro mostrar cada uma */
   if (mag) a.mag = mag;
+  a.cat = w ? w[0] : it.name;   /* o tipo da arma no Livro do Jogador, mesmo que ela tenha nome próprio */
   a.atkP = [{ n: R5.NOME_ATR[at], v: md }, { n: 'proficiência', v: prof }, { n: 'arma mágica', v: mag }, { n: 'Arquearia', v: alvoDist && o.estilos.arquearia ? 2 : 0 }].filter(function (p) { return p.v });
   a.dano = dd + (bd ? (bd > 0 ? '+' : '') + bd : ''); a.tipo = d.dt; a.anim = alvoDist ? 'tiro' : 'corpo';
-  if (alvoDist) a.tiro = 'flecha'; if (sutil) a.sutil = 1; if (/recarga/.test(prop) && o.repete !== it) a.recarga = 1; if (/pesada/.test(prop)) a.pesada = 1;
+  if (alvoDist) a.tiro = 'flecha'; if (sutil) a.sutil = 1; if (/recarga/.test(prop) && o.repete !== it && !(o.besteiro && /besta/i.test(a.cat))) a.recarga = 1;   /* Especialista em Besta: "You ignore the loading property of crossbows with which you are proficient" */ if (/pesada/.test(prop)) a.pesada = 1;
   if (arr) a.arremesso = arr;
   if ((arr || (alvoDist && /arremesso/.test(prop))) && o.retorna !== it) a.consome = 1;     /* arremessada, vai para o chão (a Arma Retornável volta) */
   if (mag) a.magica = 1;
@@ -226,7 +232,7 @@ function ataqueDe(it, o) {
   if (w) a.material = R5.materialArma(d.src || it.name);
   a.qtd = o.qtd[it.name] || 1;
   /* dano da outra mão (ação bônus): sem o modificador de atributo, a não ser negativo ou com o estilo Duas Armas */
-  var off = mag + (o.estilos['duas-armas'] || md < 0 ? md : 0); a.danoOff = dd + (off ? (off > 0 ? '+' : '') + off : '');
+  var off = mag + (o.estilos['duas-armas'] || md < 0 ? md : 0); a.danoOff = (d.v2 && dd === d.v2 ? d.dmg : dd) + (off ? (off > 0 ? '+' : '') + off : '');   /* a versátil na outra mão é sempre com uma mão só */
   /* mãos: arma de duas mãos precisa das duas livres; a versátil guarda o dano com uma mão e com as duas (o jogo escolhe pelo que há na outra mão) */
   function fmt(b) { return b ? (b > 0 ? '+' : '') + b : '' }
   if (/duas mãos/.test(prop)) a.duasMaos = 1;
@@ -277,7 +283,7 @@ function combatente(f, op) {
   [r && r.wpn, sr && sr.wpn].forEach(function (x) { if (x) profs = profs.concat(x.split(',')) }); if (temTr('Treinamento Marcial')) profs.push('marcial');
   var artes = cls === 'monge' ? c.col[0][1][nv - 1] : null;
   var qtd = {}; f.items.forEach(function (i) { if (i.kind === 'arma') qtd[i.name] = (qtd[i.name] || 0) + (i.qty || 1) });
-  var o = { mods: mods, prof: prof, escudo: escudo, estilos: estilos, profs: profs, monge: artes, qtd: qtd }, vistos = {}, armas = [];
+  var o = { mods: mods, prof: prof, escudo: escudo, estilos: estilos, profs: profs, monge: artes, qtd: qtd, besteiro: feat('besteiro') }, vistos = {}, armas = [];
   /* Guerreiro Hex: "touch one weapon that you are proficient with and that lacks the two-handed property. When you attack with that weapon, you can use your Charisma modifier". Pacto da Lâmina: a arma de pacto é corpo a corpo.
      O criador não guarda a escolha: vale a melhor da mochila */
   if (cls === 'bruxo') {
@@ -297,11 +303,12 @@ function combatente(f, op) {
   }
   f.items.forEach(function (i) { if (i.kind !== 'arma' || vistos[i.name]) return; vistos[i.name] = 1; var a = ataqueDe(i, o); if (a) armas.push(a) });
   if (artes) { var mm = Math.max(mods.des, mods.for); armas.push({ id: 'desarmado', nome: 'Ataque desarmado', alcance: 5, ataque: prof + mm, dano: artes + (mm ? (mm > 0 ? '+' : '') + mm : ''), tipo: 'contundente', anim: 'corpo' }) }
-  else if (!armas.length) armas.push({ id: 'desarmado', nome: 'Ataque desarmado', alcance: 5, ataque: prof + mods.for, dano: String(Math.max(0, 1 + mods.for)), tipo: 'contundente', anim: 'corpo' });
+  var danoDes = feat('brigao') ? '1d4' + (mods.for ? (mods.for > 0 ? '+' : '') + mods.for : '') : String(Math.max(0, 1 + mods.for));   /* Brigão de Taverna: "Your unarmed strike uses a d4 for damage" */
+  if (!artes && !armas.length) armas.push({ id: 'desarmado', nome: 'Ataque desarmado', alcance: 5, ataque: prof + mods.for, dano: danoDes, tipo: 'contundente', anim: 'corpo' });
   /* a melhor arma primeiro; com escudo, as de duas mãos (que não dá para usar com ele) vão para o fim */
   armas.sort(function (a, b) { return (escudo && a.duasMaos ? 1 : 0) - (escudo && b.duasMaos ? 1 : 0) || media(b) - media(a) });
   /* ataque desarmado (todo mundo): 1 + Força de dano contundente, com proficiência; o do monge usa as Artes Marciais */
-  var desarmado = armas.filter(function (a) { return a.id === 'desarmado' })[0] || { id: 'desarmado', nome: 'Ataque desarmado', alcance: 5, ataque: prof + mods.for, dano: String(Math.max(0, 1 + mods.for)), tipo: 'contundente', anim: 'corpo' };
+  var desarmado = armas.filter(function (a) { return a.id === 'desarmado' })[0] || { id: 'desarmado', nome: 'Ataque desarmado', alcance: 5, ataque: prof + mods.for, dano: danoDes, tipo: 'contundente', anim: 'corpo' };
 
   /* magia: a da classe; truque da raça com outro atributo entra em conjDe */
   var conj = null, pacto = 0, k5 = c ? C5.com(S, function () { return K.cast() }) : null;
@@ -312,14 +319,17 @@ function combatente(f, op) {
   var conjDe = {}, magias = [], outras = [], grat = {}, rac = {}, atRac = sr && sr.spat || r && r.spat; if (atRac === 'esc') atRac = S.rspat;
   if (c) C5.com(S, function () { K.freeSpells().forEach(function (x) { grat[x[0]] = 1 }); K.raceSpells().forEach(function (x) { if (x[0]) rac[x[0]] = 1 }) });
   ((S.sp || {}).rc || []).forEach(function (x) { rac[x] = 1 });
-  var racLimite = [], prep = null, conta = c && k5 && k5.m === 'book' ? C5.com(S, function () { return K.spCounts() }) : null;
+  var racLimite = [], racaCirc = {}, racaMais = {}, prep = null, conta = c && k5 && k5.m === 'book' ? C5.com(S, function () { return K.spCounts() }) : null;
   if (conta) { var gk = (S.sp.k || []).slice(); prep = (S.sp.prep || gk.filter(function (x) { return AUTO[x] }).concat(gk.filter(function (x) { return !AUTO[x] }))).slice(0, conta.prep) }
   (sh.spl || []).forEach(function (key) {
     var x = IX.sp[key]; if (!x) return; var daRaca = rac[key] && !grat[key] && !((S.sp || {}).c || []).some(function (y) { return y === key }) && !((S.sp || {}).k || []).some(function (y) { return y === key });
     var fora = prep && x[2] > 0 && !grat[key] && !daRaca && prep.indexOf(key) < 0;
     /* magia de círculo dada pela raça tem uso próprio (sem espaço): fica para a etapa das raças */
-    if (AUTO[key] && !fora && !(daRaca && x[2] > 0)) { magias.push(AUTO[key]); if (daRaca && atRac && (!conj || conj.atr !== atRac)) conjDe[AUTO[key]] = cj(atRac) }
-    else if (!op.semMagiaRaca && AUTO[key] && daRaca && x[2] > 0 && x[2] <= 2) { magias.push(AUTO[key]); racLimite.push(AUTO[key]); if (atRac && (!conj || conj.atr !== atRac)) conjDe[AUTO[key]] = cj(atRac) }
+    var usoRaca = !op.semMagiaRaca && AUTO[key] && rac[key] && x[2] > 0 && x[2] <= 2 && !(key === 'misty-step' && temTr('Passo Feérico')), daClasse = AUTO[key] && !fora && !(daRaca && x[2] > 0);
+    if (usoRaca) { racLimite.push(AUTO[key]); if (daClasse) racaMais[AUTO[key]] = 1; if (sr && (CIRC_RACA[sr.k] || []).indexOf(key) >= 0) racaCirc[AUTO[key]] = 2 }   /* a classe também conhece a magia: o uso da raça e, além dele, os espaços */
+    if (daClasse) { magias.push(AUTO[key]); if (daRaca && atRac && (!conj || conj.atr !== atRac)) conjDe[AUTO[key]] = cj(atRac) }
+    else if (usoRaca) { magias.push(AUTO[key]); if (atRac && (!conj || conj.atr !== atRac)) conjDe[AUTO[key]] = cj(atRac) }
+    else if (!op.semMagiaRaca && AUTO[key] && daRaca && x[2] > 0 && x[2] <= 2) return;
     else outras.push({ k: key, nome: semEn(x[1]), en: (x[1].match(/\(([^)]*)\)\s*$/) || [])[1] || '', circ: x[2], texto: x[10], tempo: x[4], alcance: x[5], obs: fora ? 'no grimório, não preparada' : daRaca ? 'da raça' : '' });
   });
   if (!conj && magias.length && atRac) { conj = cj(atRac); conjDe = {} }
@@ -459,6 +469,10 @@ function combatente(f, op) {
   /* objetos de usar em combate, da mochila */
   f.items.forEach(function (i) { if (/^Kit de curandeiro/.test(i.name)) rec.kit = (rec.kit || 0) + (i.qty || 0); if (/^Óleo \(frasco\)/.test(i.name)) rec.oleo = (rec.oleo || 0) + (i.qty || 0); if (/^Tocha/.test(i.name)) rec.tocha = (rec.tocha || 0) + (i.qty || 0); if (/^Lanterna/.test(i.name)) rec.lanterna = 1; if (/^Vela/.test(i.name)) rec.vela = (rec.vela || 0) + (i.qty || 0) });
   if (temTr('Fuga Ágil')) bonus.push('agil_desengajar', 'agil_esconder');
+  tr.forEach(function (t) { var x = USOS_RACA[t[0]]; if (x && nv >= (x[2] || 1)) rec[x[0]] = x[1] === 'p' ? prof : x[1] });
+  /* natação e voo da raça, em pés (o elfo do mar e o genasi da água só têm o número no texto do traço); "you can't be wearing medium or heavy armor" para voar */
+  var nadaR = (sr && sr.swim) || (r && r.swim) || (temTr('Filho do Mar') || (S.race === 'genasi' && sr && sr.k === 'agua') ? 9 : 0); if (nadaR) fi.nado = Math.max(fi.nado || 0, pes(nadaR));
+  if (temTr('Voo') && !f.items.some(function (i) { return i.kind === 'armadura' && /^(media|pesada)$/.test((i.data || {}).ct) })) fi.voo = r.fly ? pes(r.fly) : pes(parseFloat(String(sh.speed).replace(',', '.')));
   var resist = []; tr.forEach(function (t) { if (RES_RACA[t[0]]) resist = resist.concat(RES_RACA[t[0]]) }); if (temTr('Resistência a Dano') && sr && sr.dmg) resist.push(sr.dmg);
 
   var fem = !!op.fem, nomeC = c ? (fem && CL[cls] ? CL[cls].f : semEn(c.n)) : sh.cls, nomeR = nomeRaca(sh, r, sr, fem);
@@ -482,7 +496,10 @@ function combatente(f, op) {
   fi.tracosR = tr.map(function (t) { return t[0] });
   if (temTr('Sopro') && sr && sr.dmg) fi.sopro = { tipo: sr.dmg, linha: ['negro', 'azul', 'latao', 'bronze', 'cobre'].indexOf(sr.k) >= 0, salv: ['verde', 'prata', 'branco'].indexOf(sr.k) >= 0 ? 'con' : 'des', cd: 8 + prof + mods.con };
   if (fi.sopro) rec.soproRaca = 1;
-  if (feats.length) { fi.talentos = feats.slice(); if (feats.indexOf('sortudo') >= 0) rec.sorte = 3; if (feats.indexOf('atirador') >= 0) fi.ignoraCob = 1; }
+  if (feats.length) { fi.talentos = feats.slice(); if (feats.indexOf('sortudo') >= 0) rec.sorte = 3; if (feats.indexOf('furia-orc') >= 0) rec.furiaOrc = 1; if (feats.indexOf('sumir') >= 0) rec.sumir = 1;
+    /* Telecinético: CD 8 + proficiência + o atributo que o talento aumentou */
+    if (feats.indexOf('telecinetico') >= 0) { var tT = Object.keys(S.asi || {}).map(function (l) { return S.asi[l] }).concat(S.rfeat || []).filter(function (x) { return x && x.f === 'telecinetico' })[0]; fi.telecin = 8 + prof + mods[(tT && tT.fa) || 'int'] } }
+  if (temTr('Tipo Feérico')) { fi.fada = 1; fi.humanoide = 0 }   /* fada e sangue de bruxa: "Your creature type is fey": magia que só pega humanoide não os alcança */
   if (resist.length) fi.resist = uniq(resist); if (temTr('Imunidade a Veneno')) fi.imune = ['veneno']; if (r && r.sz === 'P') fi.pequeno = 1;
   /* monge da Sombra e dos Quatro Elementos: magias pagas com ki (CD e ataque pela Sabedoria); Alma Solar e Eu Astral */
   if (es('monge', 'sombra', 3) || es('monge', 'elementos', 3)) {
@@ -496,8 +513,12 @@ function combatente(f, op) {
      O criador não guarda quais: valem dois de combate */
   if (conj && estilos.abencoado) magias.push('chama-sagrada', 'orientacao'); if (conj && estilos.druidico) magias.push('produzir-chama', 'shillelagh');
   if (conj) { fi.conjurador = conj; fi.magias = uniq(magias); if (Object.keys(conjDe).length) fi.conjDe = conjDe }
-  if (!op.semMagiaRaca) [['alta-magia-drow', ['levitacao', 'dissipar-magia'], 'car'], ['magia-elfo-floresta', ['pele-arvore', 'passos-sem-pegadas'], 'sab']].forEach(function (x) { if (feats.indexOf(x[0]) < 0) return; if (!fi.conjurador) fi.conjurador = cj(x[2]); if (!fi.magias) fi.magias = []; x[1].forEach(function (id) { if (fi.magias.indexOf(id) < 0) { fi.magias.push(id); racLimite.push(id); if (fi.conjurador.atr !== x[2]) (fi.conjDe || (fi.conjDe = {}))[id] = cj(x[2]) } }) });
-  if (racLimite.length) { fi.racaMagias = racLimite; racLimite.forEach(function (id) { rec['raca_' + id] = 1 }) }
+  /* talentos que dão magia uma vez por descanso, sem espaço. Magia do Elfo da Floresta: "You also learn the longstrider and pass without trace spells" (Xanathar, p. 75; o criador do app diz Pele de Árvore no lugar de Passos Longos) */
+  if (!op.semMagiaRaca) [['alta-magia-drow', ['levitacao', 'dissipar-magia'], 'car'], ['magia-elfo-floresta', ['passos-longos', 'passos-sem-pegadas'], 'sab'], ['teleporte-feerico', ['passo-nebuloso'], 'int']].forEach(function (x) { if (feats.indexOf(x[0]) < 0) return; if (!fi.conjurador) fi.conjurador = cj(x[2]); if (!fi.magias) fi.magias = []; x[1].forEach(function (id) { if (fi.magias.indexOf(id) < 0) { fi.magias.push(id); racLimite.push(id); if (fi.conjurador.atr !== x[2]) (fi.conjDe || (fi.conjDe = {}))[id] = cj(x[2]) } else if (racLimite.indexOf(id) < 0) { racLimite.push(id); racaMais[id] = 1 } }) });
+  if (racLimite.length) { fi.racaMagias = racLimite; racLimite.forEach(function (id) { rec['raca_' + id] = 1 }); if (Object.keys(racaCirc).length) fi.racaCirc = racaCirc;
+    if (S.race === 'fada' || S.race === 'hexblood') racLimite.forEach(function (id) { racaMais[id] = 1 });   /* "You can also cast either of those spells using any spell slots you have" */
+    if (Object.keys(racaMais).length) fi.racaEspaco = racaMais;
+    var cu = S.race === 'firbolg' ? racLimite.slice() : []; if (feats.indexOf('teleporte-feerico') >= 0 && cu.indexOf('passo-nebuloso') < 0) cu.push('passo-nebuloso'); if (cu.length) fi.racaCurto = cu }   /* "until you finish a short or long rest" */
   if (Object.keys(espacos).length) fi.espacos = espacos; if (pacto) fi.pacto = pacto;
   if (op.vis) fi.vis = op.vis;
   /* armadura vestida (o escudo não conta): Armadura Arcana só vale em quem está sem armadura */
@@ -512,7 +533,8 @@ function combatente(f, op) {
     }
     if (fi.artif.inf.indexOf('defesa-aprimorada') >= 0 && (vArm || escudo)) fi.ca += 1;
   }
-  if (vArm) fi.vestes = { arm: { nome: vArm.nome || vArm.name, ct: (vArm.data || {}).ct, mat: R5.materialArmadura(vArm.name) } };
+  if (feat('mestre-media') && vArm && (vArm.data || {}).ct === 'media' && mods.des >= 3) fi.ca += 1;   /* Mestre em Armaduras Médias: "you can add 3, rather than 2, to your AC if you have a Dexterity of 16 or higher" */
+  if (vArm) { fi.vestes = { arm: { nome: vArm.nome || vArm.name, ct: (vArm.data || {}).ct, mat: R5.materialArmadura(vArm.name) } }; var dA = IX.a[(vArm.data || {}).src || vArm.name]; if (dA && dA[4]) fi.vestes.arm.barulho = 1 }   /* a coluna Furtividade da tabela de armaduras */
   if (op.armaduraArcana) { fi.ca = Math.max(fi.ca, 13 + mods.des + (escudo ? 2 : 0)); fi.armaduraArcanaJa = 1 }
   if (fi.dom && fi.dom.k === 'forja' && sh.ac > 10 + mods.des) fi.ca += 1;   /* Bênção da Forja na armadura */
   if (op.fixo) Object.assign(fi, copia(op.fixo));

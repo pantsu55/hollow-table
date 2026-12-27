@@ -1,0 +1,11 @@
+# Etapa 17 Talentos (2º mapa): telas: o menu com o agarrão, as duas armas e a escolha de alvo do empurrão telecinético
+exec(open('/tmp/vila/c_etapa9_base.py').read())
+TAM=ev("window.innerWidth")
+def foto(nome): pg.screenshot(path='/tmp/vila/ui/%s_%d.png'%(nome,TAM))
+def dentro(sel): return ev("(function(){return [].every.call(document.querySelectorAll(%s),function(b){var r=b.getBoundingClientRect();if(!r.width)return true;return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.top<innerHeight})})()"%json.dumps(sel))
+ev("__G.rapido()")
+G("G.U.forEach(function(u){if(u.team==='b')u.hp=u.hpMax=200})")
+vez('Agarra'); d20(20,1); G("G.menu()"); escolhe('Agarrar'); tocaU('Goblin A'); pronto(); d20(); G("%s.acao=true;%s.ataquesRest=0;G.menu()"%((u_('Agarra'),)*2)); espera(600); foto('e17d_agarra'); it=item('Imobilizar'); confere('Imobilizar diz quem', it[:2], [True,'Goblin A']); confere('o menu cabe na largura', dentro('#menu button'), True)
+vez('Duas'); G("G.menu()"); d20(18); escolhe('Espada Longa'); tocaU('Goblin C'); pronto(); d20(); G("G.menu()"); espera(500); foto('e17d_duas'); it=item('Outra mão: Machado de Batalha'); confere('a outra mão mostra 1d8 sem o modificador', '1d8' in it[1] and '1d8+' not in it[1], True)
+vez('Mente'); G("G.menu()"); escolhe('Empurrão telecinético'); espera(400); foto('e17d_mente'); confere('a barra de escolha cabe na tela', dentro('#menu button'), True)
+print('fotos feitas', TAM)

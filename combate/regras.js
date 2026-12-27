@@ -33,7 +33,7 @@ function rolar(s, crit) {
   var e = typeof s === 'string' ? expr(s) : s, faces = [], soma = e.mod;
   e.termos.forEach(function (t) {
     var n = Math.abs(t.n) * (crit ? 2 : 1);
-    for (var i = 0; i < n; i++) { if (API && API.maxDados) API.maxUsou = true; var v = API && API.maxDados ? t.f : d(t.f); if (API && API.rerola > 0 && v <= t.f / 2) { API.rerola--; API.rerolou = (API.rerolou || 0) + 1; v = d(t.f); } if (API && API.min2 && v < 2) v = 2; faces.push({ f: t.f, v: v }); soma += t.n < 0 ? -v : v }
+    for (var i = 0; i < n; i++) { if (API && API.maxDados) API.maxUsou = true; var v = API && API.maxDados ? t.f : d(t.f); if (API && API.rerola > 0 && v <= t.f / 2) { API.rerola--; API.rerolou = (API.rerolou || 0) + 1; v = d(t.f); } if (API && API.rola1 && v === 1) v = d(t.f);   /* Chamas de Flégetos: "you can reroll any roll of 1 on the fire damage dice, but you must use the new roll" */ if (API && API.min2 && v < 2) v = 2; faces.push({ f: t.f, v: v }); soma += t.n < 0 ? -v : v }
   });
   return { faces: faces, mod: e.mod, total: Math.max(0, soma), texto: textoExpr(e) };
 }
@@ -193,8 +193,8 @@ var MAGIAS = {
   'destruicao-cegante': { rod: 10, nome: 'Destruição Cegante', en: 'Blinding Smite', circ: 3, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, proxGolpe: { arma: 'corpo', dano: '3d8', tipo: 'radiante', efeito: 'cego' } },
   'protecao-energia': { rod: 600, nome: 'Proteção contra Energia', en: 'Protection from Energy', circ: 3, tempo: 'acao', alcance: 5, alvo: 'aliado', conc: 1, efeito: 'protEnergia', apoio: 'protEnergia' },
   'lentidao': { rod: 10, nome: 'Lentidão', en: 'Slow', circ: 3, tempo: 'acao', alcance: 120, alvo: 'inimigo', alvos: 6, cubo: 40, salv: 'sab', conc: 1, condAlvo: { k: 'lentidao', repete: 1 } },
-  'medo': { rod: 10, nome: 'Medo', en: 'Fear', circ: 3, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 30, de: 'si' }, salv: 'sab', conc: 1, medo: 1, fx: 'nevoa', fxTinta: '#9a6ad8' },
-  'padrao-hipnotico': { rod: 10, nome: 'Padrão Hipnótico', en: 'Hypnotic Pattern', circ: 3, tempo: 'acao', alcance: 120, alvo: 'ponto', area: { forma: 'cubo', tam: 30, de: 'ponto' }, salv: 'sab', conc: 1, padrao: 1, fx: 'nevoa', fxTinta: '#ffa0e0' },
+  'medo': { contra: ['amedrontado'], rod: 10, nome: 'Medo', en: 'Fear', circ: 3, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 30, de: 'si' }, salv: 'sab', conc: 1, medo: 1, fx: 'nevoa', fxTinta: '#9a6ad8' },
+  'padrao-hipnotico': { contra: ['enfeiticado'], rod: 10, nome: 'Padrão Hipnótico', en: 'Hypnotic Pattern', circ: 3, tempo: 'acao', alcance: 120, alvo: 'ponto', area: { forma: 'cubo', tam: 30, de: 'ponto' }, salv: 'sab', conc: 1, padrao: 1, fx: 'nevoa', fxTinta: '#ffa0e0' },
   'fome-hadar': { rod: 10, nome: 'Fome de Hadar', en: 'Hunger of Hadar', circ: 3, tempo: 'acao', alcance: 150, alvo: 'ponto', raio: 20, conc: 1, zona: 'hadar' },
   'nevoa-fetida': { rod: 10, nome: 'Névoa Fétida', en: 'Stinking Cloud', circ: 3, tempo: 'acao', alcance: 90, alvo: 'ponto', raio: 20, conc: 1, zona: 'fetida' },
   'flechas-flamejantes': { rod: 600, nome: 'Flechas Flamejantes', en: 'Flame Arrows', circ: 3, tempo: 'acao', alcance: 5, alvo: 'aliado', conc: 1, apoio: 'flechas', muni: 12 },
@@ -364,7 +364,7 @@ function caminhos(u, info, ocup, W, H) {
       if (u.voa) { if (dif) base *= 2 }
       else {
         if (tb.agua && !u.nada) base *= 2;
-        else if ((tb.dificil && !(u.pedra && tb.soTerra)) || dif) base *= 2;
+        else if (!u.semDificil && ((tb.dificil && !(u.pedra && tb.soTerra)) || dif)) base *= 2;   /* semDificil: Móvel, depois da Disparada */
         if (u.rasteja) base += un;   /* caído: cada casa custa mais uma */
         var dh = tb.h - ta.h;
         if (dh > 1 + 1e-6) {
@@ -388,7 +388,7 @@ function caminhos(u, info, ocup, W, H) {
        com 3 m de corrida logo antes, metade parado; cada pé do salto custa um pé de deslocamento.
        Cai em terreno difícil: Acrobacia CD 10 ou fica caído. u.salto = valor de Força. */
     if (u.salto && !u.voa && !u.rasteja && !u.semSalto && !u.cava && !ta.agua) {
-      var alc = c.run >= 2 ? u.salto : (u.saltoParado != null ? u.saltoParado : Math.floor(u.salto / 2));   /* Salto Parado do sapo: o mesmo com ou sem corrida */
+      var alc = c.run >= (u.impulso || 2) ? u.salto : (u.saltoParado != null ? u.saltoParado : Math.floor(u.salto / 2));   /* Salto Parado do sapo: o mesmo com ou sem corrida */
       for (var sx = -1; sx <= 1; sx++) for (var sz = -1; sz <= 1; sz++) {
         if (!sx && !sz) continue;
         var dg = sx && sz;
@@ -410,7 +410,7 @@ function caminhos(u, info, ocup, W, H) {
           if (u.lim && custoS > u.lim.terra) break;
           var tst = tl.dificil && !(u.pedra && tl.soTerra) ? { per: 'acrobacia', cd: 10, pouso: 1 } : null, fg = tl.fogo ? 1 : 0;
           var ns = { x: lx, z: lz, p: pp, custo: custoS, testes: c.testes + (tst ? 1 : 0), fogo: c.fogo + fg, queda: c.queda, diag: c.diag + (dg ? k + 1 : 0), run: 0, ant: c,
-            passo: { teste: tst, queda: 0, fogo: fg, custo: cs, salto: { pes: vao, corrida: c.run >= 2, casas: k + 1 } } };
+            passo: { teste: tst, queda: 0, fogo: fg, custo: cs, salto: { pes: vao, corrida: c.run >= (u.impulso || 2), casas: k + 1 } } };
           var ks = chave(lx, lz, pp, ns.testes, ns.fogo, 0), bs = best[ks];
           if (!bs || ns.custo < bs.custo || (ns.custo === bs.custo && ns.diag < bs.diag)) { best[ks] = ns; fila.push(ns) }
         }

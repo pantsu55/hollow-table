@@ -59,7 +59,7 @@ hs,hf,hb,hc=hp('Selvagem'),hp('Fera'),hp('Goblin B'),hp('Goblin C'); d20(2,2,2,2
 confere('explode no fim do turno: pega todos a 1,5 m dele, o próprio bárbaro e o amigo também', (hs-hp('Selvagem'),hf-hp('Fera'),hb-hp('Goblin B'),hc-hp('Goblin C')), (4,4,4,4))
 zera(); vez('Selvagem'); casa(); surto(3); furia('Selvagem'); k=G("var e=%s.ef.furiaB.espirito;return G.pertoEspirito(e.x,e.z).map(function(o){return o.team})"%S); confere('sem escolha (modo rápido), a casa que não pega amigos', 'a' in k, False); Ga("await G.fimDeTurno(%s)"%S); pronto()
 # 5: "Whenever a creature hits you with an attack roll before your rage ends, that creature takes 1d6 force damage": também no golpe que o derruba
-zera(); vez('Selvagem'); surto(5); furia('Selvagem'); G("%s.hp=1;%s.implacavelUsado=true"%(S,S)); vez('Goblin C'); h=hp('Goblin C'); d20(19); faces(6,5); Ga("await G.atacar(%s,%s,%s.fi.armas[0])"%(GC,S,GC)); pronto(); d20(); semfaces()
+zera(); vez('Selvagem'); surto(5); furia('Selvagem'); G("%s.hp=1;%s.rec.implacavel=0"%(S,S)); vez('Goblin C'); h=hp('Goblin C'); d20(19); faces(6,5); Ga("await G.atacar(%s,%s,%s.fi.armas[0])"%(GC,S,GC)); pronto(); d20(); semfaces()
 confere('surto 5: o golpe que derruba o bárbaro também é revidado', (U('Selvagem')['hp'],h-hp('Goblin C')), (0,5))
 # 7: "the ground within 15 feet of you is difficult terrain for your enemies"
 zera(); vez('Selvagem'); surto(7); furia('Selvagem'); poe('Goblin C',6,7); vez('Goblin C'); c0=custo('Goblin C',6,8); G("G.poeEf(%s,'voo',{pes:60,nat:1})"%GC); c1=custo('Goblin C',6,8); confere('surto 7: o chão atrapalha o inimigo, mas não quem voa', (c0,c1), (2,1))

@@ -396,28 +396,29 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - Elixires: `u.elixires` (um sorteado por descanso longo, `rolaElixir`; mais um por espaço, com o efeito escolhido), `bebeElixir`; quem está de pé bebe na própria vez (o elixir passa de mão com a interação livre). O de voo (`ef.elixirVoo`) deixa levantar voo e pousar (`alternaVoo`).
 - Marcadores provisórios, até a arte passar pelo Gabriel: a luz dos Globos de Luz, tingida, no totem e no canhão. Limites: ninguém ataca o Canhão Elemental (no livro, CA 18 e 5 PV por nível); o Servo Homúnculo e o Replicar Item não entraram; o Defensor só repara com a ação bônus do Ferreiro.
 
-### Raças e talentos (etapa 17)
+### Raças e talentos (etapa 17, revista pelo texto dos livros em 26/12/2026)
 
-- Os traços da raça vão em `fi.raca` (nomes do criador); `rt(u,nome)` consulta. Salvaguardas: `vantRaca`. Golpes: `golpeRaca`. Armas naturais e voo: `preparaRaca`, no começo da batalha. Itens de menu: `racaMenu`.
+Mapas `etapa17a` e `etapa17c` (raças), `etapa17b` e `etapa17d` (talentos). Testes: `c_mapa_etapa17?.py`, as revisões `c_mapa_etapa17a_revisao`, `17b_revisao` e `17c_revisao`, e as fichas em `t_fichas.js`.
 
-### Talentos (etapa 17, 2ª parte)
+**Raças**
+- `rt(u, nome)` diz se a pessoa tem o traço (os nomes são os do criador). Os que têm usos são recursos da ficha: tabela `USOS_RACA` (`fichas.js`), descanso em `VOLTA` (`blocos.js`), nome em `NOME_REC`. Traço novo com usos = uma linha em cada uma.
+- Salvaguardas: `vantRaca(u, atr, titulo, extra)`, pela condição ou efeito que a salvaguarda evita. `contraQue` descobre isso pela magia em curso ou por `extra.contra` (`'enfeiticado'`, `'veneno'`, `'magia'`, `'ilusao'`...); quem cria uma salvaguarda fora de magia passa `contra`. `extra.so` marca o efeito que mira só naquela criatura.
+- Magias da raça e de talento: `fi.racaMagias`, um uso sem espaço em `rec.raca_<id>`, no círculo de `fi.racaCirc` (a Repreensão Infernal do tiefling sai no 2º). Voltam no descanso longo; as de `fi.racaCurto`, no curto. Com os espaços da classe só quem está em `fi.racaEspaco`: as da fada e do sangue de bruxa e a magia que a classe também conhece (`soDaRaca` diz que não). Magia de reação paga por `pagaReacao`. Os heróis de exemplo ficam sem elas (`semMagiaRaca`).
+- `sortudo` e `rolaUm` rolam de novo o 1 (com desvantagem, só o dado que deu 1). `golpeRaca` soma no golpe e `maisRevelacao`/`furiaPequenos` também na magia (`danoMagia`). `racaMenu` tem os itens de ação; `paginaCarapaca`, o menu de quem está na carapaça.
+- Deslocamentos: `fi.nado`, `fi.voo`, `fi.escalada`. O Agressivo e o Salto de Coelho são modos de escolher casa (`casasAgressivo`, `casasCoelho`), sem gastar o deslocamento.
+- Fada e sangue de bruxa são do tipo fada (`fi.fada`): magia que só pega humanoide não os alcança.
 
-Teste: mapa `etapa17b`. `tal(u,'id')` diz se a ficha tem o talento. Já valem no motor: Atirador e Mestre de Armas
-Grandes (liga/desliga -5/+10), Mestre Atirador com Besta, Sentinela, Mestre de Armas de Haste, Mestre em
-Armadura Pesada, Mestre com Escudo, Conjurador de Guerra, Sortudo, Atacante Selvagem, Móvel, Atleta, Líder
-Inspirador, Curandeiro, Duelista Defensivo, Combate com Duas Armas, Matador de Magos, Brigão de Taverna,
-Investidor, Perfurador, Esmagador e Retalhador. Também os raciais Sorte Abundante, Fortitude Anã, Chamas de Flégetos, Fúria Orc, Teleporte Feérico, Segunda Chance, Sumir, Medo Dracônico, Constituição Infernal, Pele Dracônica, Agilidade Atarracada e Precisão Élfica.
+**Talentos**
+- `tal(u, id)`. Momentos novos de reação: `um` (um aliado tirou 1), `implacavel`, `atacou` (o ataque terminou, acertando ou não), `falhou` e `passou` (salvaguarda).
+- `naAcaoAtacar(u)` devolve as armas usadas na ação de Atacar deste turno: dela dependem o Golpe com o cabo, o Tiro com a besta de mão e o Empurrão com escudo. `servePar`, `empunhaDuas` e `porMaos` cuidam das duas armas: com o talento, uma arma em cada mão dá +1 de CA, e a versátil bate com uma mão.
+- `rolaMg(u, dado, tipo)` rola o dano de uma magia, na conjuração e depois dela (Esfera Flamejante, fogueira, Raio de Bruxa, retaliação): é ali que valem o Adepto Elemental (`fi.adepto`, 1 vale 2) e as Chamas de Flégetos (1 rola de novo). No `dano`, `mag: 1` (ou `magT` por tipo, no golpe; `magDe` quando a magia é de outra pessoa) faz o Adepto ignorar a resistência. Magia nova com dano usa os dois.
+- Salvaguarda de Destreza que corta o dano pela metade: numa conjuração, quem diz é a magia (`metade`); fora dela (sopro, canhão, Esfera Flamejante), quem pede a salvaguarda passa `metade: 1`. É o que chama o Mestre em Escudos (`escudoSegura`).
+- Armadura que atrapalha a Furtividade (`vestes.arm.barulho`, da tabela do criador): `barulhenta(u)` dá desvantagem para se esconder, menos na armadura média de quem tem Mestre em Armaduras Médias.
+- `trocaD20` troca o dado do ataque (Segunda Chance, Sortudo contra quem ataca). `magiasOport` lista as magias que servem no lugar do ataque de oportunidade (Conjurador de Guerra).
 
-### Raças (etapa 17, 2ª parte)
+**Diferenças entre o livro e o texto do criador** (o jogo segue o livro): Magia do Elfo da Floresta dá Passos Longos e Passos sem Pegadas (o criador diz Pele de Árvore); a Resistência de Leviatã também vale contra encanto, medo, atordoamento e sono; o Renascido tem vantagem nas salvaguardas contra a morte.
 
-Teste: mapa `etapa17c`. Sopro do draconato (`fi.sopro`, `exalaRaca`), magias de 1º e 2º círculo da raça uma vez por
-descanso sem gastar espaço (`fi.racaMagias`; os heróis de exemplo ficam como estavam, `semMagiaRaca`), Resistência
-Implacável, Ataques Selvagens, Defesa da Carapaça, Salvar as Aparências (só salvaguardas), Pés com Sorte, Gatilho de Lebre,
-Salto de Coelho, Bênção da Rainha Corvo, Agilidade Felina, Membros Longos, Rastejar Implorando, Mordida Vampírica (só a cura)
-e os talentos Alta Magia Drow e Magia do Elfo da Floresta. Depois (3ª parte): Agilidade
-Halfling (`passaPor`: passa, sem parar, pelo espaço de inimigo maior; o tamanho é o de `tamN`),
-Furtividade Natural (`atrasDeMaior`: criatura maior adjacente, na linha até quem olha, esconde), Caminhar na Terra
-(ignora o terreno difícil que só a terra remexida causa, `soTerra`) e Resistência de Leviatã (`vantRaca`). **Adepto Elemental** (26/12/2026): o tipo vem da ficha (`ch.elemento`, `fi.adepto`; fogo se não houver). Nas magias desse tipo, `R5.min2` faz 1 no dado contar 2 e o dano ignora resistência (`B5.dano` com `semResist`). Vale para o dano causado durante a conjuração; dano de magia sustentada em turnos seguintes não leva o benefício.
+**Ainda faltam:** Adepto Marcial, Iniciado em Luta, Adepto em Metamagia, Adepto Místico, Tocado pelas Fadas, Tocado pelas Sombras, Iniciado em Magia, Iniciado Artífice, Telepático, os petiscos do Cozinheiro e os venenos do Envenenador. Sem efeito enquanto o jogo não tiver o que pedem: Combatente Montado (montaria), Explorador de Masmorras (portas secretas), Pistoleiro além de atirar de perto (armas de fogo), Camuflagem Rochosa (terreno rochoso). O Ataque Surpresa do bugbear só vale para quem ataca escondido um inimigo que ainda não agiu: marcar a surpresa no começo da batalha depende do Gabriel.
 
 ### Voltar e refazer a jogada (pedido do Gabriel, 14/12/2026)
 - Botões ◂ Voltar e Refazer ▸ nas Opções (linha Jogada). `marcaJogada()` guarda uma foto em `JOG` (até 120) sempre que o jogo para esperando o jogador: no fim de `acao()` e em `menu()` (começo de turno, ações livres). Fotos iguais não repetem; uma jogada nova depois de voltar apaga o que dava para refazer.
