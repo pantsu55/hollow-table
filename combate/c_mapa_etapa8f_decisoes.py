@@ -43,3 +43,29 @@ prepara(); poe('Goblin A',8,1); faces(1,1); G("G.U[3].hp=200"); Ga("await G.move
 G("G.fimConc(G.U[0],'solta')")
 # Lufada de Vento na diagonal: também três faixas (a do meio e uma de cada lado), só para a frente
 cs=G("return G.B5.area({forma:'linha',tam:60,larg:15,de:'si'},{x:2,z:2},{x:6,z:6},14,14)"); confere('na diagonal, três faixas para a frente', (sorted(set(x-z for x,z in cs)),all(x+z>4 for x,z in cs),[3,3] in cs,[2,2] in cs), ([-1,0,1],True,True,False))
+
+# ---------------- o desenho só aparece para quem é do grupo, ou depois de alguém descobrir ou se ferir ----------------
+def desenho(): espera(200); return G("return G.magico().filter(function(a){return a.tipo==='espinhos'}).map(function(a){return a.mesh.visible}).filter(function(v,i,l){return l.indexOf(v)===i})")
+def inimiga(cega=True):
+    """a Maga conjura do lado dos goblins; cegos na hora, os heróis não veem a área"""
+    volta(); G("G.U.forEach(function(u){u.viuEsp={}});G.U[0].team=G.U[3].team")
+    if cega: G("[1,2].forEach(function(i){G.U[i].ef.cego={}})")
+    conj('Maga','crescer-espinhos',None,[8,5]); G("[1,2].forEach(function(i){delete G.U[i].ef.cego})")
+def fim(): G("G.fimConc(G.U[0],'solta');G.U[0].team='a'")
+volta(); G("G.U.forEach(function(u){u.viuEsp={}})")
+conj('Maga','crescer-espinhos',None,[8,5])
+confere('conjurados pelo grupo: o desenho aparece', desenho(), [True])
+G("G.fimConc(G.U[0],'solta')")
+inimiga()
+confere('do inimigo, sem ninguém do grupo ter visto: não aparece ', desenho(), [False])
+poe('Clérigo',8,0); vez('Clérigo'); G("G.U[1].mov=12;G.U.forEach(function(o){o.reacao=false})"); d20(20)
+Ga("var u=G.U[1];await G.andar(u,G.caminhosDe(u)['8,2'])")
+confere('um herói passa na Percepção: aparece', desenho(), [True])
+fim()
+inimiga()
+poe('Zumbi',8,0); faces(2,2); Ga("await G.moveForcado(G.U[6],8,1,null)"); semfaces()
+confere('alguém do lado do conjurador cai neles: aparece', desenho(), [True])
+fim()
+inimiga(False)
+confere('do inimigo, à vista do grupo (quem viu a magia sabe, como no livro): aparece', desenho(), [True])
+fim()

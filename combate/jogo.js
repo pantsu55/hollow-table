@@ -4805,7 +4805,7 @@ function hover(k){
  hoverL=new T.LineLoop(edgeGeo(t[0],t[1],.03),hoverM);hoverL.renderOrder=4;scene.add(hoverL);
  var tl=M[t[0]][t[1]],h=H(t[0],t[1]),o=k.u||occTela(t[0],t[1]),t2='',cl='';
  var t1=o?o.name+(o.ef.escondido?' (escondid'+oa(o)+(o.team==='a'||verOcultos?', Furtividade '+o.ef.escondido.cd:'')+')':'')+' · '+Math.max(0,o.hp)+'/'+o.hpMax+' PV':(tl.tree?'Árvore':tl.barrel?'Barril':(NAMES[tl.top]||'—'));
- var t3=(o?(NAMES[tl.top]||'')+' · ':'')+'altura '+R5.m((h-1)*R5.PE_NIVEL)+(info(t[0],t[1]).dificil?' · terreno difícil':'')+(info(t[0],t[1]).agua?' · nadar':'')+(FOGO[chave(t[0],t[1])]?' · em chamas':QUEIMADO[chave(t[0],t[1])]?' · carbonizado':'')+chaoTxt(t[0],t[1])+luzChaoTxt(t[0],t[1])+magicoTxt(t[0],t[1])+(luzBat!=='dia'||LUZ_CHAO.length||U.some(function(o){return luzesDe(o).length})?' · '+NIVEL_NOME[nivelLuz(t[0],t[1])]:'');
+ var t3=(o?(NAMES[tl.top]||'')+' · ':'')+'altura '+R5.m((h-1)*R5.PE_NIVEL)+(info(t[0],t[1]).dificil&&!(espinhosEm(t[0],t[1])&&!espinhosAVista(espinhosEm(t[0],t[1])))?' · terreno difícil':'')+(info(t[0],t[1]).agua?' · nadar':'')+(FOGO[chave(t[0],t[1])]?' · em chamas':QUEIMADO[chave(t[0],t[1])]?' · carbonizado':'')+chaoTxt(t[0],t[1])+luzChaoTxt(t[0],t[1])+magicoTxt(t[0],t[1])+(luzBat!=='dia'||LUZ_CHAO.length||U.some(function(o){return luzesDe(o).length})?' · '+NIVEL_NOME[nivelLuz(t[0],t[1])]:'');
  if(prep){var pz=prepZona(t[0],t[1]),ph=o&&o.team==='a'&&!o.criatura;if(ph){t2=o===prep.sel?'Escolhid'+oa(o)+': toque numa casa azul':'Toque para escolher'}else if(o){t2='Fora da área dos heróis';cl='no'}else if(pz&&prep.sel){t2='Toque para pôr '+prep.sel.name+' aqui'}else if(!pz){t2='Fora da área dos heróis';cl='no'}}
  else if(modo){if(!modo.pendK){var pv=previa({u:k.u,t:t});modo.prev=pv;var el=$('#pede .pv');if(el&&!modo.aviso){el.textContent=cap(pv);el.className='pv'}t2=cap(pv)}}
  else if(!busy&&ativo&&controla(ativo)){var a=livreDe(k);
@@ -5505,14 +5505,17 @@ async function catapulta(u,mg,cj,q){var ox=q[0],oz=q[1],obs=objetosEm(ox,oz),ob=
    Quem voa não toca o chão; quem é empurrado ou arrastado também sofre.
    Camuflagem: quem viu a magia (e o time de quem conjurou) sabe onde eles estão; os outros fazem Percepção contra a CD na primeira vez em que iriam pisar. Passando, param antes;
    falhando, entram. Quem sabe desvia: os caminhos tratam essas casas como as de fogo (u.viuEsp[eid]: 1 sabe, 0 falhou no teste). */
+/* o desenho segue o que o grupo sabe (a tela é a dos jogadores): algum herói sabe, ou alguém se feriu neles ou os notou. "Ver ocultos" mostra sempre */
+function espinhosAVista(a){return verOcultos||!!a.revelado||U.some(function(u){return u.team==='a'&&sabeEsp(u,a)})}
+function revelaEsp(a){MAGICO.forEach(function(z){if(z.tipo==='espinhos'&&z.eid===a.eid)z.revelado=true})}
 function sabeEsp(u,a){return !!(u.viuEsp&&u.viuEsp[a.eid])}
 function marcaEsp(u,a,v){var o=Object.assign({},u.viuEsp);o[a.eid]=v;u.viuEsp=o}
 async function notaEspinhos(u,a){if(u.viuEsp&&u.viuEsp[a.eid]!==undefined)return false;
- var r=rolaTeste(u,'sab',{per:'percepcao'}),b=perDe(u,'percepcao'),tot=r.v+b,ok=tot>=a.cd;marcaEsp(u,a,ok?1:0);
+ var r=rolaTeste(u,'sab',{per:'percepcao'}),b=perDe(u,'percepcao'),tot=r.v+b,ok=tot>=a.cd;marcaEsp(u,a,ok?1:0);if(ok)revelaEsp(a);
  await mostra({titulo:u.name+': notar os espinhos camuflados',linhas:[{rot:'Percepção',chips:chipsD20(r),resto:R5.sinal(b)+' = '+tot+' contra CD '+a.cd,fim:ok?'notou':'não viu',cls:ok?'ok':'no'}]});
  log('<b>'+u.name+'</b> '+(ok?'percebe os espinhos camuflados e para antes de pisar.':'não percebe os espinhos camuflados.'));if(ok)flutua(u,'espinhos!','#b8e070');return ok}
 function espinhosEm(x,z){return magicoEm('espinhos',x,z)}
-async function danoEspinhos(u,a,d5,como){if(!a||u.morto||u.hp<=0||dentro(u)||u.subterraneo||noAr(u))return;marcaEsp(u,a,1);   /* quem se fere neles (andando, empurrado ou arrastado) passa a saber */
+async function danoEspinhos(u,a,d5,como){if(!a||u.morto||u.hp<=0||dentro(u)||u.subterraneo||noAr(u))return;marcaEsp(u,a,1);revelaEsp(a);   /* quem se fere neles (andando, empurrado ou arrastado) passa a saber */
  var n=Math.max(1,d5||1),r=R5.rolar((2*n)+'d4');fx('golpe',pes(u),{tinta:'#e8dcae'});
  await mostra({titulo:'Crescer Espinhos → '+u.name,linhas:[{rot:'Dano',chips:r.faces.map(function(fc){return {v:fc.v,f:fc.f}}),resto:' = '+r.total+' perfurante ('+R5.m(n*5)+' andados)',fim:r.total,cls:'dn'}]});
  log('<b>'+u.name+'</b> '+como+' os espinhos ('+R5.m(n*5)+'): '+r.texto+' = '+r.total+' de dano perfurante.');await dano(u,r.total,'perfurante',a.dono)}
@@ -5570,7 +5573,7 @@ var ZONA={
  /* Crescer Espinhos: terreno difícil e 2d4 perfurante a cada 1,5 m andados (ou empurrados) na área; a transformação é camuflada */
  espinhos:async function(u,mg,cj,p,id){await gesto(u);var cel=celulas(u,mg,p),ch=cel.filter(chaoZona);iniciaConc(u,id,'espinhos',[]);u.conc.zona='espinhos';
   var eid='e'+rodada+'.'+U.indexOf(u)+'.'+Date.now();U.forEach(function(o){if(o.team===u.team||(!o.ef.cego&&ch.some(function(q){return visaoP(o.x,o.z,o.alt,q[0],q[1],0,false)>0&&luzPara(o,q[0],q[1])>0})))marcaEsp(o,{eid:eid},1)});
-  ch.forEach(function(q,i){var a={tipo:'espinhos',x:q[0],z:q[1],dono:u,cd:cj.cd,eid:eid};MAGICO.push(a);decalMagico(a);if((q[0]+q[1])%2===0)setTimeout(function(){fx('nevoa',noChao(q[0],q[1]),{tinta:'#c9b27a'})},i*30)});await espera(450);
+  ch.forEach(function(q,i){var a={tipo:'espinhos',x:q[0],z:q[1],dono:u,cd:cj.cd,eid:eid};MAGICO.push(a);decalMagico(a);a.mesh.visible=espinhosAVista(a);if(a.mesh.visible&&(q[0]+q[1])%2===0)setTimeout(function(){fx('nevoa',noChao(q[0],q[1]),{tinta:'#c9b27a'})},i*30)});await espera(450);
   log('O chão se enche de espinhos camuflados ('+ch.length+' casas de terreno difícil, concentração, 10 minutos): quem anda ou é empurrado por ali sofre 2d4 perfurante a cada 1,5 m.')},
  calmo:async function(u,mg,cj,p,id){await gesto(u);iniciaConc(u,id,'calmo',[]);fx('runas',noChao(p[0],p[1]),{tinta:'#ffc0d8',loop:false});await espera(300);
   var L=U.filter(function(o){return !o.morto&&o.hp>0&&o.fi.humanoide&&!dentro(o)&&R5.dist(o.x,o.z,p[0],p[1])*R5.PE_CASA<=mg.raio&&!o.ef.calmo});
@@ -5995,7 +5998,7 @@ function itensMagico(u,L,acaoOk,semA){venceMagico(u);var m=maoDe(u),g=globosDe(u
   L.push(item('Mover os globos','até 18 m',u.bonus&&gs.length>0,function(){entraModo({tipo:'casa',nome:'Mover os globos',casas:gs,msg:'Para onde vão os globos (até 18 m)?',prevCasa:function(){return 'penumbra de 3 m em volta'},faz:function(x,z){u.bonus=false;g.x=x;g.z=z;log(u.name+' move os globos de luz.');checaVisao();menu()}})},u.bonus?'Ação bônus.':'A ação bônus já foi usada.',{sec:'Truques',custo:'b',ic:'sol'}))}}
 /* globos e mão: os efeitos de fx/ (globo, mao_magica) em loop, flutuando sobre a casa */
 var MGS=new Map();
-function animaMagico(n){var vivos=new Set();MAGICO.forEach(function(a){if(a.tipo==='ilusao'&&a.nivel)a.nivel.value=sabeEquipe(a,'a')?.5:1;if(a.tipo==='armadilha'&&a.obj&&a.preso){var pq=a.preso.spr.position;a.obj.position.set(pq.x,pq.y+.5,pq.z);a.obj.visible=a.preso.spr.visible}});
+function animaMagico(n){var vivos=new Set();MAGICO.forEach(function(a){if(a.tipo==='espinhos'&&a.mesh)a.mesh.visible=espinhosAVista(a);if(a.tipo==='ilusao'&&a.nivel)a.nivel.value=sabeEquipe(a,'a')?.5:1;if(a.tipo==='armadilha'&&a.obj&&a.preso){var pq=a.preso.spr.position;a.obj.position.set(pq.x,pq.y+.5,pq.z);a.obj.visible=a.preso.spr.visible}});
  function poe(k,nome,x,y,z,fase){var L=FXT[nome],mc=window.FX&&FX[nome];if(!L||!mc)return;vivos.add(k);var o=MGS.get(k);
   if(!o){var sp=new T.Sprite(new T.SpriteMaterial({map:L[0],alphaTest:.5}));sp.center.set(mc.ax/mc.w,1-mc.ay/mc.h);sp.scale.set(mc.w/PPU,mc.h/PPU,1);sp.renderOrder=6;scene.add(sp);o={s:sp};MGS.set(k,o)}
   o.s.material.map=L[Math.floor(n/1000*mc.fps+fase)%L.length];o.s.position.set(x,y,z)}
