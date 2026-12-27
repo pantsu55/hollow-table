@@ -171,4 +171,33 @@ G("%s.pvt=0;%s.acao=true;%s.magiaAcao=false"%(ML,ML,ML)); faces(1); conj('Maldi�
 # "You can cast bane/slow once using a warlock spell slot. You can't do so again until you finish a long rest"
 zera('Ladrão'); G("G.menu()"); r=item('Perdição'); d20(2,2,2); conj('Ladrão','perdicao','Goblin F'); d20(); G("%s.acao=true;%s.magiaAcao=false;G.menu()"%(LA,LA)); r2=item('Perdição'); confere('o menu conta o uso; gasto, não repete', [bool(r and '1×' in r[1]),bool(r2 and r2[0]),P('Ladrão','slots')['3']], [True,False,1])
 tela('e15b_revisao')
-print('fim 15b revisao')
+
+# ---------- Servo Homúnculo (artífice, Caldeirão de Tasha, p. 21-22)
+AR=u_('Artífice'); HO='%s.homU'%AR; DE='%s.compU'%AR
+def zeraA(q='Artífice'):
+    """todos nos postos, o homúnculo à direita do artífice e o defensor abaixo, inteiros"""
+    zera(q); G("var a=%s,h=%s,d=%s;[[h,a.x+1,a.z],[d,a.x,a.z+1]].forEach(function(p){var u=p[0];u.x=u.px=p[1];u.z=u.pz=p[2];u.hp=u.hpMax=u.fi.pv;u.ef={};u.morto=false;u.fora=false;u.reacao=true});h.ef.voo={pes:30,nat:1};a.slots={1:4,2:2};a.slotsMax={1:4,2:2};G.checaVisao()"%(AR,HO,DE)); poe('Goblin G',11,0); poe('Goblin F',10,0); vez(q); G("G.menu()"); limpalog()
+nvA,intA,pbA=G("var a=%s;return [a.fi.nivel,R5.mod(a.fi.atr.int),a.fi.prof]"%AR); zeraA()
+confere('a ficha do bloco: CA 13, PV 1 + Int + nível, 6 m e voo de 9 m, Destreza com proficiência, veneno', G("var h=%s,f=h.fi;return [G.ca(h),h.hpMax,f.desloc,f.voo,f.salvBonus.des,f.per.percepcao,f.per.furtividade,f.pp,f.imune,f.imuneCond,f.escuro]"%HO), [13,1+intA+nvA,20,30,2+pbA,2*pbA,2+pbA,10+2*pbA,['veneno'],['exaustao','envenenado'],60])
+confere('Golpe de Força: ataque mágico do artífice, 9 m, 1d4 + proficiência de energia', G("var a=%s.fi.armas[0];return [a.ataque,a.distancia,a.dano,a.tipo]"%HO), [pbA+intA,[30,30],'1d4+%d'%pbA,'energia'])
+# "it takes its turn immediately after yours. It can move and use its reaction on its own, but the only action it takes on its turn is the Dodge action, unless you take a bonus action on your turn to command it"
+G("%s.bonus=true;G.menu()"%AR); m=ev("__G.menu()"); escolhe('Homúnculo: Disparada'); pronto(); G("G.menu()"); m2=ev("__G.menu()"); confere('uma ação bônus, uma ordem: ou ele, ou o Defensor', [[x in m for x in ['Comandar: Golpe de Força','Comandar: Pancada de Força']],[x in m2 for x in ['Comandar: Golpe de Força','Comandar: Pancada de Força','Defensor: Disparada']]], [[True,True],[False,False,False]])
+zeraA(); vez(G("return %s.name"%HO)); confere('sem ordem, na vez dele só anda e se esquiva', [G("return !!%s.ef.esquiva"%HO),bool(item('Golpe de Força') and item('Golpe de Força')[0]),G("return %s.mov"%HO)], [True,False,6])
+# "If you are incapacitated, the homunculus can take any action of its choice"
+zeraA(); G("G.poeEf(%s,'atordoado',{fonte:%s})"%(AR,u_('Goblin A'))); vez(G("return %s.name"%HO)); confere('com o artífice incapacitado, age por conta própria', bool(item('Golpe de Força') and item('Golpe de Força')[0]), True)
+# Evasão: "it instead takes no damage if it succeeds on the saving throw, and only half damage if it fails. It can't use this trait if it's incapacitated"
+sabe('Levistus','bola-fogo','chama-sagrada'); sabe('Artífice','curar')
+def bola(d,js=''):
+    zeraA('Levistus'); G("%s.slots={3:2};var h=%s;h.x=h.px=11;h.z=h.pz=9;h.hp=h.hpMax=60;%s"%(LE,HO,js)); poe('Goblin H',0,0); faces(*[4]*8); d20(d); limpalog(); conj('Levistus','bola-fogo',None,[11,9]); semfaces(); d20(); return G("return 60-%s.hp"%HO)
+r=[bola(20)]; semEsc=not logtem('o escudo segura tudo'); r+=[bola(1),bola(20,"G.poeEf(h,'atordoado',{fonte:%s})"%LE)]; confere('Bola de Fogo de 32: passou, nada; falhou, 16; incapacitado, 32 inteiros', [r,semEsc], [[0,16,32],True])
+zeraA('Levistus'); G("var h=%s;h.x=h.px=8;h.z=h.pz=0;h.hp=h.hpMax=60"%HO); faces(8,8); d20(1); G("G.checaVisao()"); Ga("await G.conjurar(%s,'chama-sagrada',%s)"%(LE,HO)); pronto(); semfaces(); d20(); confere('Chama Sagrada não é "half damage": a Evasão não ajuda', G("return 60-%s.hp"%HO), 16)
+# Canalizar Magia (reação): "delivers a spell you cast that has a range of touch. The homunculus must be within 120 feet of you"; Curar Ferimentos: "no effect on undead or constructs"
+def alcA(id='curar'): return G("return G.alvosValidos(%s,{tipo:'magia',id:'%s'}).map(function(o){return o.name})"%(AR,id))
+zeraA(); G("var h=%s;h.x=h.px=11;h.z=h.pz=9;%s.hp=1;G.checaVisao()"%(HO,LE)); poe('Levistus',10,9); poe('Goblin H',0,0); a=alcA(); faces(5); limpalog(); conj('Artífice','curar','Levistus'); semfaces()
+confere('entrega o toque longe do artífice, com a reação dele', [a,hp('Levistus'),G("return %s.reacao"%HO),logtem('entrega o toque')], [['Levistus'],1+5+intA,False,True])
+G("%s.hp=1"%LE); confere('sem a reação, não entrega', alcA(), [])
+zeraA(); G("%s.hp=1;%s.hp=1;%s.hp=1"%(HO,DE,AR)); sabe('Artífice','palavra','palavra-massa'); confere('magia de cura não tem efeito em constructo', [alcA('curar'),alcA('palavra'),alcA('palavra-massa')], [['Artífice']]*3)
+# "If you or the homunculus dies, it vanishes, leaving its heart in its space"
+zeraA(); Ga("await G.dano(%s,99,'fogo',null)"%HO); pronto(); espera(1800); G("G.menu()"); confere('morto, some e deixa a gema', [G("return [%s.morto,%s.fora]"%(HO,HO)),logtem('a gema que era o coração'),any('Homúnculo' in x for x in ev("__G.menu()")),any('Defensor' in x for x in ev("__G.menu()"))], [[True,True],True,False,True])
+zeraA(); G("var a=%s;a.mortes={s:0,f:2};a.hp=0"%AR); limpalog(); Ga("await G.dano(%s,99,'fogo',null)"%AR); pronto(); espera(1800); confere('e some com a morte do artífice', [G("return [%s.morto,%s.morto,%s.fora]"%(AR,HO,HO)),logtem('a gema que era o coração')], [[True,True,True],True])
+print('fim homúnculo')

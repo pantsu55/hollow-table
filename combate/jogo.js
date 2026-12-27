@@ -558,7 +558,7 @@ async function salvaguarda(u,atr,cd,titulo,extra){
  if(CONJ&&CONJ.u!==u)fimSeducao(u,CONJ.u,'pediu uma salvaguarda');
  /* metade do dano ao passar: a magia em curso diz (m.metade); fora de uma conjuração (sopro, canhão, Esfera Flamejante...), quem pede a salvaguarda passa extra.metade */
  if(atr==='des'&&((cj0&&cj0.u!==u&&cj0.m.metade)||(extra&&extra.metade))){
-  if(u.fi.evasao&&podeAgir(u)){var mk={c:CONJ,t:turnoId()};if(ok){u.escudoEvita=mk;log(u.name+' se esquiva por completo (Evasão).')}else{u.evasaoMeia=mk;log(u.name+' sofre só metade (Evasão).')}}
+  if(u.fi.evasao&&podeAgir(u)){var mk={c:CONJ,t:turnoId()};if(ok){mk.evasao=1;u.escudoEvita=mk;log(u.name+' se esquiva por completo (Evasão): nenhum dano.')}else{u.evasaoMeia=mk;log(u.name+' sofre só metade (Evasão).')}}
   else if(ok)await reage('passou',{quem:u,atr:atr,metade:true})}
  if(extra&&extra.out){extra.out.tot=tot;extra.out.falhaAuto=auto}
  return ok;
@@ -578,7 +578,7 @@ function aoMatar(fonte,alvo){if(!fonte||!fonte.fi||fonte===alvo)return;
  if(b.k==='corruptor'){poePVT(fonte,b.car+b.nv);log('Bênção do Obscuro: '+fonte.name+' ganha '+(b.car+b.nv)+' PV temporários.')}
 }
 /* Mestre em Escudos: o dano da salvaguarda em que ele acabou de passar não acontece */
-function escudoSegura(o){var e=o.escudoEvita;if(!e)return false;o.escudoEvita=null;if(e.c!==CONJ||e.t!==turnoId())return false;log(e.vaso?'O recipiente de '+o.name+' é um objeto: não sofre nada com isso.':o.name+' não sofre dano: o escudo segura tudo.');return true}
+function escudoSegura(o){var e=o.escudoEvita;if(!e)return false;o.escudoEvita=null;if(e.c!==CONJ||e.t!==turnoId())return false;if(!e.evasao)log(e.vaso?'O recipiente de '+o.name+' é um objeto: não sofre nada com isso.':o.name+' não sofre dano: o escudo segura tudo.');return true}
 async function danoMagia(o,q,tipo,u,opt,metade){if(escudoSegura(o))return;
  if(q>0)q+=bonusAreaArtif(u,tipo);var hx=q>0?maisHex(o,u):0;if(hx){q+=hx;log('Maldição do Hexblade: +'+hx+' no dano da magia.')}if(metade)q=Math.floor(q/2);
  /* traços de raça que somam ao dano "with an attack or a spell": no mesmo golpe, depois da metade da salvaguarda */
@@ -672,7 +672,7 @@ async function danoBase0(alvo,qtd,tipo,fonte,opt){
  if(implR&&!alvo.morto&&alvo.hp>0)await reage('implacavel',{quem:alvo,fonte:fonte||null});
 }
 function caiu(u){largaTudo(u);delete u.ef.bracos;delete u.ef.armaSagrada;delete u.ef.crepusculo;delete u.ef.cancao;u.hp=0;u.mortes={s:0,f:0};u.estavel=false;delete u.ef.escondido;u.ef.caido={};tocar(u,'hurt');setTimeout(function(){tocar(u,'ko')},durTot(u,'hurt'));log('<b>'+u.name+'</b> cai, inconsciente: vai rolar salvaguardas contra a morte.','ko');acabaFuria(u,'ficou inconsciente');limpaEfeitosDe(u)}
-function morre(u){curaHex(u);if(u.invocado){var di=u.invocado;u.hp=0;u.morto=true;limpaEfeitosDe(u);u.morto=false;tiraInvocado(u,'volta ao mundo dos espíritos');if(di.conc&&di.conc.invocado===u){di.conc.invocado=null;fimConc(di,'viu a fera cair')}return}u.hp=0;u.morto=true;delete u.ef.furiaB;if(u.F.n.ko>1)tocar(u,'ko');else{tocar(u,'hurt');setTimeout(function(){tocar(u,'ko')},durTot(u,'hurt'))}log('<b>'+u.name+'</b> '+(u.familiar?'desaparece: volta ao plano de onde veio. Chamá-lo de novo é um ritual de 1 hora.':u.team==='a'?'morre.':'cai e não se levanta.'),'ko');limpaEfeitosDe(u);if(u.familiar){var dnF=u.familiar;if(dnF.familiarU===u)dnF.familiarU=null;setTimeout(function(){if(u.morto){u.fora=true;checaVisao();orderBar()}},durTot(u,'ko')+500)}[companheiroDe(u),homunculoDe(u)].forEach(function(fp){if(fp){log('<b>'+fp.name+'</b> se desfaz com a morte '+(fem(u)?'dela':'dele')+'.');morre(fp)}});orderBar()}
+function morre(u){curaHex(u);if(u.invocado){var di=u.invocado;u.hp=0;u.morto=true;limpaEfeitosDe(u);u.morto=false;tiraInvocado(u,'volta ao mundo dos espíritos');if(di.conc&&di.conc.invocado===u){di.conc.invocado=null;fimConc(di,'viu a fera cair')}return}u.hp=0;u.morto=true;delete u.ef.furiaB;if(u.F.n.ko>1)tocar(u,'ko');else{tocar(u,'hurt');setTimeout(function(){tocar(u,'ko')},durTot(u,'hurt'))}log('<b>'+u.name+'</b> '+(u.familiar?'desaparece: volta ao plano de onde veio. Chamá-lo de novo é um ritual de 1 hora.':u.fi.some?'se desfaz: no lugar dele fica a gema que era o coração.':u.team==='a'?'morre.':'cai e não se levanta.'),'ko');limpaEfeitosDe(u);if(u.familiar||u.fi.some){var dnF=u.familiar;if(dnF&&dnF.familiarU===u)dnF.familiarU=null;setTimeout(function(){if(u.morto){u.fora=true;checaVisao();orderBar()}},durTot(u,'ko')+500)}[companheiroDe(u),homunculoDe(u)].forEach(function(fp){if(fp){if(!fp.fi.some)log('<b>'+fp.name+'</b> se desfaz com a morte '+(fem(u)?'dela':'dele')+'.');morre(fp)}});orderBar()}
 /* Voto de Inimizade: "for 1 minute or until it drops to 0 hit points or falls unconscious" */
 function acabaVoto(t){U.forEach(function(p){if(p.ef.voto&&p.ef.voto.alvo===t)tiraEf(p,'voto','O Voto de Inimizade de <b>'+p.name+'</b> acaba: '+t.name+' caiu.')})}
 function limpaEfeitosDe(u){fimHex(u);delete u.ef.estrelas;delete u.ef.moscas;if(espTotemDe(u))tiraMagico(u,'espTotem');if(u.conc)fimConc(u,null);soltaEngolido(u);checaAgarres();U.forEach(function(o){if(o.ef.marca&&o.ef.marca.fonte===u)delete o.ef.marca});acabaVoto(u);soltaAncestrais(u);confereVinculos()}
@@ -2216,7 +2216,7 @@ function reviveMenu(u,L,item,sec){var m=u.compU,qa=m&&m.fi.aco?'o Defensor':'a f
 function fichaCompanheiro(c){var pb=c.pb;
  if(c.k==='primal')return fichaPrimal(c);
  /* Homunculus Servant (Caldeirão de Tasha, p. 22): CA 13; PV 1 + Int + nível de artífice; 6 m, voo 9 m; Golpe de Força (ataque à distância, 9 m) com o bônus de ataque mágico, 1d4 + prof */
- if(c.k==='homunculo')return {nome:'Homúnculo',classe:'Constructo minúsculo',tam:'MI',pv:Math.max(1,1+c.int+c.nv),dv:'',ca:13,desloc:20,voo:30,escuro:60,atr:{for:4,des:15,con:12,int:10,sab:10,car:7},prof:pb,salv:['des'],salvBonus:{for:-3,des:2+pb,con:1,int:0,sab:0,car:-2},ini:2,pp:10+2*pb,per:{percepcao:2*pb,furtividade:2+pb},constructo:1,mandado:1,evasao:1,imune:['veneno'],imuneCond:['exaustao','envenenado'],bonus:[],multi:[],
+ if(c.k==='homunculo')return {nome:'Homúnculo',classe:'Constructo minúsculo',tam:'MI',pv:Math.max(1,1+c.int+c.nv),dv:'',ca:13,desloc:20,voo:30,escuro:60,atr:{for:4,des:15,con:12,int:10,sab:10,car:7},prof:pb,salv:['des'],salvBonus:{for:-3,des:2+pb,con:1,int:0,sab:0,car:-2},ini:2,pp:10+2*pb,per:{percepcao:2*pb,furtividade:2+pb},constructo:1,mandado:1,evasao:1,some:1,imune:['veneno'],imuneCond:['exaustao','envenenado'],bonus:[],multi:[],
   armas:[{id:'golpeForca',nome:'Golpe de Força',distancia:[30,30],ataque:c.atq,dano:'1d4+'+pb,tipo:'energia',anim:'corpo',tiro:'magia',semMao:1,magica:1}],time:'a',nd:0,extra:1};
  /* os blocos do Caldeirão de Tasha (p. 40 e p. 19): Wildfire Spirit e Steel Defender */
  if(c.k==='fogo')return {nome:'Espírito do Fogo',classe:'Elemental pequeno',tam:'P',pv:5+5*c.nv,dv:'',ca:13,desloc:30,voo:30,escuro:60,atr:{for:10,des:14,con:14,int:13,sab:15,car:11},prof:pb,salv:[],salvBonus:{for:0,des:2,con:2,int:1,sab:2,car:0},ini:2,pp:12,per:{},mandado:1,teleChama:{cd:8+pb+c.sab,pb:pb},imune:['fogo'],imuneCond:['enfeiticado','amedrontado','agarrado','caido','impedido'],bonus:[],multi:[],
@@ -2458,6 +2458,8 @@ function mgNivel(u,id){var m=MG[id],x;
  if(ehDaRaca(u,id)){var bR=circRaca(u,id),eR=u.circEsc&&u.circEsc.id===id?u.circEsc.c:0;if(soDaRaca(u,id))eR=bR;else if(!eR)eR=u.rec['raca_'+id]>0?bR:u.fi.pacto||m.circ;ce=eR>m.circ?eR:0}   /* a da raça sai no círculo dela, não no do pacto */
  if(ce){x=Object.create(m);x.gasta=ce;if(MAIS_CIRCULO[id])MAIS_CIRCULO[id](x,ce-m.circ);return x}
  return m}
+/* Curar Ferimentos, Palavra Curativa e a em Massa: "This spell has no effect on undead or constructs" (defensor de aço, homúnculo) */
+function semCuraMagica(o){return tipoEh(o,'morto')||!!o.fi.constructo}
 function alvosValidos(u,acao){
  var lista=[];
  if(acao.tipo==='arma')U.forEach(function(o){if(o.team!==u.team&&!o.morto&&ataqueAgora(u,o,acao.arma))lista.push(o)});
@@ -2465,7 +2467,7 @@ function alvosValidos(u,acao){
   var fam0=familiarPara(u,mg);
   U.forEach(function(o){if(o.morto)return;var dd=o===u?0:R5.distPes3(u,o,altura(u),altura(o)),ori=u,od=o===u?null:origemMagia(u,mg,o,altura(o),mg.alvo==='inimigo'?o:null);if(od&&od!==u)ori=od;else if(dd>Math.max(5,alc)){if(!(fam0&&o!==fam0&&R5.distPes3(fam0,o,altura(fam0),altura(o))<=5))return;ori=fam0}
    if(mg.alvo==='inimigo'&&o.team!==u.team&&!ocultoDe(o,u.team)&&linhaDeVisao(ori,o)&&!enfeiticadoPor(u,o)&&(mg.ataque||ve(ori,o))&&(!mg.soHumanoide||o.fi.humanoide)&&(!mg.soFera||o.fi.fera)&&!(acao.id==='amizade-animal'&&soCobras(u)&&!/cobra|serpente|naja|v[íi]bora/i.test(o.fi.nome||o.name))&&(!o.ef.paralisado||!(mg.condAlvo&&mg.condAlvo.k==='paralisado'))&&!((mg.efeito==='marca'||mg.efeito==='bruxaria')&&o.ef[mg.efeito]&&o.ef[mg.efeito].fonte===u)&&!((mg.efeito==='marca'||mg.efeito==='bruxaria')&&o.hp<=0)&&(!mg.metal||carregaMat(o,'metal').length))lista.push(o);
-   if((mg.alvo==='aliado'||mg.alvo==='aliados')&&o.team===u.team&&(mg.soCaido?(o.hp<=0&&!o.estavel):(mg.cura?o.hp<o.hpMax:!(mg.efeito&&o.ef[mg.efeito]))))lista.push(o);
+   if((mg.alvo==='aliado'||mg.alvo==='aliados')&&o.team===u.team&&(mg.soCaido?(o.hp<=0&&!o.estavel):(mg.cura?o.hp<o.hpMax&&!semCuraMagica(o):!(mg.efeito&&o.ef[mg.efeito]))))lista.push(o);
    if(mg.ambos&&o.team!==u.team&&!ocultoDe(o,u.team)&&linhaDeVisao(ori,o)&&ve(ori,o)&&!(mg.efeito&&o.ef[mg.efeito]))lista.push(o);
    if(mg.alvo==='si'&&o===u&&!(mg.efeito&&o.ef[mg.efeito]))lista.push(o);
    if(mg.alvo==='aliado'&&mg.soFera&&o.team!==u.team&&o.ef.enfeiticado&&o.ef.enfeiticado.fonte===u&&!(mg.efeito&&o.ef[mg.efeito]))lista.push(o);   /* Elo Bestial: fera amiga ou enfeitiçada por quem conjura */

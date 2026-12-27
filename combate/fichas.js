@@ -532,7 +532,7 @@ function combatente(f, op) {
     if (!conj && magias.length) conj = cj('car');
   }
   /* Servo Homúnculo (infusão do Artífice, Caldeirão de Tasha p. 22): usa o bônus de ataque mágico, o nível e o bônus de proficiência dele */
-  if (fi.artif && fi.artif.inf.indexOf('servo-homunculo') >= 0) fi.homunculo = { k: 'homunculo', pb: prof, nv: nv, int: mods.int, atq: conj ? conj.ataque : prof + mods.int };
+  if (fi.artif && fi.artif.inf.indexOf('servo-homunculo') >= 0) fi.homunculo = { k: 'homunculo', pb: prof, nv: nv, int: mods.int, atq: prof + mods.int };   /* "your spell attack modifier": sem o +1 do Foco Aprimorado, que é só das jogadas de ataque mágico do artífice */
   if (conj) { fi.conjurador = conj; fi.magias = uniq(magias); if (Object.keys(conjDe).length) fi.conjDe = conjDe }
   /* talentos que dão magia uma vez por descanso, sem espaço. Magia do Elfo da Floresta: "You also learn the longstrider and pass without trace spells" (Xanathar, p. 75; o criador do app diz Pele de Árvore no lugar de Passos Longos) */
   if (!op.semMagiaRaca) [['alta-magia-drow', ['levitacao', 'dissipar-magia'], 'car'], ['magia-elfo-floresta', ['passos-longos', 'passos-sem-pegadas'], 'sab'], ['teleporte-feerico', ['passo-nebuloso'], 'int']].forEach(function (x) { if (feats.indexOf(x[0]) < 0) return; if (!fi.conjurador) fi.conjurador = cj(x[2]); if (!fi.magias) fi.magias = []; x[1].forEach(function (id) { if (fi.magias.indexOf(id) < 0) { fi.magias.push(id); racLimite.push(id); if (fi.conjurador.atr !== x[2]) (fi.conjDe || (fi.conjDe = {}))[id] = cj(x[2]) } else if (racLimite.indexOf(id) < 0) { racLimite.push(id); racaMais[id] = 1 } }) });
