@@ -554,7 +554,9 @@ async function salvaguarda(u,atr,cd,titulo,extra){
  log('<b>'+u.name+'</b> salvaguarda de '+R5.NOME_ATR[atr]+': '+(auto?'falha automática':txtD20(r,vant,{pos:vj.pos,neg:vj.neg})+txtPartes(partesSalva(u,atr,b))+txtD4(bn)+(xm?(xm<0?' − ':' + ')+Math.abs(xm)+' ('+extra.txt+')':'')+' = '+tot+' contra CD '+cd+' → '+(ok?'passou':'falhou')));
  if(CONJ&&CONJ.u!==u)fimSeducao(u,CONJ.u,'pediu uma salvaguarda');
  /* metade do dano ao passar: a magia em curso diz (m.metade); fora de uma conjuração (sopro, canhão, Esfera Flamejante...), quem pede a salvaguarda passa extra.metade */
- if(ok&&atr==='des'&&((cj0&&cj0.u!==u&&cj0.m.metade)||(extra&&extra.metade)))await reage('passou',{quem:u,atr:atr,metade:true});
+ if(atr==='des'&&((cj0&&cj0.u!==u&&cj0.m.metade)||(extra&&extra.metade))){
+  if(u.fi.evasao&&podeAgir(u)){var mk={c:CONJ,t:turnoId()};if(ok){u.escudoEvita=mk;log(u.name+' se esquiva por completo (Evasão).')}else{u.evasaoMeia=mk;log(u.name+' sofre só metade (Evasão).')}}
+  else if(ok)await reage('passou',{quem:u,atr:atr,metade:true})}
  if(extra&&extra.out){extra.out.tot=tot;extra.out.falhaAuto=auto}
  return ok;
 }
@@ -582,6 +584,7 @@ async function danoMagia(o,q,tipo,u,opt,metade){if(escudoSegura(o))return;
  await dano(o,q,tipo,u,opt&&opt.naoMagia?opt:Object.assign({mag:1},opt));var e=o.ef.maldicao;if(!(q>0)||!e||e.k!=='dano'||e.fonte!==u||o.morto||o.hp<=0)return;
  var r=R5.rolar('1d8');log('Rogar Maldição: <b>'+o.name+'</b> sofre mais '+r.total+' de dano necrótico da magia de '+u.name+'.');await dano(o,r.total,'necrótico',u)}
 async function dano(alvo,qtd,tipo,fonte,opt){if(escudoSegura(alvo))return;
+ var em=alvo.evasaoMeia;if(em){alvo.evasaoMeia=null;if(em.c===CONJ&&em.t===turnoId()&&qtd>0){qtd=Math.floor(qtd/2);if(opt&&opt.partes){var rm=qtd;opt=Object.assign({},opt,{partes:opt.partes.map(function(p){var q=Math.min(rm,Math.floor(p.q/2));rm-=q;return {q:q,tipo:p.tipo}})})}}}
  /* Mestre em Armaduras Pesadas: "While you are wearing heavy armor, bludgeoning, piercing, and slashing damage that you take from nonmagical attacks is reduced by 3" */
  if(qtd>0&&opt&&opt.ataque&&!opt.magico&&tal(alvo,'mestre-pesada')&&armaduraPesada(alvo)){var fsP=(opt.partes||[{q:qtd,tipo:tipo}]).map(function(p){return {q:p.q,tipo:p.tipo}}),rd=tiraDas(fsP.filter(function(p){return FISICO[p.tipo]}),3);if(rd){qtd-=rd;opt=Object.assign({},opt,{partes:fsP});log('Mestre em Armaduras Pesadas: −'+rd+' de dano.');if(!qtd)return}}
  var antesHp=!alvo.morto&&alvo.hp>0;
@@ -666,7 +669,7 @@ async function danoBase0(alvo,qtd,tipo,fonte,opt){
  if(implR&&!alvo.morto&&alvo.hp>0)await reage('implacavel',{quem:alvo,fonte:fonte||null});
 }
 function caiu(u){largaTudo(u);delete u.ef.bracos;delete u.ef.armaSagrada;delete u.ef.crepusculo;delete u.ef.cancao;u.hp=0;u.mortes={s:0,f:0};u.estavel=false;delete u.ef.escondido;u.ef.caido={};tocar(u,'hurt');setTimeout(function(){tocar(u,'ko')},durTot(u,'hurt'));log('<b>'+u.name+'</b> cai, inconsciente: vai rolar salvaguardas contra a morte.','ko');acabaFuria(u,'ficou inconsciente');limpaEfeitosDe(u)}
-function morre(u){curaHex(u);if(u.invocado){var di=u.invocado;u.hp=0;u.morto=true;limpaEfeitosDe(u);u.morto=false;tiraInvocado(u,'volta ao mundo dos espíritos');if(di.conc&&di.conc.invocado===u){di.conc.invocado=null;fimConc(di,'viu a fera cair')}return}u.hp=0;u.morto=true;delete u.ef.furiaB;if(u.F.n.ko>1)tocar(u,'ko');else{tocar(u,'hurt');setTimeout(function(){tocar(u,'ko')},durTot(u,'hurt'))}log('<b>'+u.name+'</b> '+(u.familiar?'desaparece: volta ao plano de onde veio. Chamá-lo de novo é um ritual de 1 hora.':u.team==='a'?'morre.':'cai e não se levanta.'),'ko');limpaEfeitosDe(u);if(u.familiar){var dnF=u.familiar;if(dnF.familiarU===u)dnF.familiarU=null;setTimeout(function(){if(u.morto){u.fora=true;checaVisao();orderBar()}},durTot(u,'ko')+500)}var fp=companheiroDe(u);if(fp){log('<b>'+fp.name+'</b> se desfaz com a morte '+(fem(u)?'dela':'dele')+'.');morre(fp)}orderBar()}
+function morre(u){curaHex(u);if(u.invocado){var di=u.invocado;u.hp=0;u.morto=true;limpaEfeitosDe(u);u.morto=false;tiraInvocado(u,'volta ao mundo dos espíritos');if(di.conc&&di.conc.invocado===u){di.conc.invocado=null;fimConc(di,'viu a fera cair')}return}u.hp=0;u.morto=true;delete u.ef.furiaB;if(u.F.n.ko>1)tocar(u,'ko');else{tocar(u,'hurt');setTimeout(function(){tocar(u,'ko')},durTot(u,'hurt'))}log('<b>'+u.name+'</b> '+(u.familiar?'desaparece: volta ao plano de onde veio. Chamá-lo de novo é um ritual de 1 hora.':u.team==='a'?'morre.':'cai e não se levanta.'),'ko');limpaEfeitosDe(u);if(u.familiar){var dnF=u.familiar;if(dnF.familiarU===u)dnF.familiarU=null;setTimeout(function(){if(u.morto){u.fora=true;checaVisao();orderBar()}},durTot(u,'ko')+500)}[companheiroDe(u),homunculoDe(u)].forEach(function(fp){if(fp){log('<b>'+fp.name+'</b> se desfaz com a morte '+(fem(u)?'dela':'dele')+'.');morre(fp)}});orderBar()}
 /* Voto de Inimizade: "for 1 minute or until it drops to 0 hit points or falls unconscious" */
 function acabaVoto(t){U.forEach(function(p){if(p.ef.voto&&p.ef.voto.alvo===t)tiraEf(p,'voto','O Voto de Inimizade de <b>'+p.name+'</b> acaba: '+t.name+' caiu.')})}
 function limpaEfeitosDe(u){fimHex(u);delete u.ef.estrelas;delete u.ef.moscas;if(espTotemDe(u))tiraMagico(u,'espTotem');if(u.conc)fimConc(u,null);soltaEngolido(u);checaAgarres();U.forEach(function(o){if(o.ef.marca&&o.ef.marca.fonte===u)delete o.ef.marca});acabaVoto(u);soltaAncestrais(u);confereVinculos()}
@@ -2107,8 +2110,9 @@ var FAMILIARES=['cr_cat','cr_owl','cr_bat','cr_frog','cr_rat','cr_raven','cr_spi
 function familiarDe(u){var f=u.familiarU;return f&&!f.morto&&f.hp>0&&!f.fora?f:null}
 function ehToque(mg){return (mg.alcance||5)<=5&&(mg.alvo==='inimigo'||mg.alvo==='aliado'||mg.alvo==='aliados')&&!mg.area&&!mg.raio}
 /* o familiar que pode entregar esta magia agora: reação livre, consciente, a até 30 m de quem conjura */
-function familiarPara(u,mg){if(!ehToque(mg))return null;var f=familiarDe(u);if(!f||!f.reacao||f.ef.semReacao||!podeAgir(f)||dentro(f))return null;
- return R5.distPes3(u,f,altura(u),altura(f))<=100?f:null}
+function familiarPara(u,mg){if(!ehToque(mg))return null;
+ /* o familiar (30 m) ou o homúnculo (Canalizar Magia: "must be within 120 feet of you") */
+ var L=[[familiarDe(u),100],[homunculoDe(u),120]];for(var i=0;i<L.length;i++){var f=L[i][0];if(f&&f.reacao&&!f.ef.semReacao&&podeAgir(f)&&!dentro(f)&&R5.distPes3(u,f,altura(u),altura(f))<=L[i][1])return f}return null}
 /* Pacto da Corrente (etapa 15): "you can choose one of the normal forms for your familiar or one of the following special forms: imp, pseudodragon, quasit, or sprite" */
 var FAMILIARES_PACTO=['cr_imp','cr_pseudodragon','cr_quasit','cr_sprite'];
 function daCorrente(u){return !!(u.fi&&u.fi.brux&&u.fi.brux.pacto==='corrente')}
@@ -2177,7 +2181,7 @@ function mandanteDe(c){var d=c&&c.companheiroDe;return d&&c.fi.mandado?d:null}
 function feraPresa(c){var d=mandanteDe(c);return d&&!d.morto&&d.hp>0&&podeAgir(d)?d:null}
 function soComando(c){return !!feraPresa(c)}
 /* começo do turno do dono: o companheiro fica esquivando, a não ser que receba uma ordem */
-function ordemDaFera(u){var c=companheiroDe(u);if(c&&c.fi.mandado){c.cmd=null;c.reta=null;c.disparadas=0;c.mov=casas(c);if(podeAgir(c))c.ef.esquiva={}}
+function ordemDaFera(u){[companheiroDe(u),homunculoDe(u)].forEach(function(c){if(c&&c.fi.mandado){c.cmd=null;c.reta=null;c.disparadas=0;c.mov=casas(c);if(podeAgir(c))c.ef.esquiva={}}});
  /* Reviver a fera: volta 1 minuto depois, com todos os PV */
  var m=u.compU;if(m&&(m.fi.primal||m.fi.aco)&&m.morto&&m.volta&&rodada>=m.volta){var ac=!!m.fi.aco;tiraCompanheiro(u);var n=poeCompanheiro(u,true);if(n){fx('cura',pes(n));log((ac?'O Defensor de Aço':'A fera primal')+' de <b>'+u.name+'</b> volta à '+(ac?'luta':'vida')+'.','ok')}}}
 function mandaFera(u,c,a,o){o=o||{};if(o.bonus)u.bonus=false;else consomeAtaque(u,null);c.cmd={t:u.turnoNum,a:'atacar'};delete c.ef.esquiva;
@@ -2204,6 +2208,9 @@ function reviveMenu(u,L,item,sec){var m=u.compU,qa=m&&m.fi.aco?'o Defensor':'a f
  L.push(item('Reviver '+qa,m.volta?'volta na rodada '+m.volta:'gasta um espaço de magia',!m.volta&&u.acao&&podeAgir(u)&&!!cs&&perto,function(){gastaAcao(u);u.slots[cs]--;m.volta=rodada+10;log('<b>'+u.name+'</b> toca '+m.name+' e gasta um espaço de '+cs+'º círculo: '+qa+' volta em 1 minuto.');painel(u);menu()},m.volta?cap(qa)+' volta em 1 minuto, com todos os PV.':!cs?'Sem espaços de magia.':!perto?'Precisa estar a 1,5 m d'+qa+'.':'Ação: '+qa+' volta depois de 1 minuto, com todos os PV.',{sec:sec,custo:'a',ic:'coracao'}))}
 function fichaCompanheiro(c){var pb=c.pb;
  if(c.k==='primal')return fichaPrimal(c);
+ /* Homunculus Servant (Caldeirão de Tasha, p. 22): CA 13; PV 1 + Int + nível de artífice; 6 m, voo 9 m; Golpe de Força (ataque à distância, 9 m) com o bônus de ataque mágico, 1d4 + prof */
+ if(c.k==='homunculo')return {nome:'Homúnculo',classe:'Constructo minúsculo',tam:'MI',pv:Math.max(1,1+c.int+c.nv),dv:'',ca:13,desloc:20,voo:30,escuro:60,atr:{for:4,des:15,con:12,int:10,sab:10,car:7},prof:pb,salv:['des'],salvBonus:{for:-3,des:2+pb,con:1,int:0,sab:0,car:-2},ini:2,pp:10+2*pb,per:{percepcao:2*pb,furtividade:2+pb},constructo:1,mandado:1,evasao:1,imune:['veneno'],imuneCond:['exaustao','envenenado'],bonus:[],multi:[],
+  armas:[{id:'golpeForca',nome:'Golpe de Força',distancia:[30,30],ataque:c.atq,dano:'1d4+'+pb,tipo:'energia',anim:'corpo',tiro:'magia',semMao:1,magica:1}],time:'a',nd:0,extra:1};
  /* os blocos do Caldeirão de Tasha (p. 40 e p. 19): Wildfire Spirit e Steel Defender */
  if(c.k==='fogo')return {nome:'Espírito do Fogo',classe:'Elemental pequeno',tam:'P',pv:5+5*c.nv,dv:'',ca:13,desloc:30,voo:30,escuro:60,atr:{for:10,des:14,con:14,int:13,sab:15,car:11},prof:pb,salv:[],salvBonus:{for:0,des:2,con:2,int:1,sab:2,car:0},ini:2,pp:12,per:{},mandado:1,teleChama:{cd:8+pb+c.sab,pb:pb},imune:['fogo'],imuneCond:['enfeiticado','amedrontado','agarrado','caido','impedido'],bonus:[],multi:[],
   armas:[{id:'chamaEspirito',nome:'Semente de Fogo',distancia:[60,60],ataque:pb+c.sab,dano:'1d6+'+pb,tipo:'fogo',anim:'corpo',tiro:'fogo',semMao:1}],time:'a',nd:0,extra:1};
@@ -2223,6 +2230,10 @@ function poeCompanheiro(u,depois,op){op=op||{};var fi=fichaCompanheiro(op.tipo?O
  c.companheiroDe=u;c.cls='Companheiro de '+u.name;u.compU=c;olhar(c,u);return c}
 function tiraCompanheiro(dono){var f=dono.compU;dono.compU=null;if(!f)return;var i=U.indexOf(f);if(i<0)return;var j=ORDEM.indexOf(f);if(j>=0){if(j<turnoI)turnoI--;ORDEM.splice(j,1)}
  scene.remove(f.spr);scene.remove(f.sh);U.splice(i,1);U.forEach(function(o,n){o.i=n});checaVisao();orderBar()}
+/* o homúnculo é um companheiro à parte (o Ferreiro de Batalha pode ter ele e o Defensor de Aço): age logo depois do artífice e só esquiva sem ordem */
+function homunculoDe(u){var c=u.homU;return c&&!c.morto&&c.hp>0&&U.indexOf(c)>=0?c:null}
+function poeHomunculo(u){var fi=fichaCompanheiro(u.fi.homunculo),best=null;for(var x=0;x<V.COLS;x++)for(var z=0;z<V.ROWS;z++){if(!casaLivreCriatura(fi,x,z))continue;var d=R5.dist(u.x,u.z,x,z);if(!best||d<best[2])best=[x,z,d]}
+ if(!best)return null;var c=poeCriatura('homunculo',best[0],best[1],u.team,{ficha:fi,nome:'Homúnculo de '+u.name,semIni:true});if(!c)return null;c.companheiroDe=u;c.cls='Companheiro de '+u.name;u.homU=c;olhar(c,u);return c}
 function companheirosNaOrdem(){ORDEM.filter(function(c){return c.companheiroDe}).forEach(function(c){var d=c.companheiroDe;if(ORDEM.indexOf(d)<0)return;ORDEM.splice(ORDEM.indexOf(c),1);c.ini=d.ini;c.iniD=d.iniD;ORDEM.splice(ORDEM.indexOf(d)+1,0,c)})}
 function rolaIniciativa(){
  U.forEach(preparaRaca);U.forEach(preparaTalentos);
@@ -2230,7 +2241,7 @@ function rolaIniciativa(){
  U.forEach(function(u){if(temInv(u,'armadura-sombras')&&!u.fi.armadura&&!u.ef.armaduraArcana)u.ef.armaduraArcana={fonte:u};if(temInv(u,'vigor-infernal')&&!u.pvt)poePVT(u,8);
   if(temInv(u,'visao-diabo'))u.ef.visaoDiabo=true;if(temInv(u,'lamina-sedenta')&&u.fi.brux.pacto==='lamina'&&u.fi.brux.nv>=5)u.fi.extra=2});
  U.forEach(rolaProdigio);
- U.slice().forEach(function(u){if(comecaCom(u)&&!companheiroDe(u))poeCompanheiro(u)});
+ U.slice().forEach(function(u){if(comecaCom(u)&&!companheiroDe(u))poeCompanheiro(u);if(u.fi.homunculo&&!u.homU)poeHomunculo(u)});
  U.forEach(function(u){var a=u.fi.dom&&u.fi.dom.k==='crepusculo'?1:0,D=a?[R5.d(20),R5.d(20)]:[R5.d(20)],r=sortudo(u,{v:Math.max.apply(null,D),dados:D},a).v;u.ini=r+u.fi.ini+(u.fi.arc&&u.fi.arc.k==='guerra'?u.fi.arc.int:0);u.iniD=r});
  ORDEM=U.slice().sort(function(a,b){return b.ini-a.ini||b.fi.atr.des-a.fi.atr.des});
  companheirosNaOrdem();
@@ -4344,6 +4355,7 @@ function paginaPrincipal(u){if(u.ef.carapaca)return paginaCarapaca(u);if(u.forma
  if(u.fi.tracosR)racaMenu(u,L,item,sec,acaoC);
  if(u.fi.talentos)talentoMenu(u,L,item,sec,acaoC);
  if(u.fi.presa||u.fi.horda||u.fi.companheiro)patrulheiroMenu(u,L,item,sec);
+ if(homunculoDe(u))companheiroMenu(u,homunculoDe(u),L,item,sec);
  if(u.fi.psi){var tl=teleAlvos(u),semP=!(u.rec.psi>0)?'Sem dados psiônicos.':'';
   var armP=!!u.ef.golpePsi;L.push(item('Golpe Psíquico',armP?'armado · toque para guardar':dadoPsi(u)+' · '+u.rec.psi+' dados',armP||(!semP&&!u.psiUsado),function(){if(armP)delete u.ef.golpePsi;else u.ef.golpePsi={};painel(u);menu()},armP?'O próximo acerto com arma soma a energia.':semP||(u.psiUsado?'Só uma vez por turno.':'No próximo acerto com arma deste turno, em quem estiver a até 9 m, dano de energia extra. Gasta um dado só ao acertar.'),{sec:sec,custo:'',ic:'magia'}));
   var gasta=u.rec.psiTele>0?'grátis':'um dado';L.push(item('Movimento Telecinético','9 m · '+gasta,u.acao&&tl.length>0&&(u.rec.psiTele>0||u.rec.psi>0),function(){entraModo({tipo:'alvo',nome:'Movimento Telecinético',alvos:tl,msg:'Escolha o aliado.',prevDe:function(){return 'move até 9 m'},faz:function(t){acao(function(){return telecinese(u,t)})}})},!u.acao?'A ação já foi usada neste turno.':!tl.length?'Nenhum aliado a 9 m para mover.':'Ação: move um aliado até 9 m.',{sec:sec,custo:'a',ic:'recua'}));

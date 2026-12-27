@@ -1090,6 +1090,7 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin D', x: 5, z: 6, f: [0, 1] },
       { id: 'goblin', n: 'Goblin E', x: 6, z: 6, f: [0, 1] },
       { id: 'zarek', n: 'Ladrão', x: 1, z: 8, f: [1, 0], cfg: { cls: 'bruxo', sub: 'arquifada', race: 'humano', sr: 'padrao', lvl: 5, ch: { inv: ['ladrao-destinos','atolar-mente','visoes-nebulosas'] }, nome: 'Ladrão' } },
+      { id: 'zarek', n: 'Artífice', x: 4, z: 8, f: [1, 0], cfg: { cls: 'artifice', sub: 'ferreiro', race: 'humano', sr: 'padrao', lvl: 5, ch: { infusao: ['servo-homunculo', 'arma-aprimorada'] }, nome: 'Artífice' } },
       { id: 'goblin', n: 'Goblin F', x: 6, z: 8, f: [0, 1] },
       { id: 'goblin', n: 'Goblin G', x: 7, z: 8, f: [0, 1] },
       { id: 'zarek', n: 'Levistus', x: 7, z: 1, f: [1, 0], cfg: { cls: 'bruxo', sub: 'corruptor', race: 'humano', sr: 'padrao', lvl: 5, ch: { inv: ['tumba-levistus','armadura-sombras','visao-diabo'] }, nome: 'Levistus' } },
@@ -1103,6 +1104,7 @@ var MAPAS = {
       'No turno do familiar: Invisibilidade (diabrete, quasit, sprite) e Susto (quasit, uma vez por dia).',
       'Sombras: a luz do mapa é penumbra; Um com as Sombras deixa invisível até andar ou usar a ação ou a reação. Manto de Moscas fere quem começa o turno ao lado. Detectar Magia sai à vontade.',
       'Maldições: Sinal de Mau Agouro (Rogar Maldição uma vez), Maldição Enlouquecedora no amaldiçoado, Vitalidade Falsa à vontade. Ladrão: Perdição e Lentidão uma vez cada por descanso longo; Imagem Silenciosa à vontade.',
+      'Artífice (Ferreiro de Batalha com o Servo Homúnculo): o homúnculo começa ao lado e só esquiva sem ordem. Na vez do artífice, "Comandar: Golpe de Força" (ação bônus); magia de toque pode ser entregue por ele (até 36 m). Em área com Destreza, ele leva metade ou nada (Evasão).',
       'Levistus: ao sofrer dano, o jogo oferece a Tumba de Levistus. Talismã: ao ser acertado, oferece a Repreensão (dano e empurrão). Gênio: entre no recipiente (ação) e saia com a ação bônus.']
   },
   etapa16a: {

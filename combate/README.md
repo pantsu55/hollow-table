@@ -390,6 +390,7 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - Pacto da Corrente: formas especiais no `gera_criaturas.py` (`soFamiliar`: fora de "Pôr criatura"; desenho de marcador). Todo familiar guarda os ataques em `fi.armasFam`; só o bruxo da Corrente os usa (`familiarAtacaItens`: no lugar de um ataque dele, com a reação do familiar, ou por ordem com a ação bônus com a Investidura). `preparaFamiliar` dá voo ou natação, ataques mágicos e a CD do bruxo. `envenena` nas armas: veneno com condição e sono (`salvaguarda` devolve o total em `extra.out`). `resistNaoMagico`: metade dos ataques físicos não mágicos. Familiar criado no meio de um teste não entra na iniciativa: ponha em `G.ordem()`.
 - Recipiente do Gênio: `entraVaso` usa a troca de ficha da Forma Selvagem com `forma.vaso` (o que passa dos PV do recipiente não chega a quem está dentro; lá dentro não vê e só dá para sair: `paginaVaso`).
 - Cura com dado passa por `curaMax` ou `curaDado` (Sinal de Esperança e Dádiva dos Eternos).
+- Servo Homúnculo (artífice; veio para esta etapa com os familiares): `fi.homunculo`, `u.homU`, ficha em `fichaCompanheiro`; companheiro mandado como os outros (`companheiroMenu`), entrega toques a até 36 m (`familiarPara`) e tem Evasão (`fi.evasao`: nada ou metade em Destreza; vale para quem mais receber o campo).
 - Fica com o mestre: o Metamorfo do diabrete e do quasit, a Voz do Mestre das Correntes e a Servidão Imortal (Animar Mortos leva 1 minuto: fora da luta).
 
 ### Druida e Artífice (etapa 16)
@@ -399,7 +400,7 @@ Magia, habilidade e traço novos usam estes blocos; não mexa em `u.ef` de condi
 - Companheiros `fogo` e `aco` com os blocos do Tasha (`fichaCompanheiro`); o Espírito do Fogo surge na casa escolhida (`modoEspirito`) e tem o `teleporteFlamejante`; o Defensor de Aço tem a reação `desviaAco`, o Reparar (3 por dia) e volta com `reviveMenu`.
 - Artífice (`fi.artif`): as infusões em armas, na armadura e no foco são contas da ficha (`fichas.js`): valem as duas primeiras escolhidas, uma por item. O modelo do Armeiro é escolha de ficha (`modelo3`). `bonusArtif(u, tipo)` é o bônus numa só rolagem da magia em curso (Arma Arcana de Fogo e Erudito Alquímico); nas áreas, `bonusAreaArtif`. Afiador de Mente é reação (momento `falhou`, com `c.conc`).
 - Elixires: `u.elixires` (um sorteado por descanso longo, `rolaElixir`; mais um por espaço, com o efeito escolhido), `bebeElixir`; quem está de pé bebe na própria vez (o elixir passa de mão com a interação livre). O de voo (`ef.elixirVoo`) deixa levantar voo e pousar (`alternaVoo`).
-- Marcadores provisórios, até a arte passar pelo Gabriel: a luz dos Globos de Luz, tingida, no totem e no canhão. Limites: ninguém ataca o Canhão Elemental (no livro, CA 18 e 5 PV por nível); o Servo Homúnculo e o Replicar Item não entraram; o Defensor só repara com a ação bônus do Ferreiro.
+- Marcadores provisórios, até a arte passar pelo Gabriel: a luz dos Globos de Luz, tingida, no totem e no canhão. Limites: ninguém ataca o Canhão Elemental (no livro, CA 18 e 5 PV por nível); o Replicar Item não entrou; o Defensor só repara com a ação bônus do Ferreiro.
 
 ### Raças e talentos (etapa 17, revista pelo texto dos livros em 26/12/2026)
 
