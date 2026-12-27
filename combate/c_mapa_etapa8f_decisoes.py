@@ -26,9 +26,11 @@ confere('quem conjurou, o lado dela e quem via a área sabem dos espinhos; o gob
 poe('Goblin B',8,0); confere('o caminho de quem sabe conta os espinhos (dá a volta se puder)', fogo('Goblin B')>0, True)
 poe('Goblin B',10,7)
 prepara(); confere('o de quem não sabe não conta', fogo('Goblin A'), 0)
-d20(1); faces(1,1,4,4)
+d20(1); faces(1,4,4,4)
 Ga("var u=G.U[3];await G.andar(u,G.caminhosDe(u)['8,2'])"); semfaces()
-confere('falhou na Percepção: anda 2 casas, leva o dano e passa a saber', ((G("return [G.U[3].x,G.U[3].z]")),200-hp('Goblin A'),viu('Goblin A'),logtem('não percebe os espinhos')), ([8,2],10,1,True))
+# "When a creature moves into or within the area, it takes 2d4 piercing damage for every 5 feet it travels": andar é escolha de quem anda, então quem se fere sem saber para ali e decide de novo
+confere('falhou na Percepção: pisa na primeira casa, leva 2d4, passa a saber e para', ((G("return [G.U[3].x,G.U[3].z]")),200-hp('Goblin A'),viu('Goblin A'),logtem('não percebe os espinhos')), ([8,1],5,1,True))
+confere('e a casa cobra o terreno difícil que ele não conhecia (3 m)', G("return G.U[3].mov"), 10)
 prepara(); d20(20)
 Ga("var u=G.U[3];await G.andar(u,G.caminhosDe(u)['8,2'])")
 confere('passou na Percepção: para antes de pisar, sem dano e com o deslocamento que sobrou', ((G("return [G.U[3].x,G.U[3].z]")),hp('Goblin A'),viu('Goblin A'),G("return G.U[3].mov>=12"),logtem('percebe os espinhos camuflados e para')), ([8,0],200,1,True,True))
@@ -69,3 +71,28 @@ fim()
 inimiga(False)
 confere('do inimigo, à vista do grupo (quem viu a magia sabe, como no livro): aparece', desenho(), [True])
 fim()
+# ---------------- escondidos, nada mais os entrega ----------------
+def custoAte(n,casa): return G("G.U[%d].mov=12;var c=G.caminhosDe(G.U[%d])['%s'];return c?c.custo:null"%(N[n],N[n],casa))
+def dicaEm(x,z):
+    """o texto que aparece ao passar o mouse na casa"""
+    q=ev("""__G.forca(function(G){var V=G.V,v=new THREE.Vector3(V.WX(%d)+.5,G.H(%d,%d)*V.LV+.05,V.WZ(%d)+.5).project(V.cam),r=V.renderer.domElement.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]})"""%(x,x,z,z))
+    pg.mouse.move(5,5); espera(120); pg.mouse.move(q[0],q[1]); espera(300); return ev("document.querySelector('#th').textContent")
+MGD="{alcance:120,apoio:'dissipar'}"
+inimiga(); poe('Clérigo',8,0); vez('Clérigo')
+confere('o alcance do movimento de quem não sabe não muda (o preço de 3 m por casa entregaria os espinhos)', custoAte('Clérigo','8,2'), 2)
+confere('o texto da casa não fala deles', (G("return [G.magicoTxt(7,4),G.info(7,4).soEspinhos]"),dicaEm(7,4)), (['',True],'altura 0 m'))
+confere('Dissipar Magia não os oferece a quem não os conhece', G("return G.casasMagicas(G.U[1],%s).length"%MGD), 0)
+G("G.U[1].viuEsp={};var a=G.magico().filter(function(a){return a.tipo==='espinhos'})[0];G.U[1].viuEsp[a.eid]=1")
+confere('quem sabe: o caminho custa 3 m por casa, a casa diz o que há e Dissipar Magia alcança', (custoAte('Clérigo','8,2'),dicaEm(7,4),G("return G.casasMagicas(G.U[1],%s).length>20"%MGD)), (4,'altura 0 m · terreno difícil · espinhos (Crescer Espinhos)',True))
+fim()
+# "Any creature that can't see the area at the time the spell is cast": quem está desacordado não viu
+volta(); G("G.U.forEach(function(u){u.viuEsp={}});G.poeEf(G.U[4],'dormindo',{fonte:G.U[0]})"); conj('Maga','crescer-espinhos',None,[8,5]); G("G.tiraEf(G.U[4],'dormindo')")
+confere('desacordado na hora: não viu; o outro goblin, acordado, viu', (viu('Goblin B'),viu('Goblin A')), (None,1)); G("G.fimConc(G.U[0],'solta')")
+# o nome de cada magia no chão: antes, toda magia sem nome próprio aparecia como "mão mágica"
+volta(); conj('Clérigo','silencio',None,[8,5]); confere('Silêncio no texto da casa', G("return G.magicoTxt(8,5)"), ' · Silêncio'); G("G.fimConc(G.U[1],'solta')")
+# o monstro que nota os espinhos (ou pisa neles) refaz o caminho no mesmo turno, em vez de ficar parado na beira
+def monstro(d,*f):
+    volta(); G("G.U.forEach(function(u){u.viuEsp={}});G.U[3].ef.cego={}"); conj('Maga','crescer-espinhos',None,[8,5]); G("delete G.U[3].ef.cego")
+    poe('Goblin A',9,0); vez('Goblin A'); G("var u=G.U[3];u.mov=6;u.acao=true;G.U.forEach(function(o){o.reacao=false});window.__LOG=[]"); d20(d); faces(*f); Ga("await G.iaTurno(G.U[3])"); pronto(); d20(); semfaces()
+    r=G("return [G.U[3].x,G.U[3].z,G.U[3].mov]"); G("G.fimConc(G.U[0],'solta')"); return r
+a=monstro(20); confere('notou: segue por outro lado', (logtem('percebe os espinhos'),a[:2]!=[9,0],a[2]<6), (True,True,True))
