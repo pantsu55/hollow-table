@@ -24,6 +24,7 @@ def queimando(): return G("return G.magico().filter(function(a){return a.tipo===
 def logtem(t): return any(t in l for l in ev('window.__LOG'))
 confere('elenco', G("return G.U.map(function(u){return u.name})"), list(N.keys()))
 confere('as magias da etapa estão na ficha da Maga', G("return G.U[0].fi.magias"), ['raio-lua','teia','raio-ardente','maos-flamejantes'])
+semMagiaRaca('Guerreiro')   # tiefling: a Repreensão Infernal dele quebrava a concentração da Maga ao acaso
 volta()
 
 # ---------------- Mover o Raio Lunar ----------------

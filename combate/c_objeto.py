@@ -22,7 +22,7 @@ confere('estável pelo kit', (G("return !!G.U[3].estavel"), G("return G.U[0].rec
 G("G.U[3].estavel=false;G.U[3].mortes={s:0,f:0}"); vez('Pip'); G("G.menu()")
 confere('item', item('Primeiros socorros')[:2], [True,'Medicina +7'])
 escolhe('Primeiros socorros'); confere('chance', G("return G.modo().prevDe(G.U[3])"), 'Medicina CD 10: 90% de estabilizar Senna')
-d20(1); toca(6,8); pronto(); novos(); confere('não deu', G("return !!G.U[3].estavel"), False)
+d20(2); toca(6,8); pronto(); novos(); confere('não deu', G("return !!G.U[3].estavel"), False)
 vez('Pip'); d20(3); escolhe('Primeiros socorros'); toca(6,8); pronto(); novos(); confere('estabilizou (3+7 = 10)', G("return !!G.U[3].estavel"), True)
 # 5) frasco de óleo: acerta (Destreza, sem proficiência) e o Raio de Fogo da Ilyra soma +5
 vez('Zarek'); poe('Goblin',8,7); G("G.U[0].rec.oleo=1;G.menu()")

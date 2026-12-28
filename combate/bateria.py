@@ -10,6 +10,7 @@ TESTES += ['c_agarrar', 'c_empurrar', 'c_saltar', 'c_ajudar', 'c_preparar', 'c_d
            'c_objeto', 'c_cobertura', 'c_queda']
 TESTES += ['c_reacoes', 'c_momentos', 'c_preparar_area', 'c_criaturas', 'c_criaturas_regras', 'c_maos', 'c_investida']
 TESTES += ['c_formacao', 'c_formacao_tela', 'c_miniatura']   # etapa 5b: preparação e bonecos montados com as peças do app
+TESTES += ['c_surpresa', 'c_formacao_surpresa']   # etapa 17: Surpresa marcada na preparação
 TESTES += ['c_luz', 'c_tempo']   # etapa 5c: luz e escuridão, tempo
 TESTES += ['c_truques1', 'c_truques2', 'c_truques3', 'c_truques4', 'c_truques5']   # etapa 6: truques
 TESTES += ['c_inicio_tela', 'c_mapa_etapa6']   # tela inicial e mapas de teste (um por etapa)

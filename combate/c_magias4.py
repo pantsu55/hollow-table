@@ -8,6 +8,7 @@ def hp(n): return U(n)['hp']
 def novo(n): G("var g=G.U[%d];g.morto=false;g.hp=g.hpMax=60;g.spr.visible=true;g.ef={};G.orderBar()"%N[n])
 def logtem(txt): return any(txt in l for l in ev('window.__LOG'))
 so('Zarek','Senna','Ilyra','Goblin','Goblin B','Zumbi')
+semMagiaRaca('Zarek')   # tiefling: a Repreensão Infernal entrava no meio das salvaguardas dos espinhos
 da('Zarek','destruicao-lancinante','destruicao-trovejante','destruicao-colerica','golpe-zefiro')
 da('Senna','golpe-enredante','saraivada-espinhos')
 da('Ilyra','bruxaria')
@@ -43,7 +44,7 @@ confere('preso nas vinhas', ('impedido' in ef('Goblin'), U('Senna')['conc']), (T
 h=hp('Goblin'); vez('Goblin'); confere('as vinhas ferem no começo do turno', hp('Goblin')<h, True)
 d20(20); escolhe('Soltar das vinhas'); pronto(); confere('soltou: a magia termina', ('impedido' in ef('Goblin'), U('Senna')['conc']), (False, None))
 # Saraivada de Espinhos: só à distância; explode no alvo e a 1,5 m (Destreza, metade)
-novo('Goblin'); novo('Goblin B'); vez('Senna'); conj('Senna','saraivada-espinhos'); d20(18,1,20); atk('Senna','Goblin')
+novo('Goblin'); novo('Goblin B'); vez('Senna'); conj('Senna','saraivada-espinhos'); d20(18,1,1,1); atk('Senna','Goblin')   # Zarek e os dois goblins falham: passando, metade de um 1 no d10 era 0 e o teste falhava 1 em 10
 confere('os espinhos pegam os dois goblins', (logtem('espinhos explodem em volta de Goblin'), hp('Goblin B')<60), (True, True))
 G("G.U[3].circEsc={id:'saraivada-espinhos',c:2}"); confere('no 2º círculo: 2d10', G("return G.ganhoCirculo(G.U[3],'saraivada-espinhos',2)"), '2d10 em volta'); G("G.U[3].circEsc=null")
 # Bruxaria: +1d6 necrótico em cada acerto da Ilyra (mesmo com magia) e desvantagem nos testes do atributo
