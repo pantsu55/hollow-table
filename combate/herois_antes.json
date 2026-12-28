@@ -235,7 +235,7 @@
   "recursos": {
    "pocao": 1
   },
-  "texto": "Armadura Arcana já conjurada (CA 15). CD 15, ataque mágico +7.",
+  "texto": "Armadura Arcana já conjurada (CA 15), com um dos espaços de 1º círculo. CD 15, ataque mágico +7.",
   "id": "ilyra",
   "salvBonus": {
    "for": -1,

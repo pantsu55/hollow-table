@@ -29,5 +29,5 @@ zera('Envenenadora'); poe('Goblin E',8,6); G("%s.hp=%s.hpMax=200"%((u_('Goblin E
 confere('a arma fica envenenada: ação bônus e uma dose', v('Envenenadora',"[!!u.ef.venenoArma,u.rec.venenoDoses,u.bonus]"), [True,2,False])
 h=hp('Goblin E'); limpalog(); d20(18,1,1); faces(4,5,4); Ga("await G.atacar(%s,%s,%s.fi.armas.filter(function(a){return a.nome==='Rapieira'})[0],null)"%(u_('Envenenadora'),u_('Goblin E'),u_('Envenenadora'))); pronto(); semfaces(); d20()
 confere('acerta: falha na salvaguarda, sofre veneno e fica envenenado; o veneno acaba', [logtem('de veneno'),ef1('Goblin E','envenenado'),ef1('Envenenadora','venenoArma')], [True,True,False])
-zera('Envenenadora'); arco="%s.fi.armas.filter(function(a){return a.distancia&&a.nome.indexOf('Arco')===0})[0]"%u_('Envenenadora'); G("G.poeEf(%s,'venenoArma',{arma:%s.id,nome:'Arco'})"%(u_('Envenenadora'),arco)); poe('Goblin D',12,6)
+zera('Envenenadora'); arco="%s.fi.armas.filter(function(a){return a.distancia&&a.nome.indexOf('Arco')===0})[0]"%u_('Envenenadora'); escolhe('Envenenar: arco curto'); espera(300); confere('uma flecha pronta', ef1('Envenenadora','venenoArma'), True); poe('Goblin D',12,6)
 d20(1,1); Ga("await G.atacar(%s,%s,%s,null)"%(u_('Envenenadora'),u_('Goblin D'),arco)); pronto(); d20(); confere('flecha envenenada que erra se perde', ef1('Envenenadora','venenoArma'), False)

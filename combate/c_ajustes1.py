@@ -2,6 +2,7 @@
 # o registro mostra cada dado (os dois d20 da vantagem) e cada bônus; card da magia ao lado do menu; magia sem alvo pede
 # confirmação; os efeitos têm descrição (etiqueta e ficha completa).
 exec(open('/tmp/vila/c_acao_base.py').read())
+semMagiaRaca()   # a Repreensão Infernal do Zarek gastava um d20 da fila e feria quem não devia
 def da(quem,*ids): G("var u=G.U[%d];u.fi=JSON.parse(JSON.stringify(u.fi));u.fi.magias=u.fi.magias.concat(%s)"%(N[quem],json.dumps(list(ids))))
 def conj(quem,id,alvo=None): Ga("await G.conjurar(G.U[%d],%s,%s,null,null)"%(N[quem],json.dumps(id),'G.U[%d]'%N[alvo] if alvo else 'null'))
 def hp(n): return U(n)['hp']

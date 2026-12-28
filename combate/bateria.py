@@ -41,10 +41,11 @@ TESTES += ['c_mapa_etapa13a', 'c_mapa_etapa13a_tela', 'c_mapa_etapa13a_revisao']
 TESTES += ['c_mapa_etapa14a', 'c_mapa_etapa14a_tela', 'c_mapa_etapa14a_revisao']
 TESTES += ['c_mapa_etapa15a', 'c_mapa_etapa15a_tela', 'c_mapa_etapa15a_revisao']
 TESTES += ['c_mapa_etapa15b', 'c_mapa_etapa15b_formacao', 'c_mapa_etapa15b_tela', 'c_mapa_etapa15b_revisao']
-TESTES += ['c_mapa_etapa16a', 'c_mapa_etapa16a_tela', 'c_mapa_etapa16a_revisao','c_mapa_etapa17a_revisao','c_mapa_etapa17b_revisao','c_mapa_etapa17c_revisao','c_mapa_etapa17d','c_mapa_etapa17d_tela','c_mapa_etapa17e','c_mapa_etapa17e_tela']
+TESTES += ['c_mapa_etapa16a', 'c_mapa_etapa16a_tela', 'c_mapa_etapa16a_revisao','c_mapa_etapa17a_revisao','c_mapa_etapa17b_revisao','c_mapa_etapa17c_revisao','c_mapa_etapa17d','c_mapa_etapa17d_tela','c_mapa_etapa17e','c_mapa_etapa17e_tela','c_mapa_etapa17e_revisao']
 TESTES += ['c_mapa_etapa17a', 'c_mapa_etapa17a_tela']
 TESTES += ['c_mapa_etapa17b', 'c_mapa_etapa17b_tela']
 TESTES += ['c_mapa_etapa17c', 'c_mapa_etapa17c_tela']
+TESTES += ['c_mapa_etapa17f_formacao', 'c_mapa_etapa7f_formacao_talento', 'c_herois']   # Surpresa no mapa próprio, Armadilha pelo talento, heróis de exemplo
 extra = [t for t in sys.argv[1:] if t not in TESTES]  # cenários novos da etapa (nomes sem .py)
 falhas = []
 # contas das fichas, sem navegador: os 5 heróis e todas as combinações de raça, classe, subclasse e nível

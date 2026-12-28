@@ -159,7 +159,6 @@ Object.keys(MAPAS).forEach(function (m) { (MAPAS[m].def || []).forEach(function 
   if (c && x.sub) eq(onde + 'subclasse ' + x.sub, c.subs.some(function (s) { return s.k === x.sub }), true);
   if (r && x.sr) eq(onde + 'sub-raça ' + x.sr, r.subs.some(function (s) { return s.k === x.sr }), true);
 }) });
-console.log(tot + ' fichas, ' + n + ' contas conferidas');
 /* etapa 17: talentos que dão magia, manobra, estilo, metamagia ou invocação, em todas as classes e com cada classe do Iniciado em Magia */
 ['adepto-marcial', 'iniciado-luta', 'adepto-metamagia', 'adepto-mistico', 'toque-feerico', 'toque-sombrio', 'iniciado-magia', 'iniciado-artifice', 'cozinheiro', 'envenenador', 'telepatico'].forEach(function (t) {
   D.classes.forEach(function (c) { confere({ cls: c.k, sub: c.subs[0].k, race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: t } } }) });
@@ -178,5 +177,45 @@ eq('dois estilos', il.ch.estg, ['defesa', 'arquearia']);
 var mm = F.cria({ cls: 'guerreiro', sub: 'mestre', race: 'humano', sr: 'padrao', lvl: 5, ch: { estg: ['superior'] }, asi: { 4: { t: 'feat', f: 'adepto-marcial' } } });
 eq('dados de superioridade', [mm.recursos.superioridade, mm.dadoExtra, mm.dadoSup], [6, 2, 8]);
 
+/* ---- revisão de 28/12/2026: a 3ª parte dos talentos e os heróis de exemplo, pelo texto dos livros de 2014 */
+(function () {
+  function tl(cls, sub, t, o) { return Object.assign({ cls: cls, sub: sub, race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: t } } }, o || {}) }
+  function usos(f, m) { return f.recursos['raca_' + m] || 0 }
+  /* Iniciado em Luta: "You learn one Fighting Style option of your choice from the fighter class. If you already have a style, the one you choose must be different" */
+  [['paladino', 'devocao', 'estp'], ['patrulheiro', 'cacador', 'estr'], ['bardo', 'espadas', 'estb']].forEach(function (x) { D.classes.filter(function (c) { return c.k === x[0] })[0].subs.forEach(function (s) {
+    var S = F.monta(tl(x[0], s.k, 'iniciado-luta')), daClasse = (S.ch[x[2]] || [])[0], doTalento = (S.ch.estg || [])[0]; if (daClasse) eq(x[0] + ' ' + s.k + ': dois estilos diferentes', !!doTalento && doTalento !== daClasse, true) }) });
+  var pl = F.monta(tl('paladino', 'devocao', 'iniciado-luta', { ch: { estp: ['duelismo'], estg: ['duelismo'] } })); eq('pedir o mesmo estilo duas vezes: o do talento muda', [pl.ch.estp[0], pl.ch.estg.length, pl.ch.estg[0] !== 'duelismo'], ['duelismo', 1, true]);
+  /* a ficha só guarda as escolhas que valem: Iniciado em Magia de uma classe não traz a lista das outras */
+  var S1 = F.monta(tl('guerreiro', 'campeao', 'iniciado-magia', { ch: { iniC: ['clerigo'] } })); eq('Iniciado em Magia: só a lista do clérigo', Object.keys(S1.ch).filter(function (k) { return /^ini[TM]_/.test(k) }).sort(), ['iniM_clerigo', 'iniT_clerigo']);
+  /* "You learn two cantrips of your choice": truques novos, não os que a classe já deu */
+  D.classes.filter(function (c) { return ['bardo', 'bruxo', 'clerigo', 'druida', 'feiticeiro', 'mago'].indexOf(c.k) >= 0 }).forEach(function (c) { var S = F.monta(tl(c.k, c.subs[0].k, 'iniciado-magia', { ch: { iniC: [c.k] } })), t = S.ch['iniT_' + c.k] || []; eq('Iniciado em Magia de ' + c.k + ' para ' + c.k + ': dois truques que ele ainda não tinha', [t.length, t.filter(function (m) { return S.sp.c.indexOf(m) >= 0 })], [2, []]) });
+  /* um uso por fonte. Githyanki: "you can cast the misty step spell once with this trait"; Tocado pelas Fadas: "You can cast each of these spells without expending a spell slot [...] You can also cast these spells using spell slots" */
+  var gy = F.cria({ cls: 'mago', sub: 'evocacao', race: 'gith', sr: 'githyanki', lvl: 5, asi: { 4: { t: 'feat', f: 'toque-feerico' } }, ch: { feericaM: ['bane'] } }); eq('githyanki tocado pelas fadas: dois Passos Nebulosos de graça e os espaços', [usos(gy, 'passo-nebuloso'), !!gy.racaEspaco['passo-nebuloso'], usos(gy, 'perdicao')], [2, true, 1]);
+  /* Iniciado em Magia: "Once you cast it, you must finish a long rest before you can cast it again using this feat"; com espaços, só quem CONHECE a magia pela mesma classe (Sage Advice) */
+  [['bardo', 'bane', 'perdicao', 1], ['bruxo', 'hex', 'bruxaria', 1], ['feiticeiro', 'shield', 'escudo', 1], ['clerigo', 'sanctuary', 'santuario', 0], ['druida', 'entangle', 'enredar', 0], ['mago', 'shield', 'escudo', 0]].forEach(function (x) { var ch = { iniC: [x[0]] }; ch['iniM_' + x[0]] = [x[1]]; var f = F.cria(tl(x[0], CRIADOR5.IX.cls[x[0]].subs[0].k, 'iniciado-magia', { ch: ch })); eq('Iniciado em Magia, ' + x[0] + ' da própria classe: um uso; com os espaços também?', [usos(f, x[2]), !!(f.racaEspaco && f.racaEspaco[x[2]])], [1, !!x[3]]) });
+  var cb = F.cria(tl('clerigo', 'vida', 'iniciado-magia', { ch: { iniC: ['clerigo'], iniM_clerigo: ['cure-wounds'] } })); eq('o clérigo que já tem a magia preparada ganha o uso e mantém os espaços', [usos(cb, 'curar'), !!cb.racaEspaco.curar], [1, true]);
+  var gm = F.cria(tl('guerreiro', 'arcano', 'iniciado-magia', { ch: { iniC: ['bruxo'] } })), mg = (gm.racaMagias || [])[0]; eq('de outra classe: só o uso do talento', [usos(gm, mg), !!(gm.racaEspaco && gm.racaEspaco[mg])], [1, false]);
+  /* Tocado pelas Fadas, Tocado pelas Sombras e Iniciado Artífice: "You can also cast these spells using spell slots you have"; a fixa e a escolhida, um uso cada */
+  [['toque-feerico', { feericaM: ['bane'] }, ['passo-nebuloso', 'perdicao']], ['toque-sombrio', { sombriaM: ['false-life'] }, ['invisibilidade', 'vitalidade-falsa']], ['iniciado-artifice', { artM: ['cure-wounds'] }, ['curar']]].forEach(function (x) { ['mago', 'guerreiro'].forEach(function (k) { var f = F.cria(tl(k, k === 'mago' ? 'evocacao' : 'campeao', x[0], { ch: x[1] })); eq(x[0] + ' no ' + k, [ord(f.racaMagias), x[2].map(function (m) { return [usos(f, m), !!f.racaEspaco[m]] })], [ord(x[2]), x[2].map(function () { return [1, true] })]) }) });
+  /* Adepto Místico: o Ladrão dos Cinco Destinos usa "a warlock spell slot": não é oferecido a quem não é bruxo; o Vigor Infernal ("at will") não apaga a Vitalidade Falsa que o mago preparou */
+  eq('Ladrão dos Cinco Destinos só para bruxo', [F.cria(tl('bardo', 'conhecimento', 'adepto-mistico', { ch: { inv: ['ladrao-destinos'] } })).invT, F.cria(tl('bruxo', 'corruptor', 'adepto-mistico', { ch: { inv: ['ladrao-destinos'] } })).umaVez && 1].map(function (x) { return Array.isArray(x) ? x.indexOf('ladrao-destinos') : x }), [-1, 1]);
+  eq('Vigor Infernal: o mago que prepara a magia sobe o círculo; o guerreiro, não', [F.cria(tl('mago', 'abjuracao', 'adepto-mistico', { ch: { inv: ['vigor-infernal'] }, magias: ['false-life'] })).aVontade['vitalidade-falsa'], F.cria(tl('guerreiro', 'campeao', 'adepto-mistico', { ch: { inv: ['vigor-infernal'] } })).aVontade['vitalidade-falsa']], [2, 1]);
+
+  /* os heróis de exemplo, conta por conta. PV: o máximo do dado no 1º nível e a média (arredondada para cima) nos outros quatro, mais a Constituição em cada nível */
+  function pv(d, con) { return d + con + 4 * (d / 2 + 1 + con) }
+  function heroi(k, quer) { var f = R5.FICHAS[k]; eq(k + ': ficha completa', F.problemas(F.monta(F.HEROIS[k])), []); Object.keys(quer).forEach(function (q) { eq(k + ' pelo livro, ' + q, q === 'arma' ? [f.armas[0].ataque, f.armas[0].dano] : q === 'cd' ? f.conjurador.cd : q === 'pericias' ? f.pericias.length : f[q], quer[q]) }) }
+  heroi('zarek', { atr: { for: 16, des: 12, con: 16, int: 11, sab: 12, car: 14 }, pv: pv(10, 3), ca: 16 + 1, desloc: 30, escuro: 60, resist: ['fogo'], arma: [3 + 3, '1d10+3'], cd: 8 + 3 + 2, racaCirc: { 'repreensao-infernal': 2 }, dadoSup: 8, pericias: 2 + 2 });   /* tiferino: +2 Car, +1 Int; cota de malha 16 e Defesa; Legado Infernal: Repreensão Infernal como de 2º no 3º nível, Escuridão no 5º */
+  eq('Zarek: quatro dados, três manobras, uma vez cada magia', [R5.FICHAS.zarek.recursos.superioridade, R5.FICHAS.zarek.manobras.length, usos(R5.FICHAS.zarek, 'repreensao-infernal'), usos(R5.FICHAS.zarek, 'escuridao')], [4, 3, 1, 1]);
+  heroi('vesh', { atr: { for: 9, des: 18, con: 14, int: 11, sab: 11, car: 13 }, pv: pv(8, 2), ca: 12 + 4, desloc: 30, ini: 4 + 5, arma: [4 + 3, '1d8+4'], talentos: ['alerta'], pericias: 4 + 2 + 1, especialista: ['furtividade', 'prestidigitacao'] });   /* humana variante: +1 em dois atributos, uma perícia e um talento */
+  heroi('ilyra', { atr: { for: 8, des: 14, con: 14, int: 18, sab: 12, car: 10 }, pv: pv(6, 2), ca: 13 + 2, desloc: 30, escuro: 60, cd: 8 + 3 + 4, espacos: { 1: 4, 2: 3, 3: 2 }, pericias: 2 + 2 + 1 });   /* alta elfa: +2 Des, +1 Int, Percepção e um truque de mago */
+  var SI = F.monta(F.HEROIS.ilyra); eq('Ilyra: 4 truques e o da raça; 6 + 2 por nível no grimório; prepara Int + nível', [SI.sp.c.length, SI.sp.rc.length, SI.sp.k.length, SI.sp.prep.length, SI.sp.prep.filter(function (m) { return SI.sp.k.indexOf(m) < 0 })], [4, 1, 6 + 2 * 4, 4 + 5, []]);
+  eq('Ilyra: a ficha não repete como "não preparada" uma magia que está no menu', R5.FICHAS.ilyra.magiasOutras.filter(function (m) { return R5.FICHAS.ilyra.magias.some(function (x) { return R5.MAGIAS[x].nome === m.nome }) }), []);
+  heroi('senna', { atr: { for: 12, des: 18, con: 14, int: 10, sab: 14, car: 8 }, pv: pv(10, 2), ca: 12 + 4, desloc: 35, escuro: 60, arma: [4 + 3 + 2, '1d8+4'], cd: 8 + 3 + 2, espacos: { 1: 4, 2: 2 }, pericias: 3 + 2 + 1 });   /* elfa da floresta: +2 Des, +1 Sab, 10,5 m; Arquearia +2 */
+  eq('Senna: quatro magias conhecidas', F.monta(F.HEROIS.senna).sp.k.length, 4);
+  heroi('pip', { atr: { for: 13, des: 11, con: 14, int: 9, sab: 18, car: 11 }, pv: pv(8, 2), ca: 14 + 2, desloc: 25, tam: 'P', resist: ['veneno'], arma: [1 + 3, '1d6+1'], cd: 8 + 3 + 4, espacos: { 1: 4, 2: 3, 3: 2 }, pericias: 2 + 2 });   /* halfling robusto: +2 Des, +1 Con, 7,5 m, resistência a veneno */
+  eq('Pip: prepara Sab + nível, além das seis do domínio da Vida', [F.monta(F.HEROIS.pip).sp.k.length, ['bencao', 'curar', 'restauracao-menor', 'arma-espiritual', 'sinal-esperanca'].filter(function (m) { return R5.FICHAS.pip.magias.indexOf(m) < 0 })], [4 + 5, []]);
+})();
+
+console.log(tot + ' fichas, ' + n + ' contas conferidas');
 if (erros.length) { console.log('ERR ' + erros.length + ' problemas'); erros.slice(0, 40).forEach(function (e) { console.log('ERR ' + e) }); process.exit(1) }
 console.log('fichas ok');

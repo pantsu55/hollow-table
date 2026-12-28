@@ -56,7 +56,7 @@ var comCriador = C5.com, S_AGORA = null;
 C5.com = function (st, fn) { return comCriador(st, function (S) { var a = S_AGORA; S_AGORA = S; try { return fn(S) } finally { S_AGORA = a } }) };
 /* as escolhas que dependem de talento ou de estilo de luta (o criador monta as dele em choiceDefs) */
 var defsCriador = K.choiceDefs;
-function semPedido(o) { return !o[3] || o[3] === 'TCoE' }
+function semPedido(o) { return (!o[3] || o[3] === 'TCoE') && o[0] !== 'ladrao-destinos' }   /* Ladrão dos Cinco Destinos: "once using a warlock spell slot"; quem não é bruxo não tem esse espaço */
 K.choiceDefs = function () {
   var L = defsCriador(), S0 = K.featsTaken ? K.featsTaken() : [], ch = (S_AGORA || {}).ch || {};
   if (['estg', 'estp', 'estr', 'estb'].some(function (k) { return (ch[k] || []).indexOf('superior') >= 0 && L.some(function (d) { return d.li === k }) })) L = L.concat([{ li: 'manobraT', label: 'Técnica Superior: manobra', n: 1 }]);
@@ -64,7 +64,8 @@ K.choiceDefs = function () {
   var tem = function (k) { return [].concat(S0 || []).some(function (x) { return x === k || (x && x.f === k) }) }, cls = (S_AGORA || {}).cls;
   function de(li, label, n) { L = L.concat([{ li: li, label: label, n: n }]) }
   /* Adepto Marcial, Adepto Místico, Adepto em Metamagia e Iniciado em Luta: o criador já os pede, nas listas das classes (manobra, inv, meta, estg). Aqui só se acerta o que falta nele */
-  if (tem('iniciado-luta') && cls === 'guerreiro') L = L.map(function (d) { return d.li === 'estg' ? { li: 'estg', label: d.label, n: d.n + 1 } : d });   /* "If you already have a style, the one you choose must be different" */
+  /* "If you already have a style, the one you choose must be different": o guerreiro escolhe dois na mesma lista; o paladino, o patrulheiro e o bardo das Espadas têm lista própria, e o que já está nela sai da do talento */
+  if (tem('iniciado-luta')) { var jaTem = [].concat(ch.estp || [], ch.estr || [], ch.estb || []); L = L.map(function (d) { return d.li !== 'estg' ? d : cls === 'guerreiro' ? { li: 'estg', label: d.label, n: d.n + 1 } : { li: 'estg', label: 'Iniciado em Luta: estilo', n: d.n, filtro: function (o) { return jaTem.indexOf(o[0]) < 0 } } }) }
   if (tem('adepto-mistico') && cls !== 'bruxo') L = L.map(function (d) { return d.li === 'inv' ? { li: 'inv', label: d.label, n: d.n, filtro: semPedido } : d });   /* "If the invocation has a prerequisite of any kind, you can choose that invocation only if you're a warlock who meets the prerequisite" */
   if (tem('toque-feerico')) de('feericaM', 'Tocado pelas Fadas: magia de 1º', 1);
   if (tem('toque-sombrio')) de('sombriaM', 'Tocado pelas Sombras: magia de 1º', 1);
@@ -172,6 +173,8 @@ function monta(cfg) {
       var pode = D.opts[d.li].o.filter(function (o) { return K.reqOk(o[3]) && (!d.filtro || d.filtro(o)) }).map(function (o) { return o[0] });
       S.ch[d.li] = ch[d.li] = completa(cfg.ch && cfg.ch[d.li], d.n, pode, ((P.ch && P.ch[d.li]) || []).concat(PREF_CH[d.li] || []));
     });
+    var valem = K.choiceDefs().map(function (d) { return d.li });   /* a escolha de uma lista que não vale mais (os truques de mago de quem é Iniciado em Magia de clérigo) sai da ficha */
+    Object.keys(S.ch).forEach(function (li) { if (valem.indexOf(li) < 0) delete S.ch[li] });
     /* perícias, especialização, idiomas e ferramentas */
     var pref = (P.sk || []).concat(GERAL_SK);
     K.skSources().forEach(function (s) {
@@ -200,10 +203,15 @@ function monta(cfg) {
       var esc = sub === 'eldritch' ? ['abj', 'evo'] : sub === 'trapaceiro' ? ['enc', 'ilu'] : null;
       var pm = D.spells.filter(function (x) { return x[2] > 0 && x[2] <= mx && lista[x[0]] && (gratis.indexOf(x[0]) < 0 || ((cfg.magias || []).indexOf(x[0]) >= 0 && K.freeSpells().every(function (y) { return y[0] !== x[0] }))) });   /* a da raça só entra na lista da classe se a pessoa a escolheu */
       S.sp.k = completa(cfg.magias, cn.n, pm.map(function (x) { return x[0] }), emRodizio(pm, mx, esc));
+      if (cfg.prep) S.sp.prep = cfg.prep.filter(function (k) { return S.sp.k.indexOf(k) >= 0 }).slice(0, cn.prep);
     }
     var rs = K.rget('spch'), ss = K.SUB() && K.SUB().spch;
     if (rs) S.sp.rc = completa(null, rs[2], truquesDe(rs[1]).filter(function (k) { return S.sp.c.indexOf(k) < 0 }), TRUQUES);
     if (ss) S.sp.sc = completa(null, ss[2], truquesDe(ss[1]).filter(function (k) { return S.sp.c.indexOf(k) < 0 && S.sp.rc.indexOf(k) < 0 }), TRUQUES);
+    /* truques de talento: sem escolha, os que a pessoa ainda não conhece (repetido, o talento não daria nada) */
+    var sabe = S.sp.c.concat(S.sp.rc || [], S.sp.sc || [], gratis);
+    K.choiceDefs().forEach(function (d) { if (!/^(iniT_|artT$)/.test(d.li)) return; var meus = (cfg.ch && cfg.ch[d.li]) || [];
+      S.ch[d.li] = completa(meus, d.n, D.opts[d.li].o.map(function (o) { return o[0] }).filter(function (k) { return sabe.indexOf(k) < 0 || meus.indexOf(k) >= 0 }), PREF_CH[d.li] || []) });
     var res = copia(S); res.vis = cfg.vis || P.vis; return res;
   });
 }
@@ -345,14 +353,14 @@ function combatente(f, op) {
   var conjDe = {}, magias = [], outras = [], grat = {}, rac = {}, atRac = sr && sr.spat || r && r.spat; if (atRac === 'esc') atRac = S.rspat;
   if (c) C5.com(S, function () { K.freeSpells().forEach(function (x) { grat[x[0]] = 1 }); K.raceSpells().forEach(function (x) { if (x[0]) rac[x[0]] = 1 }) });
   ((S.sp || {}).rc || []).forEach(function (x) { rac[x] = 1 });
-  var racLimite = [], racaCirc = {}, racaMais = {}, prep = null, conta = c && k5 && k5.m === 'book' ? C5.com(S, function () { return K.spCounts() }) : null;
+  var racLimite = [], racaCirc = {}, racaMais = {}, usosM = {}, racaTal = {}, prep = null, conta = c && k5 && k5.m === 'book' ? C5.com(S, function () { return K.spCounts() }) : null;
   if (conta) { var gk = (S.sp.k || []).slice(); prep = (S.sp.prep || gk.filter(function (x) { return AUTO[x] }).concat(gk.filter(function (x) { return !AUTO[x] }))).slice(0, conta.prep) }
   (sh.spl || []).forEach(function (key) {
     var x = IX.sp[key]; if (!x) return; var daRaca = rac[key] && !grat[key] && !((S.sp || {}).c || []).some(function (y) { return y === key }) && !((S.sp || {}).k || []).some(function (y) { return y === key });
     var fora = prep && x[2] > 0 && !grat[key] && !daRaca && prep.indexOf(key) < 0;
     /* magia de círculo dada pela raça tem uso próprio (sem espaço): fica para a etapa das raças */
     var usoRaca = !op.semMagiaRaca && AUTO[key] && rac[key] && x[2] > 0 && x[2] <= 2 && !(key === 'misty-step' && temTr('Passo Feérico')), daClasse = AUTO[key] && !fora && !(daRaca && x[2] > 0);
-    if (usoRaca) { racLimite.push(AUTO[key]); if (daClasse) racaMais[AUTO[key]] = 1; if (sr && (CIRC_RACA[sr.k] || []).indexOf(key) >= 0) racaCirc[AUTO[key]] = 2 }   /* a classe também conhece a magia: o uso da raça e, além dele, os espaços */
+    if (usoRaca) { racLimite.push(AUTO[key]); usosM[AUTO[key]] = 1; if (daClasse) racaMais[AUTO[key]] = 1; if (sr && (CIRC_RACA[sr.k] || []).indexOf(key) >= 0) racaCirc[AUTO[key]] = 2 }   /* a classe também conhece a magia: o uso da raça e, além dele, os espaços */
     if (daClasse) { magias.push(AUTO[key]); if (daRaca && atRac && (!conj || conj.atr !== atRac)) conjDe[AUTO[key]] = cj(atRac) }
     else if (usoRaca) { magias.push(AUTO[key]); if (atRac && (!conj || conj.atr !== atRac)) conjDe[AUTO[key]] = cj(atRac) }
     else if (!op.semMagiaRaca && AUTO[key] && daRaca && x[2] > 0 && x[2] <= 2) return;
@@ -565,33 +573,38 @@ function combatente(f, op) {
     if (temI('manto-moscas', 5)) rec.moscas = 1;
     if (temI('tumba-levistus', 5)) rec.tumba = 1;
     if (fi.brux && fi.brux.k === 'genio') rec.vaso = 1;   /* Recipiente do Gênio (Refúgio Engarrafado): uma vez por descanso longo */
-    Object.keys(aV).forEach(function (id) { if (sabe.indexOf(id) >= 0 && fi.brux) aV[id] = 2 });   /* a classe também a conhece (Vitalidade Falsa, no Imortal): dá para gastar o espaço do pacto, no círculo dele */
+    Object.keys(aV).forEach(function (id) { if (sabe.indexOf(id) >= 0) aV[id] = 2 });   /* a classe também a conhece (Vitalidade Falsa, no Imortal ou no mago): dá para gastar um espaço e subir o círculo */
     Object.keys(aV).concat(Object.keys(uV)).forEach(function (id) { magias.push(id) });
     if (fi.brux && fi.brux.pacto === 'corrente') magias.push('encontrar-familiar');   /* Pacto da Corrente: "You learn the find familiar spell and can cast it as a ritual" */
     fi.aVontade = aV; fi.umaVez = uV;
-    if (!conj && magias.length) conj = cj(fi.brux ? 'car' : faDe('adepto-mistico'));
+    if (!conj && magias.length) conj = cj(fi.brux ? 'car' : ['int', 'sab', 'car'].sort(function (a, b) { return mods[b] - mods[a] })[0]);   /* "Your spellcasting ability for the invocation is Intelligence, Wisdom, or Charisma (choose when you select this feat)": o melhor dos três */
   }
   /* Servo Homúnculo (infusão do Artífice, Caldeirão de Tasha p. 22): usa o bônus de ataque mágico, o nível e o bônus de proficiência dele */
   if (fi.artif && fi.artif.inf.indexOf('servo-homunculo') >= 0) fi.homunculo = { k: 'homunculo', pb: prof, nv: nv, int: mods.int, atq: prof + mods.int };   /* "your spell attack modifier": sem o +1 do Foco Aprimorado, que é só das jogadas de ataque mágico do artífice */
   if (conj) { fi.conjurador = conj; fi.magias = uniq(magias); if (Object.keys(conjDe).length) fi.conjDe = conjDe }
   /* talentos que dão magia uma vez por descanso, sem espaço. Magia do Elfo da Floresta: "You also learn the longstrider and pass without trace spells" (Xanathar, p. 75; o criador do app diz Pele de Árvore no lugar de Passos Longos) */
-  /* [talento, magias de 1 uso, atributo, também com os espaços (Tasha e Iniciado em Magia da própria classe: "You can also cast the spell using any spell slots you have"), truques] */
+  /* [talento, magias de 1 uso, atributo, também com os espaços (Tasha: "You can also cast these spells using spell slots you have of the appropriate level"), truques].
+     Iniciado em Magia: com os espaços, só se a classe do talento é a da pessoa, pelas regras dela (Sage Advice): o bardo, o bruxo e o feiticeiro conhecem a magia; o clérigo, o druida e o mago precisam tê-la preparada */
   var talMg = [['alta-magia-drow', ['levitacao', 'dissipar-magia'], 'car'], ['magia-elfo-floresta', ['passos-longos', 'passos-sem-pegadas'], 'sab'], ['teleporte-feerico', ['passo-nebuloso'], 'int']];
   var chT = S.ch || {}, um = function (li) { return AUTO[(chT[li] || [])[0]] };
   if (feat('toque-feerico')) talMg.push(['toque-feerico', ['passo-nebuloso', um('feericaM')], faDe('toque-feerico'), 1]);
   if (feat('toque-sombrio')) talMg.push(['toque-sombrio', [AUTO.invisibility, um('sombriaM')], faDe('toque-sombrio'), 1]);
-  if (feat('iniciado-magia')) { var ic = INI_CLASSE[(chT.iniC || [])[0]] ? chT.iniC[0] : 'mago'; talMg.push(['iniciado-magia', [um('iniM_' + ic)], INI_CLASSE[ic][1], cls === ic, (chT['iniT_' + ic] || []).map(function (k) { return AUTO[k] })]) }
+  if (feat('iniciado-magia')) { var ic = INI_CLASSE[(chT.iniC || [])[0]] ? chT.iniC[0] : 'mago'; talMg.push(['iniciado-magia', [um('iniM_' + ic)], INI_CLASSE[ic][1], cls === ic && ['bardo', 'bruxo', 'feiticeiro'].indexOf(cls) >= 0, (chT['iniT_' + ic] || []).map(function (k) { return AUTO[k] })]) }
   if (feat('iniciado-artifice')) talMg.push(['iniciado-artifice', [um('artM')], 'int', 1, [um('artT')]]);
   if (feat('telepatico') && AUTO['detect-thoughts']) talMg.push(['telepatico', [AUTO['detect-thoughts']], faDe('telepatico'), 1]);
   if (!op.semMagiaRaca) talMg.forEach(function (x) {
     if (feats.indexOf(x[0]) < 0) return; if (!fi.conjurador) fi.conjurador = cj(x[2]); if (!fi.magias) fi.magias = [];
     function poe(id) { if (fi.magias.indexOf(id) >= 0) return false; fi.magias.push(id); if (fi.conjurador.atr !== x[2]) (fi.conjDe || (fi.conjDe = {}))[id] = cj(x[2]); return true }
-    x[1].filter(Boolean).forEach(function (id) { var nova = poe(id); if (racLimite.indexOf(id) < 0) { racLimite.push(id); if (!nova || x[3]) racaMais[id] = 1 } });
+    var nomeT = semEn((IX.feat[x[0]] || [])[1]);
+    x[1].filter(Boolean).forEach(function (id) { var nova = poe(id), jaR = racLimite.indexOf(id) >= 0;
+      usosM[id] = (usosM[id] || 0) + 1; if (!jaR) { racLimite.push(id); racaTal[id] = nomeT }   /* a mesma magia pela raça e pelo talento: um uso de cada */
+      if (x[3] || (!nova && !jaR)) racaMais[id] = 1 });
     (x[4] || []).filter(Boolean).forEach(poe);
   });
-  if (racLimite.length) { fi.racaMagias = racLimite; racLimite.forEach(function (id) { rec['raca_' + id] = 1 }); if (Object.keys(racaCirc).length) fi.racaCirc = racaCirc;
+  if (racLimite.length) { fi.racaMagias = racLimite; racLimite.forEach(function (id) { rec['raca_' + id] = usosM[id] || 1 }); if (Object.keys(racaTal).length) fi.racaTal = racaTal; if (Object.keys(racaCirc).length) fi.racaCirc = racaCirc;
     if (S.race === 'fada' || S.race === 'hexblood') racLimite.forEach(function (id) { racaMais[id] = 1 });   /* "You can also cast either of those spells using any spell slots you have" */
     if (Object.keys(racaMais).length) fi.racaEspaco = racaMais;
+    if (fi.umaVez) Object.keys(racaMais).forEach(function (id) { if (fi.umaVez[id]) { delete rec[fi.umaVez[id]]; delete fi.umaVez[id] } });   /* a magia que o talento deixa conjurar com os espaços não precisa da invocação que só dá um uso com o espaço do pacto */
     var cu = S.race === 'firbolg' ? racLimite.slice() : []; if (feats.indexOf('teleporte-feerico') >= 0 && cu.indexOf('passo-nebuloso') < 0) cu.push('passo-nebuloso'); if (cu.length) fi.racaCurto = cu }   /* "until you finish a short or long rest" */
   if (Object.keys(espacos).length) fi.espacos = espacos; if (pacto) fi.pacto = pacto;
   if (op.vis) fi.vis = op.vis;
@@ -635,9 +648,9 @@ var HEROIS = {
     itens: [{ n: 'Couro batido' }, { n: 'Rapieira', id: 'rapieira' }, { n: 'Tocha', q: 10 }],
     op: { fixo: { classe: 'Ladina 5 · ladra', texto: 'Alerta (+5 na iniciativa); Ataque Furtivo 3d6; Ação Ardilosa; Esquiva Sobrenatural; Mãos Rápidas (poção como ação bônus); escalar não custa movimento extra.' } } },
   ilyra: { nome: 'Ilyra', cls: 'mago', sub: 'evocacao', race: 'elfo', sr: 'alto', lvl: 5, m: 'man', vis: 'ilyra', bg: 'sabio', base: { for: 8, des: 12, con: 14, int: 15, sab: 12, car: 10 }, asi: { 4: { t: 'asi', a: 'int', b: 'int' } }, sk: { cls: ['intuicao', 'investigacao'] },
-    truques: ['fire-bolt', 'ray-of-frost', 'shocking-grasp', 'mage-hand'], magias: ['magic-missile', 'sleep', 'longstrider', 'expeditious-retreat', 'misty-step', 'scorching-ray', 'spider-climb', 'fireball', 'fly', 'haste', 'mage-armor', 'shield', 'counterspell', 'mirror-image'],
+    truques: ['fire-bolt', 'ray-of-frost', 'shocking-grasp', 'mage-hand'], magias: ['magic-missile', 'sleep', 'longstrider', 'expeditious-retreat', 'misty-step', 'scorching-ray', 'spider-climb', 'fireball', 'fly', 'haste', 'mage-armor', 'shield', 'counterspell', 'mirror-image'], prep: ['mage-armor', 'magic-missile', 'sleep', 'shield', 'misty-step', 'scorching-ray', 'fireball', 'fly', 'haste'],
     itens: [{ n: 'Bordão', nome: 'Cajado', id: 'cajado' }, { n: 'Tocha', q: 10 }],
-    op: { armaduraArcana: 1, fixo: { classe: 'Maga 5 · alta elfa', texto: 'Armadura Arcana já conjurada (CA 15). CD 15, ataque mágico +7.',
+    op: { armaduraArcana: 1, fixo: { classe: 'Maga 5 · alta elfa', texto: 'Armadura Arcana já conjurada (CA 15), com um dos espaços de 1º círculo. CD 15, ataque mágico +7.',
       magias: ['raio-fogo', 'raio-gelo', 'toque-chocante', 'maos-magicas', 'badalar', 'misseis', 'sono', 'escudo', 'passo-nebuloso', 'raio-ardente', 'bola-fogo', 'voo', 'velocidade'] } } },   /* 9 preparadas (Int 18 + 5), contando a Armadura Arcana já conjurada */
   senna: { nome: 'Senna', cls: 'patrulheiro', sub: 'cacador', race: 'elfo', sr: 'floresta', lvl: 5, m: 'man', vis: 'senna', bg: 'forasteiro', base: { for: 12, des: 14, con: 14, int: 10, sab: 13, car: 8 }, asi: { 4: { t: 'asi', a: 'des', b: 'des' } }, skExato: 1, sk: { cls: ['furtividade', 'natureza', 'intuicao'] }, ch: { estr: ['arquearia'], cac3: ['colosso'] }, magias: ['hunters-mark', 'longstrider', 'cure-wounds'],
     itens: [{ n: 'Couro batido' }, { n: 'Arco longo', id: 'arco' }, { n: 'Tocha', q: 10 }],

@@ -1,6 +1,7 @@
 # Agarrar: disputa de Atletismo, o agarrado não sai do lugar, quem agarra arrasta com metade do deslocamento,
 # soltar (livre), escapar (ação), o agarrão acaba quando o agarrado sai do alcance, limite de tamanho
 exec(open('/tmp/vila/c_acao_base.py').read())
+semMagiaRaca()   # a Repreensão Infernal do Zarek gastava um d20 da fila e feria quem não devia
 so('Zarek','Senna','Goblin'); pv('Goblin',60)
 vez('Zarek'); poe('Zarek',5,7); poe('Goblin',6,7); poe('Senna',2,11); G("G.menu()")
 confere('Agarrar no menu', item('Agarrar')[:2], [True,'Atletismo +6'])

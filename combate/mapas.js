@@ -1343,15 +1343,15 @@ var MAPAS = {
       a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
     },
     def: [
-      { id: 'zarek', n: 'Marcial', x: 1, z: 1, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'adepto-marcial' } }, nome: 'Marcial', ch: { manobra: ['ataque-derrubar', 'aparar'] } } },
+      { id: 'zarek', n: 'Marcial', x: 1, z: 1, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'adepto-marcial' } }, nome: 'Marcial', fem: 1, ch: { manobra: ['ataque-derrubar', 'aparar'] } } },
       { id: 'zarek', n: 'Lutador', x: 1, z: 2, f: [1, 0], cfg: { cls: 'barbaro', sub: 'berserker', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'iniciado-luta' } }, nome: 'Lutador', ch: { estg: ['defesa'] }, itens: [{ n: 'Camisão de malha' }, { n: 'Machado grande' }] } },
       { id: 'zarek', n: 'Arcana', x: 1, z: 3, f: [1, 0], cfg: { cls: 'mago', sub: 'evocacao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'adepto-metamagia' } }, nome: 'Arcana', ch: { meta: ['sutil', 'acelerada'] } } },
       { id: 'zarek', n: 'Mística', x: 1, z: 4, f: [1, 0], cfg: { cls: 'mago', sub: 'abjuracao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'adepto-mistico' } }, nome: 'Mística', ch: { inv: ['armadura-sombras'] } } },
-      { id: 'zarek', n: 'Fada', x: 1, z: 5, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'toque-feerico' } }, nome: 'Fada', ch: { feericaM: ['bane'] } } },
-      { id: 'zarek', n: 'Sombra', x: 1, z: 6, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'toque-sombrio' } }, nome: 'Sombra', ch: { sombriaM: ['false-life'] } } },
+      { id: 'zarek', n: 'Fada', x: 1, z: 5, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'toque-feerico' } }, nome: 'Fada', fem: 1, ch: { feericaM: ['bane'] } } },
+      { id: 'zarek', n: 'Sombra', x: 1, z: 6, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'toque-sombrio' } }, nome: 'Sombra', fem: 1, ch: { sombriaM: ['false-life'] } } },
       { id: 'zarek', n: 'Aprendiz', x: 7, z: 1, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'iniciado-magia' } }, nome: 'Aprendiz', ch: { iniC: ['mago'], iniT_mago: ['fire-bolt', 'mage-hand'], iniM_mago: ['shield'] } } },
       { id: 'zarek', n: 'Inventora', x: 7, z: 3, f: [1, 0], cfg: { cls: 'ladino', sub: 'ladrao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'iniciado-artifice' } }, nome: 'Inventora', ch: { artT: ['fire-bolt'], artM: ['cure-wounds'] } } },
-      { id: 'zarek', n: 'Cozinheira', x: 7, z: 5, f: [1, 0], cfg: { cls: 'clerigo', sub: 'vida', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'cozinheiro' } }, nome: 'Cozinheira' } },
+      { id: 'zarek', n: 'Cozinheira', x: 7, z: 5, f: [1, 0], cfg: { cls: 'clerigo', sub: 'vida', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'cozinheiro' } }, nome: 'Cozinheira', fem: 1 } },
       { id: 'zarek', n: 'Envenenadora', x: 7, z: 6, f: [1, 0], cfg: { cls: 'ladino', sub: 'assassino', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'envenenador' } }, nome: 'Envenenadora', itens: [{ n: 'Couro batido' }, { n: 'Rapieira' }, { n: 'Arco curto' }] } },
       { id: 'goblin', n: 'Goblin A', x: 2, z: 1, f: [0, 1] },
       { id: 'goblin', n: 'Goblin B', x: 2, z: 2, f: [0, 1] },
@@ -1367,6 +1367,28 @@ var MAPAS = {
       'Aprendiz e Inventora: truques e uma magia de 1º de outra classe.',
       'Cozinheira: coma um petisco (ação bônus) ou dê a quem está ao lado.',
       'Envenenadora: envenene a rapieira (ação bônus) e ataque.'
+    ]
+  },
+  etapa17f: {
+    id: 'etapa17f', nome: 'Etapa 17 · Surpresa (com preparação)', cols: 14, rows: 10, luz: 'dia', prep: true, prepC: [3, 5],
+    desc: 'Abre a tela de preparação: no botão Surpresa, o mestre marca quem começa surpreendido. Uma assassina, um bugbear e uma vigia com Alerta contra goblins, em chão liso.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'vesh', n: 'Assassina', x: 4, z: 4, f: [1, 0], cfg: { cls: 'ladino', sub: 'assassino', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Assassina', fem: 1, itens: [{ n: 'Couro batido' }, { n: 'Rapieira' }, { n: 'Arco curto' }] } },
+      { id: 'zarek', n: 'Bugbear', x: 4, z: 6, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'bugbear', lvl: 5, nome: 'Bugbear' } },
+      { id: 'zarek', n: 'Vigia', x: 3, z: 5, f: [1, 0], cfg: { cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, asi: { 4: { t: 'feat', f: 'alerta' } }, nome: 'Vigia', fem: 1 } },
+      { id: 'goblin', n: 'Goblin A', x: 7, z: 4, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 7, z: 6, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 9, z: 5, f: [0, 1] }],
+    testes: [
+      'Na preparação, toque em "Surpresa: ninguém". "Todos os inimigos" marca os três goblins; tocar no boneco (ou no nome, na lista) marca e desmarca um só. A Vigia tem Alerta: aparece desligada.',
+      'Goblin surpreendido: no primeiro turno dele não anda nem age, e a vez passa sozinha. Antes disso ele não reage: dá para sair do lado dele sem ataque de oportunidade.',
+      'Assassina: vantagem contra quem ainda não teve um turno; contra um surpreendido, todo acerto é crítico (os dados do Ataque Furtivo também dobram), de perto ou com o arco.',
+      'Bugbear: no primeiro turno dele, o primeiro acerto num surpreendido soma 2d6 (Ataque Surpresa), uma vez por combate.',
+      'Depois que o turno do goblin passa, ele volta a reagir, e o acerto da Assassina nele volta a ser comum.',
+      'Emboscada contra o grupo: marque "Todos os heróis". A Vigia não fica surpreendida e joga normalmente.'
     ]
   }
 };

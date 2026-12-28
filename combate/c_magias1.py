@@ -2,6 +2,7 @@
 # (cubo, Constituição, empurra 3 m quem falha), Braços de Hadar (em volta, Força, sem reação), Infligir Ferimentos (toque),
 # Raio Nauseante (envenenado até o fim do próximo turno de quem conjura) e Orbe Cromático (escolhe o tipo).
 exec(open('/tmp/vila/c_acao_base.py').read())
+semMagiaRaca()   # a Repreensão Infernal do Zarek gastava um d20 da fila e feria quem não devia
 def da(quem,*ids): G("var u=G.U[%d];u.fi=JSON.parse(JSON.stringify(u.fi));u.fi.magias=u.fi.magias.concat(%s)"%(N[quem],json.dumps(list(ids))))
 def conj(quem,id,alvo=None,ponto=None,alvos=None):
     a='G.U[%d]'%N[alvo] if alvo else 'null'; p=json.dumps(ponto) if ponto else 'null'

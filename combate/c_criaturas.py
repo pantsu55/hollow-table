@@ -1,5 +1,6 @@
 # Feras e criaturas (etapa 5): fichas do SRD entram no combate e agem; regras dos blocos de estatísticas.
 exec(open('/tmp/vila/c_acao_base.py').read())
+semMagiaRaca()   # a Repreensão Infernal do Zarek gastava um d20 da fila e feria quem não devia
 so('Zarek','Vesh','Ilyra','Senna','Pip','Goblin')
 vez('Zarek'); poe('Zarek',5,7); poe('Goblin',2,2)
 C=G("var r={};Object.keys(G.R5.CRIATURAS||{}).forEach(function(k){r[k]=!G.R5.CRIATURAS[k].faltam});return r") if False else ev("(function(){var r={};Object.keys(R5.CRIATURAS).forEach(function(k){r[k]=!R5.CRIATURAS[k].faltam});return r})()")

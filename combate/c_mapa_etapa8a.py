@@ -28,7 +28,7 @@ confere('o criador entrega a Flecha Ácida de Melf pela chave dele (acid-arrow)'
 confere('e as outras chaves do criador', [ev("FICHA5.AUTO[%s]"%json.dumps(k)) for k in ('shatter','aganazzars-scorcher','snillocs-snowball-swarm','blindness-deafness','hold-person','scorching-ray')],
         ['despedacar','chamuscador','bolas-neve','cegueira-surdez','imobilizar','raio-ardente'])
 confere('a descrição do criador chega ao card (Flecha Ácida)', ev("(function(){var m=R5.MAGIAS['flecha-acida'];var k=m.ck;return !!CRIADOR5.IX.sp[k]})()"), True)
-confere('espaços da Maga', G("return G.U[0].slots"), {'1':4,'2':3,'3':2})
+confere('espaços da Maga (a Armadura Arcana já de pé custou um de 1º)', G("return G.U[0].slots"), {'1':3,'2':3,'3':2})
 confere('o goblin de pedra é inorgânico; os outros não', G("return G.U.map(function(u){return !!u.fi.inorganico})"), [False,False,False,False,False,True,False,False])
 ev("__G.rapido()")
 for n in ('Goblin A','Goblin B','Goblin C','Goblin de pedra','Zumbi','Goblin arqueiro'): pv(n,80)

@@ -1,5 +1,6 @@
 # Etapa 7 (7ª parte): Comando, Santuário, Spray de Cores, Amizade Animal, Salto, Proteção contra o Bem e o Mal e Passos Longos com mais alvos
 exec(open('/tmp/vila/c_acao_base.py').read())
+semMagiaRaca()   # a Repreensão Infernal do Zarek gastava um d20 da fila e feria quem não devia
 def fi(quem,js): G("var u=G.U[%d];u.fi=JSON.parse(JSON.stringify(u.fi));%s"%(N[quem],js))
 def hp(n): return U(n)['hp']
 def logtem(txt): return any(txt in l for l in ev('window.__LOG'))
