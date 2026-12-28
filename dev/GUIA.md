@@ -42,7 +42,8 @@ Nada daqui vai ao ar sem o Gabriel aprovar.
   jogadores. O combate fica em `fight` (`on`, `phase`, `list`, `turn`, `round`); `fightSnd` toca o som de início.
 - `sons/`: sons gravados do mapa (créditos em `sons/CREDITOS.txt`).
 - `supabase/migrations`: SQL das tabelas (campaigns, docs, pdocs, items, maps, map_objs, combats, rolls, shows,
-  presence, members…), todas com RLS.
+  presence, members…), todas com RLS. `dev/banco/` (só no ramo app) tem a receita para montar a estrutura num banco novo;
+  veja o LEIA.md de lá.
 
 ## Desenho (redesenho de 12/2026, no ar desde a 0.99.26)
 
