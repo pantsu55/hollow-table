@@ -4,19 +4,19 @@ W=ev('innerWidth'); Hh=ev('innerHeight')
 def foto(k): pg.screenshot(path='/tmp/vila/ui/e17g_%s_%dx%d.png'%(k,W,Hh))
 def botao(rot): return ev("(function(){var b=[].filter.call(document.querySelectorAll('#cmd .ci'),function(b){var s=b.querySelector('span');return s&&s.textContent.indexOf(%s)===0})[0];if(b&&!b.getAttribute('aria-disabled'))b.click();return !!b&&!b.getAttribute('aria-disabled')})()"%json.dumps(rot))
 def det(rot): return ev("(function(){var b=[].filter.call(document.querySelectorAll('#cmd .ci'),function(b){var s=b.querySelector('span');return s&&s.textContent.indexOf(%s)===0})[0];return b?b.querySelector('span').textContent:null})()"%json.dumps(rot))
-def D(): return G("var d=G.companheiroDe(%s);return d?[d.name,d.x,d.z,%s.drakeUsado===true]:[null,0,0,!!%s.drakeUsado]"%((u_('Patrulheiro'),)*3))
+def D(): return G("var d=G.companheiroDe(%s);return d?[d.name,d.x,d.z,%s.drakeUsado===true]:[null,0,0,!!%s.drakeUsado]"%((u_('Patrulheira'),)*3))
 confere('abre na preparação', [ev('__G.estado()')['prep'],det('Drake:')], [True,'Drake: não invocado'])
 foto('prep')
 ev("__G.reacoes('nunca')"); opcao('__nao'); botao('Drake:'); espera(300); confere('"ainda não foi invocado": nada muda', D(), [None,0,0,False])
 opcao('frio'); botao('Drake:'); espera(400); d=D()
-confere('já está ao lado: entra na área azul e conta o uso do dia', [d[0],d[3],det('Drake:')], ['Drake de Patrulheiro',True,'Drake: de frio'])
-confere('ao lado do patrulheiro', G("var a=%s,d=G.companheiroDe(a);return Math.max(Math.abs(a.x-d.x),Math.abs(a.z-d.z))"%u_('Patrulheiro')), 1)
+confere('já está ao lado: entra na área azul e conta o uso do dia', [d[0],d[3],det('Drake:')], ['Drake de Patrulheira',True,'Drake: de frio'])
+confere('ao lado do patrulheiro', G("var a=%s,d=G.companheiroDe(a);return Math.max(Math.abs(a.x-d.x),Math.abs(a.z-d.z))"%u_('Patrulheira')), 1)
 foto('drake')
 nd=d[0]
 # mudar de lugar na preparação, como o familiar
 ev("__G.prepToca(null,null,%s)"%json.dumps(nd)); ev("__G.prepToca(1,7)"); confere('toque no drake e numa casa azul: ele muda', D()[1:3], [1,7])
 # tirar o patrulheiro da batalha leva o drake e devolve o uso
-ev("__G.prepToca(null,null,'Patrulheiro')"); botao('Tirar da batalha'); espera(200); confere('fora da batalha: sem drake, uso de volta', [D()[0],D()[3],G("return G.U.filter(function(o){return o.companheiroDe}).length")], [None,False,0])
+ev("__G.prepToca(null,null,'Patrulheira')"); botao('Tirar da batalha'); espera(200); confere('fora da batalha: sem drake, uso de volta', [D()[0],D()[3],G("return G.U.filter(function(o){return o.companheiroDe}).length")], [None,False,0])
 botao('Pôr na batalha'); espera(200); opcao('frio'); botao('Drake:'); espera(400)
 confere('e volta', [D()[3],det('Drake:')], [True,'Drake: de frio'])
 confere('começar', botao('Começar a batalha'), True); ev('__G.rapido()'); ev('__G.auto(false)')
@@ -26,7 +26,7 @@ for _ in range(100):
 pronto(); ev("__G.reacoes('nunca')")
 N=dict((n,i) for i,n in enumerate(G("return G.U.map(function(u){return u.name})")))
 nd=[n for n in N if G("return !!%s.companheiroDe"%u_(n))][0]
-confere('o drake age logo depois do dono', G("var O=G.ordem?G.ORDEM_S:null,a=%s,d=%s;return [d.companheiroDe===a,d.ini===a.ini]"%(u_('Patrulheiro'),u_(nd))), [True,True])
+confere('o drake age logo depois da dona', G("var O=G.ordem(),a=%s,d=%s;return [d.companheiroDe===a,O.indexOf(d)-O.indexOf(a)]"%(u_('Patrulheira'),u_(nd))), [True,1])
 foto('batalha')
 
 # ---------- Vesh: Atirador Aguçado (no lugar de Alerta) e arco curto
@@ -40,7 +40,7 @@ vez('Vesh'); G("G.menu()"); confere('golpe pesado no menu', bool(item('Golpe pes
 
 # ---------- Furioso: Armadura com espinhos
 F=u_('Furioso')
-confere('veste a armadura: CA 14 + Destreza (até 2), ataque dos espinhos, barulhenta', G("var f=%s;return [f.fi.ca===14+Math.min(2,Math.floor((f.fi.atr.des-10)/2)),f.fi.espinhosB,f.fi.vestes.arm.nome,!!f.fi.vestes.arm.barulho]"%F), [True,1,'Armadura com espinhos',True])
+confere('veste a armadura: com Destreza 13, CA 14 + 1; ataque dos espinhos, barulhenta', G("var f=%s;return [f.fi.atr.des,f.fi.ca,f.fi.espinhosB,f.fi.vestes.arm.nome,!!f.fi.vestes.arm.barulho]"%F), [13,15,1,'Armadura com espinhos',True])
 G("G.trocaUnidade(%s,{cls:'barbaro',sub:'batalha',race:'anao',sr:'montanha',lvl:5,nome:'Furioso',itens:[{n:'Machado grande'}]})"%F); espera(300)
 confere('sem vestir a armadura: sem o ataque dos espinhos', G("var f=%s;return [!!f.fi.espinhosB,!!f.fi.armadura]"%F), [False,False])
 G("G.trocaUnidade(%s,{cls:'barbaro',sub:'batalha',race:'anao',sr:'montanha',lvl:5,nome:'Furioso'})"%F); espera(300)
@@ -64,7 +64,7 @@ def nas_sombras():
 poe('Sombras',3,7); poe('Goblin A',8,8); poe('Goblin B',9,8); G("%s.hp=%s.hpMax=200;%s.hp=%s.hpMax=200"%(u_('Goblin A'),u_('Goblin A'),u_('Goblin B'),u_('Goblin B')))
 a=nas_sombras(); confere('invisível no turno seguinte', [a,ef1('Sombras','invisivel')], [True,True])
 d20([3,15],12); limpalog(); escolhe('Rajada Mística'); tocaU('Goblin A'); tocaU('Goblin A'); pronto(); d20()
-L=ev('window.__LOG'); at=[l for l in L if 'Goblin A' in l and ('acerta' in l or 'erra' in l)]
+L=ev('window.__LOG')
 confere('o primeiro raio sai com vantagem, o segundo não, e ela volta a ser vista', [ef1('Sombras','invisivel'),logtem('volta a ser vist'),len([l for l in L if 'vantagem' in l.lower() and 'desvantagem' not in l.lower() and ('acerta' in l or 'erra' in l)])], [False,True,1])
 a=nas_sombras()
 x=G("var u=%s,g=%s,arma=u.fi.armas[0];return G.vantagemDe(u,g,arma,true).v"%(S,u_('Goblin A'))); confere('invisível, a jogada de ataque tem vantagem', x, 1)

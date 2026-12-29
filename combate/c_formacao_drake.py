@@ -1,0 +1,21 @@
+# Drake do Guardião Dracônico na formação guardada da vila (etapa 17b; revisão de 29/12/2026): volta no Recomeçar com o elemento e o uso do dia, e só para quem é Guardião Dracônico
+import json
+def ev(js): return pg.evaluate(js)
+def espera(ms): pg.wait_for_timeout(ms)
+def confere(nome, tem, quer): print(('   ok ' if tem==quer else 'ERR ')+nome+': '+repr(tem)+('' if tem==quer else ' devia ser '+repr(quer)))
+def G(js): return ev("__G.forca(function(G){%s})"%js)
+def botao(rot): return ev("(function(){var b=[].filter.call(document.querySelectorAll('#cmd .ci'),function(b){var s=b.querySelector('span');return s&&s.textContent.indexOf(%s)===0})[0];if(b&&!b.getAttribute('aria-disabled'))b.click();return !!b&&!b.getAttribute('aria-disabled')})()"%json.dumps(rot))
+def det(): return ev("(function(){var b=[].filter.call(document.querySelectorAll('#cmd .ci'),function(b){return /^Drake:/.test(b.querySelector('span').textContent)})[0];return b?b.querySelector('span').textContent:null})()")
+def drake(): return G("var u=G.U[3],d=G.companheiroDe(u);return [u.name,d?d.fi.imune[0]:null,!!u.drakeUsado,G.U.filter(function(o){return o.companheiroDe}).length]")
+def guarda(): return ev("JSON.parse(localStorage.getItem('vila.prep')||'{}').drake")
+def recomeca(): pg.reload(); espera(2500)
+GD="{cls:'patrulheiro',sub:'dragao',race:'humano',sr:'padrao',lvl:5,nome:'Dara',fem:1}"
+ev("try{localStorage.removeItem('vila.prep');localStorage.removeItem('vila.grupo')}catch(e){}"); recomeca(); ev("__G.reacoes('nunca')")
+confere('a Senna é Caçadora: sem botão do Drake', det(), None)
+G("G.trocaUnidade(G.U[3],%s)"%GD); espera(300); confere('Guardiã Dracônica: o botão aparece', det(), 'Drake: não invocado')
+ev("window.__opcaoR=['ácido']"); botao('Drake:'); espera(300); confere('drake de ácido ao lado; guardado', [drake(),guarda()], [['Dara','ácido',True,1],{'senna':'ácido'}])
+recomeca(); confere('Recomeçar: ele volta, com o elemento e o uso do dia', [drake(),det()], [['Dara','ácido',True,1],'Drake: de ácido'])
+ev("__G.reacoes('nunca')"); ev("window.__opcaoR=['__nao']"); botao('Drake:'); espera(300); confere('"Não está com ela": sai, e o uso volta', [drake(),guarda()], [['Dara',None,False,0],{}])
+ev("window.__opcaoR=['frio']"); botao('Drake:'); espera(300); G("G.trocaUnidade(G.U[3],null)"); espera(300); confere('a Senna de volta: sem drake no mapa', drake(), ['Senna',None,False,0])
+recomeca(); confere('e o que ficou guardado não traz o drake para ela', [drake(),det()], [['Senna',None,False,0],None])
+ev("try{localStorage.removeItem('vila.prep');localStorage.removeItem('vila.grupo')}catch(e){}")

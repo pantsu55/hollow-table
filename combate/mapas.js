@@ -1399,7 +1399,7 @@ var MAPAS = {
     },
     inicio: function (m) { var c = []; for (var x = 8; x <= 9; x++) for (var z = 2; z <= 7; z++) c.push([x, z]); m.espinhos('Goblin C', c, 12) },
     def: [
-      { id: 'senna', n: 'Patrulheiro', x: 3, z: 3, f: [1, 0], cfg: { cls: 'patrulheiro', sub: 'dragao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Patrulheiro' } },
+      { id: 'senna', n: 'Patrulheira', x: 3, z: 3, f: [1, 0], cfg: { cls: 'patrulheiro', sub: 'dragao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Patrulheira', fem: 1 } },
       { id: 'vesh', n: 'Vesh', x: 3, z: 5, f: [1, 0] },
       { id: 'ilyra', n: 'Sombras', x: 3, z: 7, f: [1, 0], cfg: { cls: 'bruxo', sub: 'arquifada', race: 'humano', sr: 'padrao', lvl: 5, ch: { inv: ['um-sombras', 'manto-moscas', 'visao-mistica'] }, nome: 'Sombras', fem: 1 } },
       { id: 'zarek', n: 'Furioso', x: 5, z: 5, f: [1, 0], cfg: { cls: 'barbaro', sub: 'batalha', race: 'anao', sr: 'montanha', lvl: 5, nome: 'Furioso' } },
@@ -1407,11 +1407,11 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin B', x: 11, z: 6, f: [0, 1] },
       { id: 'goblin', n: 'Goblin C', x: 20, z: 4, f: [0, 1] }],
     testes: [
-      'Na preparação, toque em "Drake: não invocado" e escolha o elemento: o drake entra numa casa azul ao lado do patrulheiro, conta o uso do dia e age logo depois dele. Toque nele no mapa para mudar de lugar.',
-      'Sombras: na penumbra, use "Um com as Sombras" e, no turno seguinte, ataque com a Rajada Mística: o primeiro raio sai com vantagem e ela volta a ser vista; o segundo já é comum.',
+      'Na preparação, toque em "Drake: não invocado" e escolha o elemento: o drake entra numa casa azul ao lado da patrulheira, conta o uso do dia e age logo depois dela. Toque nele no mapa para mudar de lugar. Se cair, ele some, e chamá-lo de novo gasta um espaço de magia.',
+      'Sombras: na penumbra, use "Um com as Sombras" e, no turno seguinte, ataque com a Rajada Mística: o primeiro raio sai com vantagem e ela volta a ser vista; o segundo já é comum. Qualquer outra ação acaba com a invisibilidade na hora (por isso Esconder só funciona fora da vista deles).',
       'Vesh: tem arco curto além da rapieira. No Goblin C, a mais de 24 m, o tiro não tem desvantagem, e "Golpe pesado" troca −5 no ataque por +10 no dano. Ela não tem mais o +5 de Alerta na iniciativa.',
-      'Furioso: veste a Armadura com espinhos (CA 14 + Destreza até 2). Em Fúria, o ataque dos espinhos aparece no menu como ação bônus, e agarrar causa 3 de dano.',
-      'Há espinhos camuflados do inimigo nas duas colunas do meio. Ande um herói até lá: ele faz Percepção. Depois que um herói os percebe (ou se fere neles), os outros não rolam mais.'
+      'Furioso: veste a Armadura com espinhos (CA 14 + Destreza até 2; aqui, 15). Em Fúria, o ataque dos espinhos aparece no menu como ação bônus. Agarrar causa 3 de dano, com ou sem Fúria.',
+      'Há espinhos camuflados do inimigo nas duas colunas do meio (os goblins sabem deles e dão a volta). Ande um herói até lá: ele faz Percepção. Depois que um herói os percebe (ou se fere neles), os outros não rolam mais.'
     ]
   }
 };

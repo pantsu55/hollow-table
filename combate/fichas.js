@@ -29,10 +29,10 @@ function titulo(n) { return n.split(' ').map(function (p) { return /^(de|da|do|d
 });
 
 /* Armadura com espinhos (Guia do Aventureiro da Costa da Espada; decisão do Gabriel, 27/12/2026): média, CA 14 + Destreza até 2, desvantagem em Furtividade, 75 po.
-   O criador ainda não a tem: entra aqui no formato da tabela dele [nome, categoria, CA, Força mínima, Furtividade, peso em libras, preço]; se ele ganhar a mesma, vale a dele.
+   O criador ainda não a tem: entra aqui no formato da tabela dele [nome, categoria, CA, Força mínima, Furtividade, peso em quilos (45 libras), preço]; se ele ganhar a mesma, vale a dele.
    O Furioso de Batalha começa vestido com ela (se a ficha não trouxer os próprios itens) e só tem o ataque dos espinhos enquanto a veste */
 var ESPINHOS_ARM = 'Armadura com espinhos';
-if (!IX.a[ESPINHOS_ARM]) { var linhaEsp = [ESPINHOS_ARM, 'media', 14, 0, 1, 45, '75 po']; D.armors.push(linhaEsp); IX.a[ESPINHOS_ARM] = linhaEsp }
+if (!IX.a[ESPINHOS_ARM]) { var linhaEsp = [ESPINHOS_ARM, 'media', 14, 0, 1, 22.5, '75 po']; D.armors.push(linhaEsp); IX.a[ESPINHOS_ARM] = linhaEsp }
 
 /* Patrulheiro pelo Caldeirão de Tasha (decisão do Gabriel, 26/12/2026): as características opcionais substituem as antigas.
    O criador ainda tem as do Livro do Jogador; o combate troca os textos, tira as escolhas que deixam de existir (Inimigo Favorito e terreno)
@@ -617,8 +617,13 @@ function combatente(f, op) {
   /* armadura vestida (o escudo não conta): Armadura Arcana só vale em quem está sem armadura */
   if (f.items.some(function (i) { return i.kind === 'armadura' && (i.data || {}).ct !== 'escudo' })) fi.armadura = 1;
   var vArm = f.items.filter(function (i) { return i.kind === 'armadura' && (i.data || {}).ct !== 'escudo' })[0];
-  /* vestindo a Armadura com espinhos vale a CA dela (a Defesa sem Armadura não soma por cima de armadura), e o Furioso de Batalha ganha o ataque dos espinhos */
-  if (vArm && ((vArm.data || {}).src || vArm.name) === ESPINHOS_ARM) { fi.ca = 14 + Math.min(2, mods.des) + (escudo ? 2 : 0); if (es('barbaro', 'batalha', 3)) fi.espinhosB = 1 }
+  /* vestindo a Armadura com espinhos vale a CA dela, com o estilo Defesa ("while you are wearing armor"), mesmo que a Defesa sem Armadura desse mais; o Furioso de Batalha ganha o ataque dos espinhos.
+     A armadura natural da raça continua valendo quando é maior: lagarto e locathah ("You can use your natural armor to determine your AC if the armor you wear would leave you with a lower AC") e tartaruga ("You gain no benefit from wearing armor") */
+  if (vArm && ((vArm.data || {}).src || vArm.name) === ESPINHOS_ARM) {
+    var natR = String((sr && sr.ac) || (r && r.ac) || '').match(/^(\d+)(\+des)?$/);
+    fi.ca = Math.max(IX.a[ESPINHOS_ARM][2] + Math.min(2, mods.des) + (estilos.defesa ? 1 : 0), natR ? +natR[1] + (natR[2] ? mods.des : 0) : 0) + (escudo ? 2 : 0);
+    if (es('barbaro', 'batalha', 3)) fi.espinhosB = 1;
+  }
   /* Armeiro: a arma do modelo usa Inteligência; o Infiltrador anda 1,5 m a mais. Defesa Aprimorada: +1 na CA da armadura ou do escudo */
   if (fi.artif) {
     if (fi.artif.k === 'armeiro' && vArm) {
@@ -654,7 +659,7 @@ var HEROIS = {
     op: { fixo: { classe: 'Guerreiro 5 · tiefling', texto: 'Ataque Extra; Retomar o Fôlego; Surto de Ação. Resistência a fogo; Repreensão Infernal e Escuridão uma vez por descanso longo.' } } },
   vesh: { nome: 'Vesh', cls: 'ladino', sub: 'ladrao', race: 'humano', sr: 'variante', ra: ['des', 'con'], rfeat: { f: 'atirador' }, lvl: 5, m: 'man', vis: 'vesh', bg: 'criminoso', base: { for: 9, des: 15, con: 13, int: 11, sab: 11, car: 13 }, asi: { 4: { t: 'asi', a: 'des', b: 'des' } }, skExato: 1, sk: { cls: ['acrobacia', 'investigacao', 'percepcao', 'prestidigitacao'], race0: ['atletismo'] }, exp: ['furtividade', 'prestidigitacao'],
     itens: [{ n: 'Couro batido' }, { n: 'Rapieira', id: 'rapieira' }, { n: 'Arco curto', id: 'arco-curto' }, { n: 'Tocha', q: 10 }],
-    op: { fixo: { classe: 'Ladina 5 · ladra', texto: 'Atirador Aguçado (ignora cobertura e a desvantagem do alcance longo; golpe pesado −5/+10 à distância); Ataque Furtivo 3d6; Ação Ardilosa; Esquiva Sobrenatural; Mãos Rápidas (poção como ação bônus); escalar não custa movimento extra.' } } },
+    op: { fixo: { classe: 'Ladina 5 · ladra', texto: 'Atirador Aguçado (com o arco: sem desvantagem no alcance longo, ignora meia cobertura e três quartos, e pode trocar −5 no ataque por +10 no dano); Ataque Furtivo 3d6; Ação Ardilosa; Esquiva Sobrenatural; Mãos Rápidas (poção como ação bônus); escalar não custa movimento extra.' } } },
   ilyra: { nome: 'Ilyra', cls: 'mago', sub: 'evocacao', race: 'elfo', sr: 'alto', lvl: 5, m: 'man', vis: 'ilyra', bg: 'sabio', base: { for: 8, des: 12, con: 14, int: 15, sab: 12, car: 10 }, asi: { 4: { t: 'asi', a: 'int', b: 'int' } }, sk: { cls: ['intuicao', 'investigacao'] },
     truques: ['fire-bolt', 'ray-of-frost', 'shocking-grasp', 'mage-hand'], magias: ['magic-missile', 'sleep', 'longstrider', 'expeditious-retreat', 'misty-step', 'scorching-ray', 'spider-climb', 'fireball', 'fly', 'haste', 'mage-armor', 'shield', 'counterspell', 'mirror-image'], prep: ['mage-armor', 'magic-missile', 'sleep', 'shield', 'misty-step', 'scorching-ray', 'fireball', 'fly', 'haste'],
     itens: [{ n: 'Bordão', nome: 'Cajado', id: 'cajado' }, { n: 'Tocha', q: 10 }],

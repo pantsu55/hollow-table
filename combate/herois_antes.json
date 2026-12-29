@@ -158,7 +158,7 @@
    "astuta_esconder",
    "pocao_bonus"
   ],
-  "texto": "Atirador Aguçado (ignora cobertura e a desvantagem do alcance longo; golpe pesado −5/+10 à distância); Ataque Furtivo 3d6; Ação Ardilosa; Esquiva Sobrenatural; Mãos Rápidas (poção como ação bônus); escalar não custa movimento extra.",
+  "texto": "Atirador Aguçado (com o arco: sem desvantagem no alcance longo, ignora meia cobertura e três quartos, e pode trocar −5 no ataque por +10 no dano); Ataque Furtivo 3d6; Ação Ardilosa; Esquiva Sobrenatural; Mãos Rápidas (poção como ação bônus); escalar não custa movimento extra.",
   "id": "vesh",
   "salvBonus": {
    "for": -1,

@@ -92,7 +92,7 @@ Object.keys(FICHAS).forEach(function (k) { var f = FICHAS[k]; f.id = k; f.salvBo
 var MAGIAS = {
   'raio-fogo': { nome: 'Raio de Fogo', en: 'Fire Bolt', circ: 0, tempo: 'acao', alcance: 120, alvo: 'inimigo', ataque: 'dist', dano: '2d10', tipo: 'fogo', tiro: 'fogo', incendeia: 'alvo' },
   'raio-gelo': { nome: 'Raio de Gelo', en: 'Ray of Frost', circ: 0, tempo: 'acao', alcance: 60, alvo: 'inimigo', ataque: 'dist', dano: '2d8', tipo: 'frio', tiro: 'gelo', lento: 10 },
-  'toque-chocante': { nome: 'Toque Chocante', en: 'Shocking Grasp', circ: 0, tempo: 'acao', alcance: 5, alvo: 'inimigo', ataque: 'corpo', dano: '2d8', tipo: 'elétrico', semReacao: 1, impacto: 'choque' },
+  'toque-chocante': { nome: 'Toque Chocante', en: 'Shocking Grasp', circ: 0, tempo: 'acao', alcance: 5, alvo: 'inimigo', ataque: 'corpo', dano: '2d8', tipo: 'elétrico', semReacao: 1, contraMetal: 1, impacto: 'choque' },   /* contraMetal: vantagem contra quem veste armadura de metal */
   'misseis': { nome: 'Mísseis Mágicos', en: 'Magic Missile', circ: 1, tempo: 'acao', alcance: 120, alvo: 'inimigo', misseis: 3, dano: '1d4+1', tipo: 'energia', tiro: 'magia' },
   'sono': { nome: 'Sono', en: 'Sleep', circ: 1, tempo: 'acao', alcance: 90, alvo: 'ponto', raio: 20, sono: '5d8' },
   'escudo': { nome: 'Escudo Arcano', en: 'Shield', circ: 1, tempo: 'reacao', alcance: 0, alvo: 'si', efeito: 'escudoArcano' },

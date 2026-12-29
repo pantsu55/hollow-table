@@ -216,6 +216,32 @@ eq('dados de superioridade', [mm.recursos.superioridade, mm.dadoExtra, mm.dadoSu
   eq('Pip: prepara Sab + nível, além das seis do domínio da Vida', [F.monta(F.HEROIS.pip).sp.k.length, ['bencao', 'curar', 'restauracao-menor', 'arma-espiritual', 'sinal-esperanca'].filter(function (m) { return R5.FICHAS.pip.magias.indexOf(m) < 0 })], [4 + 5, []]);
 })();
 
+/* ---- revisão de 29/12/2026: a Armadura com espinhos e o Furioso de Batalha, pelo Guia do Aventureiro da Costa da Espada (p. 121) */
+(function () {
+  function fb(o, k) { return F.cria(Object.assign({ cls: 'barbaro', sub: 'batalha', race: 'anao', sr: 'montanha', lvl: 5 }, o || {}))[k || 'ca'] }
+  function linha(n) { return D.armors.filter(function (a) { return a[0] === n })[0] }
+  /* "Spiked Armor: 75 gp, AC 14 + Dexterity modifier (max 2), Stealth: Disadvantage, 45 lb." (a tabela do criador está em quilos, e a Brunea também pesa 45 libras) */
+  eq('a linha da tabela', linha('Armadura com espinhos'), ['Armadura com espinhos', 'media', 14, 0, 1, linha('Brunea')[5], '75 po']);
+  eq('Destreza 13: 14 + 1', [fb(null, 'atr').des, fb()], [13, 15]);
+  eq('Destreza 16: só até +2; com Mestre em Armaduras Médias, +3', [fb({ race: 'humano', sr: 'variante', ra: ['des', 'con'], rfeat: { f: 'robusto' }, base: { for: 14, des: 15, con: 13, int: 8, sab: 10, car: 8 } }), fb({ race: 'humano', sr: 'variante', ra: ['des', 'con'], rfeat: { f: 'mestre-media' }, base: { for: 14, des: 15, con: 13, int: 8, sab: 10, car: 8 } })], [16, 17]);
+  /* "While you are wearing armor, you gain a +1 bonus to AC" (Defesa, pelo Iniciado em Luta) */
+  eq('estilo Defesa soma 1', fb({ asi: { 4: { t: 'feat', f: 'iniciado-luta' } }, ch: { estg: ['defesa'] } }), 14 + 1 + 1);
+  /* a Defesa sem Armadura é de quem não veste nada: mesmo quando daria mais, a armadura vestida é que vale */
+  eq('Constituição 20 não entra', fb({ m: 'man', base: { for: 15, des: 13, con: 18, int: 8, sab: 10, car: 8 } }), 15);
+  /* armadura natural: tartaruga, "a base AC of 17 [...] You gain no benefit from wearing armor"; povo-lagarto, "You can use your natural armor to determine your AC if the armor you wear would leave you with a lower AC" (13 + Destreza) */
+  eq('tartaruga: 17', fb({ race: 'tartaruga', sr: '' }), 17);
+  eq('povo-lagarto com Destreza 18: 13 + 4, melhor que 14 + 2', fb({ race: 'lagarto', sr: '', m: 'man', base: { for: 14, des: 18, con: 12, int: 8, sab: 10, car: 8 } }), 17);
+  /* "When you choose this path at 3rd level": antes disso ele nem é Furioso. "While you are wearing spiked armor" */
+  eq('1º e 2º nível: sem armadura e sem espinhos', [1, 2].map(function (l) { return [!!fb({ lvl: l }, 'armadura'), !!fb({ lvl: l }, 'espinhosB')] }), [[false, false], [false, false]]);
+  eq('do 3º em diante, vestido', [3, 4, 5].map(function (l) { return [fb({ lvl: l }, 'vestes').arm.nome, fb({ lvl: l }, 'espinhosB')] }), [3, 4, 5].map(function () { return ['Armadura com espinhos', 1] }));
+  eq('com outra armadura, ou sem nenhuma, não há espinhos', [[{ n: 'Peitoral' }], [{ n: 'Machado grande' }]].map(function (i) { return !!fb({ itens: i }, 'espinhosB') }), [false, false]);
+  eq('outro bárbaro com ela: a CA, sem o ataque dos espinhos', [fb({ sub: 'berserker', itens: [{ n: 'Armadura com espinhos' }] }), !!fb({ sub: 'berserker', itens: [{ n: 'Armadura com espinhos' }] }, 'espinhosB')], [15, false]);
+  /* Vesh: "Shortbow 1d6 piercing, range 80/320, two-handed" */
+  var arco = R5.FICHAS.vesh.armas[1]; eq('Vesh: arco curto', [arco.distancia, arco.ataque, arco.dano, arco.duasMaos], [[80, 320], 4 + 3, '1d6+4', 1]);
+  /* o resumo da ficha vira uma lista, cortada nos pontos e vírgulas: nenhum item pode sair com o parêntese pela metade */
+  Object.keys(F.HEROIS).forEach(function (k) { eq('resumo de ' + k + ': parênteses inteiros', R5.FICHAS[k].texto.split(/;\s*|\.\s+/).filter(function (x) { return x.split('(').length !== x.split(')').length }), []) });
+})();
+
 console.log(tot + ' fichas, ' + n + ' contas conferidas');
 if (erros.length) { console.log('ERR ' + erros.length + ' problemas'); erros.slice(0, 40).forEach(function (e) { console.log('ERR ' + e) }); process.exit(1) }
 console.log('fichas ok');
