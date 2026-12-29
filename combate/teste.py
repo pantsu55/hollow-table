@@ -4,7 +4,7 @@ arq = sys.argv[1]; out = sys.argv[2]
 acoes = sys.argv[3] if len(sys.argv) > 3 else ''
 THREE = open('/tmp/vila/three-r128/build/three.min.js','rb').read()
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/opt/pw-browsers/chromium-1243/chrome-linux64/chrome',
+    b = p.chromium.launch(executable_path=(os.path.exists('/opt/pw-browsers/chromium-1243/chrome-linux64/chrome') and '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' or None),
                           args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     pg = b.new_page(viewport={'width': 1200, 'height': 900})
     errs = []

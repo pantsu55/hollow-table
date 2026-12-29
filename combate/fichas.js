@@ -28,6 +28,12 @@ function titulo(n) { return n.split(' ').map(function (p) { return /^(de|da|do|d
   IX.cls[x[0]].subs.forEach(function (s) { if (s.k === x[1]) s.ch = (s.ch || []).concat([[x[2], x[3], x[4], 1]]) });
 });
 
+/* Armadura com espinhos (Guia do Aventureiro da Costa da Espada; decisão do Gabriel, 27/12/2026): média, CA 14 + Destreza até 2, desvantagem em Furtividade, 75 po.
+   O criador ainda não a tem: entra aqui no formato da tabela dele [nome, categoria, CA, Força mínima, Furtividade, peso em libras, preço]; se ele ganhar a mesma, vale a dele.
+   O Furioso de Batalha começa vestido com ela (se a ficha não trouxer os próprios itens) e só tem o ataque dos espinhos enquanto a veste */
+var ESPINHOS_ARM = 'Armadura com espinhos';
+if (!IX.a[ESPINHOS_ARM]) { var linhaEsp = [ESPINHOS_ARM, 'media', 14, 0, 1, 45, '75 po']; D.armors.push(linhaEsp); IX.a[ESPINHOS_ARM] = linhaEsp }
+
 /* Patrulheiro pelo Caldeirão de Tasha (decisão do Gabriel, 26/12/2026): as características opcionais substituem as antigas.
    O criador ainda tem as do Livro do Jogador; o combate troca os textos, tira as escolhas que deixam de existir (Inimigo Favorito e terreno)
    e põe as novas (perícia do Explorador Hábil e a fera do Companheiro Primal). */
@@ -194,6 +200,7 @@ function monta(cfg) {
       var m = tok.match(/^(@\w+)(?:\*(\d+))?$/); if (!m) return; var ops = K.wpnCat(m[1]), n = +m[2] || 1;
       for (var i = 0; i < n; i++) S.eq.w['c' + li + 'a' + ai + 'i' + ii + '_' + i] = ops.indexOf(P.arma) >= 0 ? P.arma : ops.indexOf('Maça') >= 0 && ordem[0] !== 'des' ? 'Maça' : ops[0];
     }) });
+    if (cls === 'barbaro' && sub === 'batalha' && !cfg.itens) S.itens = K.eqItems().concat([{ n: ESPINHOS_ARM, q: 1 }]);
     /* magias */
     var lista = K.spList(), mx = Math.min(CIRC_MAX, K.maxSpLvl()), cn = K.spCounts(), gratis = K.freeSpells().concat(K.raceSpells()).map(function (x) { return x[0] });
     function truquesDe(li) { return D.spells.filter(function (x) { return x[2] === 0 && x[9].indexOf(li) >= 0 && gratis.indexOf(x[0]) < 0 }).map(function (x) { return x[0] }) }
@@ -420,7 +427,6 @@ function combatente(f, op) {
   if (es('barbaro', 'tempestade', 3)) fi.tempestade = { nv: nv, cd: 8 + prof + mods.con, amb: opc('ambiente3', 'mar') ? 'mar' : opc('ambiente3', 'tundra') ? 'tundra' : 'deserto' };
   if (es('barbaro', 'fera', 3)) fi.fera = { forma: prof };   /* forma: PV que a mordida recupera */
   if (es('barbaro', 'magiaselvagem', 3)) fi.selvagemF = { cd: 8 + prof + mods.con };
-  if (es('barbaro', 'batalha', 3)) fi.espinhosB = 1;
   if (es('guerreiro', 'samurai', 3)) { rec.espirito = 3; bonus.push('espirito'); fi.espirito = nv >= 15 ? 15 : nv >= 10 ? 10 : 5 }   /* espirito: PV temporários do Espírito Combativo */
   if (es('guerreiro', 'dragaopurpura', 3)) fi.gritoGuerra = nv;
   if (es('guerreiro', 'cavaleiro', 3)) { rec.punicao = Math.max(1, mods.for); fi.marcaCav = Math.floor(nv / 2) }   /* dano extra do golpe de punição */
@@ -611,6 +617,8 @@ function combatente(f, op) {
   /* armadura vestida (o escudo não conta): Armadura Arcana só vale em quem está sem armadura */
   if (f.items.some(function (i) { return i.kind === 'armadura' && (i.data || {}).ct !== 'escudo' })) fi.armadura = 1;
   var vArm = f.items.filter(function (i) { return i.kind === 'armadura' && (i.data || {}).ct !== 'escudo' })[0];
+  /* vestindo a Armadura com espinhos vale a CA dela (a Defesa sem Armadura não soma por cima de armadura), e o Furioso de Batalha ganha o ataque dos espinhos */
+  if (vArm && ((vArm.data || {}).src || vArm.name) === ESPINHOS_ARM) { fi.ca = 14 + Math.min(2, mods.des) + (escudo ? 2 : 0); if (es('barbaro', 'batalha', 3)) fi.espinhosB = 1 }
   /* Armeiro: a arma do modelo usa Inteligência; o Infiltrador anda 1,5 m a mais. Defesa Aprimorada: +1 na CA da armadura ou do escudo */
   if (fi.artif) {
     if (fi.artif.k === 'armeiro' && vArm) {
@@ -644,9 +652,9 @@ var HEROIS = {
   zarek: { nome: 'Zarek', cls: 'guerreiro', sub: 'mestre', race: 'tiferino', sr: 'asmodeus', lvl: 5, m: 'man', vis: 'zarek', bg: 'soldado', base: { for: 14, des: 12, con: 16, int: 10, sab: 12, car: 12 }, asi: { 4: { t: 'asi', a: 'for', b: 'for' } }, sk: { cls: ['percepcao', 'sobrevivencia'] }, ch: { estg: ['defesa'] },
     itens: [{ n: 'Cota de malha' }, { n: 'Machado de batalha', id: 'machado' }, { n: 'Tocha', q: 10 }],
     op: { fixo: { classe: 'Guerreiro 5 · tiefling', texto: 'Ataque Extra; Retomar o Fôlego; Surto de Ação. Resistência a fogo; Repreensão Infernal e Escuridão uma vez por descanso longo.' } } },
-  vesh: { nome: 'Vesh', cls: 'ladino', sub: 'ladrao', race: 'humano', sr: 'variante', ra: ['des', 'con'], rfeat: { f: 'alerta' }, lvl: 5, m: 'man', vis: 'vesh', bg: 'criminoso', base: { for: 9, des: 15, con: 13, int: 11, sab: 11, car: 13 }, asi: { 4: { t: 'asi', a: 'des', b: 'des' } }, skExato: 1, sk: { cls: ['acrobacia', 'investigacao', 'percepcao', 'prestidigitacao'], race0: ['atletismo'] }, exp: ['furtividade', 'prestidigitacao'],
-    itens: [{ n: 'Couro batido' }, { n: 'Rapieira', id: 'rapieira' }, { n: 'Tocha', q: 10 }],
-    op: { fixo: { classe: 'Ladina 5 · ladra', texto: 'Alerta (+5 na iniciativa); Ataque Furtivo 3d6; Ação Ardilosa; Esquiva Sobrenatural; Mãos Rápidas (poção como ação bônus); escalar não custa movimento extra.' } } },
+  vesh: { nome: 'Vesh', cls: 'ladino', sub: 'ladrao', race: 'humano', sr: 'variante', ra: ['des', 'con'], rfeat: { f: 'atirador' }, lvl: 5, m: 'man', vis: 'vesh', bg: 'criminoso', base: { for: 9, des: 15, con: 13, int: 11, sab: 11, car: 13 }, asi: { 4: { t: 'asi', a: 'des', b: 'des' } }, skExato: 1, sk: { cls: ['acrobacia', 'investigacao', 'percepcao', 'prestidigitacao'], race0: ['atletismo'] }, exp: ['furtividade', 'prestidigitacao'],
+    itens: [{ n: 'Couro batido' }, { n: 'Rapieira', id: 'rapieira' }, { n: 'Arco curto', id: 'arco-curto' }, { n: 'Tocha', q: 10 }],
+    op: { fixo: { classe: 'Ladina 5 · ladra', texto: 'Atirador Aguçado (ignora cobertura e a desvantagem do alcance longo; golpe pesado −5/+10 à distância); Ataque Furtivo 3d6; Ação Ardilosa; Esquiva Sobrenatural; Mãos Rápidas (poção como ação bônus); escalar não custa movimento extra.' } } },
   ilyra: { nome: 'Ilyra', cls: 'mago', sub: 'evocacao', race: 'elfo', sr: 'alto', lvl: 5, m: 'man', vis: 'ilyra', bg: 'sabio', base: { for: 8, des: 12, con: 14, int: 15, sab: 12, car: 10 }, asi: { 4: { t: 'asi', a: 'int', b: 'int' } }, sk: { cls: ['intuicao', 'investigacao'] },
     truques: ['fire-bolt', 'ray-of-frost', 'shocking-grasp', 'mage-hand'], magias: ['magic-missile', 'sleep', 'longstrider', 'expeditious-retreat', 'misty-step', 'scorching-ray', 'spider-climb', 'fireball', 'fly', 'haste', 'mage-armor', 'shield', 'counterspell', 'mirror-image'], prep: ['mage-armor', 'magic-missile', 'sleep', 'shield', 'misty-step', 'scorching-ray', 'fireball', 'fly', 'haste'],
     itens: [{ n: 'Bordão', nome: 'Cajado', id: 'cajado' }, { n: 'Tocha', q: 10 }],

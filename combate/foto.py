@@ -6,7 +6,7 @@ acoes = sys.argv[5] if len(sys.argv) > 5 and sys.argv[5] != '-' else ''
 toque = len(sys.argv) > 6 and sys.argv[6] == 'toque'
 THREE = open('/tmp/vila/three-r128/build/three.min.js', 'rb').read()
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/opt/pw-browsers/chromium-1243/chrome-linux64/chrome',
+    b = p.chromium.launch(executable_path=(os.path.exists('/opt/pw-browsers/chromium-1243/chrome-linux64/chrome') and '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' or None),
                           args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     ctx = b.new_context(viewport={'width': W, 'height': Hh}, device_scale_factor=1, has_touch=toque, is_mobile=False)
     pg = ctx.new_page()

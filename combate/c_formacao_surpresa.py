@@ -18,6 +18,8 @@ ev("try{localStorage.removeItem('vila.prep');localStorage.removeItem('vila.grupo
 ev("if(document.querySelector('#escolha'))0")
 ev("(function(){var b=[].filter.call(document.querySelectorAll('#pede .ci,#cmd .ci,#reage .ci'),function(b){return /não deu tempo/.test(b.textContent)})[0];if(b)b.click()})()"); espera(200)
 foto('a')
+# a Vesh de exemplo trocou Alerta por Atirador Aguçado (28/12/2026): para medir a imunidade, ela ganha Alerta de volta neste cenário
+ev("__G.forca(function(G){var v=G.U.filter(function(o){return o.name==='Vesh'})[0];v.fi=Object.assign({},v.fi,{talentos:['alerta']})})")
 confere('ninguém surpreendido no começo', ev("[].some.call(document.querySelectorAll('#cmd .ci span'),function(s){return s.textContent==='Surpresa: ninguém'})"), True)
 confere('abre a Surpresa', botao('Surpresa: ninguém'), True); espera(200)
 ini=ev("__G.U.filter(function(u){return u.team==='b'}).map(function(u){return u.name})")

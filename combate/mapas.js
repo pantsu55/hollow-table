@@ -1390,5 +1390,28 @@ var MAPAS = {
       'Depois que o turno do goblin passa, ele volta a reagir, e o acerto da Assassina nele volta a ser comum.',
       'Emboscada contra o grupo: marque "Todos os heróis". A Vigia não fica surpreendida e joga normalmente.'
     ]
+  },
+  etapa17g: {
+    id: 'etapa17g', nome: 'Etapa 17b · Pendências (com preparação)', cols: 22, rows: 10, luz: 'penumbra', prep: true, prepC: [3, 5],
+    desc: 'As cinco decisões de dezembro: drake já ao lado, Um com as Sombras, Vesh com arco e Atirador Aguçado, armadura com espinhos e espinhos camuflados com um aviso só.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    inicio: function (m) { var c = []; for (var x = 8; x <= 9; x++) for (var z = 2; z <= 7; z++) c.push([x, z]); m.espinhos('Goblin C', c, 12) },
+    def: [
+      { id: 'senna', n: 'Patrulheiro', x: 3, z: 3, f: [1, 0], cfg: { cls: 'patrulheiro', sub: 'dragao', race: 'humano', sr: 'padrao', lvl: 5, nome: 'Patrulheiro' } },
+      { id: 'vesh', n: 'Vesh', x: 3, z: 5, f: [1, 0] },
+      { id: 'ilyra', n: 'Sombras', x: 3, z: 7, f: [1, 0], cfg: { cls: 'bruxo', sub: 'arquifada', race: 'humano', sr: 'padrao', lvl: 5, ch: { inv: ['um-sombras', 'manto-moscas', 'visao-mistica'] }, nome: 'Sombras', fem: 1 } },
+      { id: 'zarek', n: 'Furioso', x: 5, z: 5, f: [1, 0], cfg: { cls: 'barbaro', sub: 'batalha', race: 'anao', sr: 'montanha', lvl: 5, nome: 'Furioso' } },
+      { id: 'goblin', n: 'Goblin A', x: 7, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 11, z: 6, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 20, z: 4, f: [0, 1] }],
+    testes: [
+      'Na preparação, toque em "Drake: não invocado" e escolha o elemento: o drake entra numa casa azul ao lado do patrulheiro, conta o uso do dia e age logo depois dele. Toque nele no mapa para mudar de lugar.',
+      'Sombras: na penumbra, use "Um com as Sombras" e, no turno seguinte, ataque com a Rajada Mística: o primeiro raio sai com vantagem e ela volta a ser vista; o segundo já é comum.',
+      'Vesh: tem arco curto além da rapieira. No Goblin C, a mais de 24 m, o tiro não tem desvantagem, e "Golpe pesado" troca −5 no ataque por +10 no dano. Ela não tem mais o +5 de Alerta na iniciativa.',
+      'Furioso: veste a Armadura com espinhos (CA 14 + Destreza até 2). Em Fúria, o ataque dos espinhos aparece no menu como ação bônus, e agarrar causa 3 de dano.',
+      'Há espinhos camuflados do inimigo nas duas colunas do meio. Ande um herói até lá: ele faz Percepção. Depois que um herói os percebe (ou se fere neles), os outros não rolam mais.'
+    ]
   }
 };
