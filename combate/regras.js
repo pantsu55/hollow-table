@@ -207,6 +207,11 @@ var MAGIAS = {
   'dissipar-magia': { nome: 'Dissipar Magia', en: 'Dispel Magic', circ: 3, tempo: 'acao', alcance: 120, alvo: 'aliado', ambos: 1, apoio: 'dissipar' },
   'rogar-maldicao': { rod: 10, nome: 'Rogar Maldição', en: 'Bestow Curse', circ: 3, tempo: 'acao', alcance: 5, alvo: 'inimigo', alvos: 1, salv: 'sab', conc: 1, condAlvo: { k: 'maldicao', maldicao: 1 } },
   'remover-maldicao': { nome: 'Remover Maldição', en: 'Remove Curse', circ: 3, tempo: 'acao', alcance: 5, alvo: 'aliado', apoio: 'removerMaldicao' },
+  /* etapa 17b, 2ª parte (30/12/2026) */
+  'revivificar': { nome: 'Revivificar', en: 'Revivify', circ: 3, tempo: 'acao', alcance: 5, alvo: 'morto', apoio: 'revive' },
+  'piscar': { rod: 10, nome: 'Piscar', en: 'Blink', circ: 3, tempo: 'acao', alcance: 0, alvo: 'si', efeito: 'piscar', apoio: 'piscar' },
+  'forma-gasosa': { rod: 600, nome: 'Forma Gasosa', en: 'Gaseous Form', circ: 3, tempo: 'acao', alcance: 5, alvo: 'aliado', conc: 1, efeito: 'gasosa', apoio: 'gasosa' },
+  'inimigos-por-todos-os-lados': { contra: ['amedrontado'], rod: 10, nome: 'Inimigos por Todos os Lados', en: 'Enemies Abound', circ: 3, tempo: 'acao', alcance: 120, alvo: 'inimigo', salv: 'int', conc: 1, condAlvo: { k: 'loucura', imuneComo: 'amedrontado', cdDano: 1, fx: 'arcano_hit', tinta: '#c060ff' } },
   'passo-trovejante': { nome: 'Passo Trovejante', en: 'Thunder Step', circ: 3, tempo: 'acao', alcance: 90, alvo: 'casa', efeito: 'teleporte', trovao: 1, salv: 'con', metade: 1, dano: '3d10', tipo: 'trovejante' },
   'conjurar-rajada': { nome: 'Conjurar Rajada', en: 'Conjure Barrage', circ: 3, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 60, de: 'si' }, salv: 'des', metade: 1, dano: '3d8', tipo: 'perfurante', tipoArma: 1, fx: 'golpe' },
   'luz-dia': { nome: 'Luz do Dia', en: 'Daylight', circ: 3, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'luzDia' },

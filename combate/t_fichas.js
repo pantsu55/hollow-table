@@ -213,7 +213,7 @@ eq('dados de superioridade', [mm.recursos.superioridade, mm.dadoExtra, mm.dadoSu
   heroi('senna', { atr: { for: 12, des: 18, con: 14, int: 10, sab: 14, car: 8 }, pv: pv(10, 2), ca: 12 + 4, desloc: 35, escuro: 60, arma: [4 + 3 + 2, '1d8+4'], cd: 8 + 3 + 2, espacos: { 1: 4, 2: 2 }, pericias: 3 + 2 + 1 });   /* elfa da floresta: +2 Des, +1 Sab, 10,5 m; Arquearia +2 */
   eq('Senna: quatro magias conhecidas', F.monta(F.HEROIS.senna).sp.k.length, 4);
   heroi('pip', { atr: { for: 13, des: 11, con: 14, int: 9, sab: 18, car: 11 }, pv: pv(8, 2), ca: 14 + 2, desloc: 25, tam: 'P', resist: ['veneno'], arma: [1 + 3, '1d6+1'], cd: 8 + 3 + 4, espacos: { 1: 4, 2: 3, 3: 2 }, pericias: 2 + 2 });   /* halfling robusto: +2 Des, +1 Con, 7,5 m, resistência a veneno */
-  eq('Pip: prepara Sab + nível, além das seis do domínio da Vida', [F.monta(F.HEROIS.pip).sp.k.length, ['bencao', 'curar', 'restauracao-menor', 'arma-espiritual', 'sinal-esperanca'].filter(function (m) { return R5.FICHAS.pip.magias.indexOf(m) < 0 })], [4 + 5, []]);
+  eq('Pip: prepara Sab + nível, além das seis do domínio da Vida', [F.monta(F.HEROIS.pip).sp.k.length, ['bencao', 'curar', 'restauracao-menor', 'arma-espiritual', 'sinal-esperanca', 'revivificar'].filter(function (m) { return R5.FICHAS.pip.magias.indexOf(m) < 0 })], [4 + 5, []]);
 })();
 
 /* ---- revisão de 29/12/2026: a Armadura com espinhos e o Furioso de Batalha, pelo Guia do Aventureiro da Costa da Espada (p. 121) */

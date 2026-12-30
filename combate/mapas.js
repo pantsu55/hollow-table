@@ -1413,5 +1413,25 @@ var MAPAS = {
       'Furioso: veste a Armadura com espinhos (CA 14 + Destreza até 2; aqui, 15). Em Fúria, o ataque dos espinhos aparece no menu como ação bônus. Agarrar causa 3 de dano, com ou sem Fúria.',
       'Há espinhos camuflados do inimigo nas duas colunas do meio (os goblins sabem deles e dão a volta). Ande um herói até lá: ele faz Percepção. Depois que um herói os percebe (ou se fere neles), os outros não rolam mais.'
     ]
+  },
+  etapa17h: {
+    id: 'etapa17h', nome: 'Etapa 17b · Magias de 3º círculo (2ª parte)', cols: 14, rows: 10, luz: 'dia',
+    desc: 'Revivificar, Piscar, Forma Gasosa e Inimigos por Todos os Lados.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 3, z: 5, f: [1, 0], fi: { magias: ['piscar', 'forma-gasosa', 'inimigos-por-todos-os-lados'] } },
+      { id: 'pip', n: 'Clérigo', x: 2, z: 3, f: [1, 0] },
+      { id: 'zarek', n: 'Guerreiro', x: 2, z: 4, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 8, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 9, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 12, z: 8, f: [0, 1] }],
+    testes: [
+      'Clérigo: se um herói morrer (três falhas contra a morte), fique a 1,5 m dele e, em até 10 rodadas, use Revivificar: ele volta com 1 PV, caído. Depois disso, ou de longe, a magia fica apagada no menu.',
+      'Maga: conjure Piscar (sem concentração). No fim de cada turno dela, um d20: 11 ou mais, ela some (fica meio transparente e nada a alcança) e, no começo do turno seguinte, você escolhe onde ela reaparece, até 3 m de onde sumiu. Dá para encerrar com a ação.',
+      'Maga: Forma Gasosa no Guerreiro (toque). Ele voa 3 m, passa por cima e através das criaturas, não ataca nem conjura, resiste a dano de armas comuns e tem vantagem em Força, Destreza e Constituição. Cair a 0 PV acaba com ela.',
+      'Maga: Inimigos por Todos os Lados num goblin (Inteligência). Os ataques e magias dele saem num alvo ao acaso entre os que ele alcança, amigos também; se alguém sair do alcance, ele é obrigado a atacar. Cada dano que ele sofrer deixa repetir a Inteligência. Quem é imune a medo passa direto.'
+    ]
   }
 };
