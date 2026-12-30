@@ -26,7 +26,7 @@ pronto(); confere('o registro diz quem foi pego de surpresa', [l for l in ev('wi
 
 # daqui em diante, cada regra no seu turno
 def prepara(alvo,marca=True):
-    G("%s.hp=%s.hpMax=400;%s.fi.ca=10;%s.fi.resist=[];%s.fi.imune=[];%s.ef=%s;%s.turnoNum=0;%s.reacao=true;%s.morto=false"%((u_(alvo),)*6+('{surpreso:{}}' if marca else '{}',)+(u_(alvo),)*3))
+    G("%s.hp=%s.hpMax=400;%s.fi.ca=10;%s.fi.resist=[];%s.fi.imune=[];%s.ef=%s;%s.turnoNum=0;%s.reacao=true;%s.morto=false;delete %s.foiSurpreso"%((u_(alvo),)*6+('{surpreso:{}}' if marca else '{}',)+(u_(alvo),)*4))
 def arma(n,nome): return "%s.fi.armas.filter(function(a){return a.nome===%s})[0]"%(u_(n),json.dumps(nome))
 ev("window.__ex=[];(function(){var r=R5.rolar;R5.rolar=function(e,c){__ex.push([String(e),!!c]);return r(e,c)}})()")
 def dados(): L=ev('window.__ex'); ev('window.__ex=[]'); return L
@@ -53,3 +53,10 @@ for _ in range(80):
     espera(100)
 pronto(); confere('a vez passa sozinha, ele fica onde estava e já pode reagir', [ev('__G.estado()')['ativo']!='Goblin A',[U('Goblin A')['x'],U('Goblin A')['z']],ef1('Goblin A','surpreso'),G("%s.reacao=true;return G.reacaoLivre(%s)"%(u_('Goblin A'),u_('Goblin A')))], [True,x0,False,True])
 ev("__G.reacoes('nunca')"); vez(A); G("%s.hp=400"%u_('Goblin A')); poe(A,6,4); poe(B,1,8); poe('Goblin A',7,4); G("%s.furtivoUsado=true"%u_(A)); limpalog(); ataca(A,'Goblin A',arma(A,'Rapieira'),15); confere('passado o turno dele: nem vantagem, nem crítico', [G("return G.vantagemDe(%s,%s,%s,false).pos.indexOf('Assassinar')>=0"%(u_(A),u_('Goblin A'),arma(A,'Rapieira'))),logtem('acerta quem está surpreendido')], [False,False])
+
+# o bugbear age depois de o goblin surpreendido perder a vez (decisão de 29/12/2026): o livro só pede que a criatura tenha sido surpreendida e o primeiro turno do bugbear
+G("%s.turnoNum=0;%s.surpresaUsada=false"%(u_(B),u_(B))); vez(B); poe(A,1,1); poe(B,6,4); poe('Goblin A',7,4); prepara('Goblin C',False); poe('Goblin C',5,4); G("%s.ataquesRest=5"%u_(B))
+confere('primeiro turno do Bugbear; o goblin já perdeu a vez', [G("return %s.turnoNum"%u_(B)),ef1('Goblin A','surpreso')], [1,False])
+L=ataca(B,'Goblin C',g0,15); confere('no goblin que estava atento: sem 2d6', [x for x in L if x[0]=='2d6'], [])
+L=ataca(B,'Goblin A',g0,15); confere('no que foi surpreendido: 2d6 a mais, sem crítico', [x for x in L if x[0]=='2d6'], [['2d6',False]])
+G("%s.surpresaUsada=false;%s.turnoNum=2"%(u_(B),u_(B))); L=ataca(B,'Goblin A',g0,15); confere('no segundo turno do Bugbear, não', [x for x in L if x[0]=='2d6'], [])

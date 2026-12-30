@@ -1386,7 +1386,7 @@ var MAPAS = {
       'Na preparação, toque em "Surpresa: ninguém". "Todos os inimigos" marca os três goblins; tocar no boneco (ou no nome, na lista) marca e desmarca um só. A Vigia tem Alerta: aparece desligada.',
       'Goblin surpreendido: no primeiro turno dele não anda nem age, e a vez passa sozinha. Antes disso ele não reage: dá para sair do lado dele sem ataque de oportunidade.',
       'Assassina: vantagem contra quem ainda não teve um turno; contra um surpreendido, todo acerto é crítico (os dados do Ataque Furtivo também dobram), de perto ou com o arco.',
-      'Bugbear: no primeiro turno dele, o primeiro acerto num surpreendido soma 2d6 (Ataque Surpresa), uma vez por combate.',
+      'Bugbear: no primeiro turno dele, o primeiro acerto em quem começou surpreendido soma 2d6 (Ataque Surpresa), mesmo que o alvo já tenha perdido a vez. Uma vez por combate.',
       'Depois que o turno do goblin passa, ele volta a reagir, e o acerto da Assassina nele volta a ser comum.',
       'Emboscada contra o grupo: marque "Todos os heróis". A Vigia não fica surpreendida e joga normalmente.'
     ]

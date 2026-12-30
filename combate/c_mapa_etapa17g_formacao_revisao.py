@@ -60,6 +60,8 @@ posto(**{'Goblin B':(10,5),R:(2,5)}); confere('criatura no caminho: sem cobertur
 # ================ Furioso de Batalha ================
 # "Spiked Armor: 14 + Dexterity modifier (max 2) [...] Stealth: Disadvantage"; Destreza 13: CA 15
 F=u_('Furioso'); posto(); vez('Furioso'); confere('CA 15; Furtividade com desvantagem', G("return [G.ca(%s),G.vantTeste(%s,'des',{per:'furtividade'})]"%(F,F)), [15,-1])
+# "a leather coat and leggings covered with spikes": é de couro (decisão de 29/12/2026), então nem Esquentar Metal a pega, nem o Toque Chocante tem vantagem
+confere('armadura de couro: nada de metal nela', G("var f=%s,s=%s;return [f.fi.vestes.arm.mat,G.carregaMat(f,'metal').filter(function(o){return o.tipo==='armadura'}).length,G.vantagemDe(s,f,{magia:1,contraMetal:1,atk:7},false).pos.indexOf('armadura de metal')]"%(F,u_('Sombras'))), ['couro',0,-1])
 # "While you are wearing spiked armor and are raging, you can use a bonus action to make one melee weapon attack with your armor spikes [...] 1d4 piercing damage. You use your Strength modifier"
 posto(Furioso=(11,8)); vez('Furioso'); G("G.menu()"); a=item('Espinhos da armadura'); Ga("await G.entraFuria(%s)"%F); pronto(); G("%s.bonus=true;G.menu()"%F); d20(10); faces(2); limpalog(); escolhe('Espinhos da armadura'); tocaU('Goblin B'); pronto(); d20(); semfaces()
 confere('só em Fúria: ação bônus, 10 + 7, e 2 + 4 (Força) + 2 (Fúria)', [a,200-hp('Goblin B'),U('Furioso')['bonus'],U('Furioso')['acao'],logtem('= 17 contra')], [None,8,False,True,True])

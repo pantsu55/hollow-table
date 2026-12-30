@@ -433,7 +433,7 @@ function materialArma(nome) {
 function materialArmadura(nome) {
   var n = String(nome || '').toLowerCase();
   if (/acolchoada/.test(n)) return 'tecido';
-  if (/couro|gibão|peles/.test(n)) return 'couro';
+  if (/couro|gibão|peles|espinhos/.test(n)) return 'couro';   /* com espinhos: casaco e calças de couro (decisão do Gabriel, 29/12/2026) */
   if (/madeira/.test(n)) return 'madeira';
   return 'metal';
 }

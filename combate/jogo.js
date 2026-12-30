@@ -2270,13 +2270,15 @@ async function proximoTurno(esperado){
  if(ativo)await fimDeTurno(ativo);
  for(var tries=0;tries<ORDEM.length*2;tries++){
   turnoI=(turnoI+1)%ORDEM.length;if(turnoI===0){rodada++;log('Rodada '+rodada,'sep');rodadaFogo()}
-  var u=ORDEM[turnoI];if(u.morto){u.turnoNum++;delete u.ef.surpreso;contaDur(u,'inicio');contaDur(u,'fim');continue}
+  var u=ORDEM[turnoI];if(u.morto){u.turnoNum++;fimSurpresa(u);contaDur(u,'inicio');contaDur(u,'fim');continue}
   if(fimDeJogo())return;
   await inicioDeTurno(u);return;
  }
 }
 /* Surpresa (2014): "If you're surprised, you can't move or take an action on your first turn of the combat, and you can't take a reaction until that turn ends."
    A marca é o efeito surpreso, posto na preparação; sai no fim do primeiro turno de quem a tem. Alerta: "You can't be surprised while you are conscious." */
+/* fica anotado que ele foi surpreendido: o Ataque Surpresa do bugbear vale mesmo depois de o alvo perder a vez (decisão do Gabriel, 29/12/2026) */
+function fimSurpresa(u){if(!u.ef.surpreso)return false;delete u.ef.surpreso;u.foiSurpreso=true;return true}
 function imuneSurpresa(u){return tal(u,'alerta')&&consciente(u)}
 function fimDeJogo(){var a=U.filter(function(u){return u.team==='a'&&!u.morto&&u.hp>0&&!u.familiar&&(!u.invocado||u.companheiroDe)}).length,b=U.filter(function(u){return u.team==='b'&&!u.morto&&!u.invocado}).length;
  if(!a||!b){ativo=null;modo=null;busy=false;limpaMarcas();menu();banner(b?'Os heróis caíram':'Vitória dos heróis',b?'foe':'ally');log('<b>'+(b?'Os inimigos venceram.':'Os heróis venceram!')+'</b>','sep');return true}return false}
@@ -2344,7 +2346,7 @@ async function fimDeTurno(u){
  if(!u.morto&&u.hp>0&&!foraB)molhaAqui(u);
  if(!u.morto&&u.hp>0&&!foraB&&u.ef.revelacao&&u.ef.revelacao.queima)await consumoRadiante(u);
  if(!u.morto)await gatilhos(u,'fim');if(!foraB)crepusculoToca(u);contaDur(u,'fim');if(u.ef.balsamoPaz)delete u.ef.balsamoPaz;
- if(u.ef.surpreso){delete u.ef.surpreso;orderBar();if(u===sel||u===ativo)painel(u)}   /* o primeiro turno passou: já pode reagir */
+ if(fimSurpresa(u)){orderBar();if(u===sel||u===ativo)painel(u)}   /* o primeiro turno passou: já pode reagir */
  await reage('fimTurno',{quem:u});   /* depois dos gatilhos: quem acaba de ser pego só repete a salvaguarda no fim do turno seguinte */
  U.forEach(function(o){for(var k in o.ef){var e=o.ef[k];if(e&&e.ate&&e.ate.u===u&&e.ate.quando==='fim'&&e.ate.turno<u.turnoNum)delete o.ef[k]}});
 }
@@ -3896,8 +3898,8 @@ async function furiaPequenos(u,alvo){if(!(u.rec.furiaPeq>0)||tamN(alvo)<=tamN(u)
  if(aj==='nunca'||(aj!=='sempre'&&await escolheOpcaoR('Fúria dos Pequenos',u.name+' fere '+alvo.name+'. Causar mais '+u.fi.nivel+' de dano? (uma vez por descanso)',[{v:'sim',rot:'Usar'},{v:'nao',rot:'Guardar'}])!=='sim'))return 0;u.rec.furiaPeq--;return u.fi.nivel}
 async function golpeRaca(u,alvo,arma,partes,ehDist,oculto){
  var fp=alvo.team!==u.team?await furiaPequenos(u,alvo):0;if(fp)partes.push({nome:'Fúria dos Pequenos',e:'+'+fp,tipo:arma.tipo});
- /* Ataque Surpresa (bugbear): "If you surprise a creature and hit it with an attack on your first turn in combat, the attack deals an extra 2d6 damage to it. You can use this trait only once per combat". Surpreendido é quem leva a marca da preparação */
- if(rt(u,'Ataque Surpresa')&&!u.surpresaUsada&&u===ativo&&u.turnoNum===1&&alvo.ef.surpreso){u.surpresaUsada=true;partes.push({nome:'Ataque Surpresa',e:'2d6',tipo:arma.tipo})}
+ /* Ataque Surpresa (bugbear): "If you surprise a creature and hit it with an attack on your first turn in combat, the attack deals an extra 2d6 damage to it. You can use this trait only once per combat". Surpreendido é quem levou a marca da preparação, mesmo que já tenha perdido a vez */
+ if(rt(u,'Ataque Surpresa')&&!u.surpresaUsada&&u===ativo&&u.turnoNum===1&&(alvo.ef.surpreso||alvo.foiSurpreso)){u.surpresaUsada=true;partes.push({nome:'Ataque Surpresa',e:'2d6',tipo:arma.tipo})}
  var rv=maisRevelacao(u);if(rv)partes.push({nome:u.ef.revelacao.nome,e:'+'+rv,tipo:u.ef.revelacao.tipo})}
 /* arma natural: um golpe desarmado com outro dado e outro tipo ("which you can use to make unarmed strikes"); o monge usa o dado e a Destreza das Artes Marciais, se forem melhores */
 function armaNatural(u,id,nome,dado,tipo){if(u.fi.armas.some(function(a){return a.id===id}))return;var m=R5.mod(u.fi.atr.for);if(u.fi.monge){m=Math.max(m,R5.mod(u.fi.atr.des));if(+dadoMonge(u).split('d')[1]>+dado.split('d')[1])dado=dadoMonge(u)}
