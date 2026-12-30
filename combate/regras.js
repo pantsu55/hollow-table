@@ -210,8 +210,8 @@ var MAGIAS = {
   /* etapa 17b, 2ª parte (30/12/2026) */
   'revivificar': { nome: 'Revivificar', en: 'Revivify', circ: 3, tempo: 'acao', alcance: 5, alvo: 'morto', apoio: 'revive' },
   'piscar': { rod: 10, nome: 'Piscar', en: 'Blink', circ: 3, tempo: 'acao', alcance: 0, alvo: 'si', efeito: 'piscar', apoio: 'piscar' },
-  'forma-gasosa': { rod: 600, nome: 'Forma Gasosa', en: 'Gaseous Form', circ: 3, tempo: 'acao', alcance: 5, alvo: 'aliado', conc: 1, efeito: 'gasosa', apoio: 'gasosa' },
-  'inimigos-por-todos-os-lados': { contra: ['amedrontado'], rod: 10, nome: 'Inimigos por Todos os Lados', en: 'Enemies Abound', circ: 3, tempo: 'acao', alcance: 120, alvo: 'inimigo', salv: 'int', conc: 1, condAlvo: { k: 'loucura', imuneComo: 'amedrontado', cdDano: 1, fx: 'arcano_hit', tinta: '#c060ff' } },
+  'forma-gasosa': { rod: 600, nome: 'Forma Gasosa', en: 'Gaseous Form', circ: 3, tempo: 'acao', alcance: 5, alvo: 'aliado', conc: 1, quer: 1, efeito: 'gasosa', apoio: 'gasosa' },
+  'inimigos-por-todos-os-lados': { rod: 10, nome: 'Inimigos por Todos os Lados', en: 'Enemies Abound', circ: 3, tempo: 'acao', alcance: 120, alvo: 'inimigo', salv: 'int', conc: 1, condAlvo: { k: 'loucura', imuneComo: 'amedrontado', cdDano: 1, fx: 'arcano_hit', tinta: '#c060ff' } },
   'passo-trovejante': { nome: 'Passo Trovejante', en: 'Thunder Step', circ: 3, tempo: 'acao', alcance: 90, alvo: 'casa', efeito: 'teleporte', trovao: 1, salv: 'con', metade: 1, dano: '3d10', tipo: 'trovejante' },
   'conjurar-rajada': { nome: 'Conjurar Rajada', en: 'Conjure Barrage', circ: 3, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 60, de: 'si' }, salv: 'des', metade: 1, dano: '3d8', tipo: 'perfurante', tipoArma: 1, fx: 'golpe' },
   'luz-dia': { nome: 'Luz do Dia', en: 'Daylight', circ: 3, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'luzDia' },
@@ -317,7 +317,9 @@ function dist(ax, az, bx, bz) { var dx = Math.abs(ax - bx), dz = Math.abs(az - b
 function distPes(a, b) { return dist(a.x, a.z, b.x, b.z) * PE_CASA }
 /* alcance em 3D: a diferença de altura conta como distância também */
 function distPes3(a, b, ha, hb) { var h = Math.abs(ha - hb) * PE_NIVEL, p = distPes(a, b); return Math.max(p, h) + Math.floor(Math.min(p, h) / 10) * 5 }
-function adjacente(a, b, ha, hb) { return Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z)) <= 1 && Math.abs(ha - hb) * PE_NIVEL <= 5 + 1e-6 && !(a.x === b.x && a.z === b.z) }
+/* a névoa da Forma Gasosa pode ocupar a casa de outra criatura: na mesma casa, as duas estão lado a lado */
+function comNevoa(a, b) { return a !== b && !!((a.ef && a.ef.gasosa) || (b.ef && b.ef.gasosa)) }
+function adjacente(a, b, ha, hb) { return Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z)) <= 1 && Math.abs(ha - hb) * PE_NIVEL <= 5 + 1e-6 && (!(a.x === b.x && a.z === b.z) || comNevoa(a, b)) }
 
 /* ----------------------------------------------------------- escalada etc.
    subir 1 nível (0,75 m): passo normal; 2 ou mais: escalar (teste de Atletismo,
@@ -424,7 +426,7 @@ function caminhos(u, info, ocup, W, H) {
   }
   if (u.soSalto) out = outS;
   delete out[u.x + ',' + u.z];
-  for (var k in out) { var p = k.split(','), oc = ocup(+p[0], +p[1]); if (oc && oc !== u) delete out[k] }   /* não termina em casa ocupada */
+  if (!u.ocupa) for (var k in out) { var p = k.split(','), oc = ocup(+p[0], +p[1]); if (oc && oc !== u) delete out[k] }   /* não termina em casa ocupada; a névoa (Forma Gasosa) pode: "The target can enter and occupy the space of another creature" */
   return out;
 }
 /* etiquetas de material (decisão do Gabriel, 24/12/2026): cada arma e armadura diz de que é feita; as magias que afetam um material

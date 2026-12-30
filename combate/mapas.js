@@ -1428,10 +1428,10 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin B', x: 9, z: 5, f: [0, 1] },
       { id: 'goblin', n: 'Goblin C', x: 12, z: 8, f: [0, 1] }],
     testes: [
-      'Clérigo: se um herói morrer (três falhas contra a morte), fique a 1,5 m dele e, em até 10 rodadas, use Revivificar: ele volta com 1 PV, caído. Depois disso, ou de longe, a magia fica apagada no menu.',
-      'Maga: conjure Piscar (sem concentração). No fim de cada turno dela, um d20: 11 ou mais, ela some (fica meio transparente e nada a alcança) e, no começo do turno seguinte, você escolhe onde ela reaparece, até 3 m de onde sumiu. Dá para encerrar com a ação.',
-      'Maga: Forma Gasosa no Guerreiro (toque). Ele voa 3 m, passa por cima e através das criaturas, não ataca nem conjura, resiste a dano de armas comuns e tem vantagem em Força, Destreza e Constituição. Cair a 0 PV acaba com ela.',
-      'Maga: Inimigos por Todos os Lados num goblin (Inteligência). Os ataques e magias dele saem num alvo ao acaso entre os que ele alcança, amigos também; se alguém sair do alcance, ele é obrigado a atacar. Cada dano que ele sofrer deixa repetir a Inteligência. Quem é imune a medo passa direto.'
+      'Clérigo: se um herói morrer (três falhas contra a morte), fique a 1,5 m dele e, em até 10 rodadas, use Revivificar e toque no corpo: ele volta com 1 PV, caído. Depois desse tempo, ou de longe, a magia fica apagada no menu.',
+      'Maga: conjure Piscar (sem concentração). No fim de cada turno dela, um d20: 11 ou mais, ela some (fica meio transparente e nada a alcança) e, no começo do turno seguinte, você escolhe onde ela reaparece, numa casa à vista até 3 m de onde sumiu. Continua mesmo se ela cair, e dá para encerrar com a ação.',
+      'Maga: Forma Gasosa no Guerreiro (toque). Ele voa 3 m, entra no espaço de outra criatura e pode ficar lá, não ataca, não conjura nem mexe em objetos, resiste a dano que não seja mágico e tem vantagem nas salvaguardas de Força, Destreza e Constituição. Acaba se ele cair a 0 PV ou quando a Maga usa "Encerrar a concentração" (livre, no menu dela).',
+      'Maga: Inimigos por Todos os Lados num goblin (Inteligência). Os ataques, agarrões e magias dele saem num alvo ao acaso entre os que ele alcança, amigos também; se alguém sair do alcance, amigo ou não, ele é obrigado a atacar. Cada dano que ele sofrer deixa repetir a Inteligência. Quem é imune a medo passa direto.'
     ]
   }
 };
