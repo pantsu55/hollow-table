@@ -1,5 +1,6 @@
 # Fúria Sanguinária, doença, Teia (com recarga) e Drenar Sangue (etapa 5, 3ª parte)
 exec(open('/tmp/vila/c_acao_base.py').read())
+semMagiaRaca()   # a Repreensão Infernal do Zarek abria reação e comia os d20 da fila
 def cria(k,x,z,t='b'): return ev("__G.poeCriatura(%s,%d,%d,%s)"%(json.dumps(k),x,z,json.dumps(t)))
 def Uk(n): return "G.U.filter(function(o){return o.name===%s})[0]"%json.dumps(n)
 def tira(n): G("var u=%s;u.hp=0;u.morto=true;u.gruda=null;u.spr.visible=false;u.sh.visible=false;G.orderBar()"%Uk(n))

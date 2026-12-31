@@ -1445,13 +1445,16 @@ var MAPAS = {
       { id: 'zarek', n: 'Guerreiro', x: 3, z: 6, f: [1, 0] },
       { id: 'goblin', n: 'Goblin A', x: 10, z: 5, f: [0, 1], fi: { armas: [{ id: 'cimitarra', nome: 'Cimitarra', alcance: 5, ataque: 4, dano: '1d6+2', tipo: 'cortante', anim: 'corpo' }, { id: 'arco-curto', nome: 'Arco curto', distancia: [80, 320], ataque: 4, dano: '1d6+2', tipo: 'perfurante', anim: 'tiro', tiro: 'flecha' }] } },
       { id: 'goblin', n: 'Goblin B', x: 10, z: 6, f: [0, 1], fi: { armas: [{ id: 'cimitarra', nome: 'Cimitarra', alcance: 5, ataque: 4, dano: '1d6+2', tipo: 'cortante', anim: 'corpo' }, { id: 'arco-curto', nome: 'Arco curto', distancia: [80, 320], ataque: 4, dano: '1d6+2', tipo: 'perfurante', anim: 'tiro', tiro: 'flecha' }] } },
-      { id: 'goblin', n: 'Goblin C', x: 12, z: 9, f: [0, 1] }],
+      { id: 'goblin', n: 'Goblin C', x: 12, z: 9, f: [0, 1] },
+      { id: 'senna', n: 'Patrulheira', x: 2, z: 7, f: [1, 0], fi: { magias: ['nevoa-obscurecente'] } }],
+    inicio: function (a) { a.criatura('cr_raven', 10, 8, 'b') },   /* o vento barra voador Pequeno ou menor */
     testes: [
-      'As três muralhas são uma faixa em pé: o botão Girar, na barra de escolha, vira a parede. Cada uma pede concentração.',
-      'Maga: Muralha de Vento entre o grupo e os goblins: quem está na parede faz Força (3d8 contundente, metade se passar). Depois, flechas (os Goblins A e B têm arco) e armas arremessadas que cruzam a parede erram sem rolar, dos dois lados. Magias atravessam. Névoa não entra nela, e criatura Pequena ou menor voando e Forma Gasosa não passam.',
-      'Maga: Muralha de Água: é terreno difícil, ataques à distância com arma que entram nela têm desvantagem e o dano de fogo que a atravessa (Bola de Fogo, Raio Ardente) cai pela metade.',
-      'Maga: com a Muralha de Água de pé, Raio de Gelo através dela congela a casa que ele cruza (CA 5, 15 PV): o gelo barra quem anda e todo ataque à distância. Atacar o gelo (seção Ataques) quebra a casa e deixa um buraco.',
-      'Maga: Muralha de Areia (10 casas por 2): ninguém enxerga através dela, quem está dentro fica cego e gasta 4,5 m para andar cada 1,5 m. Encerrar a concentração desfaz a parede e a cegueira.'
+      'As três muralhas são uma faixa em pé: o botão Girar, na barra de escolha, vira a parede. Cada uma pede concentração. As de Água e de Areia pedem um ponto que a Maga veja.',
+      'Maga: Muralha de Vento entre o grupo e os goblins: quem está na parede faz Força (3d8 contundente, metade se passar). Depois, flechas que cruzam a parede sobem e erram sem rolar, dos dois lados (a Patrulheira e os Goblins A e B têm arco). A Bola de Fogo e o Raio Ardente atravessam.',
+      'Com a Muralha de Vento de pé, o Corvo não passa voando por ela. Patrulheira: conjure a Névoa Obscurecente do outro lado da parede, perto dela; a névoa não entra na parede nem passa para cá.',
+      'Maga: Muralha de Água: é terreno difícil, flechas que entram nela têm desvantagem e o dano de fogo que a atravessa cai pela metade (a Bola de Fogo conta a partir de onde explode). O Corvo passa por cima.',
+      'Com a Muralha de Água de pé, o Raio de Gelo da Maga congela a casa que ele atravessa (CA 5, 15 PV): o gelo barra quem anda e todo ataque à distância. Atacar o gelo, na seção Ataques de quem está ao lado, quebra a casa e deixa um buraco.',
+      'Maga: Muralha de Areia (6 casas por 2): ninguém enxerga através dela; quem está dentro fica cego e gasta 4,5 m para andar cada 1,5 m. Encerrar a concentração desfaz a parede e a cegueira.'
     ]
   }
 };

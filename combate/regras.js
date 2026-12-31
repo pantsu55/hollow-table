@@ -109,7 +109,7 @@ var MAGIAS = {
   'rajada-mistica': { nome: 'Rajada Mística', en: 'Eldritch Blast', circ: 0, tempo: 'acao', alcance: 120, alvo: 'inimigo', ataque: 'dist', dano: '1d10', tipo: 'energia', tiro: 'magia', impacto: 'arcano_hit', raiosNivel: 1, repete: 1 },
   'badalar': { nome: 'Badalar dos Mortos', en: 'Toll the Dead', circ: 0, tempo: 'acao', alcance: 60, alvo: 'inimigo', salv: 'sab', dano: '2d8', danoFerido: '2d12', tipo: 'necrótico', fxS: ['arcano_hit', '#a890d8'] },
   'zombaria': { nome: 'Zombaria Viciosa', en: 'Vicious Mockery', circ: 0, tempo: 'acao', alcance: 60, alvo: 'inimigo', salv: 'sab', dano: '2d4', tipo: 'psíquico', falha: 'zombado', fxS: ['arcano_hit', '#ff9ad0'] },
-  'rajada-veneno': { nome: 'Rajada de Veneno', en: 'Poison Spray', circ: 0, tempo: 'acao', alcance: 10, alvo: 'inimigo', salv: 'con', dano: '2d12', tipo: 'veneno', fxS: ['nevoa', '#9ce07a'] },
+  'rajada-veneno': { gas: 1, nome: 'Rajada de Veneno', en: 'Poison Spray', circ: 0, tempo: 'acao', alcance: 10, alvo: 'inimigo', salv: 'con', dano: '2d12', tipo: 'veneno', fxS: ['nevoa', '#9ce07a'] },
   'respingo-acido': { nome: 'Respingo Ácido', en: 'Acid Splash', circ: 0, tempo: 'acao', alcance: 60, alvo: 'inimigo', salv: 'des', dano: '2d6', tipo: 'ácido', alvos: 2, perto: 5, fxS: ['fogo_hit', '#b8f060'] },
   'toque-arrepiante': { nome: 'Toque Arrepiante', en: 'Chill Touch', circ: 0, tempo: 'acao', alcance: 120, alvo: 'inimigo', ataque: 'dist', dano: '2d8', tipo: 'necrótico', tiro: 'magia', impacto: 'arcano_hit', semCura: 1 },
   'enregelar': { nome: 'Enregelar', en: 'Frostbite', circ: 0, tempo: 'acao', alcance: 60, alvo: 'inimigo', salv: 'con', dano: '2d6', tipo: 'frio', falha: 'enregelado', fxS: ['gelo_hit'] },
@@ -215,7 +215,7 @@ var MAGIAS = {
   'passo-trovejante': { nome: 'Passo Trovejante', en: 'Thunder Step', circ: 3, tempo: 'acao', alcance: 90, alvo: 'casa', efeito: 'teleporte', trovao: 1, salv: 'con', metade: 1, dano: '3d10', tipo: 'trovejante' },
   'conjurar-rajada': { nome: 'Conjurar Rajada', en: 'Conjure Barrage', circ: 3, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'cone', tam: 60, de: 'si' }, salv: 'des', metade: 1, dano: '3d8', tipo: 'perfurante', tipoArma: 1, fx: 'golpe' },
   'luz-dia': { nome: 'Luz do Dia', en: 'Daylight', circ: 3, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'luzDia' },
-  'terra-eruptiva': { nome: 'Terra Eruptiva', en: 'Erupting Earth', circ: 3, tempo: 'acao', alcance: 120, alvo: 'ponto', area: { forma: 'cubo', tam: 20, de: 'ponto' }, salv: 'des', metade: 1, dano: '3d12', tipo: 'contundente', fx: 'estrondo', tremor: 1 },
+  'terra-eruptiva': { veja: 1, nome: 'Terra Eruptiva', en: 'Erupting Earth', circ: 3, tempo: 'acao', alcance: 120, alvo: 'ponto', area: { forma: 'cubo', tam: 20, de: 'ponto' }, salv: 'des', metade: 1, dano: '3d12', tipo: 'contundente', fx: 'estrondo', tremor: 1 },
   'espiritos-guardioes': { rod: 100, nome: 'Espíritos Guardiões', en: 'Spirit Guardians', circ: 3, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, apoio: 'guardioes', dado: '3d8' },
   'convocar-relampago': { rod: 100, nome: 'Convocar Relâmpago', en: 'Call Lightning', circ: 3, tempo: 'acao', alcance: 120, alvo: 'lugar', lugar: 'tempestade', conc: 1, dano: '3d10', tipo: 'elétrico' },
   'meteoros-melf': { rod: 100, nome: 'Meteoros Diminutos de Melf', en: "Melf's Minute Meteors", circ: 3, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, apoio: 'meteoros', muni: 6 },
@@ -225,10 +225,10 @@ var MAGIAS = {
   'fortaleza-intelecto': { rod: 600, nome: 'Fortaleza do Intelecto', en: 'Intellect Fortress', circ: 3, tempo: 'acao', alcance: 30, alvo: 'aliado', conc: 1, apoio: 'fortaleza' },
   'flecha-relampago': { rod: 10, nome: 'Flecha Relâmpago', en: 'Lightning Arrow', circ: 3, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, apoio: 'flechaRel', dano: '4d8', tipo: 'elétrico' },
   'maremoto': { rod: 0, nome: 'Maremoto', en: 'Tidal Wave', circ: 3, tempo: 'acao', alcance: 120, alvo: 'ponto', area: { forma: 'faixa', tam: 30, larg: 10, alt: 10, de: 'ponto' }, salv: 'des', metade: 1, dano: '4d8', tipo: 'contundente', cond: { k: 'caido' }, apagaFogo: 30, fx: 'estrondo', fxTinta: '#6fb8ff' },
-  /* muralhas (etapa 17b): a faixa é a parede, em pé no chão (`alt` em pés); o botão Girar a deita ou a põe de través */
+  /* muralhas (etapa 17b): a faixa é a parede, em pé no chão (`alt` em pés); o botão Girar a deita ou a põe de través. `veja`: "a point you can see" (motivoPonto) */
   'muralha-vento': { rod: 10, nome: 'Muralha de Vento', en: 'Wind Wall', circ: 3, tempo: 'acao', alcance: 120, alvo: 'ponto', area: { forma: 'faixa', tam: 50, larg: 5, alt: 15, de: 'ponto' }, salv: 'for', metade: 1, dano: '3d8', tipo: 'contundente', conc: 1, zona: 'muroVento' },
-  'muralha-agua': { rod: 100, nome: 'Muralha de Água', en: 'Wall of Water', circ: 3, tempo: 'acao', alcance: 60, alvo: 'ponto', area: { forma: 'faixa', tam: 30, larg: 5, alt: 10, de: 'ponto' }, conc: 1, zona: 'muroAgua' },
-  'muralha-areia': { rod: 100, nome: 'Muralha de Areia', en: 'Wall of Sand', circ: 3, tempo: 'acao', alcance: 90, alvo: 'ponto', area: { forma: 'faixa', tam: 30, larg: 10, alt: 10, de: 'ponto' }, conc: 1, zona: 'muroAreia' },
+  'muralha-agua': { rod: 100, veja: 1, nome: 'Muralha de Água', en: 'Wall of Water', circ: 3, tempo: 'acao', alcance: 60, alvo: 'ponto', area: { forma: 'faixa', tam: 30, larg: 5, alt: 10, de: 'ponto' }, conc: 1, zona: 'muroAgua' },
+  'muralha-areia': { rod: 100, veja: 1, nome: 'Muralha de Areia', en: 'Wall of Sand', circ: 3, tempo: 'acao', alcance: 90, alvo: 'ponto', area: { forma: 'faixa', tam: 30, larg: 10, alt: 10, de: 'ponto' }, conc: 1, zona: 'muroAreia' },
   'fingir-morte': { rod: 600, nome: 'Fingir Morte', en: 'Feign Death', circ: 3, tempo: 'acao', alcance: 5, alvo: 'aliado', apoio: 'fingeMorte' },
   'contramagica': { nome: 'Contramágica', en: 'Counterspell', circ: 3, tempo: 'reacao', alcance: 60, alvo: 'si', efeito: 'contramagica' },
   'comando': { nome: 'Comando', en: 'Command', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', alvos: 1, perto: 30, salv: 'sab', comando: 1 },
@@ -384,7 +384,7 @@ function caminhos(u, info, ocup, W, H) {
         } else if (dh < -3 - 1e-6) queda = Math.floor(-dh * PE_NIVEL / 10 + 1e-6);
       }
       if (u.vento && u.vento(c.x, c.z, nx, nz)) base += un;   /* Lufada de Vento: 2 pés para cada pé na direção de quem sopra; não é terreno difícil, então soma com ele (como rastejar) */
-      if (u.triplo && u.triplo(nx, nz)) base = Math.max(base, un * 3 + (u.rasteja && !u.voa ? un : 0));   /* Muralha de Areia: 3 pés por pé andado dentro dela (não soma com terreno difícil) */
+      if (u.triplo && u.triplo(nx, nz)) base += 2 * un;   /* Muralha de Areia: "must spend 3 feet of movement for every 1 foot it moves there"; também não é terreno difícil, então soma com ele e com rastejar (1 pé a mais cada) */
       var custo = c.custo + base + extra; if (custo > u.mov) continue;
       if (u.meio && u.meio.em(c.x, c.z) && custo > u.meio.lim) continue;   /* deslocamento pela metade só dentro de uma área (Espíritos Guardiões): quem dá o passo de dentro dela só vai até a metade */
       /* dois deslocamentos (a pé e nadando): na água vale o limite do nado, fora dela o da caminhada */
@@ -417,7 +417,7 @@ function caminhos(u, info, ocup, W, H) {
           var tl = info(lx, lz);
           if (tl.obstaculo || tl.agua || !tl.andar || ocup(lx, lz)) continue;
           if (tl.h > ta.h + 1 + 1e-6 || tl.h < ta.h - 3 - 1e-6) continue;                   /* sem subir parede nem cair */
-          var cs = 0, pp = c.p; for (var q = 0; q <= k; q++) { cs += dg ? (pp ? 2 : 1) : 1; if (dg) pp = 1 - pp }
+          var cs = 0, pp = c.p; for (var q = 0; q <= k; q++) { cs += (dg ? (pp ? 2 : 1) : 1) * (u.triplo && u.triplo(c.x + sx * (q + 1), c.z + sz * (q + 1)) ? 3 : 1); if (dg) pp = 1 - pp }   /* o salto por dentro da Muralha de Areia também custa o triplo */
           var custoS = c.custo + cs; if (custoS > u.mov || (u.meio && u.meio.em(c.x, c.z) && custoS > u.meio.lim)) break;
           if (u.lim && custoS > u.lim.terra) break;
           var tst = tl.dificil && !(u.pedra && tl.soTerra) ? { per: 'acrobacia', cd: 10, pouso: 1 } : null, fg = tl.fogo ? 1 : 0;

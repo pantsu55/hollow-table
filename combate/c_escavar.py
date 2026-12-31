@@ -1,5 +1,6 @@
 # Escavar (texugo e texugo gigante): só em terra ou grama; debaixo da terra some, não é alvo, não faz nem sofre ataque de oportunidade
 exec(open('/tmp/vila/c_acao_base.py').read())
+semMagiaRaca(); G("G.U[0].rec.superioridade=0")   # sem a Repreensão Infernal e o Contra-ataque do Zarek, que podiam derrubar o texugo no meio do cenário
 def cria(k,x,z,t='b'): return ev("__G.poeCriatura(%s,%d,%d,%s)"%(json.dumps(k),x,z,json.dumps(t)))
 def Uk(n): return "G.U.filter(function(o){return o.name===%s})[0]"%json.dumps(n)
 so('Zarek','Goblin'); pv('Zarek',300); poe('Goblin',2,2)

@@ -20,6 +20,9 @@ G("G.trocaUnidade(%s,{cls:'barbaro',sub:'tempestade',race:'humano',sr:'padrao',l
 # "The aura extends 10 feet from you in every direction, but not through total cover"
 zera(); poe('Arauto',11,2); poe('Goblin A',13,2); poe('Goblin B',11,4); vez('Arauto'); G("var t=G.M[12][2];t.h0=t.h;t.h=7;G.mudouMapa()"); ha,hb=hp('Goblin A'),hp('Goblin B'); furia('Arauto')
 confere('atrás de uma parede de 3 m (cobertura total), a aura não alcança; em campo aberto, 3 de fogo', (ha-hp('Goblin A'),hb-hp('Goblin B')), (0,3)); G("var t=G.M[12][2];t.h=t.h0;G.mudouMapa()")
+# Muralha de Água (Xanathar): "fire damage is halved if the fire effect passes through the wall to reach its target"
+zera(); poe('Arauto',11,2); poe('Goblin A',13,2); poe('Goblin B',11,4); vez('Arauto'); G("G.magico().push({tipo:'muroAgua',x:12,z:2,dono:%s,pes:10})"%GC); ha,hb=hp('Goblin A'),hp('Goblin B'); furia('Arauto')
+confere('com a Muralha de Água no meio, a aura do deserto fere metade; sem ela, 3', (ha-hp('Goblin A'),hb-hp('Goblin B')), (1,3)); G("var m=G.magico();m.splice(m.findIndex(function(a){return a.tipo==='muroAgua'}),1)")
 
 # ================ Fera ================
 # "Once on each of your turns when you attack with a claw using the Attack action, you can make one additional claw attack as part of the same action"

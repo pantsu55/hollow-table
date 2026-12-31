@@ -365,12 +365,12 @@ function combatente(f, op) {
   (sh.spl || []).forEach(function (key) {
     var x = IX.sp[key]; if (!x) return; var daRaca = rac[key] && !grat[key] && !((S.sp || {}).c || []).some(function (y) { return y === key }) && !((S.sp || {}).k || []).some(function (y) { return y === key });
     var fora = prep && x[2] > 0 && !grat[key] && !daRaca && prep.indexOf(key) < 0;
-    /* magia de círculo dada pela raça tem uso próprio (sem espaço): fica para a etapa das raças */
-    var usoRaca = !op.semMagiaRaca && AUTO[key] && rac[key] && x[2] > 0 && x[2] <= 2 && !(key === 'misty-step' && temTr('Passo Feérico')), daClasse = AUTO[key] && !fora && !(daRaca && x[2] > 0);
+    /* magia de círculo dada pela raça tem uso próprio, sem espaço, seja de que círculo for (a do tritão no 5º nível, Muralha de Água, é do 3º) */
+    var usoRaca = !op.semMagiaRaca && AUTO[key] && rac[key] && x[2] > 0 && !(key === 'misty-step' && temTr('Passo Feérico')), daClasse = AUTO[key] && !fora && !(daRaca && x[2] > 0);
     if (usoRaca) { racLimite.push(AUTO[key]); usosM[AUTO[key]] = 1; if (daClasse) racaMais[AUTO[key]] = 1; if (sr && (CIRC_RACA[sr.k] || []).indexOf(key) >= 0) racaCirc[AUTO[key]] = 2 }   /* a classe também conhece a magia: o uso da raça e, além dele, os espaços */
     if (daClasse) { magias.push(AUTO[key]); if (daRaca && atRac && (!conj || conj.atr !== atRac)) conjDe[AUTO[key]] = cj(atRac) }
     else if (usoRaca) { magias.push(AUTO[key]); if (atRac && (!conj || conj.atr !== atRac)) conjDe[AUTO[key]] = cj(atRac) }
-    else if (!op.semMagiaRaca && AUTO[key] && daRaca && x[2] > 0 && x[2] <= 2) return;
+    else if (!op.semMagiaRaca && AUTO[key] && daRaca && x[2] > 0) return;
     else outras.push({ k: key, nome: semEn(x[1]), en: (x[1].match(/\(([^)]*)\)\s*$/) || [])[1] || '', circ: x[2], texto: x[10], tempo: x[4], alcance: x[5], obs: fora ? 'no grimório, não preparada' : daRaca ? 'da raça' : '' });
   });
   if (!conj && magias.length && atRac) { conj = cj(atRac); conjDe = {} }
@@ -628,7 +628,7 @@ function combatente(f, op) {
   if (fi.artif) {
     if (fi.artif.k === 'armeiro' && vArm) {
       var pI = fi.artif.pb + mods.int, sI = mods.int ? (mods.int > 0 ? '+' : '') + mods.int : '', gI = fi.artif.modelo === 'guardiao';
-      fi.armas = [gI ? { id: 'manoplaTrovao', nome: 'Manopla Trovejante', alcance: 5, ataque: pI, dano: '1d8' + sI, tipo: 'trovejante', anim: 'corpo', magica: 1 } : { id: 'lancaRaios', nome: 'Lançador de Raios', distancia: [90, 300], ataque: pI, dano: '1d6' + sI, tipo: 'elétrico', anim: 'tiro', tiro: 'luz', magica: 1 }].concat(fi.armas); if (!gI) fi.desloc += 5;
+      fi.armas = [gI ? { id: 'manoplaTrovao', nome: 'Manopla Trovejante', alcance: 5, ataque: pI, dano: '1d8' + sI, tipo: 'trovejante', anim: 'corpo', magica: 1 } : { id: 'lancaRaios', nome: 'Lançador de Raios', distancia: [90, 300], ataque: pI, dano: '1d6' + sI, tipo: 'elétrico', anim: 'tiro', tiro: 'luz', magica: 1, semProjetil: 1 }].concat(fi.armas); if (!gI) fi.desloc += 5;
       fi.armas[0].atkP = [{ n: 'Inteligência', v: mods.int }, { n: 'proficiência', v: fi.artif.pb }].filter(function (p) { return p.v });
     }
     if (fi.artif.inf.indexOf('defesa-aprimorada') >= 0 && (vArm || escudo)) fi.ca += 1;
