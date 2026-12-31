@@ -18,4 +18,6 @@ def muro(id,x,z):
 for id,nome in (('muralha-vento','vento'),('muralha-agua','agua'),('muralha-areia','areia')):
     muro(id,6,5); poe('Guerreiro',4,6); espera(1400); G("G.menu()"); espera(600); foto('e17i_'+nome)
     confere('parede de %s no mapa'%nome, G("return G.magico().filter(function(a){return /^muro/.test(a.tipo)}).length>0"), True)
+muro('muralha-agua',6,5); poe('Guerreiro',5,5); G("G.congelaMuro([[6,4],[6,5],[6,6]]);G.U[1].acao=true"); vez('Guerreiro'); espera(900); G("G.menu()"); espera(600); foto('e17i_gelo')
+confere('o menu oferece Atacar o gelo', 'Atacar o gelo' in ev('__G.menu()'), True)
 print('fotos feitas', TAM); print('erros:', errs)

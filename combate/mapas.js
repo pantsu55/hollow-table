@@ -1441,7 +1441,7 @@ var MAPAS = {
       a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
     },
     def: [
-      { id: 'ilyra', n: 'Maga', x: 2, z: 5, f: [1, 0], fi: { magias: ['muralha-vento', 'muralha-agua', 'muralha-areia', 'bola-fogo', 'raio-ardente'] } },
+      { id: 'ilyra', n: 'Maga', x: 2, z: 5, f: [1, 0], fi: { magias: ['muralha-vento', 'muralha-agua', 'muralha-areia', 'bola-fogo', 'raio-ardente', 'raio-gelo'] } },
       { id: 'zarek', n: 'Guerreiro', x: 3, z: 6, f: [1, 0] },
       { id: 'goblin', n: 'Goblin A', x: 10, z: 5, f: [0, 1], fi: { armas: [{ id: 'cimitarra', nome: 'Cimitarra', alcance: 5, ataque: 4, dano: '1d6+2', tipo: 'cortante', anim: 'corpo' }, { id: 'arco-curto', nome: 'Arco curto', distancia: [80, 320], ataque: 4, dano: '1d6+2', tipo: 'perfurante', anim: 'tiro', tiro: 'flecha' }] } },
       { id: 'goblin', n: 'Goblin B', x: 10, z: 6, f: [0, 1], fi: { armas: [{ id: 'cimitarra', nome: 'Cimitarra', alcance: 5, ataque: 4, dano: '1d6+2', tipo: 'cortante', anim: 'corpo' }, { id: 'arco-curto', nome: 'Arco curto', distancia: [80, 320], ataque: 4, dano: '1d6+2', tipo: 'perfurante', anim: 'tiro', tiro: 'flecha' }] } },
@@ -1450,6 +1450,7 @@ var MAPAS = {
       'As três muralhas são uma faixa em pé: o botão Girar, na barra de escolha, vira a parede. Cada uma pede concentração.',
       'Maga: Muralha de Vento entre o grupo e os goblins: quem está na parede faz Força (3d8 contundente, metade se passar). Depois, flechas (os Goblins A e B têm arco) e armas arremessadas que cruzam a parede erram sem rolar, dos dois lados. Magias atravessam. Névoa não entra nela, e criatura Pequena ou menor voando e Forma Gasosa não passam.',
       'Maga: Muralha de Água: é terreno difícil, ataques à distância com arma que entram nela têm desvantagem e o dano de fogo que a atravessa (Bola de Fogo, Raio Ardente) cai pela metade.',
+      'Maga: com a Muralha de Água de pé, Raio de Gelo através dela congela a casa que ele cruza (CA 5, 15 PV): o gelo barra quem anda e todo ataque à distância. Atacar o gelo (seção Ataques) quebra a casa e deixa um buraco.',
       'Maga: Muralha de Areia (10 casas por 2): ninguém enxerga através dela, quem está dentro fica cego e gasta 4,5 m para andar cada 1,5 m. Encerrar a concentração desfaz a parede e a cegueira.'
     ]
   }

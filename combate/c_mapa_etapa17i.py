@@ -98,3 +98,29 @@ confere('quem já era cego continua cego ao sair', ef('Goblin B'), ['cego']); G(
 G("var f=G.fotoJogada();G.poeFoto(f)"); espera(600)
 confere('depois de refazer a foto, a parede continua', len(cels('muroAreia')), 12)
 fim(); confere('fim: a parede some, o cego volta a enxergar e a visão volta', (cels('muroAreia'), ef('Goblin C'), G("return G.ve(G.U[0],G.U[2])")), ([],[],True))
+# ---------------- Água congelada (decisão do Gabriel, 31/12/2026) ----------------
+# "Spells that deal cold damage that pass through the wall cause the area of the wall they pass through to freeze solid [...] Each 5-foot-square frozen section has AC 5 and 15 hit points"
+def gelo(): return G("return G.magico().filter(function(a){return a.tipo==='muroAgua'&&a.gelo>0}).map(function(a){return [a.x,a.z,a.gelo]})")
+volta(); vez('Maga'); poe('Guerreiro',5,5); muro('muralha-agua',6,5)
+confere('antes do frio, sem gelo', gelo(), [])
+d20(15); G("G.U[0].acao=true"); Ga("await G.conjurar(G.U[0],'raio-gelo',G.U[2],null)")
+confere('o Raio de Gelo congela a casa que atravessa', ([q[:2] for q in gelo()], gelo()[0][2], logtem('O frio congela uma casa')), ([[6,5]],15,True))
+confere('o raio passou e feriu', U('Goblin A')['hp']<200, True)
+confere('a casa diz que está congelada', G("return G.magicoTxt(6,5)"), ' · muralha congelada (CA 5, 15 PV)')
+confere('o gelo barra o ataque à distância, dos dois lados', (G("return G.geloBarra(G.U[2],G.U[0])"), G("return G.geloBarra(G.U[0],G.U[2])"), G("var g=G.U[2],w=g.fi.armas.filter(function(w){return w.distancia})[0];return G.alcanca?G.alcanca(g,G.U[0],w):false")), (True,True,False))
+confere('ao lado do gelo, fora da linha, o tiro continua', G("return G.geloBarra(G.U[2],G.U[4])"), False)
+confere('quem anda não entra no gelo; voando, passa', (cam('Guerreiro',6,5), G("G.U[1].ef.voo={fonte:G.U[1]};var c=G.caminhosDe(G.U[1])['6,5'];G.U[1].ef={};return !!c")), (None,True))
+confere('empurrão contra o gelo não entra', G("return G.destinoEmpurrao({x:4,z:5},G.U[1]).erro"), 'tem um obstáculo atrás')
+confere('o Guerreiro, ao lado, pode atacar o gelo', G("return G.casasGelo(G.U[1])"), ['6,5'])
+G("var f=G.fotoJogada();G.poeFoto(f)"); espera(400); confere('refazer a jogada mantém o gelo', len(gelo()), 1)
+G("G.U[1].acao=true;G.U[1].ataquesRest=0"); d20(15); Ga("await G.atacaGelo(G.U[1],6,5)")
+p=gelo()[0][2] if gelo() else 0
+confere('o golpe tira PV do gelo', p<15, True)
+for i in range(4):
+    if not gelo(): break
+    G("G.U[1].acao=true"); d20(20); Ga("await G.atacaGelo(G.U[1],6,5)")
+confere('a 0 PV a casa vira um buraco na muralha', (gelo(), len(cels('muroAgua')), logtem('destrói o gelo'), cam('Guerreiro',6,5)), ([],5,True,1))
+# Cone e outras áreas de frio congelam as casas que cobrem
+volta(); vez('Maga'); muro('muralha-agua',6,5); G("G.congelaMuro([[6,4],[6,5]])")
+confere('duas casas cobertas por uma área de frio', len(gelo()), 2)
+fim(); confere('fim da concentração: o gelo some junto', (cels('muroAgua'), G("return G.geloBarra(G.U[2],G.U[0])")), ([],False))
