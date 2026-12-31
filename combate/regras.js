@@ -225,6 +225,10 @@ var MAGIAS = {
   'fortaleza-intelecto': { rod: 600, nome: 'Fortaleza do Intelecto', en: 'Intellect Fortress', circ: 3, tempo: 'acao', alcance: 30, alvo: 'aliado', conc: 1, apoio: 'fortaleza' },
   'flecha-relampago': { rod: 10, nome: 'Flecha Relâmpago', en: 'Lightning Arrow', circ: 3, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, apoio: 'flechaRel', dano: '4d8', tipo: 'elétrico' },
   'maremoto': { rod: 0, nome: 'Maremoto', en: 'Tidal Wave', circ: 3, tempo: 'acao', alcance: 120, alvo: 'ponto', area: { forma: 'faixa', tam: 30, larg: 10, alt: 10, de: 'ponto' }, salv: 'des', metade: 1, dano: '4d8', tipo: 'contundente', cond: { k: 'caido' }, apagaFogo: 30, fx: 'estrondo', fxTinta: '#6fb8ff' },
+  /* muralhas (etapa 17b): a faixa é a parede, em pé no chão (`alt` em pés); o botão Girar a deita ou a põe de través */
+  'muralha-vento': { rod: 10, nome: 'Muralha de Vento', en: 'Wind Wall', circ: 3, tempo: 'acao', alcance: 120, alvo: 'ponto', area: { forma: 'faixa', tam: 50, larg: 5, alt: 15, de: 'ponto' }, salv: 'for', metade: 1, dano: '3d8', tipo: 'contundente', conc: 1, zona: 'muroVento' },
+  'muralha-agua': { rod: 100, nome: 'Muralha de Água', en: 'Wall of Water', circ: 3, tempo: 'acao', alcance: 60, alvo: 'ponto', area: { forma: 'faixa', tam: 30, larg: 5, alt: 10, de: 'ponto' }, conc: 1, zona: 'muroAgua' },
+  'muralha-areia': { rod: 100, nome: 'Muralha de Areia', en: 'Wall of Sand', circ: 3, tempo: 'acao', alcance: 90, alvo: 'ponto', area: { forma: 'faixa', tam: 30, larg: 10, alt: 10, de: 'ponto' }, conc: 1, zona: 'muroAreia' },
   'fingir-morte': { rod: 600, nome: 'Fingir Morte', en: 'Feign Death', circ: 3, tempo: 'acao', alcance: 5, alvo: 'aliado', apoio: 'fingeMorte' },
   'contramagica': { nome: 'Contramágica', en: 'Counterspell', circ: 3, tempo: 'reacao', alcance: 60, alvo: 'si', efeito: 'contramagica' },
   'comando': { nome: 'Comando', en: 'Command', circ: 1, tempo: 'acao', alcance: 60, alvo: 'inimigo', alvos: 1, perto: 30, salv: 'sab', comando: 1 },
@@ -380,6 +384,7 @@ function caminhos(u, info, ocup, W, H) {
         } else if (dh < -3 - 1e-6) queda = Math.floor(-dh * PE_NIVEL / 10 + 1e-6);
       }
       if (u.vento && u.vento(c.x, c.z, nx, nz)) base += un;   /* Lufada de Vento: 2 pés para cada pé na direção de quem sopra; não é terreno difícil, então soma com ele (como rastejar) */
+      if (u.triplo && u.triplo(nx, nz)) base = Math.max(base, un * 3 + (u.rasteja && !u.voa ? un : 0));   /* Muralha de Areia: 3 pés por pé andado dentro dela (não soma com terreno difícil) */
       var custo = c.custo + base + extra; if (custo > u.mov) continue;
       if (u.meio && u.meio.em(c.x, c.z) && custo > u.meio.lim) continue;   /* deslocamento pela metade só dentro de uma área (Espíritos Guardiões): quem dá o passo de dentro dela só vai até a metade */
       /* dois deslocamentos (a pé e nadando): na água vale o limite do nado, fora dela o da caminhada */

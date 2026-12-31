@@ -47,6 +47,7 @@ TESTES += ['c_mapa_etapa17b', 'c_mapa_etapa17b_tela']
 TESTES += ['c_mapa_etapa17c', 'c_mapa_etapa17c_tela']
 TESTES += ['c_mapa_etapa17g_formacao', 'c_mapa_etapa17g_formacao_revisao', 'c_formacao_drake', 'c_trocar_revisao', 'c_previa_magia', 'c_mapa_etapa17f_formacao', 'c_mapa_etapa7f_formacao_talento', 'c_herois']   # etapa 17b (decisões de dezembro), a troca no meio da batalha e a chance das magias de ataque; Surpresa no mapa próprio, Armadilha pelo talento, heróis de exemplo
 TESTES += ['c_mapa_etapa17h', 'c_mapa_etapa17h_tela', 'c_mapa_etapa17h_revisao', 'c_piscar']   # etapa 17b, magias (2ª parte): Revivificar, Piscar, Forma Gasosa, Inimigos por Todos os Lados
+TESTES += ['c_mapa_etapa17i', 'c_mapa_etapa17i_tela']   # etapa 17b, magias (3ª parte): Muralhas de Vento, Água e Areia
 extra = [t for t in sys.argv[1:] if t not in TESTES]  # cenários novos da etapa (nomes sem .py)
 falhas = []
 # contas das fichas, sem navegador: os 5 heróis e todas as combinações de raça, classe, subclasse e nível

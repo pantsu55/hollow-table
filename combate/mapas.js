@@ -1433,5 +1433,24 @@ var MAPAS = {
       'Maga: Forma Gasosa no Guerreiro (toque). Ele voa 3 m, entra no espaço de outra criatura e pode ficar lá, não ataca, não conjura nem mexe em objetos, resiste a dano que não seja mágico e tem vantagem nas salvaguardas de Força, Destreza e Constituição. Acaba se ele cair a 0 PV ou quando a Maga usa "Encerrar a concentração" (livre, no menu dela).',
       'Maga: Inimigos por Todos os Lados num goblin (Inteligência). Os ataques, agarrões e magias dele saem num alvo ao acaso entre os que ele alcança, amigos também; se alguém sair do alcance, amigo ou não, ele é obrigado a atacar. Cada dano que ele sofrer deixa repetir a Inteligência. Quem é imune a medo passa direto.'
     ]
+  },
+  etapa17i: {
+    id: 'etapa17i', nome: 'Etapa 17b · Muralhas', cols: 14, rows: 12, luz: 'dia',
+    desc: 'Muralha de Vento, Muralha de Água e Muralha de Areia.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 2, z: 5, f: [1, 0], fi: { magias: ['muralha-vento', 'muralha-agua', 'muralha-areia', 'bola-fogo', 'raio-ardente'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 3, z: 6, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 10, z: 5, f: [0, 1], fi: { armas: [{ id: 'cimitarra', nome: 'Cimitarra', alcance: 5, ataque: 4, dano: '1d6+2', tipo: 'cortante', anim: 'corpo' }, { id: 'arco-curto', nome: 'Arco curto', distancia: [80, 320], ataque: 4, dano: '1d6+2', tipo: 'perfurante', anim: 'tiro', tiro: 'flecha' }] } },
+      { id: 'goblin', n: 'Goblin B', x: 10, z: 6, f: [0, 1], fi: { armas: [{ id: 'cimitarra', nome: 'Cimitarra', alcance: 5, ataque: 4, dano: '1d6+2', tipo: 'cortante', anim: 'corpo' }, { id: 'arco-curto', nome: 'Arco curto', distancia: [80, 320], ataque: 4, dano: '1d6+2', tipo: 'perfurante', anim: 'tiro', tiro: 'flecha' }] } },
+      { id: 'goblin', n: 'Goblin C', x: 12, z: 9, f: [0, 1] }],
+    testes: [
+      'As três muralhas são uma faixa em pé: o botão Girar, na barra de escolha, vira a parede. Cada uma pede concentração.',
+      'Maga: Muralha de Vento entre o grupo e os goblins: quem está na parede faz Força (3d8 contundente, metade se passar). Depois, flechas (os Goblins A e B têm arco) e armas arremessadas que cruzam a parede erram sem rolar, dos dois lados. Magias atravessam. Névoa não entra nela, e criatura Pequena ou menor voando e Forma Gasosa não passam.',
+      'Maga: Muralha de Água: é terreno difícil, ataques à distância com arma que entram nela têm desvantagem e o dano de fogo que a atravessa (Bola de Fogo, Raio Ardente) cai pela metade.',
+      'Maga: Muralha de Areia (10 casas por 2): ninguém enxerga através dela, quem está dentro fica cego e gasta 4,5 m para andar cada 1,5 m. Encerrar a concentração desfaz a parede e a cegueira.'
+    ]
   }
 };
