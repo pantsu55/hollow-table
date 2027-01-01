@@ -1,0 +1,12 @@
+exec(open('/tmp/vila/c_base.py').read())
+vez('Ilyra')
+if escolhe('Ação','Magia','3º círculo','Bola de Fogo'): toca(12,5); pronto()
+novos(); fim()
+setu('Zarek','u.hp=30'); vez('Pip')
+if escolhe('Ação bônus','Palavra Curativa'):
+    z=U('Zarek'); ev("__G.toca(%d,%d)"%(z['x'],z['z'])); espera(300)
+    print('   animação do Pip:', ev("__G.U.filter(function(o){return o.name==='Pip'})[0].cur"))
+    pg.locator('#stage').screenshot(path='/tmp/vila/pip_raise.png'); pronto()
+novos(); fim()
+for i in range(3): ev("__G.forca(function(G){G.rodadaFogo()})")
+novos(); espera(400); pg.locator('#stage').screenshot(path='/tmp/vila/fogo3.png')

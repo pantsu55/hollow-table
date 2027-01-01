@@ -1,0 +1,13 @@
+exec(open('/tmp/vila/c_base.py').read())
+pg.set_viewport_size({'width':390,'height':844}); espera(800)
+vez('Senna'); espera(900)
+escolhe('Ação','Atacar','Arco Longo'); r=U('Capitão Rask'); ev('__G.toca(%d,%d)'%(r['x'],r['z'])); pronto(); raiz(); espera(300)
+med="""(function(){var c=document.querySelector('#cmd'),u=document.querySelector('.upanel'),s=document.querySelector('#stage'),rc=c.getBoundingClientRect(),ru=u.getBoundingClientRect(),rs=s.getBoundingClientRect();return {cmdBottomStyle:c.style.bottom,cmdMax:c.style.maxHeight,upH:u.offsetHeight,cmd:[rc.top-rs.top,rc.bottom-rs.top],scrollH:c.scrollHeight,clientH:c.clientHeight,up:[ru.top-rs.top,ru.bottom-rs.top],stage:rs.height}})()"""
+print(ev(med))
+pg.locator('#stage').screenshot(path='/tmp/vila/med.png')
+ev("window.__ro=0;try{new ResizeObserver(function(){window.__ro++}).observe(document.querySelector('.upanel'))}catch(e){window.__ro=-1}")
+ev("__G.forca(function(G){G.painel(G.U.filter(function(o){return o.name==='Capitão Rask'})[0])})"); espera(200)
+print('rask', ev(med), ev('window.__ro'))
+ev("__G.forca(function(G){G.painel(G.U.filter(function(o){return o.name==='Senna'})[0])})"); espera(200)
+print('senna', ev(med), ev('window.__ro'))
+print(ev("typeof ResizeObserver"), ev("document.querySelectorAll('.upanel').length"))

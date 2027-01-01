@@ -1,0 +1,67 @@
+"""Bateria de regressão do combate: roda todos os cenários e diz se pode publicar.
+Uso: python3 /tmp/vila/bateria.py   (monte antes com python3 /tmp/vila/montar_pagina.py)
+Termina com 'bateria ok' ou 'bateria FALHOU: ...'. Nada é publicado nem marcado Feita com falha."""
+import subprocess, sys
+TESTES = ['c_toque', 'c_bg3a', 'c_bg3b', 'c_bg3c', 'c_bg3d', 'c_fogo', 'c_fogopassa', 'c_bencao', 'c_final',
+          'c_ui', 'c_ui2', 'c_giro', 'c_zoom', 'c_arvore', 'c_esc1', 'c_esc2', 'c_esc3', 'c_esc7', 'c_esc9',
+          'c_batalha', 'c_esc_stress']
+TESTES += ['c_trocar', 'c_fichas', 'c_fichas_batalha', 'c_alcance', 'c_condicoes', 'c_efeitos', 'c_areas', 'c_mesa']
+TESTES += ['c_agarrar', 'c_empurrar', 'c_saltar', 'c_ajudar', 'c_preparar', 'c_duasarmas', 'c_arremesso', 'c_desarmado',
+           'c_objeto', 'c_cobertura', 'c_queda']
+TESTES += ['c_reacoes', 'c_momentos', 'c_preparar_area', 'c_criaturas', 'c_criaturas_regras', 'c_maos', 'c_investida']
+TESTES += ['c_formacao', 'c_formacao_tela', 'c_miniatura']   # etapa 5b: preparação e bonecos montados com as peças do app
+TESTES += ['c_luz', 'c_tempo']   # etapa 5c: luz e escuridão, tempo
+TESTES += ['c_truques1', 'c_truques2', 'c_truques3', 'c_truques4', 'c_truques5']   # etapa 6: truques
+TESTES += ['c_inicio_tela', 'c_mapa_etapa6']   # tela inicial e mapas de teste (um por etapa)
+TESTES += ['c_magias1', 'c_magias2', 'c_mapa_etapa7', 'c_mapa_etapa7_tela']   # etapa 7: magias de 1º círculo e espaço maior
+TESTES += ['c_ajustes1', 'c_jogada', 'c_magias3', 'c_magias4', 'c_magias5', 'c_reacao_circulo_tela', 'c_magias6', 'c_caos_tela', 'c_catapulta', 'c_magias7']   # ajustes pedidos pelo Gabriel em 14/12/2026 (registro, card da magia, confirmação, efeitos)
+TESTES += ['c_magias8', 'c_magias8_tela', 'c_magias9', 'c_magias9_tela', 'c_magias10', 'c_magias11', 'c_magias11_tela']   # etapa 7, 7ª e 8ª partes: Comando, Santuário, Spray de Cores, Amizade Animal, Salto, Proteção, Duelo Compelido, Bom Fruto, Elo Bestial, Detectar Magia, Detectar o Bem e o Mal, Criar ou Destruir Água
+TESTES += ['c_magias12', 'c_magias13', 'c_mapa_etapa7_imagem', 'c_mapa_etapa7_corvo']   # etapa 7, 10ª e 11ª partes: Imagem Silenciosa e Servo Invisível; arte do corvo
+TESTES += ['c_mapa_etapa7f_formacao']   # etapa 7, 12ª parte: Armadilha (preparação com pergunta ao mestre, gatilho, Arcanismo)
+TESTES += ['c_mapa_etapa7g_formacao']   # etapa 7, 13ª parte: Encontrar Familiar (forma na preparação, turno próprio, toque pelo familiar)
+TESTES += ['c_mapa_etapa8a', 'c_mapa_etapa8a_tela']   # etapa 8, 1ª parte: Raio Ardente, Flecha Ácida, Despedaçar, Chamuscador, Bolas de Neve, Cegueira/Surdez, Imobilizar Pessoa
+TESTES += ['c_mapa_etapa8b', 'c_mapa_etapa8b_tela', 'c_invisiveis', 'c_invisiveis_tela', 'c_mapa_etapa8c', 'c_mapa_etapa8c_tela', 'c_mapa_etapa8d', 'c_mapa_etapa8d_tela', 'c_mapa_etapa8e', 'c_mapa_etapa8e_tela', 'c_mapa_etapa8f', 'c_mapa_etapa8f_tela', 'c_mapa_etapa8f_revisao', 'c_mapa_etapa8g', 'c_mapa_etapa8g_tela', 'c_mapa_etapa8g_revisao', 'c_mapa_etapa8h', 'c_mapa_etapa8h_tela', 'c_mapa_etapa8h_revisao', 'c_mapa_etapa8i', 'c_mapa_etapa8i_tela', 'c_mapa_etapa8i_revisao', 'c_mapa_etapa8j', 'c_mapa_etapa8j_tela', 'c_mapa_etapa8k', 'c_mapa_etapa8k_tela', 'c_mapa_etapa8k_revisao', 'c_mapa_etapa8l', 'c_mapa_etapa8l_tela', 'c_mapa_etapa8m', 'c_mapa_etapa8m_tela', 'c_mapa_etapa8n', 'c_mapa_etapa8n_tela', 'c_mapa_etapa8o', 'c_mapa_etapa8o_tela', 'c_mapa_etapa8o_revisao']   # etapa 8, da 2ª parte em diante (um mapa por parte; os _revisao são os achados da revisão do Opus)
+TESTES += ['c_mapa_etapa9a', 'c_mapa_etapa9a_tela', 'c_mapa_etapa9b', 'c_mapa_etapa9b_tela', 'c_mapa_etapa9b_revisao', 'c_mapa_etapa9c', 'c_mapa_etapa9c_tela', 'c_mapa_etapa9d', 'c_mapa_etapa9d_tela', 'c_mapa_etapa9e', 'c_mapa_etapa9e_tela', 'c_mapa_etapa9f', 'c_mapa_etapa9f_tela', 'c_mapa_etapa9g', 'c_mapa_etapa9g_tela', 'c_mapa_etapa9h', 'c_mapa_etapa9h_tela', 'c_mapa_etapa9i', 'c_mapa_etapa9i_tela', 'c_mapa_etapa9g_raio']   # etapa 9: magias de 3º círculo
+TESTES += ['c_mapa_etapa10a', 'c_mapa_etapa10a_tela', 'c_mapa_etapa10b', 'c_mapa_etapa10b_tela']   # etapa 10: Guerreiro e Bárbaro
+TESTES += ['c_mapa_etapa10c', 'c_mapa_etapa10c_tela']
+TESTES += ['c_mapa_etapa10d', 'c_mapa_etapa10d_tela']
+TESTES += ['c_mapa_etapa10e', 'c_mapa_etapa10e_tela']
+TESTES += ['c_mapa_etapa10f', 'c_mapa_etapa10f_tela']
+extra = [t for t in sys.argv[1:] if t not in TESTES]  # cenários novos da etapa (nomes sem .py)
+falhas = []
+# contas das fichas, sem navegador: os 5 heróis e todas as combinações de raça, classe, subclasse e nível
+for nd in ('t_fichas', 't_blocos'):
+    p = subprocess.run(['node', '/tmp/vila/%s.js' % nd], capture_output=True, text=True)
+    print(('OK      ' if p.returncode == 0 else 'FALHOU  ') + nd + ' (node)')
+    if p.returncode:
+        falhas.append(nd); print((p.stdout + p.stderr)[:1500])
+for t in TESTES + extra:
+    try:
+        p = subprocess.run(['python3', '/tmp/vila/teste.py', '/tmp/vila/teste.html', '/tmp/vila/ui/b_%s.png' % t,
+                            '/tmp/vila/%s.py' % t], capture_output=True, text=True, timeout=1200)
+        out, rc = p.stdout + p.stderr, p.returncode
+    except subprocess.TimeoutExpired:
+        out, rc = 'travou (tempo esgotado)', 1
+    ruins = [l for l in out.splitlines() if 'GPU stall' not in l and
+             (l.startswith('ERR ') or l.startswith('error ') or 'Traceback' in l or 'travou' in l)]
+    ok = not ruins and rc == 0
+    print(('OK      ' if ok else 'FALHOU  ') + t)
+    if not ok:
+        falhas.append(t)
+        for l in ruins[:6]: print('        ' + l[:200])
+print('bateria ok' if not falhas else 'bateria FALHOU: ' + ', '.join(falhas))
+sys.exit(1 if falhas else 0)
+TESTES += ['c_mapa_etapa10g', 'c_mapa_etapa10g_tela']
+TESTES += ['c_mapa_etapa11a', 'c_mapa_etapa11a_tela']
+TESTES += ['c_mapa_etapa11b', 'c_mapa_etapa11b_tela']
+TESTES += ['c_mapa_etapa11c', 'c_mapa_etapa11c_tela']
+TESTES += ['c_mapa_etapa12a', 'c_mapa_etapa12a_tela']
+TESTES += ['c_mapa_etapa12b', 'c_mapa_etapa12b_tela']
+TESTES += ['c_mapa_etapa12c', 'c_mapa_etapa12c_tela']
+TESTES += ['c_mapa_etapa13a', 'c_mapa_etapa13a_tela']
+TESTES += ['c_mapa_etapa14a', 'c_mapa_etapa14a_tela']
+TESTES += ['c_mapa_etapa15a', 'c_mapa_etapa15a_tela']
+TESTES += ['c_mapa_etapa16a', 'c_mapa_etapa16a_tela']
+TESTES += ['c_mapa_etapa17a', 'c_mapa_etapa17a_tela']
+TESTES += ['c_mapa_etapa17b', 'c_mapa_etapa17b_tela']
+TESTES += ['c_mapa_etapa17c', 'c_mapa_etapa17c_tela']

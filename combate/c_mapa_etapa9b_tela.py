@@ -1,0 +1,16 @@
+# Etapa 9 (2ª parte): telas: Lentidão, Medo e Padrão Hipnótico
+exec(open('/tmp/vila/c_acao_base.py').read())
+TAM=ev("window.innerWidth")
+def foto(nome): pg.screenshot(path='/tmp/vila/ui/%s_%d.png'%(nome,TAM))
+ev("__G.rapido()")
+N={'Maga':0,'Guerreiro':1,'Goblin A':2,'Goblin B':3,'Goblin C':4}
+G("G.U[0].slots={1:4,2:9,3:4,4:2};G.U[0].slotsMax={1:4,2:9,3:4,4:2}")
+G("G.U.forEach(function(u,i){if(i>1){u.hp=u.hpMax=200}})")
+poe('Guerreiro',1,1); poe('Goblin A',6,5); poe('Goblin B',7,5); poe('Goblin C',10,8)
+vez('Maga'); d20(1,1,1)
+Ga("await G.conjurar(G.U[0],'lentidao',G.U[2],null,{alvos:[G.U[2],G.U[3],G.U[4]]})"); G("G.menu()"); espera(600); foto('e9b_lentidao')
+G("G.fimConc(G.U[0],'t')"); G("G.U[0].acao=true;G.U[0].bonus=true"); G("G.U[2].luzes=[{tipo:'tocha'}]"); poe('Goblin A',5,5); poe('Goblin B',6,5)
+d20(1,1); Ga("await G.conjurar(G.U[0],'medo',null,[9,5],null)"); espera(900); foto('e9b_medo')
+G("G.fimConc(G.U[0],'t')"); G("G.U[0].acao=true"); poe('Goblin A',8,4); poe('Goblin B',9,5)
+d20(1,1); Ga("await G.conjurar(G.U[0],'padrao-hipnotico',null,[8,5],null)"); G("G.menu()"); espera(900); foto('e9b_padrao')
+print('fotos feitas', TAM)

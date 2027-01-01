@@ -1,0 +1,40 @@
+# Etapa 5c (2ª parte): chuva forte, neve e névoa: levemente obscurecido, Máscara da Natureza, a chuva apaga chama aberta, o desenho
+exec(open('/tmp/vila/c_acao_base.py').read())
+def tempo(v=None): return ev("__G.tempo(%s)"%(json.dumps(v) if v else ''))
+so('Senna','Pip','Goblin')
+confere('começa limpo', tempo(), 'limpo')
+# levemente obscurecido: passiva -5 e Procurar com desvantagem
+poe('Senna',3,9); poe('Goblin',6,9); poe('Pip',4,7)
+pp=G("return G.U[5].fi.pp")
+confere('limpo: passiva normal', G("return G.ppDe(G.U[5],G.U[3])"), pp)
+for t in ('chuva','neve','nevoa'):
+    tempo(t); confere(t+': passiva -5', G("return G.ppDe(G.U[5],G.U[3])"), pp-5)
+    confere(t+': motivo', G("return G.obscuroPara(G.U[5],G.U[3])"), {'chuva':'chuva forte','neve':'neve','nevoa':'névoa'}[t])
+confere('opções acompanham', ev("document.querySelector('#tempoSel [aria-pressed=true]').textContent"), 'Névoa')
+# Máscara da Natureza: na névoa, a elfa da floresta se esconde mesmo à vista
+confere('Máscara da Natureza na névoa', G("return G.folhagem(G.U[3],G.U[3])"), True)
+confere('ninguém vê a Senna para impedir esconder', G("return G.vistoPor(G.U[3]).length"), 0)
+tempo('limpo'); confere('no tempo limpo, à vista', G("return G.vistoPor(G.U[3]).length")>0, True)
+# Procurar com desvantagem na neve
+tempo('neve'); G("G.U[5].ef.escondido={cd:30,x:6,z:9}"); d20([5,18])
+Ga("await G.procurar(G.U[3])")
+confere('Procurar com desvantagem (rolou o menor)', ev("[].some.call(document.querySelectorAll('#reg li'),function(l){return /Senna procura \\(Percepção /.test(l.textContent)})"), True)
+G("delete G.U[5].ef.escondido")
+# chuva forte: apaga tocha e vela (a lanterna fica), apaga o fogo do mapa e não deixa acender
+tempo('limpo'); G("var u=G.U[4];u.rec.tocha=2;u.rec.lanterna=1;G.acendeLuz(u,'tocha');G.LUZ_CHAO().push({x:7,z:7,tipo:'vela',dono:u});G.acende(7,12)")
+confere('fogo aceso antes', G("return Object.keys(G.FOGO).length>0"), True)
+tempo('chuva')
+confere('tocha apagada', ev("__G.U[4].luzes.length"), 0); confere('vela no chão apagada', ev("__G.luzChao()"), [])
+confere('fogo do mapa apagado', G("return Object.keys(G.FOGO).length"), 0)
+confere('não pega fogo na chuva', G("return G.acende(8,13)"), False)
+vez('Pip'); confere('tocha não acende na chuva', item('Acender tocha')[0], False)
+confere('motivo', item('Acender tocha')[2], 'A chuva forte apaga chama aberta: só a lanterna (fechada) acende.')
+G("G.U[4].rec.tocha=0");G("G.menu()")
+confere('a lanterna acende', item('Acender lanterna')[0], True)
+# o desenho: uma camada em pixel por cima do mapa, na escala dos pixels do mapa
+espera(400)
+confere('camada da chuva', ev("(function(){var c=document.querySelector('canvas.clima');return !!c&&!c.hidden&&c.width>0})()"), True)
+tela('tempo_chuva')
+tempo('neve'); espera(400); tela('tempo_neve')
+tempo('nevoa'); espera(400); tela('tempo_nevoa')
+tempo('limpo'); espera(300); confere('limpo esconde a camada', ev("document.querySelector('canvas.clima').hidden"), True)

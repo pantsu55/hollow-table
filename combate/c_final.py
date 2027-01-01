@@ -1,0 +1,7 @@
+exec(open('/tmp/vila/c_base.py').read())
+vez('Senna'); espera(900)
+ev("__G.forca(function(G){G.U.forEach(function(u){if(u.team==='b'&&u.name!=='Goblin'){u.hp=0;u.morto=true;u.spr.visible=false}});G.orderBar()})")
+g=U('Goblin'); ev("__G.forca(function(G){var o=G.U.filter(function(u){return u.name==='Goblin'})[0];o.hp=1})")
+ev("(function(){var R=__G.R5,f=R.d20;R.d20=function(v){R.d20=f;var r=f(v);r.v=20;return r}})()")
+escolhe('Ação','Atacar','Arco Longo'); toca(g['x'],g['z']); pronto(); espera(1500)
+pg.screenshot(path='/tmp/vila/ui/final.png'); print(ev('__G.estado()'))

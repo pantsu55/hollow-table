@@ -1,0 +1,8 @@
+exec(open('/tmp/vila/c_base.py').read())
+vez('Senna'); espera(900)
+escolhe('Ação'); espera(200)
+bb=ev("(function(){var b=[].filter.call(document.querySelectorAll('#cmd .ci'),function(b){return /Disparada/.test(b.textContent)})[0].getBoundingClientRect();return [b.left+40,b.top+10]})()")
+pg.mouse.move(bb[0],bb[1]); espera(250); pg.screenshot(path='/tmp/vila/ui/nota_hover.png')
+print('nota:', ev("document.querySelector('#cmd .aj').className+' | '+document.querySelector('#cmd .aj').textContent"))
+pg.mouse.move(600,100); espera(200)
+print('nota depois:', ev("document.querySelector('#cmd .aj').className"))

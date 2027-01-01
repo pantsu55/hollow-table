@@ -1,0 +1,17 @@
+exec(open('/tmp/vila/c_base.py').read())
+vp=pg.viewport_size; tag='%dx%d'%(vp['width'],vp['height'])
+def foto(n): pg.screenshot(path='/tmp/vila/ui/%s_%s.png'%(tag,n))
+def tela(x,z):
+    return ev("""__G.forca(function(G){var V=G.V,v=new THREE.Vector3(V.WX(%d)+.5,G.H(%d,%d)*V.LV+.4,V.WZ(%d)+.5).project(V.cam),r=V.renderer.domElement.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]})"""%(x,x,z,z))
+ev('__G.rapido()')  # volta ao normal para ver os dados
+vez('Senna'); espera(900)
+foto('1_menu')
+escolhe('Ação'); espera(200); foto('2_acao')
+escolhe('Atacar','Arco Longo'); espera(300)
+r=U('Capitão Rask'); p=tela(r['x'],r['z']); pg.mouse.move(p[0],p[1]); espera(300); foto('3_mira')
+pg.mouse.click(p[0],p[1]); espera(1700); foto('4_dado')
+espera(900); foto('5_numero')
+pronto(); espera(300); foto('6_depois')
+ev("document.querySelector('#bLog').click()"); espera(400); foto('7_registro')
+ev("document.querySelector('#bLog').click()"); ev("document.querySelector('#bOpc').click()"); espera(200); foto('8_opcoes')
+ev("document.querySelector('#bOpc').click()")

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Construtor de mapas</title>
+<meta name="claude:search" content="Construtor de mapas de batalha para RPG de mesa, em arte de pixel e visão inclinada, como um jogo tático. A pessoa sorteia ou desenha vilarejos, cidades, masmorras, cavernas, florestas e tavernas, põe casas, árvores e móveis, gira a câmera e testa uma batalha no mapa. Tela escura com molduras douradas finas.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="fontes.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div id="app" class="no-inicio">
+  <div id="palco" class="palco"></div>
+  <div class="vinheta"></div>
+
+  <header id="topo">
+    <button class="ic" id="bInicio" title="Meus mapas" aria-label="Meus mapas"></button>
+    <label class="placa nome"><input id="nome" maxlength="60" aria-label="Nome do mapa" autocomplete="off" spellcheck="false"><small id="salvo"></small></label>
+    <span class="mola"></span>
+    <button class="ic" id="bDesfaz" title="Desfazer (Ctrl+Z)" aria-label="Desfazer"></button>
+    <button class="ic" id="bRefaz" title="Refazer (Ctrl+Y)" aria-label="Refazer"></button>
+    <button class="ic" id="bVer" title="Luz e visão" aria-label="Luz e visão" aria-expanded="false"></button>
+    <button class="ic" id="bMais" title="Guardar, copiar e baixar" aria-label="Guardar, copiar e baixar" aria-expanded="false"></button>
+    <button class="bt ouro" id="bTesta"></button>
+  </header>
+
+  <aside id="cam">
+    <button class="ic" id="cCentro" title="Mapa inteiro" aria-label="Mapa inteiro"></button>
+    <button class="ic" id="cEsq" title="Girar (Q)" aria-label="Girar para a esquerda"></button>
+    <button class="ic" id="cDir" title="Girar (E)" aria-label="Girar para a direita"></button>
+    <button class="ic" id="cMais" title="Aproximar" aria-label="Aproximar"></button>
+    <button class="ic" id="cMenos" title="Afastar" aria-label="Afastar"></button>
+    <i></i>
+    <button class="ic liga" id="cTelhado" aria-pressed="true"></button>
+    <button class="ic liga" id="cCopas" aria-pressed="true"></button>
+  </aside>
+
+  <p id="dica" role="status"></p>
+  <aside id="cartao" class="placa" hidden></aside>
+  <div id="pVer" class="placa menu" hidden></div>
+  <div id="pMais" class="placa menu" hidden></div>
+  <div id="base">
+    <div id="bandeja" class="placa" hidden></div>
+    <nav id="doca" class="placa" aria-label="Ferramentas"></nav>
+  </div>
+  <div id="sorteio" class="placa" hidden></div>
+  <div id="aviso" role="status" hidden></div>
+
+  <main id="inicio">
+    <div class="dentro">
+      <header><h1>Construtor de mapas</h1><p>Escolha um tipo e o mapa sai pronto. Sorteie quantas vezes quiser e depois mude o que não agradar.</p></header>
+      <section><div id="tipos" class="tipos"></div></section>
+      <section id="meus" hidden><h2>Meus mapas</h2><div id="lista" class="lista"></div></section>
+      <footer><button class="bt" id="bAbre">Abrir um mapa guardado</button><input type="file" id="arq" accept=".json,application/json" hidden></footer>
+    </div>
+  </main>
+  <div id="cola" class="fundo" hidden></div>
+  <div id="batalha" hidden></div>
+  <p id="carrega">Preparando a arte…</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="mapa.js"></script>
+<script src="arte.js"></script>
+<script src="moveis.js"></script>
+<script src="motor.js"></script>
+<script src="gera.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

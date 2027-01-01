@@ -1,0 +1,13 @@
+# Etapa 12 (2ª parte): telas: menu do patrulheiro e a pergunta do enxame
+exec(open('/tmp/vila/c_acao_base.py').read())
+TAM=ev("window.innerWidth")
+def foto(nome): pg.screenshot(path='/tmp/vila/ui/%s_%d.png'%(nome,TAM))
+ev("__G.rapido()")
+G("G.U.forEach(function(u){if(u.team==='b')u.hp=u.hpMax=200})")
+vez('Enxame'); G("G.menu()"); espera(2000); foto('e12b_menu')
+ev("__G.reacoes(null)")
+ev("""(function(){var g=__G.forca(function(g){return g});var o=window.R5.d20;var a=g.U.filter(function(u){return u.name==='Enxame'})[0],t=g.U.filter(function(u){return u.name==='Goblin G'})[0];t.ca=1;t.fi.ca=1;window.__p=g.atacar(a,t,a.fi.armas[0])})();null"""); espera(3000); foto('e12b_destruir')
+confere('a pergunta aparece', ev("document.querySelectorAll('#reage button').length")>0, True)
+def dentro(sel): return ev("(function(){return [].every.call(document.querySelectorAll(%s),function(b){var r=b.getBoundingClientRect();if(!r.width)return true;return r.left>=0&&r.right<=innerWidth+1})})()"%json.dumps(sel))
+confere('os botões cabem na largura', dentro('#reage button, #menu button'), True)
+print('fotos feitas', TAM)

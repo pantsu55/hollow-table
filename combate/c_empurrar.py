@@ -1,0 +1,50 @@
+# Empurrar e Derrubar: do telhado (3 m: 1d6 e caído), da beirada baixa (sem dano), da torre, para o rio, para o fogo;
+# parede ou alguém atrás impedem (só derrubar); o empurrão não provoca ataque de oportunidade
+exec(open('/tmp/vila/c_acao_base.py').read())
+so('Zarek','Senna','Goblin'); pv('Goblin',60); pv('Capitão Rask',60)
+def destino(): return G("return G.textoDestino(G.destinoEmpurrao(G.U[0],G.U[5]))")
+# 1) do alto do telhado (cumeeira, 5 níveis) para o chão (1): 3 m de queda
+vez('Zarek'); poe('Zarek',2,2); poe('Goblin',1,2); poe('Senna',6,12); G("G.menu()")
+confere('Empurrar no menu', item('Empurrar')[:2], [True,'1,5 m'])
+escolhe('Empurrar'); confere('prévia do telhado', G("return G.modo().prevDe(G.U[5])"), '66% de vencer (Atletismo +6 contra Acrobacia +2) · cai 3 m (1d6 e fica caído)')
+tela('empurrar1')
+d20(15,3); toca(1,2); pronto(); novos()
+g=U('Goblin'); confere('caiu do telhado', (g['x'],g['z']), (0,2)); confere('1d6 da queda', 54<=g['hp']<=59, True); confere('caído', 'caido' in g['ef'], True)
+# 2) da beirada (4,5 níveis) para o chão: 2,6 m, sem dano e de pé
+poe('Zarek',2,1); poe('Goblin',1,1); G("G.tiraEf(G.U[5],'caido');G.menu()")
+confere('prévia da beirada', destino(), 'cai 2,6 m (menos de 3 m: sem dano)')
+hp0=U('Goblin')['hp']; d20(15,3); escolhe('Empurrar'); toca(1,1); pronto(); novos()
+g=U('Goblin'); confere('desceu sem dano', ((g['x'],g['z']), g['hp']==hp0, 'caido' in g['ef']), ((0,1),True,False))
+# 3) para o rio: cai na água e precisa nadar (cada casa custa o dobro)
+vez('Zarek'); poe('Zarek',7,10); poe('Goblin',8,10); G("G.menu()")
+confere('prévia do rio', destino(), 'vai para a água')
+d20(15,3); escolhe('Empurrar'); toca(8,10); pronto(); novos()
+g=U('Goblin'); confere('no rio', (g['x'],g['z'],G("return !!G.info(9,10).agua")), (9,10,True))
+confere('nadar custa o dobro', G("var c=G.caminhosDe(G.U[5]);return c['9,11']&&c['9,11'].custo"), 2)
+tela('empurrar_rio')
+# 4) para o fogo: caixote em chamas (1 nível acima), 1d10 de fogo
+G("G.acende(3,4)"); poe('Zarek',1,4); poe('Goblin',2,4); G("G.menu()")
+confere('prévia do fogo', destino(), 'vai para o fogo (1d10)')
+hp0=U('Goblin')['hp']; d20(15,3); escolhe('Empurrar'); toca(2,4); pronto(); novos()
+g=U('Goblin'); confere('em cima do caixote em chamas', (g['x'],g['z']), (3,4)); confere('1d10 de fogo', 1<=hp0-g['hp']<=10, True)
+tela('empurrar_fogo')
+# 5) parede atrás: não empurra, mas derruba
+vez('Zarek'); poe('Zarek',6,3); poe('Goblin',5,3); G("G.menu()")
+confere('parede atrás', destino(), 'não sai do lugar: tem uma parede atrás')
+e=item('Empurrar'); confere('Empurrar apagado', (e[0], 'parede' in e[2]), (False,True)); confere('Derrubar aceso', item('Derrubar')[0], True)
+escolhe('Derrubar'); confere('prévia do derrubar', G("return G.modo().prevDe(G.U[5])"), '66% de vencer (Atletismo +6 contra Acrobacia +2) · fica caído')
+d20(15,3); toca(5,3); pronto(); novos(); confere('derrubado', 'caido' in ef('Goblin'), True)
+confere('caído não aparece para derrubar de novo', item('Derrubar')[0], False)
+# 6) alguém atrás impede
+vez('Zarek'); G("G.tiraEf(G.U[5],'caido')"); poe('Zarek',6,7); poe('Goblin',7,7); poe('Senna',8,7); G("G.menu()")
+confere('Senna atrás', destino(), 'não sai do lugar: Senna está atrás')
+# 7) empurrão não provoca ataque de oportunidade (Senna, sem arma de perto, ameaça com o ataque desarmado)
+poe('Senna',6,6); G("G.menu()"); hp0=U('Goblin')['hp']
+d20(15,3); escolhe('Empurrar'); toca(7,7); pronto(); novos()
+confere('saiu do alcance da Senna sem ataque', ((U('Goblin')['x'],U('Goblin')['z']), U('Goblin')['hp']==hp0, G("return G.U[3].reacao")), ((8,7),True,True))
+# 8) da torre (7 níveis) para o caixote baixo (2): 3,8 m, 1d6 e caído
+vez('Zarek'); poe('Zarek',13,1); poe('Goblin',4,12); G("G.menu()")
+escolhe('Empurrar'); confere('prévia da torre', G("return G.modo().prevDe(G.U[7])"), '57% de vencer (Atletismo +6 contra Atletismo +4) · cai 3,8 m (1d6 e fica caído)')
+d20(15,3); toca(13,2); pronto(); novos()
+r=U('Capitão Rask'); confere('caiu da torre', ((r['x'],r['z']), 54<=r['hp']<=59, 'caido' in r['ef']), ((13,3),True,True))
+tela('empurrar_torre')

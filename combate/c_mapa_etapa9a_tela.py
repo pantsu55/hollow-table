@@ -1,0 +1,17 @@
+# Etapa 9 (1ª parte): telas: Relâmpago, Destruição Cegante e Contramágica
+exec(open('/tmp/vila/c_acao_base.py').read())
+TAM=ev("window.innerWidth")
+def foto(nome): pg.screenshot(path='/tmp/vila/ui/%s_%d.png'%(nome,TAM))
+ev("__G.rapido()")
+N={'Maga':0,'Guerreiro':1,'Goblin A':2,'Goblin B':3}
+G("G.U[0].slots={1:4,2:9,3:4,4:2};G.U[0].slotsMax={1:4,2:9,3:4,4:2}")
+G("G.U.forEach(function(u,i){if(i>1){u.hp=u.hpMax=200}});G.U[3].fi.magias=[]")
+poe('Goblin A',7,5); poe('Goblin B',11,5); poe('Guerreiro',4,8)
+vez('Maga'); d20(1,1)
+Ga("await G.conjurar(G.U[0],'relampago',null,[4,5],null)"); espera(500); foto('e9a_relampago'); espera(1200)
+G("G.U[0].bonus=true"); poe('Goblin A',4,5)
+Ga("await G.conjurar(G.U[0],'destruicao-cegante',null,null,null)"); G("G.menu()"); espera(500); foto('e9a_cegante')
+d20(15,1); Ga("await G.atacar(G.U[0],G.U[2],G.U[0].fi.armas[0])"); espera(900); foto('e9a_cego')
+G("G.fimConc(G.U[0],'t')"); poe('Goblin B',9,5); G("G.U[3].fi.magias=['contramagica'];G.U[3].slots={3:1}")
+d20(20,20,20); Ga("await G.conjurar(G.U[0],'raio-ardente',G.U[2],null,null)"); espera(300); foto('e9a_contra')
+print('fotos feitas', TAM)

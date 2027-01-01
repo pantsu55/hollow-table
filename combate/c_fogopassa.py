@@ -1,0 +1,7 @@
+exec(open('/tmp/vila/c_base.py').read())
+ev("__G.forca(function(G){G.acende(5,2);G.acende(5,1)})")
+setu('Zarek','u.x=u.px=4;u.z=u.pz=2;u.py=G.H(4,2)')
+vez('Zarek'); escolhe('Mover')
+cs=ev('(function(){var c=__G.caminhos(),o={};for(var k in c)o[k]=[c[k].custo,c[k].fogo,c[k].testes];return o})()')
+print('   5,2:', cs.get('5,2'), ' 6,2:', cs.get('6,2'), ' 6,1:', cs.get('6,1'))
+hp0=U('Zarek')['hp']; toca(5,2); pronto(); novos(); print('   Zarek hp', hp0, '->', U('Zarek')['hp'], 'em', (U('Zarek')['x'],U('Zarek')['z']))

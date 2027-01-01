@@ -1,0 +1,26 @@
+# Investida, Bote, Investida Atropelante e Implacável (etapa 5)
+exec(open('/tmp/vila/c_acao_base.py').read())
+so('Zarek','Goblin'); pv('Zarek',300)
+vez('Zarek'); poe('Zarek',9,7); poe('Goblin',2,2)
+def cria(k,x,z,t='b'): return ev("__G.poeCriatura(%s,%d,%d,%s)"%(json.dumps(k),x,z,json.dumps(t)))
+def Uk(n): return "G.U.filter(function(o){return o.name===%s})[0]"%json.dumps(n)
+# 1) javali anda 4 casas em linha reta até o Zarek e acerta a presa: +1d6 e Força CD 11 ou cai
+jv=cria('cr_boar',3,7); vez(jv); G("G.menu()")
+d20(18,2); escolhe('Mover'); toca(8,7); pronto(); escolhe('Presa'); toca(9,7); pronto(); L=' '.join(ev('window.__LOG')[-8:]); novos()
+confere('Investida (dano extra e caído)', ('faz uma Investida' in L, 'Investida 1d6' in L, 'caido' in ef('Zarek')), (True, True, True))
+# 2) sem andar em linha reta, não tem Investida
+G("G.tiraEf(G.U[0],'caido')"); vez(jv); G("G.menu()"); n0=ev('window.__LOG.length'); d20(18); escolhe('Presa'); toca(9,7); pronto(); L=' '.join(ev('window.__LOG')[n0:]); novos()
+confere('sem Investida parado', 'Investida' in L, False)
+# 3) leão: Bote com a garra derruba e libera a mordida como ação bônus
+G("var u=%s;u.hp=0;u.morto=true;u.spr.visible=false;u.sh.visible=false"%Uk(jv))
+le=cria('cr_lion',3,7); vez(le); G("G.menu()")
+d20(18,2); escolhe('Mover'); toca(8,7); pronto(); escolhe('Garra'); toca(9,7); pronto(); novos()
+confere('caiu com o Bote', 'caido' in ef('Zarek'), True)
+it=item('Mordida (Bote)'); confere('mordida bônus no menu', bool(it) and it[0], True)
+hp0=U('Zarek')['hp']; d20(18); escolhe('Mordida (Bote)'); pronto(); novos()
+confere('mordida bônus', (U('Zarek')['hp']<hp0, U(le)['bonus']), (True, False))
+tela('bote')
+# 4) Implacável: 7 de dano ou menos que deixariam o javali com 0 PV o deixam com 1, uma vez
+j2=cria('cr_boar',3,9); G("var u=%s;u.hp=5"%Uk(j2)); Ga("await G.dano(%s,6,'cortante',G.U[0])"%Uk(j2))
+confere('implacável', G("var u=%s;return [u.hp,!!u.morto]"%Uk(j2)), [1, False])
+Ga("await G.dano(%s,3,'cortante',G.U[0])"%Uk(j2)); confere('só uma vez', G("var u=%s;return !!u.morto"%Uk(j2)), True)

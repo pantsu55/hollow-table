@@ -1,0 +1,11 @@
+exec(open('/tmp/vila/c_base.py').read())
+def tela3(x,y,z):
+    return ev("""(function(){var V=__V,v=new THREE.Vector3(%f,%f,%f).project(V.cam),r=V.renderer.domElement.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]})()"""%(x,y,z))
+setu('Ilyra','u.x=u.px=6;u.z=u.pz=6;u.py=G.H(6,6)')
+vez('Ilyra'); espera(1200)
+escolhe('Ação','Magia','Truques','Raio de Fogo')
+print('   objetos marcados:', ev("__G.forca(function(G){return null})"), ev("document.querySelector('#pede .ms').textContent"))
+p=ev("""(function(){var x=8,z=4,V=__V,wx=V.WX(x)+.5,wz=V.WZ(z)+.5,s=V.props.filter(function(p){return Math.abs(p.position.x-wx)<.01&&Math.abs(p.position.z-wz)<.01})[0];return [s.position.x,s.position.y+s.scale.y*.6,s.position.z]})()""")
+q=tela3(*p); print('   copa da árvore na tela:', q)
+pg.mouse.move(q[0],q[1]); espera(200); print('   prévia:', ev("document.querySelector('#pede .pv').textContent"))
+pg.mouse.click(q[0],q[1]); pronto(); novos()

@@ -1,0 +1,6 @@
+exec(open('/tmp/vila/c_base.py').read())
+espera(500)
+p0=ev("""__G.forca(function(G){var V=G.V,cam=V.cam,C=V.C;window.__P=[C.tx+Math.sin(C.az)*3,C.tz+Math.cos(C.az)*3];var v=new THREE.Vector3(__P[0],0,__P[1]).project(cam);return [v.x,v.y,C.az]})""")
+ev("__G.target.az+=0.3"); espera(1200)
+p1=ev("""__G.forca(function(G){var V=G.V,cam=V.cam,C=V.C;var v=new THREE.Vector3(__P[0],0,__P[1]).project(cam);return [v.x,v.y,C.az]})""")
+print('ponto embaixo: antes', p0, 'depois', p1, '=> x', 'esquerda' if p1[0]<p0[0] else 'direita')

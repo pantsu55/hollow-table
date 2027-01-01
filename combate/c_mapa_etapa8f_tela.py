@@ -1,0 +1,23 @@
+# Etapa 8 (6ª parte): telas (foto.py): Sopro do Dragão, Crescer Espinhos, Silêncio, Vínculo de Proteção e o card
+exec(open('/tmp/vila/c_acao_base.py').read())
+N={'Maga':0,'Clérigo':1,'Guerreiro':2,'Goblin A':3,'Goblin B':4,'Goblin arqueiro':5,'Zumbi':6}
+TAM=ev("window.innerWidth")
+def conj(quem,id,alvo=None,ponto=None,circ=0):
+    G("G.U[%d].circEsc=%s"%(N[quem],"{id:%s,c:%d}"%(json.dumps(id),circ) if circ else "null"))
+    Ga("await G.conjurar(G.U[%d],%s,%s,%s,null)"%(N[quem],json.dumps(id),'G.U[%d]'%N[alvo] if alvo else 'null',json.dumps(ponto) if ponto else 'null'))
+def ordem(*o): ev("window.__opcaoR=%s"%json.dumps(list(o)))
+def foto(nome): pg.screenshot(path='/tmp/vila/ui/%s_%d.png'%(nome,TAM))
+ev("__G.rapido()")
+for k in (0,1,2): G("G.U[%d].slots={1:4,2:9,3:3};G.U[%d].reacao=true"%(k,k))
+vez('Maga')
+ordem('fogo'); conj('Maga','sopro-dragao','Guerreiro'); espera(300)
+poe('Goblin A',6,6); poe('Goblin B',6,5); poe('Guerreiro',4,6)
+d20(5,5); Ga("G.U[2].acao=true;G.U[2].conc;G.exalaSopro(G.U[2],'sopro-exala',[7,6])"); espera(520); foto('e8f_sopro')
+espera(2500); G("G.fimConc(G.U[0],'solta')")
+vez('Maga'); conj('Maga','crescer-espinhos',None,[8,5]); espera(2600); foto('e8f_espinhos')
+G("G.fimConc(G.U[0],'solta')")
+conj('Clérigo','silencio',None,[8,5]); espera(2600); foto('e8f_silencio')
+G("G.fimConc(G.U[1],'solta')")
+conj('Clérigo','vinculo-protecao','Guerreiro'); espera(700); G("G.painel(G.U[2])"); foto('e8f_vinculo')
+G("G.U[1].bonus=true;G.U[1].acao=true;G.painel(G.U[1])"); G("G.cardMagia(G.U[1],'vinculo-protecao','',true)"); espera(200); foto('e8f_card')
+print('fotos feitas', TAM)

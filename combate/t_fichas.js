@@ -1,0 +1,107 @@
+/* Teste do conversor (node t_fichas.js): os 5 heróis com os números de sempre, e todas as combinações válidas. */
+'use strict';
+var F = require('./fichas.js'), ANT = require('./herois_antes.json'), fs = 0, erros = [], n = 0;
+function eq(onde, a, b) { var x = JSON.stringify(a), y = JSON.stringify(b); n++; if (x !== y) erros.push(onde + ': ' + x + ' devia ser ' + y) }
+function ord(x) { return x && x.slice().sort() }
+Object.keys(ANT).forEach(function (k) {
+  var a = ANT[k], f = R5.FICHAS[k];
+  ['nome', 'classe', 'time', 'nivel', 'pv', 'ca', 'desloc', 'prof', 'ini', 'pp', 'fem', 'mascara', 'extra', 'resist', 'furtivo', 'esquivaSobrenatural', 'escaladaLadra', 'colosso', 'discipuloVida', 'conjurador', 'espacos', 'livres', 'acoesExtras', 'texto'].forEach(function (c) { eq(k + '.' + c, f[c], a[c]) });
+  R5.ATR.forEach(function (x) { eq(k + '.' + x, f.atr[x], a.atr[x]); eq(k + '.salv ' + x, f.salvBonus[x], a.salvBonus[x]) });
+  Object.keys(a.per).forEach(function (x) { eq(k + '.per ' + x, f.per[x], a.per[x]) });
+  ['salv', 'pericias', 'especialista', 'magias', 'bonus'].forEach(function (c) { eq(k + '.' + c, ord(f[c]) || [], ord(a[c]) || []) });
+  Object.keys(a.recursos).forEach(function (x) { eq(k + '.rec ' + x, f.recursos[x], a.recursos[x]) });
+  eq(k + '.n armas', f.armas.length, a.armas.length);
+  a.armas.forEach(function (w, i) { ['id', 'nome', 'alcance', 'distancia', 'ataque', 'dano', 'tipo', 'anim', 'sutil', 'tiro'].forEach(function (c) { eq(k + '.' + w.nome + '.' + c, f.armas[i][c], w[c]) }) });
+});
+var D = CRIADOR5.D, tot = 0;
+function confere(cfg) {
+  tot++; var q = JSON.stringify(cfg), S, f;
+  try { S = F.monta(cfg); var p = F.problemas(S); if (p.length) erros.push(q + ' incompleta: ' + p.join(' ')); f = F.cria(cfg) } catch (e) { erros.push(q + ' quebrou: ' + e.stack.split('\n').slice(0, 3).join(' ')); return null }
+  function num(nome, v, a, b) { if (!(typeof v === 'number' && v >= a && v <= b && v === Math.floor(v))) erros.push(q + ' ' + nome + ' = ' + v) }
+  num('pv', f.pv, 4, 80); num('ca', f.ca, 8, 21); num('desloc', f.desloc, 25, 60); num('ini', f.ini, -2, 15); num('pp', f.pp, 6, 25);
+  R5.ATR.forEach(function (a) { num(a, f.atr[a], 4, 20); num('salv ' + a, f.salvBonus[a], -3, 10) });
+  if (!f.armas.length) erros.push(q + ' sem ataque');
+  f.armas.forEach(function (w) { num('ataque ' + w.nome, w.ataque, -2, 12); if (!/^\d+(d\d+)?([+-]\d+)?$/.test(w.dano)) erros.push(q + ' dano ' + w.nome + ' ' + w.dano); if (!w.distancia && !w.alcance) erros.push(q + ' sem alcance ' + w.nome); if (!w.tipo) erros.push(q + ' sem tipo ' + w.nome); R5.rolar(w.dano) });
+  if (f.magias) f.magias.forEach(function (m) { if (!R5.MAGIAS[m]) erros.push(q + ' magia ' + m) });
+  if (/undefined|NaN|null/.test(JSON.stringify(f))) erros.push(q + ' campo vazio: ' + JSON.stringify(f).match(/.{30}(undefined|NaN|null).{20}/)[0]);
+  return f;
+}
+/* 13 classes, as 109 subclasses, níveis 1 a 5 */
+D.classes.forEach(function (c) { c.subs.forEach(function (s) { for (var l = 1; l <= 5; l++) confere({ cls: c.k, sub: s.k, race: 'humano', sr: 'padrao', lvl: l }) }) });
+/* toda raça e sub-raça com toda classe, nos níveis 1, 3 e 5 */
+D.races.forEach(function (r) { (r.subs.length ? r.subs : [{ k: '' }]).forEach(function (s) { D.classes.forEach(function (c) { [1, 3, 5].forEach(function (l) { confere({ cls: c.k, race: r.k, sr: s.k, lvl: l }) }) }) }) });
+/* todo talento no 4º nível */
+D.feats.forEach(function (t) { confere({ cls: 'guerreiro', race: 'humano', sr: 'variante', lvl: 5, asi: { 4: { t: 'feat', f: t[0] } } }) });
+/* contas conferidas à mão no livro */
+function caso(cfg, quer) { var f = confere(cfg); if (f) Object.keys(quer).forEach(function (k) { eq(JSON.stringify(cfg) + ' ' + k, k === 'arma' ? [f.armas[0].nome, f.armas[0].ataque, f.armas[0].dano] : f[k], quer[k]) }) }
+caso({ cls: 'barbaro', race: 'meioorc', lvl: 1 }, { pv: 14, ca: 13, desloc: 30, arma: ['Machado Grande', 5, '1d12+3'] });
+caso({ cls: 'barbaro', sub: 'berserker', race: 'meioorc', lvl: 5 }, { desloc: 40, extra: 2 });
+caso({ cls: 'paladino', race: 'anao', sr: 'montanha', lvl: 5 }, { ca: 19, desloc: 25, resist: ['veneno'], espacos: { 1: 4, 2: 2 }, extra: 2 });
+caso({ cls: 'bruxo', sub: 'corruptor', race: 'tiferino', sr: 'asmodeus', lvl: 5 }, { espacos: { 3: 2 }, pacto: 3 });
+caso({ cls: 'bruxo', sub: 'corruptor', race: 'tiferino', sr: 'asmodeus', lvl: 1 }, { espacos: { 1: 1 }, pacto: 1 });
+caso({ cls: 'monge', race: 'humano', sr: 'padrao', lvl: 5 }, { ca: 16, desloc: 40 });
+caso({ cls: 'mago', race: 'gnomo', sr: 'rochas', lvl: 3 }, { espacos: { 1: 4, 2: 2 } });
+caso({ cls: 'patrulheiro', race: 'humano', sr: 'padrao', lvl: 1 }, { espacos: undefined });
+caso({ cls: 'artifice', race: 'humano', sr: 'padrao', lvl: 5 }, { espacos: { 1: 4, 2: 2 } });
+caso({ cls: 'guerreiro', sub: 'eldritch', race: 'humano', sr: 'padrao', lvl: 5 }, { espacos: { 1: 3 } });
+caso({ cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 1 }, { pv: 12, arma: ['Espada Longa', 5, '1d8+3'] });
+/* revisão de 22/12/2026: cada magia do combate acha a sua no catálogo do criador pela chave do AUTO (slug do nome em inglês ou ck),
+   no mesmo círculo e com o mesmo tempo de conjuração. Sem isso a ficha feita no criador não recebe a magia, o card fica sem
+   texto e o Silêncio não sabe se ela é verbal (Riso Histérico de Tasha e Aumentar/Reduzir estavam assim) */
+var TEMPO_CAT = { acao: '1 ação', bonus: '1 ação bônus', reacao: '1 reação' };
+var RODADAS = { '1 rodada': 1, '1 minuto': 10, '10 minutos': 100, '1 hora': 600, '8 horas': 4800, '24 horas': 14400 };
+Object.keys(R5.MAGIAS).forEach(function (id) {
+  var mg = R5.MAGIAS[id]; if (mg.interna) return;
+  var k = Object.keys(F.AUTO).filter(function (x) { return F.AUTO[x] === id })[0], c = k && CRIADOR5.IX.sp[k];
+  if (!c) { erros.push('magia ' + id + ' (' + mg.en + ') não está no catálogo do criador: falta ck em R5.MAGIAS'); return }
+  eq('catálogo ' + id + ' círculo', c[2], mg.circ);
+  if (TEMPO_CAT[mg.tempo]) eq('catálogo ' + id + ' tempo', c[4], TEMPO_CAT[mg.tempo]);
+  /* revisão de 23/12/2026: o nome que o jogador vê na luta é o do criador, e concentração, prazo e alcance são os do catálogo */
+  eq('catálogo ' + id + ' nome', mg.nome, c[1].replace(/ \([^)]*\)$/, ''));
+  eq('catálogo ' + id + ' concentração', !!mg.conc, /C/.test(c[8]));
+  if ((mg.conc || mg.rod) && id !== 'golpe-certeiro') eq('catálogo ' + id + ' prazo em rodadas', mg.rod, RODADAS[c[7]]);   /* Golpe Certeiro: o próprio efeito acaba no fim do turno seguinte */
+  var mt = /^([\d,]+) m$/.exec(c[5]), alvo = /^(inimigo|aliados?|ponto|lugar|casa)$/.test(mg.alvo);
+  if (mt && alvo) eq('catálogo ' + id + ' alcance', mg.alcance, Math.round(parseFloat(mt[1].replace(',', '.')) / 0.3));
+  if (c[5] === 'Toque' && alvo) eq('catálogo ' + id + ' toque', mg.alcance, 5);
+});
+/* efeitos visuais: todo nome usado no jogo e nas magias existe em fx/meta.json (um nome errado não dá erro, só não aparece: a Teia estava assim) */
+var fs0 = require('fs'), META = JSON.parse(fs0.readFileSync(__dirname + '/fx/meta.json', 'utf8')), JOGO = fs0.readFileSync(__dirname + '/jogo.js', 'utf8'), usados = {};
+(JOGO.match(/\bfx\('[a-z_]+'/g) || []).forEach(function (x) { usados[x.slice(4, -1)] = 'jogo.js' });
+Object.keys(R5.MAGIAS).forEach(function (id) { var m = R5.MAGIAS[id]; [m.fx, m.fxP, m.fxChao, m.impacto, m.fxS && m.fxS[0], m.condAlvo && m.condAlvo.fx].forEach(function (x) { if (x) usados[x] = 'magia ' + id }) });
+Object.keys(usados).forEach(function (x) { eq('efeito visual ' + x + ' (' + usados[x] + ')', !!META[x], true) });
+eq('bardo do criador com Riso Histérico de Tasha', F.cria({ cls: 'bardo', race: 'humano', sr: 'padrao', lvl: 1, magias: ['hideous-laughter'] }).magias.indexOf('riso-historico') >= 0, true);
+eq('feiticeiro do criador com Aumentar/Reduzir', F.cria({ cls: 'feiticeiro', race: 'humano', sr: 'padrao', lvl: 3, magias: ['enlarge-reduce'] }).magias.indexOf('aumentar-reduzir') >= 0, true);
+/* etapa 10: Mestre da Batalha (d8, 4 dados, CD 8 + proficiência + Força ou Destreza) e os estilos de luta que valem no combate */
+caso({ cls: 'guerreiro', sub: 'mestre', race: 'humano', sr: 'padrao', lvl: 5 }, { dadoSup: 8, cdManobra: 15 });
+eq('Mestre da Batalha, dados no 5º nível', F.cria({ cls: 'guerreiro', sub: 'mestre', race: 'humano', sr: 'padrao', lvl: 5 }).recursos.superioridade, 4);
+[['grande', 'armasGrandes'], ['protecao', 'protecao'], ['interceptacao', 'interceptacao'], ['arremesso', 'arremesso'], ['desarmado', 'estiloDesarmado']].forEach(function (e) {
+  var f = F.cria({ cls: 'guerreiro', sub: 'campeao', race: 'humano', sr: 'padrao', lvl: 5, ch: { estg: [e[0]] } });
+  ['armasGrandes', 'protecao', 'interceptacao', 'arremesso', 'estiloDesarmado'].forEach(function (k) { eq('estilo ' + e[0] + ' ' + k, !!f[k], k === e[1]) });
+  eq('estilo ' + e[0] + ' desarmado', f.desarmado.dano, e[0] === 'desarmado' ? '1d6+4' : '5');   /* com escudo e arma: d6 */
+});
+/* etapa 10, 3ª parte: o que cada subclasse dá à ficha, do 3º nível em diante (no 1º, nada) */
+function sub10(cls, sub, lvl, ch) { return F.cria({ cls: cls, sub: sub, race: 'humano', sr: 'padrao', lvl: lvl, ch: ch }) }
+[1, 3, 5].forEach(function (l) {
+  var tem = l >= 3;
+  eq('Berserker ' + l, !!sub10('barbaro', 'berserker', l).frenesiB, tem);
+  eq('Guardião Ancestral ' + l, !!sub10('barbaro', 'ancestral', l).ancestrais, tem);
+  eq('Fanático ' + l, (sub10('barbaro', 'fanatico', l).furiaDivina || {}).dano, tem ? '1d6+' + Math.floor(l / 2) : undefined);   /* "1d6 + half your barbarian level", para baixo */
+  /* "The extra damage is necrotic or radiant; you choose the type of damage when you gain this feature": a escolha fica nas opções de classe; sem escolha, radiante */
+  [[undefined, 'radiante'], [['radiante'], 'radiante'], [['necrotico'], 'necrótico'], [['fogo'], 'radiante']].forEach(function (x) { eq('Fúria Divina ' + l + ' ' + x[0], (sub10('barbaro', 'fanatico', l, { divina3: x[0] }).furiaDivina || {}).tipo, tem ? x[1] : undefined) });
+  ['fanatico', 'berserker'].forEach(function (k) { var S = F.monta({ cls: 'barbaro', sub: k, race: 'humano', sr: 'padrao', lvl: l }); eq('escolha da Fúria Divina ' + k + ' ' + l, S.ch.divina3, tem && k === 'fanatico' ? ['radiante'] : undefined); eq('ficha válida ' + k + ' ' + l, F.problemas(S), []) });
+  ['urso', 'aguia', 'lobo', 'alce', 'tigre'].forEach(function (t) { eq('Totêmico ' + t + ' ' + l, sub10('barbaro', 'totem', l, { totem3: [t] }).totem, tem ? t : undefined) });
+  var sm = sub10('guerreiro', 'samurai', l), dp = sub10('guerreiro', 'dragaopurpura', l);
+  eq('Samurai ' + l, [sm.recursos.espirito, sm.espirito], tem ? [3, 5] : [undefined, undefined]);   /* três vezes, 5 PV temporários até o 9º nível */
+  eq('Dragão Púrpura ' + l, dp.gritoGuerra, tem ? l : undefined);   /* "hit points equal to your fighter level" */
+});
+/* mapas de teste: a classe, a subclasse, a raça e a sub-raça de cada personagem existem no criador (com a chave errada ele virava humano, sem aviso) */
+var MAPAS = new Function(fs0.readFileSync(__dirname + '/mapas.js', 'utf8') + ';return MAPAS')();
+Object.keys(MAPAS).forEach(function (m) { (MAPAS[m].def || []).forEach(function (d) {
+  var x = d.cfg; if (!x) return; var c = CRIADOR5.IX.cls[x.cls], r = CRIADOR5.IX.race[x.race], onde = 'mapa ' + m + ', ' + d.n + ': ';
+  eq(onde + 'classe ' + x.cls, !!c, true); eq(onde + 'raça ' + x.race, !!r, true);
+  if (c && x.sub) eq(onde + 'subclasse ' + x.sub, c.subs.some(function (s) { return s.k === x.sub }), true);
+  if (r && x.sr) eq(onde + 'sub-raça ' + x.sr, r.subs.some(function (s) { return s.k === x.sr }), true);
+}) });
+console.log(tot + ' fichas, ' + n + ' contas conferidas');
+if (erros.length) { console.log('ERR ' + erros.length + ' problemas'); erros.slice(0, 40).forEach(function (e) { console.log('ERR ' + e) }); process.exit(1) }
+console.log('fichas ok');
