@@ -2930,21 +2930,41 @@ html { background: var(--bg); } body { background: transparent; }
   function mpSet(k, p) { if (mwait(p)) lsSet(k + ':pend', p); else pendDel(k); }
   let mSeq = 0;
   const mstamp = function () { return Date.now() + '-' + (++mSeq); };
-  function memMark(id, before) { const p = mpend(mkey()); p.up[id] = { s: mstamp(), base: p.up[id] ? p.up[id].base : (before || null) }; mpSet(mkey(), p); lsSet(mkey(), MEM); }
+  /* de cada item pendente fica a base (como a nuvem estava quando o aparelho a viu) e o que foi enviado por último */
+  const mver = function (x) { return x ? { cap: x.cap || '', note: x.note || '' } : null; };
+  function memMark(id, before) { const p = mpend(mkey()), e = p.up[id]; p.up[id] = { s: mstamp(), base: e ? e.base : mver(before), sent: e ? e.sent : null }; mpSet(mkey(), p); lsSet(mkey(), MEM); }
   function memMarkGone(m) { const p = mpend(mkey()); delete p.up[m.id]; p.del[m.id] = { s: mstamp(), path: m.path }; mpSet(mkey(), p); lsSet(mkey(), MEM); }
+  /* junta campo a campo: vale o lado que mudou. Se os dois mudaram a anotação, ficam as duas; se os dois
+     mudaram o título, fica o deste aparelho e o outro vai para a anotação. A nuvem lida passa a ser a base. */
+  function memJoin(mine, theirs, e) {
+    const now = mver(theirs), base = e.sent && same(now, e.sent) ? e.sent : e.base;
+    if (!base) return Object.assign({}, theirs, mver(mine));
+    const m = Object.assign({}, theirs), me_ = mver(mine);
+    ['cap', 'note'].forEach(function (f) { if (me_[f] !== base[f]) m[f] = me_[f]; });
+    if (me_.note !== base.note && now.note !== base.note && me_.note !== now.note) m.note = [me_.note, now.note].filter(Boolean).join('\n');
+    if (me_.cap !== base.cap && now.cap !== base.cap && me_.cap !== now.cap && now.cap) m.note = [m.note, 'Outro título: ' + now.cap].filter(Boolean).join('\n');
+    e.base = now;
+    return m;
+  }
   function memMerge(list, p, local) {
     const out = list.filter(function (x) { return !p.del[x.id]; });
     Object.keys(p.up).forEach(function (id) {
-      const mine = local.filter(function (x) { return x.id === id; })[0], base = p.up[id].base;
+      const mine = local.filter(function (x) { return x.id === id; })[0], e = p.up[id];
       if (!mine) return;
       const i = out.findIndex(function (x) { return x.id === id; });
-      if (i < 0) { if (!base) out.unshift(mine); return; } /* tinha na nuvem e sumiu: apagado em outro aparelho */
-      const theirs = out[i], m = Object.assign({}, mine);
-      /* a anotação mudou nos dois lugares: guarda as duas */
-      if (base && theirs.note && theirs.note !== base.note && String(m.note || '').indexOf(theirs.note) < 0) m.note = m.note ? m.note + '\n' + theirs.note : theirs.note;
-      out[i] = m;
+      if (i < 0) { if (!e.base) out.unshift(mine); return; } /* tinha na nuvem e sumiu: apagado em outro aparelho */
+      out[i] = memJoin(mine, out[i], e);
     });
     return out;
+  }
+  /* caixas abertas passam a mostrar o que chegou de outro aparelho, senão a próxima tecla apagaria */
+  function memFields() {
+    document.querySelectorAll('[data-mnote], [data-mcap]').forEach(function (el) {
+      const id = el.dataset.mnote || el.dataset.mcap, m = MEM && MEM.items.filter(function (x) { return x.id === id; })[0];
+      if (!m) return;
+      const v = (el.dataset.mnote ? m.note : m.cap) || '';
+      if (el.value !== v) el.value = v;
+    });
   }
   function memLocal() { if (!MEM || memFor !== cur.id) { MEM = lsGet(mkey(), { items: [] }); memFor = cur.id; memOk = false; } }
   /* uma ida à nuvem: lê, junta e, se houver pendência, grava */
@@ -2955,13 +2975,22 @@ html { background: var(--bg); } body { background: transparent; }
     if (!cur || cur.id !== cid || memFor !== cid) return false;
     const p = mpend(k), cloud = j[0] && j[0].data && Array.isArray(j[0].data.items) ? j[0].data : null;
     MEM = Object.assign({}, cloud || MEM, { items: memMerge(cloud ? cloud.items : MEM.items, p, MEM.items) });
+    memFields();
+    const items = MEM.items;
+    Object.keys(p.up).forEach(function (id) { const m = items.filter(function (x) { return x.id === id; })[0]; if (m) p.up[id].sent = mver(m); });
     lsSet(k, MEM);
+    mpSet(k, p);
     memOk = true;
     if (!mwait(p)) return true;
     const w = await api('/rest/v1/pdocs?on_conflict=campaign_id,user_id,kind', { method: 'POST', headers: Object.assign({ Prefer: 'resolution=merge-duplicates,return=minimal' }, JSONH), body: JSON.stringify({ campaign_id: cid, kind: 'memory', data: MEM }) });
     if (!w.ok) throw new Error('x');
     const q = mpend(k);
-    Object.keys(p.up).forEach(function (id) { if (q.up[id] && q.up[id].s === p.up[id].s) delete q.up[id]; });
+    Object.keys(p.up).forEach(function (id) {
+      const e = q.up[id];
+      if (!e) return;
+      if (e.s === p.up[id].s) delete q.up[id];
+      else { e.base = p.up[id].sent; e.sent = null; } /* mudou durante o envio: a base é o que acabou de subir */
+    });
     Object.keys(p.del).forEach(function (id) {
       if (q.del[id] && q.del[id].s === p.del[id].s) delete q.del[id];
       /* o arquivo só é apagado depois que a lista sem ele está salva */
@@ -3123,7 +3152,8 @@ html { background: var(--bg); } body { background: transparent; }
     const id = t.dataset.mnote || t.dataset.mcap, m = MEM && MEM.items.filter(function (x) { return x.id === id; })[0];
     if (!m) return;
     const before = Object.assign({}, m);
-    if (t.dataset.mnote) m.note = t.value.slice(0, 2000); else m.cap = t.value.slice(0, 80);
+    /* uma anotação juntada pode passar de 2000: digitar não corta o excesso */
+    if (t.dataset.mnote) m.note = t.value.slice(0, Math.max(2000, (m.note || '').length)); else m.cap = t.value.slice(0, 80);
     memMark(id, before); /* já fica no aparelho, mesmo se a página fechar antes de enviar */
     memSaveSoon();
   }
