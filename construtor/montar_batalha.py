@@ -19,7 +19,8 @@ troca("function adjacente(a, b, ha, hb) { return ", "function adjacente(a, b, ha
 # visão: o raio para na parede
 troca("  if(tmx<tmz){x+=sx;t0=tmx;tmx+=tdx}else{z+=sz;t0=tmz;tmz+=tdz}\n  if(x<0||z<0", "  if(tmx<tmz){if(window.__tapa(x,z,x+sx,z,ay+dy*tmx))return false;x+=sx;t0=tmx;tmx+=tdx}else{if(window.__tapa(x,z,x,z+sz,ay+dy*tmz))return false;z+=sz;t0=tmz;tmz+=tdz}\n  if(x<0||z<0")
 # terreno, nomes e luzes do cenário
-troca("dificil:/crate|roof/i.test(t.top)||", "dificil:!!t.dif||/crate|roof/i.test(t.top)||")
+troca("dif=/crate|roof/i.test(t.top)||", "dif=!!t.dif||/crate|roof/i.test(t.top)||")
+troca("soTerra:!!magicoEm('terra',x,z)&&", "soTerra:!t.dif&&!!magicoEm('terra',x,z)&&")
 troca("(NAMES[tl.top]||'—')", "(tl.nome||NAMES[tl.top]||'—')"); troca("(NAMES[tl.top]||'')", "(tl.nome||NAMES[tl.top]||'')")
 troca("LUZ_CHAO.forEach(function(c,i){poe(c,c.tipo,", "LUZ_CHAO.forEach(function(c,i){if(c.cenario)return;poe(c,c.tipo,")
 troca("MAPA.inicio({luz:function(nome,tipo){", "MAPA.inicio({luzFixa:function(x,z,tipo){LUZ_CHAO.push({x:x,z:z,tipo:tipo,dono:null,cenario:1})},luz:function(nome,tipo){")
