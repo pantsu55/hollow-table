@@ -20,4 +20,5 @@ for i in range(4):
     espera(250); pg.locator('#stage').screenshot(path='/tmp/vila/ui/e9g_raio_cr_%d_%d.png'%(i,TAM))
 espera(1500); pronto()
 confere('o Convocar Relâmpago feriu quem estava na área do raio', hp('Goblin B')<200, True)
+espera(2500); confere('as nuvens aparecem e somem (ficavam 54 no campo, tapando os bonecos, mesmo depois de a magia acabar)', G("return G.fxVivos().length"), 0)
 print('FIM')

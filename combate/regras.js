@@ -130,12 +130,12 @@ var MAGIAS = {
   'shillelagh': { nome: 'Shillelagh', en: 'Shillelagh', circ: 0, tempo: 'bonus', alcance: 0, alvo: 'si', efeito: 'shillelagh' },
   'orientacao': { rod: 10, nome: 'Orientação', en: 'Guidance', circ: 0, tempo: 'acao', alcance: 5, alvo: 'aliado', conc: 1, efeito: 'orientacao' },
   'resistencia': { rod: 10, nome: 'Resistência', en: 'Resistance', circ: 0, tempo: 'acao', alcance: 5, alvo: 'aliado', conc: 1, efeito: 'resistencia' },
-  'criar-fogueira': { nome: 'Criar Fogueira', en: 'Create Bonfire', circ: 0, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'fogueira', conc: 1, rod: 10, salv: 'des', dano: '2d8', tipo: 'fogo' },
+  'criar-fogueira': { veja: 1, nome: 'Criar Fogueira', en: 'Create Bonfire', circ: 0, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'fogueira', conc: 1, rod: 10, salv: 'des', dano: '2d8', tipo: 'fogo' },
   'globos-luz': { nome: 'Globos de Luz', en: 'Dancing Lights', circ: 0, tempo: 'acao', alcance: 120, alvo: 'lugar', lugar: 'globos', conc: 1, rod: 10 },
-  'controlar-chamas': { nome: 'Controlar Chamas', en: 'Control Flames', circ: 0, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'chamas' },
+  'controlar-chamas': { veja: 1, nome: 'Controlar Chamas', en: 'Control Flames', circ: 0, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'chamas' },
   'maos-magicas': { nome: 'Mãos Mágicas', en: 'Mage Hand', circ: 0, tempo: 'acao', alcance: 30, alvo: 'lugar', lugar: 'mao' },
-  'moldar-terra': { nome: 'Moldar a Terra', en: 'Mold Earth', circ: 0, tempo: 'acao', alcance: 30, alvo: 'lugar', lugar: 'terra' },
-  'moldar-agua': { nome: 'Moldar a Água', en: 'Shape Water', circ: 0, tempo: 'acao', alcance: 30, alvo: 'lugar', lugar: 'agua' },
+  'moldar-terra': { veja: 1, nome: 'Moldar a Terra', en: 'Mold Earth', circ: 0, tempo: 'acao', alcance: 30, alvo: 'lugar', lugar: 'terra' },
+  'moldar-agua': { veja: 1, nome: 'Moldar a Água', en: 'Shape Water', circ: 0, tempo: 'acao', alcance: 30, alvo: 'lugar', lugar: 'agua' },
   'ilusao-menor': { nome: 'Ilusão Menor', en: 'Minor Illusion', circ: 0, tempo: 'acao', alcance: 30, alvo: 'lugar', lugar: 'ilusao' },
   'rajada-vento': { nome: 'Rajada de Vento', en: 'Gust', circ: 0, tempo: 'acao', alcance: 30, alvo: 'inimigo', salv: 'for', maxTam: 'M', empurra: 5, fxS: ['nevoa', '#e6f2ff'] },
   'poupar': { nome: 'Poupar os Moribundos', en: 'Spare the Dying', circ: 0, tempo: 'acao', alcance: 5, alvo: 'aliado', efeito: 'estabilizar', soCaido: 1 },
@@ -217,9 +217,9 @@ var MAGIAS = {
   'luz-dia': { nome: 'Luz do Dia', en: 'Daylight', circ: 3, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'luzDia' },
   'terra-eruptiva': { veja: 1, nome: 'Terra Eruptiva', en: 'Erupting Earth', circ: 3, tempo: 'acao', alcance: 120, alvo: 'ponto', area: { forma: 'cubo', tam: 20, de: 'ponto' }, salv: 'des', metade: 1, dano: '3d12', tipo: 'contundente', fx: 'estrondo', tremor: 1 },
   'espiritos-guardioes': { rod: 100, nome: 'Espíritos Guardiões', en: 'Spirit Guardians', circ: 3, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, apoio: 'guardioes', dado: '3d8' },
-  'convocar-relampago': { rod: 100, nome: 'Convocar Relâmpago', en: 'Call Lightning', circ: 3, tempo: 'acao', alcance: 120, alvo: 'lugar', lugar: 'tempestade', conc: 1, dano: '3d10', tipo: 'elétrico' },
+  'convocar-relampago': { veja: 1, rod: 100, nome: 'Convocar Relâmpago', en: 'Call Lightning', circ: 3, tempo: 'acao', alcance: 120, alvo: 'lugar', lugar: 'tempestade', conc: 1, dano: '3d10', tipo: 'elétrico' },
   'meteoros-melf': { rod: 100, nome: 'Meteoros Diminutos de Melf', en: "Melf's Minute Meteors", circ: 3, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, apoio: 'meteoros', muni: 6 },
-  'imagem-maior': { rod: 100, nome: 'Imagem Maior', en: 'Major Image', circ: 3, tempo: 'acao', alcance: 120, alvo: 'lugar', lugar: 'imagem', conc: 1 },
+  'imagem-maior': { veja: 1, rod: 100, nome: 'Imagem Maior', en: 'Major Image', circ: 3, tempo: 'acao', alcance: 120, alvo: 'lugar', lugar: 'imagem', conc: 1 },
   'tempestade-granizo': { rod: 10, nome: 'Tempestade de Granizo', en: 'Sleet Storm', circ: 3, tempo: 'acao', alcance: 150, alvo: 'ponto', raio: 40, salv: 'des', conc: 1, zona: 'granizo' },
   'sinal-esperanca': { rod: 10, nome: 'Sinal de Esperança', en: 'Beacon of Hope', circ: 3, tempo: 'acao', alcance: 30, alvo: 'aliados', max: 99, todos: 1, conc: 1, efeito: 'esperanca' },
   'fortaleza-intelecto': { rod: 600, nome: 'Fortaleza do Intelecto', en: 'Intellect Fortress', circ: 3, tempo: 'acao', alcance: 30, alvo: 'aliado', conc: 1, apoio: 'fortaleza' },
@@ -297,20 +297,20 @@ var MAGIAS = {
   'passos-sem-pegadas': { rod: 600, nome: 'Passos sem Pegadas', en: 'Pass without Trace', circ: 2, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, efeito: 'passosSP', apoio: 'passosSP' },
   'aprimorar-habilidade': { rod: 600, nome: 'Aprimorar Habilidade', en: 'Enhance Ability', circ: 2, tempo: 'acao', alcance: 5, alvo: 'aliados', max: 1, conc: 1, efeito: 'aprimorado', apoio: 'aprimora' },
   'levitacao': { rod: 100, nome: 'Levitação', en: 'Levitate', circ: 2, tempo: 'acao', alcance: 60, alvo: 'aliado', ambos: 1, maxTam: 'M', salv: 'con', conc: 1, efeito: 'levita', apoio: 'levita' },
-  'espirito-curativo': { rod: 10, nome: 'Espírito Curativo', en: 'Healing Spirit', circ: 2, tempo: 'bonus', alcance: 60, alvo: 'lugar', lugar: 'espirito', conc: 1, dadoCura: '1d6' },
-  'redemoinho-poeira': { rod: 10, nome: 'Redemoinho de Poeira', en: 'Dust Devil', circ: 2, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'redemoinho', conc: 1, salv: 'for', dano: '1d8', tipo: 'contundente' },
-  'garra-terrena': { rod: 10, nome: 'Garra Terrena de Maximilian', en: "Maximilian's Earthen Grasp", circ: 2, tempo: 'acao', alcance: 30, alvo: 'lugar', lugar: 'garra', conc: 1, salv: 'for', dano: '2d6', tipo: 'contundente' },
+  'espirito-curativo': { veja: 1, rod: 10, nome: 'Espírito Curativo', en: 'Healing Spirit', circ: 2, tempo: 'bonus', alcance: 60, alvo: 'lugar', lugar: 'espirito', conc: 1, dadoCura: '1d6' },
+  'redemoinho-poeira': { veja: 1, rod: 10, nome: 'Redemoinho de Poeira', en: 'Dust Devil', circ: 2, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'redemoinho', conc: 1, salv: 'for', dano: '1d8', tipo: 'contundente' },
+  'garra-terrena': { veja: 1, rod: 10, nome: 'Garra Terrena de Maximilian', en: "Maximilian's Earthen Grasp", circ: 2, tempo: 'acao', alcance: 30, alvo: 'lugar', lugar: 'garra', conc: 1, salv: 'for', dano: '2d6', tipo: 'contundente' },
   'lamina-sombria': { rod: 10, nome: 'Lâmina Sombria', en: 'Shadow Blade', circ: 2, tempo: 'bonus', alcance: 0, alvo: 'si', conc: 1, apoio: 'sombria', efeito: 'laminaSombria', dano: '2d8', tipo: 'psíquico' },
   'coroa-loucura': { rod: 10, nome: 'Coroa da Loucura', en: 'Crown of Madness', circ: 2, tempo: 'acao', alcance: 120, alvo: 'inimigo', alvos: 1, soHumanoide: 1, salv: 'sab', conc: 1, condAlvo: { k: 'enfeiticado', repete: 1, coroa: 1 } },
   'acalmar-emocoes': { rod: 10, nome: 'Acalmar Emoções', en: 'Calm Emotions', circ: 2, tempo: 'acao', alcance: 60, alvo: 'ponto', raio: 20, salv: 'car', conc: 1, zona: 'calmo' },
-  'pirotecnia': { nome: 'Pirotecnia', en: 'Pyrotechnics', circ: 2, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'piro', salv: 'con' },
+  'pirotecnia': { veja: 1, nome: 'Pirotecnia', en: 'Pyrotechnics', circ: 2, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'piro', salv: 'con' },
   'alterar-se': { rod: 600, nome: 'Alterar-se', en: 'Alter Self', circ: 2, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, apoio: 'alterar', efeito: 'alterar' },
   'chama-continua': { nome: 'Chama Contínua', en: 'Continual Flame', circ: 2, tempo: 'acao', alcance: 5, alvo: 'aliado', ambos: 1, apoio: 'chamaContinua' },
   'forca-fantasma': { rod: 10, nome: 'Força Fantasmagórica', en: 'Phantasmal Force', circ: 2, tempo: 'acao', alcance: 60, alvo: 'inimigo', alvos: 1, salv: 'int', conc: 1, condAlvo: { k: 'fantasma', fantasma: 1, imunes: ['mortoVivo', 'constructo'] } },
-  'invocar-fada': { rod: 600, nome: 'Invocar Fada', en: 'Summon Fey', circ: 3, tempo: 'acao', alcance: 90, alvo: 'lugar', lugar: 'fada', conc: 1 },
-  'invocar-morto-vivo': { rod: 600, nome: 'Invocar Morto-Vivo', en: 'Summon Undead', circ: 3, tempo: 'acao', alcance: 90, alvo: 'lugar', lugar: 'mortoVivo', conc: 1 },
-  'invocar-cria-sombras': { rod: 600, nome: 'Invocar Cria das Sombras', en: 'Summon Shadowspawn', circ: 3, tempo: 'acao', alcance: 90, alvo: 'lugar', lugar: 'sombra', conc: 1 },
-  'invocar-fera': { rod: 600, nome: 'Invocar Fera', en: 'Summon Beast', circ: 2, tempo: 'acao', alcance: 90, alvo: 'lugar', lugar: 'fera', conc: 1 },
+  'invocar-fada': { veja: 1, rod: 600, nome: 'Invocar Fada', en: 'Summon Fey', circ: 3, tempo: 'acao', alcance: 90, alvo: 'lugar', lugar: 'fada', conc: 1 },
+  'invocar-morto-vivo': { veja: 1, rod: 600, nome: 'Invocar Morto-Vivo', en: 'Summon Undead', circ: 3, tempo: 'acao', alcance: 90, alvo: 'lugar', lugar: 'mortoVivo', conc: 1 },
+  'invocar-cria-sombras': { veja: 1, rod: 600, nome: 'Invocar Cria das Sombras', en: 'Summon Shadowspawn', circ: 3, tempo: 'acao', alcance: 90, alvo: 'lugar', lugar: 'sombra', conc: 1 },
+  'invocar-fera': { veja: 1, rod: 600, nome: 'Invocar Fera', en: 'Summon Beast', circ: 2, tempo: 'acao', alcance: 90, alvo: 'lugar', lugar: 'fera', conc: 1 },
   'vento-protetor': { rod: 100, nome: 'Vento Protetor', en: 'Warding Wind', circ: 2, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, apoio: 'ventoProt', efeito: 'ventoProt' },
   'lufada-vento': { rod: 10, nome: 'Lufada de Vento', en: 'Gust of Wind', circ: 2, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'linha', tam: 60, larg: 15, de: 'si' }, salv: 'for', conc: 1, zona: 'vento' },
   'prender-terra': { rod: 10, nome: 'Prender à Terra', en: 'Earthbind', circ: 2, tempo: 'acao', alcance: 300, alvo: 'inimigo', salv: 'for', conc: 1, apoio: 'terra', efeito: 'terrenado' },
@@ -342,6 +342,8 @@ function caminhos(u, info, ocup, W, H) {
   var best = {}, out = {}, outS = {}, fila = [];
   /* um rótulo por número de testes e de casas em chamas: não perde casas */
   function chave(x, z, p, t, f, r) { return x + ',' + z + ',' + p + ',' + Math.min(t, 4) + ',' + Math.min(f || 0, 3) + ',' + (r || 0) }
+  /* Passagem Incorpórea (u.atravessa): "can move through other creatures and objects as if they were difficult terrain": árvore, barril e poço não o barram; a parede que segura até ele (`parede`, a Muralha de Vento), sim. Criatura: quem chama a devolve como aliada */
+  function fecha(t) { return t.obstaculo && !(u.atravessa && !t.parede) }
   /* prefere menos testes, depois menos fogo (dá a volta se couber no deslocamento), depois o mais curto */
   /* no empate, menos diagonais: o caminho reto (inclusive por dentro de um aliado) ganha do desvio */
   function melhor(a, b) { return a.testes !== b.testes ? a.testes < b.testes : a.fogo !== b.fogo ? a.fogo < b.fogo : a.custo !== b.custo ? a.custo < b.custo : a.diag < b.diag }
@@ -357,7 +359,7 @@ function caminhos(u, info, ocup, W, H) {
     for (var dx = -1; dx <= 1; dx++) for (var dz = -1; dz <= 1; dz++) {
       if (!dx && !dz) continue;
       var nx = c.x + dx, nz = c.z + dz; if (nx < 0 || nz < 0 || nx >= W || nz >= H) continue;
-      var tb = info(nx, nz); if ((tb.obstaculo && !u.atravessa) || (!tb.andar && !tb.agua && !u.voa && !(tb.obstaculo && u.atravessa))) continue;
+      var tb = info(nx, nz); if (fecha(tb) || (!tb.obstaculo && !tb.andar && !tb.agua && !u.voa)) continue;
       var diag = dx && dz;
       /* debaixo da terra (escavar): só por terra e grama, sem subir, cair, queimar nem esbarrar em ninguém */
       if (u.cava) { if (!tb.terra || tb.agua) continue; var cb = diag ? (c.p ? 2 : 1) : 1, cc = c.custo + cb; if (cc > u.mov || (u.lim && cc > u.lim.terra)) continue;
@@ -365,16 +367,16 @@ function caminhos(u, info, ocup, W, H) {
         var kc = chave(nx, nz, nc.p, 0, 0, 0), bc = best[kc]; if (!bc || cc < bc.custo) { best[kc] = nc; fila.push(nc) } continue }
       if (diag) {   /* não corta canto: as duas casas do lado precisam deixar passar */
         var s1 = info(c.x + dx, c.z), s2 = info(c.x, c.z + dz), top = Math.max(ta.h, tb.h) + 1;
-        if (((s1.obstaculo || s2.obstaculo) && !u.atravessa) || s1.h > top || s2.h > top) continue;
+        if (fecha(s1) || fecha(s2) || s1.h > top || s2.h > top) continue;
       }
       /* amedrontado: nenhum passo que chegue mais perto da fonte do medo */
       if (u.medo && dist(nx, nz, u.medo.x, u.medo.z) < dist(c.x, c.z, u.medo.x, u.medo.z)) continue;
       /* criatura na casa: inimigo bloqueia; aliado deixa passar (não parar), e a casa dele
          conta como terreno difícil (Livro do Jogador 2014; não soma com outro terreno difícil) */
-      var o = ocup(nx, nz), ot = o ? (o.time || o.team) : null; if (o && ot !== u.time && !u.atravessa) continue;
-      var aliado = !!o && ot === u.time;
+      var o = ocup(nx, nz), ot = o ? (o.time || o.team) : null; if (o && ot !== u.time) continue;
+      var aliado = !!o;
       var un = diag ? (c.p ? 2 : 1) : 1, base = un, np = diag ? 1 - c.p : c.p, teste = null, queda = 0, extra = 0;
-      var dif = aliado || !!(u.atravessa && (o || tb.obstaculo)) || !!(u.dificil && u.dificil(nx, nz));   /* u.dificil: terreno difícil que vale até para quem voa (Vento Protetor) */
+      var dif = aliado || tb.obstaculo || !!(u.dificil && u.dificil(nx, nz));   /* u.dificil: terreno difícil que vale até para quem voa (Vento Protetor) */
       if (u.voa) { if (dif) base *= 2 }
       else {
         if (tb.agua && !u.nada) base *= 2;
@@ -434,7 +436,7 @@ function caminhos(u, info, ocup, W, H) {
   }
   if (u.soSalto) out = outS;
   delete out[u.x + ',' + u.z];
-  if (u.atravessa) for (var k2 in out) { var p2 = k2.split(','); if (info(+p2[0], +p2[1]).obstaculo) delete out[k2] }   /* não termina dentro de um objeto */
+  if (u.atravessa) for (var kd in out) { var pd = kd.split(','); if (info(+pd[0], +pd[1]).obstaculo) delete out[kd] }   /* ninguém escolhe parar dentro de um objeto (parado lá à força, sai em saiDoEspaco) */
   if (!u.ocupa) for (var k in out) { var p = k.split(','), oc = ocup(+p[0], +p[1]); if (oc && oc !== u) delete out[k] }   /* não termina em casa ocupada; a névoa (Forma Gasosa) pode: "The target can enter and occupy the space of another creature" */
   return out;
 }

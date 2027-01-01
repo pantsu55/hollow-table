@@ -1459,9 +1459,10 @@ var MAPAS = {
   },
   etapa17j: {
     id: 'etapa17j', nome: 'Etapa 17b · Invocações', cols: 14, rows: 12, luz: 'dia',
-    desc: 'Invocar Fada, Invocar Morto-Vivo e Invocar Cria das Sombras (Caldeirão de Tasha).',
+    desc: 'Invocar Fada, Invocar Morto-Vivo e Invocar Cria das Sombras (Caldeirão de Tasha), com uma árvore e barris para o espírito fantasmagórico atravessar.',
     monta: function (a) {
       a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+      a.TREES.push([6, 2]); a.BARRELS.push([6, 8], [6, 9], [6, 10]);
     },
     def: [
       { id: 'ilyra', n: 'Maga', x: 2, z: 5, f: [1, 0], fi: { magias: ['invocar-fada', 'invocar-morto-vivo', 'invocar-cria-sombras'] } },
@@ -1471,11 +1472,12 @@ var MAPAS = {
       { id: 'goblin', n: 'Goblin C', x: 11, z: 8, f: [0, 1] }],
     inicio: function (a) {},
     testes: [
-      'Maga: Invocar Fada, Morto-Vivo ou Cria das Sombras numa casa livre (até 27 m). O espírito age logo depois dela, e você o controla na vez dele, sem gastar nada da Maga. Cada magia pede concentração (a Maga tem 2 espaços de 3º; Recomeçar devolve).',
-      'Fada (escolha o humor): a Espada Curta soma dano de força. Passo Feérico (ação bônus) teleporta até 9 m: furiosa ganha vantagem no próximo ataque, alegre tenta encantar alguém a até 3 m, trapaceira põe escuridão numa casa.',
-      'Fantasmagórico: voa, atravessa criaturas e objetos, e o Toque Mortal pode amedrontar. Esquelético: Raio do Túmulo à distância. Pútrido: quem começa o turno ao lado (aliados também, menos a Maga) pode ficar envenenado, e a garra paralisa quem já está.',
-      'Sombra: Grito Pavoroso (1 vez) amedronta TODA criatura a até 9 m, aliados também. A do desespero tira 6 m de quem começa o turno ao lado; a do medo se esconde com a ação bônus na penumbra ou no escuro (Opções → Luz).',
-      'A 0 PV, ou quando a concentração da Maga acaba, o espírito some.'
+      'Maga: Invocar Fada, Morto-Vivo ou Cria das Sombras numa casa livre que ela vê (até 27 m). O espírito age logo depois dela, e você o controla na vez dele, sem gastar nada da Maga. Cada magia pede concentração (a Maga tem 2 espaços de 3º; Recomeçar devolve).',
+      'Fada (escolha o humor): a Espada Curta soma 1d6 de energia. Passo Feérico (ação bônus) teleporta até 9 m: furiosa ganha vantagem no próximo ataque, alegre tenta encantar alguém a até 3 m, trapaceira põe escuridão numa casa.',
+      'Fantasmagórico: voa e atravessa os goblins, a árvore e os barris como terreno difícil, sem parar dentro deles; o Toque Mortal pode amedrontar. Esquelético: Raio do Túmulo à distância. Pútrido: quem começa o turno ao lado (aliados também, menos a Maga) pode ficar envenenado, e a garra paralisa quem já está.',
+      'Sombra: Grito Pavoroso (1 vez) amedronta TODA criatura a até 9 m, aliados também. A do desespero tira 6 m de quem começa o turno ao lado; a do medo se esconde com a ação bônus na penumbra ou no escuro (Opções → Luz), fora da vista dos inimigos.',
+      'A 0 PV, ou quando a concentração da Maga acaba, o espírito some. O que ele deixou continua pelo prazo dele: o medo, o encanto e a escuridão da fada.',
+      'Toque no card de baixo na vez do espírito: a ficha completa diz o que ele faz.'
     ]
   }
 };

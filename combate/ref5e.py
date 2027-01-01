@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Consulta rápida das magias como estão no 5etools (referência do plano).
+"""Consulta rápida das magias e das criaturas como estão no 5etools (referência do plano).
 
 Uso:  python3 combate/ref5e.py "Scorching Ray" "Melf's Acid Arrow"
       python3 combate/ref5e.py --circulo 2        (lista os nomes do 2º círculo)
+      python3 combate/ref5e.py --criatura "Undead Spirit" "Dretch"   (bloco da criatura: as invocadas do Tasha estão aqui)
 
 Os dados vêm do espelho público do 5etools servido pelo jsDelivr (o 5e.tools
 em si fica atrás de verificação anti-robô). Baixa uma vez e guarda em
@@ -12,10 +13,13 @@ Não grava nada no repositório.
 """
 import json, os, re, sys, urllib.request
 
-BASE = "https://cdn.jsdelivr.net/gh/5etools-mirror-3/5etools-src@main/data/spells/spells-%s.json"
+RAIZ = "https://cdn.jsdelivr.net/gh/5etools-mirror-3/5etools-src@main/data/"
+BASE = RAIZ + "spells/spells-%s.json"
 FONTES = ["phb", "xge", "tce"]
+BESTIARIOS = ["tce", "mm"]
 CACHE = "/tmp/ref5e_cache"
 ESC = {"A": "ação", "R": "reação", "B": "ação bônus"}
+ATAQUE = {"mw": "ataque corpo a corpo com arma:", "rw": "ataque à distância com arma:", "mw,rw": "ataque corpo a corpo ou à distância com arma:", "ms": "ataque corpo a corpo de magia:", "rs": "ataque à distância de magia:"}
 
 
 def carrega():
@@ -31,13 +35,31 @@ def carrega():
     return magias
 
 
+def carrega_criaturas():
+    os.makedirs(CACHE, exist_ok=True)
+    L = []
+    for f in BESTIARIOS:
+        p = os.path.join(CACHE, "bestiary-%s.json" % f)
+        if not os.path.exists(p):
+            with urllib.request.urlopen(RAIZ + "bestiary/bestiary-%s.json" % f, timeout=60) as r:
+                dados = r.read()
+            open(p, "wb").write(dados)
+        L += json.load(open(p, encoding="utf-8"))["monster"]
+    return L
+
+
 def limpa(t):
     # {@damage 3d8} -> 3d8 ; {@condition blinded|PHB|cego} -> cego/blinded
     def tag(m):
         partes = m.group(2).split("|")
         if m.group(1) == "quickref":   # {@quickref difficult terrain||3}: o 3 é a página, não o texto
             return partes[4] if len(partes) > 4 and partes[4] else partes[0]
+        if m.group(1) == "atk":
+            return ATAQUE.get(partes[0], partes[0])
+        if m.group(1) in ("hit", "dc"):
+            return ("CD " if m.group(1) == "dc" else "+") + partes[0]
         return partes[2] if len(partes) > 2 and partes[2] else partes[0]
+    t = t.replace("{@h}", "Acerto: ").replace("{@hitYourSpellAttack}", "seu ataque mágico").replace("summonSpellLevel", "o círculo da magia")
     return re.sub(r"\{@(\w+) ([^}]*)\}", tag, t)
 
 
@@ -107,7 +129,49 @@ def mostra(m):
         print("   [círculos maiores] " + l)
 
 
+def lista(v):
+    """imunidades, resistências e condições: textos, ou {"immune": [...], "note": "..."}"""
+    out = []
+    for x in v or []:
+        if isinstance(x, str):
+            out.append(limpa(x))
+        else:
+            dentro = next((x[k] for k in ("immune", "resist", "vulnerable", "conditionImmune") if k in x), [])
+            out.append((lista(dentro) + " " + limpa(x.get("note", x.get("special", "")))).strip())
+    return ", ".join(out)
+
+
+def mostra_criatura(c):
+    ca = [x if isinstance(x, int) else x.get("special") or "%s%s" % (x.get("ac", ""), " (%s)" % limpa(", ".join(x["from"])) if x.get("from") else "") for x in c.get("ac", [])]
+    pv, tipo, nd = c.get("hp", {}), c.get("type", ""), c.get("cr", "—")
+    vel = ["%s %s" % (k, limpa("%s %s" % (v["number"], v.get("condition", ""))) if isinstance(v, dict) else v) for k, v in c.get("speed", {}).items() if not isinstance(v, bool)]
+    print("== %s [%s p.%s] %s, %s, ND %s" % (c["name"], c["source"], c.get("page", "?"), "/".join(c.get("size", [])), tipo if isinstance(tipo, str) else tipo.get("type"), nd if isinstance(nd, str) else nd.get("cr")))
+    print("   CA %s | PV %s | deslocamento: %s" % (", ".join(map(str, ca)), pv.get("special") or "%s (%s)" % (pv.get("average"), pv.get("formula")), ", ".join(vel)))
+    print("   " + "  ".join("%s %s" % (k.upper(), c.get(k)) for k in ("str", "dex", "con", "int", "wis", "cha")))
+    for k, nome in (("resist", "resistências"), ("immune", "imunidades"), ("vulnerable", "vulnerabilidades"), ("conditionImmune", "imune às condições"), ("senses", "sentidos")):
+        if c.get(k):
+            print("   %s: %s" % (nome, lista(c[k])))
+    for k, nome in (("save", "salvaguardas"), ("skill", "perícias")):
+        if c.get(k):
+            print("   %s: %s" % (nome, ", ".join("%s %s" % kv for kv in c[k].items())))
+    for k, nome in (("trait", ""), ("action", "[ação] "), ("bonus", "[ação bônus] "), ("reaction", "[reação] ")):
+        for e in c.get(k, []):
+            print("   %s%s: %s" % (nome, limpa(e["name"]), " ".join(achata(e.get("entries")))))
+
+
 def main(args):
+    if args and args[0] == "--criatura":
+        todas = carrega_criaturas()
+        for nome in args[1:]:
+            achou = [c for c in todas if c["name"].lower() == nome.lower()] or [c for c in todas if nome.lower() in c["name"].lower()]
+            if not achou:
+                print("== %s: não encontrada no Livro dos Monstros nem no Tasha" % nome)
+            for c in achou[:6]:
+                if "_copy" in c:
+                    print("== %s [%s]: cópia de %s" % (c["name"], c["source"], c["_copy"].get("name")))
+                else:
+                    mostra_criatura(c)
+        return
     magias = carrega()
     if args and args[0] == "--circulo":
         n = int(args[1])
