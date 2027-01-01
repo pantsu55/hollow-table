@@ -2979,6 +2979,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     const was = tvUp(), wasSound = tvSound(), id0 = TVC.info && TVC.info.id;
     TVC.info = m; TVC.seen = Date.now(); TVC.lost = false;
     if (m.need || !was || id0 !== m.id) tvSync();
+    else tvSend({ t: 'gm' }); /* sinal de que o Mestre segue aqui: sem ele a TV para o som depois de 90 s parados */
     if (!wasSound && tvSound()) tvTake();
     if (!was) toast('TV ligada' + (tvSound() ? ': os sons agora saem nela.' : '.'));
     tvPaint();
