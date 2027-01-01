@@ -307,6 +307,9 @@ var MAGIAS = {
   'alterar-se': { rod: 600, nome: 'Alterar-se', en: 'Alter Self', circ: 2, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, apoio: 'alterar', efeito: 'alterar' },
   'chama-continua': { nome: 'Chama Contínua', en: 'Continual Flame', circ: 2, tempo: 'acao', alcance: 5, alvo: 'aliado', ambos: 1, apoio: 'chamaContinua' },
   'forca-fantasma': { rod: 10, nome: 'Força Fantasmagórica', en: 'Phantasmal Force', circ: 2, tempo: 'acao', alcance: 60, alvo: 'inimigo', alvos: 1, salv: 'int', conc: 1, condAlvo: { k: 'fantasma', fantasma: 1, imunes: ['mortoVivo', 'constructo'] } },
+  'invocar-fada': { rod: 600, nome: 'Invocar Fada', en: 'Summon Fey', circ: 3, tempo: 'acao', alcance: 90, alvo: 'lugar', lugar: 'fada', conc: 1 },
+  'invocar-morto-vivo': { rod: 600, nome: 'Invocar Morto-Vivo', en: 'Summon Undead', circ: 3, tempo: 'acao', alcance: 90, alvo: 'lugar', lugar: 'mortoVivo', conc: 1 },
+  'invocar-cria-sombras': { rod: 600, nome: 'Invocar Cria das Sombras', en: 'Summon Shadowspawn', circ: 3, tempo: 'acao', alcance: 90, alvo: 'lugar', lugar: 'sombra', conc: 1 },
   'invocar-fera': { rod: 600, nome: 'Invocar Fera', en: 'Summon Beast', circ: 2, tempo: 'acao', alcance: 90, alvo: 'lugar', lugar: 'fera', conc: 1 },
   'vento-protetor': { rod: 100, nome: 'Vento Protetor', en: 'Warding Wind', circ: 2, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, apoio: 'ventoProt', efeito: 'ventoProt' },
   'lufada-vento': { rod: 10, nome: 'Lufada de Vento', en: 'Gust of Wind', circ: 2, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'linha', tam: 60, larg: 15, de: 'si' }, salv: 'for', conc: 1, zona: 'vento' },
@@ -354,7 +357,7 @@ function caminhos(u, info, ocup, W, H) {
     for (var dx = -1; dx <= 1; dx++) for (var dz = -1; dz <= 1; dz++) {
       if (!dx && !dz) continue;
       var nx = c.x + dx, nz = c.z + dz; if (nx < 0 || nz < 0 || nx >= W || nz >= H) continue;
-      var tb = info(nx, nz); if (tb.obstaculo || (!tb.andar && !tb.agua && !u.voa)) continue;
+      var tb = info(nx, nz); if ((tb.obstaculo && !u.atravessa) || (!tb.andar && !tb.agua && !u.voa && !(tb.obstaculo && u.atravessa))) continue;
       var diag = dx && dz;
       /* debaixo da terra (escavar): só por terra e grama, sem subir, cair, queimar nem esbarrar em ninguém */
       if (u.cava) { if (!tb.terra || tb.agua) continue; var cb = diag ? (c.p ? 2 : 1) : 1, cc = c.custo + cb; if (cc > u.mov || (u.lim && cc > u.lim.terra)) continue;
@@ -362,16 +365,16 @@ function caminhos(u, info, ocup, W, H) {
         var kc = chave(nx, nz, nc.p, 0, 0, 0), bc = best[kc]; if (!bc || cc < bc.custo) { best[kc] = nc; fila.push(nc) } continue }
       if (diag) {   /* não corta canto: as duas casas do lado precisam deixar passar */
         var s1 = info(c.x + dx, c.z), s2 = info(c.x, c.z + dz), top = Math.max(ta.h, tb.h) + 1;
-        if (s1.obstaculo || s2.obstaculo || s1.h > top || s2.h > top) continue;
+        if (((s1.obstaculo || s2.obstaculo) && !u.atravessa) || s1.h > top || s2.h > top) continue;
       }
       /* amedrontado: nenhum passo que chegue mais perto da fonte do medo */
       if (u.medo && dist(nx, nz, u.medo.x, u.medo.z) < dist(c.x, c.z, u.medo.x, u.medo.z)) continue;
       /* criatura na casa: inimigo bloqueia; aliado deixa passar (não parar), e a casa dele
          conta como terreno difícil (Livro do Jogador 2014; não soma com outro terreno difícil) */
-      var o = ocup(nx, nz), ot = o ? (o.time || o.team) : null; if (o && ot !== u.time) continue;
-      var aliado = !!o;
+      var o = ocup(nx, nz), ot = o ? (o.time || o.team) : null; if (o && ot !== u.time && !u.atravessa) continue;
+      var aliado = !!o && ot === u.time;
       var un = diag ? (c.p ? 2 : 1) : 1, base = un, np = diag ? 1 - c.p : c.p, teste = null, queda = 0, extra = 0;
-      var dif = aliado || !!(u.dificil && u.dificil(nx, nz));   /* u.dificil: terreno difícil que vale até para quem voa (Vento Protetor) */
+      var dif = aliado || !!(u.atravessa && (o || tb.obstaculo)) || !!(u.dificil && u.dificil(nx, nz));   /* u.dificil: terreno difícil que vale até para quem voa (Vento Protetor) */
       if (u.voa) { if (dif) base *= 2 }
       else {
         if (tb.agua && !u.nada) base *= 2;
@@ -431,6 +434,7 @@ function caminhos(u, info, ocup, W, H) {
   }
   if (u.soSalto) out = outS;
   delete out[u.x + ',' + u.z];
+  if (u.atravessa) for (var k2 in out) { var p2 = k2.split(','); if (info(+p2[0], +p2[1]).obstaculo) delete out[k2] }   /* não termina dentro de um objeto */
   if (!u.ocupa) for (var k in out) { var p = k.split(','), oc = ocup(+p[0], +p[1]); if (oc && oc !== u) delete out[k] }   /* não termina em casa ocupada; a névoa (Forma Gasosa) pode: "The target can enter and occupy the space of another creature" */
   return out;
 }

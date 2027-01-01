@@ -1456,5 +1456,26 @@ var MAPAS = {
       'Com a Muralha de Água de pé, o Raio de Gelo da Maga congela a casa que ele atravessa (CA 5, 15 PV): o gelo barra quem anda e todo ataque à distância. Atacar o gelo, na seção Ataques de quem está ao lado, quebra a casa e deixa um buraco.',
       'Maga: Muralha de Areia (6 casas por 2): ninguém enxerga através dela; quem está dentro fica cego e gasta 4,5 m para andar cada 1,5 m. Encerrar a concentração desfaz a parede e a cegueira.'
     ]
+  },
+  etapa17j: {
+    id: 'etapa17j', nome: 'Etapa 17b · Invocações', cols: 14, rows: 12, luz: 'dia',
+    desc: 'Invocar Fada, Invocar Morto-Vivo e Invocar Cria das Sombras (Caldeirão de Tasha).',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 2, z: 5, f: [1, 0], fi: { magias: ['invocar-fada', 'invocar-morto-vivo', 'invocar-cria-sombras'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 3, z: 6, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 9, z: 4, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 9, z: 6, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 11, z: 8, f: [0, 1] }],
+    inicio: function (a) {},
+    testes: [
+      'Maga: Invocar Fada, Morto-Vivo ou Cria das Sombras numa casa livre (até 27 m). O espírito age logo depois dela, e você o controla na vez dele, sem gastar nada da Maga. Cada magia pede concentração (a Maga tem 2 espaços de 3º; Recomeçar devolve).',
+      'Fada (escolha o humor): a Espada Curta soma dano de força. Passo Feérico (ação bônus) teleporta até 9 m: furiosa ganha vantagem no próximo ataque, alegre tenta encantar alguém a até 3 m, trapaceira põe escuridão numa casa.',
+      'Fantasmagórico: voa, atravessa criaturas e objetos, e o Toque Mortal pode amedrontar. Esquelético: Raio do Túmulo à distância. Pútrido: quem começa o turno ao lado (aliados também, menos a Maga) pode ficar envenenado, e a garra paralisa quem já está.',
+      'Sombra: Grito Pavoroso (1 vez) amedronta TODA criatura a até 9 m, aliados também. A do desespero tira 6 m de quem começa o turno ao lado; a do medo se esconde com a ação bônus na penumbra ou no escuro (Opções → Luz).',
+      'A 0 PV, ou quando a concentração da Maga acaba, o espírito some.'
+    ]
   }
 };
