@@ -4471,5 +4471,558 @@
 }
 ],
 "url": "http://www.dnd5eapi.co/api/monsters/310"
+},
+{
+"index": 119,
+"name": "Giant Boar",
+"size": "Large",
+"type": "beast",
+"subtype": null,
+"alignment": "unaligned",
+"armor_class": 12,
+"hit_points": 42,
+"hit_dice": "5d10",
+"speed": {
+"walk": "40 ft."
+},
+"strength": 17,
+"dexterity": 10,
+"constitution": 16,
+"intelligence": 2,
+"wisdom": 7,
+"charisma": 5,
+"proficiencies": [],
+"damage_vulnerabilities": [],
+"damage_resistances": [],
+"damage_immunities": [],
+"condition_immunities": [],
+"senses": {
+"passive_perception": 8
+},
+"languages": "",
+"challenge_rating": 2,
+"special_abilities": [
+{
+"name": "Charge",
+"desc": "If the boar moves at least 20 ft. straight toward a target and then hits it with a tusk attack on the same turn, the target takes an extra 7 (2d6) slashing damage. If the target is a creature, it must succeed on a DC 13 Strength saving throw or be knocked prone."
+},
+{
+"name": "Relentless (Recharges after a Short or Long Rest)",
+"desc": "If the boar takes 10 damage or less that would reduce it to 0 hit points, it is reduced to 1 hit point instead."
+}
+],
+"actions": [
+{
+"name": "Tusk",
+"desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) slashing damage.",
+"attack_bonus": 5,
+"damage": [
+{
+"damage_type": {
+"name": "Slashing",
+"url": "http://www.dnd5eapi.co/api/damage-types/12"
+},
+"damage_dice": "2d6",
+"damage_bonus": 3
+}
+]
+}
+],
+"url": "http://www.dnd5eapi.co/api/monsters/119"
+},
+{
+"index": 121,
+"name": "Giant Constrictor Snake",
+"size": "Huge",
+"type": "beast",
+"subtype": null,
+"alignment": "unaligned",
+"armor_class": 12,
+"hit_points": 60,
+"hit_dice": "8d12",
+"speed": {
+"walk": "30 ft.",
+"swim": "30 ft."
+},
+"strength": 19,
+"dexterity": 14,
+"constitution": 12,
+"intelligence": 1,
+"wisdom": 10,
+"charisma": 3,
+"proficiencies": [
+{
+"name": "Skill: Perception",
+"url": "http://www.dnd5eapi.co/api/proficiencies/116",
+"value": 2
+}
+],
+"damage_vulnerabilities": [],
+"damage_resistances": [],
+"damage_immunities": [],
+"condition_immunities": [],
+"senses": {
+"blindsight": "10 ft.",
+"passive_perception": 12
+},
+"languages": "",
+"challenge_rating": 2,
+"actions": [
+{
+"name": "Bite",
+"desc": "Melee Weapon Attack: +6 to hit, reach 10 ft., one creature. Hit: 11 (2d6 + 4) piercing damage.",
+"attack_bonus": 6,
+"damage": [
+{
+"damage_type": {
+"name": "Piercing",
+"url": "http://www.dnd5eapi.co/api/damage-types/8"
+},
+"damage_dice": "2d6",
+"damage_bonus": 4
+}
+]
+},
+{
+"name": "Constrict",
+"desc": "Melee Weapon Attack: +6 to hit, reach 5 ft., one creature. Hit: 13 (2d8 + 4) bludgeoning damage, and the target is grappled (escape DC 16). Until this grapple ends, the creature is restrained, and the snake can't constrict another target.",
+"attack_bonus": 6,
+"damage": [
+{
+"damage_type": {
+"name": "Bludgeoning",
+"url": "http://www.dnd5eapi.co/api/damage-types/2"
+},
+"damage_dice": "2d8",
+"damage_bonus": 4
+}
+]
+}
+],
+"url": "http://www.dnd5eapi.co/api/monsters/121"
+},
+{
+"index": 125,
+"name": "Giant Elk",
+"size": "Huge",
+"type": "beast",
+"subtype": null,
+"alignment": "unaligned",
+"armor_class": 14,
+"hit_points": 42,
+"hit_dice": "5d12",
+"speed": {
+"walk": "60 ft."
+},
+"strength": 19,
+"dexterity": 16,
+"constitution": 14,
+"intelligence": 7,
+"wisdom": 14,
+"charisma": 10,
+"proficiencies": [
+{
+"name": "Skill: Perception",
+"url": "http://www.dnd5eapi.co/api/proficiencies/116",
+"value": 4
+}
+],
+"damage_vulnerabilities": [],
+"damage_resistances": [],
+"damage_immunities": [],
+"condition_immunities": [],
+"senses": {
+"passive_perception": 14
+},
+"languages": "Giant Elk, understands Common, Elvish, and Sylvan but can't speak",
+"challenge_rating": 2,
+"special_abilities": [
+{
+"name": "Charge",
+"desc": "If the elk moves at least 20 ft. straight toward a target and then hits it with a ram attack on the same turn, the target takes an extra 7 (2d6) damage. If the target is a creature, it must succeed on a DC 14 Strength saving throw or be knocked prone."
+}
+],
+"actions": [
+{
+"name": "Ram",
+"desc": "Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 11 (2d6 + 4) bludgeoning damage.",
+"attack_bonus": 6,
+"damage": [
+{
+"damage_type": {
+"name": "Bludgeoning",
+"url": "http://www.dnd5eapi.co/api/damage-types/2"
+},
+"damage_dice": "2d6",
+"damage_bonus": 4
+}
+]
+},
+{
+"name": "Hooves",
+"desc": "Melee Weapon Attack: +6 to hit, reach 5 ft., one prone creature. Hit: 22 (4d8 + 4) bludgeoning damage.",
+"attack_bonus": 6,
+"damage": [
+{
+"damage_type": {
+"name": "Bludgeoning",
+"url": "http://www.dnd5eapi.co/api/damage-types/2"
+},
+"damage_dice": "4d8",
+"damage_bonus": 4
+}
+]
+}
+],
+"url": "http://www.dnd5eapi.co/api/monsters/125"
+},
+{
+"index": 172,
+"name": "Hunter Shark",
+"size": "Large",
+"type": "beast",
+"subtype": null,
+"alignment": "unaligned",
+"armor_class": 12,
+"hit_points": 45,
+"hit_dice": "6d10",
+"speed": {
+"swim": "40 ft."
+},
+"strength": 18,
+"dexterity": 13,
+"constitution": 15,
+"intelligence": 1,
+"wisdom": 10,
+"charisma": 4,
+"proficiencies": [
+{
+"name": "Skill: Perception",
+"url": "http://www.dnd5eapi.co/api/proficiencies/116",
+"value": 2
+}
+],
+"damage_vulnerabilities": [],
+"damage_resistances": [],
+"damage_immunities": [],
+"condition_immunities": [],
+"senses": {
+"darkvision": "30 ft.",
+"passive_perception": 12
+},
+"languages": "",
+"challenge_rating": 2,
+"special_abilities": [
+{
+"name": "Blood Frenzy",
+"desc": "The shark has advantage on melee attack rolls against any creature that doesn't have all its hit points."
+},
+{
+"name": "Water Breathing",
+"desc": "The shark can breathe only underwater."
+}
+],
+"actions": [
+{
+"name": "Bite",
+"desc": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 13 (2d8 + 4) piercing damage.",
+"attack_bonus": 6,
+"damage": [
+{
+"damage_type": {
+"name": "Bludgeoning",
+"url": "http://www.dnd5eapi.co/api/damage-types/2"
+},
+"damage_dice": "2d8",
+"damage_bonus": 4
+}
+]
+}
+],
+"url": "http://www.dnd5eapi.co/api/monsters/172"
+},
+{
+"index": 225,
+"name": "Plesiosaurus",
+"size": "Large",
+"type": "beast",
+"subtype": null,
+"alignment": "unaligned",
+"armor_class": 13,
+"hit_points": 68,
+"hit_dice": "8d10",
+"speed": {
+"walk": "20 ft.",
+"swim": "40 ft."
+},
+"strength": 18,
+"dexterity": 15,
+"constitution": 16,
+"intelligence": 2,
+"wisdom": 12,
+"charisma": 5,
+"proficiencies": [
+{
+"name": "Skill: Perception",
+"url": "http://www.dnd5eapi.co/api/proficiencies/116",
+"value": 3
+},
+{
+"name": "Skill: Stealth",
+"url": "http://www.dnd5eapi.co/api/proficiencies/121",
+"value": 4
+}
+],
+"damage_vulnerabilities": [],
+"damage_resistances": [],
+"damage_immunities": [],
+"condition_immunities": [],
+"senses": {
+"passive_perception": 13
+},
+"languages": "",
+"challenge_rating": 2,
+"special_abilities": [
+{
+"name": "Hold Breath",
+"desc": "The plesiosaurus can hold its breath for 1 hour."
+}
+],
+"actions": [
+{
+"name": "Bite",
+"desc": "Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 14 (3d6 + 4) piercing damage.",
+"attack_bonus": 6,
+"damage": [
+{
+"damage_type": {
+"name": "Bludgeoning",
+"url": "http://www.dnd5eapi.co/api/damage-types/2"
+},
+"damage_dice": "3d6",
+"damage_bonus": 4
+}
+]
+}
+],
+"url": "http://www.dnd5eapi.co/api/monsters/225"
+},
+{
+"index": 227,
+"name": "Polar Bear",
+"size": "Large",
+"type": "beast",
+"subtype": null,
+"alignment": "unaligned",
+"armor_class": 12,
+"hit_points": 42,
+"hit_dice": "5d10",
+"speed": {
+"walk": "40 ft.",
+"swim": "30 ft."
+},
+"strength": 20,
+"dexterity": 10,
+"constitution": 16,
+"intelligence": 2,
+"wisdom": 13,
+"charisma": 7,
+"proficiencies": [
+{
+"name": "Skill: Perception",
+"url": "http://www.dnd5eapi.co/api/proficiencies/116",
+"value": 3
+}
+],
+"damage_vulnerabilities": [],
+"damage_resistances": [],
+"damage_immunities": [],
+"condition_immunities": [],
+"senses": {
+"passive_perception": 13
+},
+"languages": "",
+"challenge_rating": 2,
+"special_abilities": [
+{
+"name": "Keen Smell",
+"desc": "The bear has advantage on Wisdom (Perception) checks that rely on smell."
+}
+],
+"actions": [
+{
+"name": "Multiattack",
+"desc": "The bear makes two attacks: one with its bite and one with its claws."
+},
+{
+"name": "Bite",
+"desc": "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 9 (1d8 + 5) piercing damage.",
+"attack_bonus": 7,
+"damage": [
+{
+"damage_type": {
+"name": "Piercing",
+"url": "http://www.dnd5eapi.co/api/damage-types/8"
+},
+"damage_dice": "1d8",
+"damage_bonus": 5
+}
+]
+},
+{
+"name": "Claws",
+"desc": "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 12 (2d6 + 5) slashing damage.",
+"attack_bonus": 7,
+"damage": [
+{
+"damage_type": {
+"name": "Slashing",
+"url": "http://www.dnd5eapi.co/api/damage-types/12"
+},
+"damage_dice": "2d6",
+"damage_bonus": 5
+}
+]
+}
+],
+"url": "http://www.dnd5eapi.co/api/monsters/227"
+},
+{
+"index": 240,
+"name": "Rhinoceros",
+"size": "Large",
+"type": "beast",
+"subtype": null,
+"alignment": "unaligned",
+"armor_class": 11,
+"hit_points": 45,
+"hit_dice": "6d10",
+"speed": {
+"walk": "40 ft."
+},
+"strength": 21,
+"dexterity": 8,
+"constitution": 15,
+"intelligence": 2,
+"wisdom": 12,
+"charisma": 6,
+"proficiencies": [],
+"damage_vulnerabilities": [],
+"damage_resistances": [],
+"damage_immunities": [],
+"condition_immunities": [],
+"senses": {
+"passive_perception": 11
+},
+"languages": "",
+"challenge_rating": 2,
+"special_abilities": [
+{
+"name": "Charge",
+"desc": "If the rhinoceros moves at least 20 ft. straight toward a target and then hits it with a gore attack on the same turn, the target takes an extra 9 (2d8) bludgeoning damage. If the target is a creature, it must succeed on a DC 15 Strength saving throw or be knocked prone."
+}
+],
+"actions": [
+{
+"name": "Gore",
+"desc": "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 14 (2d8 + 5) bludgeoning damage.",
+"attack_bonus": 7,
+"damage": [
+{
+"damage_type": {
+"name": "Bludgeoning",
+"url": "http://www.dnd5eapi.co/api/damage-types/2"
+},
+"damage_dice": "2d8",
+"damage_bonus": 5
+}
+]
+}
+],
+"url": "http://www.dnd5eapi.co/api/monsters/240"
+},
+{
+"index": 246,
+"name": "Saber-Toothed Tiger",
+"size": "Large",
+"type": "beast",
+"subtype": null,
+"alignment": "unaligned",
+"armor_class": 12,
+"hit_points": 52,
+"hit_dice": "7d10",
+"speed": {
+"walk": "40 ft."
+},
+"strength": 18,
+"dexterity": 14,
+"constitution": 15,
+"intelligence": 3,
+"wisdom": 12,
+"charisma": 8,
+"proficiencies": [
+{
+"name": "Skill: Perception",
+"url": "http://www.dnd5eapi.co/api/proficiencies/116",
+"value": 3
+},
+{
+"name": "Skill: Stealth",
+"url": "http://www.dnd5eapi.co/api/proficiencies/121",
+"value": 6
+}
+],
+"damage_vulnerabilities": [],
+"damage_resistances": [],
+"damage_immunities": [],
+"condition_immunities": [],
+"senses": {
+"passive_perception": 13
+},
+"languages": "",
+"challenge_rating": 2,
+"special_abilities": [
+{
+"name": "Keen Smell",
+"desc": "The tiger has advantage on Wisdom (Perception) checks that rely on smell."
+},
+{
+"name": "Pounce",
+"desc": "If the tiger moves at least 20 ft. straight toward a creature and then hits it with a claw attack on the same turn, that target must succeed on a DC 14 Strength saving throw or be knocked prone. If the target is prone, the tiger can make one bite attack against it as a bonus action."
+}
+],
+"actions": [
+{
+"name": "Bite",
+"desc": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 10 (1d10 + 5) piercing damage.",
+"attack_bonus": 6,
+"damage": [
+{
+"damage_type": {
+"name": "Piercing",
+"url": "http://www.dnd5eapi.co/api/damage-types/8"
+},
+"damage_dice": "1d10",
+"damage_bonus": 5
+}
+]
+},
+{
+"name": "Claw",
+"desc": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 12 (2d6 + 5) slashing damage.",
+"attack_bonus": 6,
+"damage": [
+{
+"damage_type": {
+"name": "Slashing",
+"url": "http://www.dnd5eapi.co/api/damage-types/12"
+},
+"damage_dice": "2d6",
+"damage_bonus": 5
+}
+]
+}
+],
+"url": "http://www.dnd5eapi.co/api/monsters/246"
 }
 ]

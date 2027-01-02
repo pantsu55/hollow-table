@@ -49,7 +49,7 @@ confere('sem ataque de oportunidade na coruja', r, False)
 G("G.checaVisao();G.orderBar()"); tela('criaturas_mapa')
 ev("__G.forca(function(G){G.abreCriaturas()})"); espera(300); tela('criaturas_lista')
 n=ev("document.querySelectorAll('#fichaC .pcr').length"); nd=ev("document.querySelectorAll('#fichaC .pcr:disabled').length")
-confere('lista com todas, apagadas as que faltam', (n, nd), (71, nd_esperado))
+confere('lista com todas, apagadas as que faltam', (n, nd), (79,nd_esperado))
 # 11) criatura do lado dos heróis: o jogador controla pelo menu (Ataques Múltiplos com contador)
 pg.keyboard.press('Escape'); ur=None
 for (x,z) in [(8,8),(9,8),(9,6),(8,6),(10,7),(10,8),(3,9),(3,10)]:

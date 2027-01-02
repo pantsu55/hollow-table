@@ -1479,5 +1479,28 @@ var MAPAS = {
       'A 0 PV, ou quando a concentração da Maga acaba, o espírito some. O que ele deixou continua pelo prazo dele: o medo, o encanto e a escuridão da fada.',
       'Toque no card de baixo na vez do espírito: a ficha completa diz o que ele faz.'
     ]
+  },
+  etapa17k: {
+    id: 'etapa17k', nome: 'Etapa 17b · Conjurar Animais', cols: 16, rows: 12, luz: 'dia',
+    desc: 'Conjurar Animais (com as feras de ND 2) e a Muralha de Água que molha e conduz eletricidade.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+      a.area(5, 0, 8, 2, function () { return a.tile(-0.6, 'water', a.AGUA, { walk: false, water: true }) });   /* lago: as feras que nadam */
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 2, z: 5, f: [1, 0], fi: { magias: ['conjurar-animais', 'muralha-agua', 'toque-chocante', 'dissipar-magia'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 3, z: 7, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 11, z: 4, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin B', x: 11, z: 5, f: [0, 1] },
+      { id: 'goblin', n: 'Goblin C', x: 13, z: 8, f: [0, 1] }],
+    inicio: function (a) {},
+    testes: [
+      'Maga: Conjurar Animais numa casa livre que ela vê (até 18 m). O painel pede a opção (1 fera de ND 2, 2 de ND 1, 4 de ND 1/2 ou 8 de ND 1/4) e depois a espécie; “ND menor” mostra as mais fracas, que o livro também aceita.',
+      'Com mais de uma fera, escolha se as outras surgem em volta da primeira ou casa a casa.',
+      'O grupo rola uma iniciativa só e joga em seguida, fera por fera, com você no controle. “Agir sozinho”, no menu da fera, joga por ela.',
+      'No lago, a lista só mostra as que nadam ou voam.',
+      'Uma fera a 0 PV some e as outras ficam. Encerrar a concentração da Maga tira todas. Dissipar Magia numa delas tira só aquela.',
+      'Maga: Muralha de Água em cima dos Goblins A e B: os dois ficam molhados (vulneráveis a elétrico e frio, resistentes a fogo). Dano elétrico em quem está nela passa para quem estiver a até 3 m na mesma água.'
+    ]
   }
 };

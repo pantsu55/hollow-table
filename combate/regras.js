@@ -310,6 +310,7 @@ var MAGIAS = {
   'invocar-fada': { veja: 1, rod: 600, nome: 'Invocar Fada', en: 'Summon Fey', circ: 3, tempo: 'acao', alcance: 90, alvo: 'lugar', lugar: 'fada', conc: 1 },
   'invocar-morto-vivo': { veja: 1, rod: 600, nome: 'Invocar Morto-Vivo', en: 'Summon Undead', circ: 3, tempo: 'acao', alcance: 90, alvo: 'lugar', lugar: 'mortoVivo', conc: 1 },
   'invocar-cria-sombras': { veja: 1, rod: 600, nome: 'Invocar Cria das Sombras', en: 'Summon Shadowspawn', circ: 3, tempo: 'acao', alcance: 90, alvo: 'lugar', lugar: 'sombra', conc: 1 },
+  'conjurar-animais': { veja: 1, rod: 600, nome: 'Conjurar Animais', en: 'Conjure Animals', circ: 3, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'animais', conc: 1 },
   'invocar-fera': { veja: 1, rod: 600, nome: 'Invocar Fera', en: 'Summon Beast', circ: 2, tempo: 'acao', alcance: 90, alvo: 'lugar', lugar: 'fera', conc: 1 },
   'vento-protetor': { rod: 100, nome: 'Vento Protetor', en: 'Warding Wind', circ: 2, tempo: 'acao', alcance: 0, alvo: 'si', conc: 1, apoio: 'ventoProt', efeito: 'ventoProt' },
   'lufada-vento': { rod: 10, nome: 'Lufada de Vento', en: 'Gust of Wind', circ: 2, tempo: 'acao', alcance: 0, alvo: 'direcao', area: { forma: 'linha', tam: 60, larg: 15, de: 'si' }, salv: 'for', conc: 1, zona: 'vento' },

@@ -49,6 +49,7 @@ TESTES += ['c_mapa_etapa17g_formacao', 'c_mapa_etapa17g_formacao_revisao', 'c_fo
 TESTES += ['c_mapa_etapa17h', 'c_mapa_etapa17h_tela', 'c_mapa_etapa17h_revisao', 'c_piscar']   # etapa 17b, magias (2ª parte): Revivificar, Piscar, Forma Gasosa, Inimigos por Todos os Lados
 TESTES += ['c_mapa_etapa17i', 'c_mapa_etapa17i_tela', 'c_mapa_etapa17i_revisao', 'c_muralhas']   # etapa 17b, magias (3ª parte): Muralhas de Vento, Água (e o gelo dela) e Areia; c_muralhas roda na vila (barris, casas, rio)
 TESTES += ['c_mapa_etapa17j', 'c_mapa_etapa17j_tela', 'c_mapa_etapa17j_revisao']   # etapa 17b, invocações (1ª parte): Invocar Fada, Morto-Vivo e Cria das Sombras
+TESTES += ['c_mapa_etapa17k', 'c_mapa_etapa17k_tela']   # etapa 17b, invocações (2ª parte): Conjurar Animais; a Muralha de Água molha e conduz
 TESTES += ['c_criaturas3', 'c_engolir', 'c_natacao', 'c_escavar']   # etapa 5 (criaturas): Fúria Sanguinária, doença, a teia da aranha, estirge, Engolir, natação e escavar. Tinham ficado fora da lista (31/12/2026)
 extra = [t for t in sys.argv[1:] if t not in TESTES]  # cenários novos da etapa (nomes sem .py)
 falhas = []

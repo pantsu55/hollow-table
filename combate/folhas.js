@@ -12,7 +12,7 @@ function fatiaFolha(f,c){var W=c.width,Hh=c.height,d=c.getContext('2d').getImage
   ['DL','UL'].forEach(function(dir,di){var row=ai*2+di,L=[],R=[];
    for(var k=0;k<f.n[an];k++){
     var q=document.createElement('canvas');q.width=q.height=64;q.getContext('2d').drawImage(c,k*64,row*64,64,64,0,0,64,64);
-    var m=document.createElement('canvas');m.width=m.height=64;var gm=m.getContext('2d');gm.translate(64,0);gm.scale(-1,1);gm.drawImage(q,0,0);
+    var m=document.createElement('canvas');m.width=m.height=64;var gm=m.getContext('2d');if(!f.marcador){gm.translate(64,0);gm.scale(-1,1)}gm.drawImage(q,0,0);
     L.push(q);R.push(m)}
    f.q[an][dir]=L;f.q[an][dir.charAt(0)+'R']=R;f.q[an]['_row'+dir]=row})})}
 function carregarFolhas(pronto){

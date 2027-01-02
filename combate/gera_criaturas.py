@@ -1,4 +1,4 @@
-"""Gera criaturas.js a partir do recorte do SRD 5.1 (srd/monstros_srd.json): feras até ND 1 e o esqueleto.
+"""Gera criaturas.js a partir do recorte do SRD 5.1 (srd/monstros_srd.json): feras até ND 2 e o esqueleto.
 Uso: python3 /tmp/vila/gera_criaturas.py   (não edite criaturas.js à mão)
 Cada criatura vira uma ficha no formato de R5.FICHAS. O que o texto do SRD traz e o motor ainda não sabe fazer
 fica em `faltam`; criatura com `faltam` não entra no combate (sem soluções provisórias)."""
@@ -25,9 +25,12 @@ NOMES = {'Ape': ('Macaco', 'M'), 'Axe Beak': ('Bico-de-Machado', 'M'), 'Baboon':
  'Rat': ('Rato', 'M'), 'Raven': ('Corvo', 'M'), 'Reef Shark': ('Tubarão-de-Recife', 'M'), 'Riding Horse': ('Cavalo de Montaria', 'M'),
  'Scorpion': ('Escorpião', 'M'), 'Sea Horse': ('Cavalo-Marinho', 'M'), 'Spider': ('Aranha', 'F'), 'Stirge': ('Estirge', 'F'),
  'Tiger': ('Tigre', 'M'), 'Vulture': ('Abutre', 'M'), 'Warhorse': ('Cavalo de Guerra', 'M'), 'Weasel': ('Doninha', 'F'),
- 'Wolf': ('Lobo', 'M'), 'Skeleton': ('Esqueleto', 'M')}
+ 'Wolf': ('Lobo', 'M'),
+ 'Giant Boar': ('Javali Gigante', 'M'), 'Giant Constrictor Snake': ('Cobra Constritora Gigante', 'F'), 'Giant Elk': ('Alce Gigante', 'M'),
+ 'Hunter Shark': ('Tubarão-Caçador', 'M'), 'Plesiosaurus': ('Plesiossauro', 'M'), 'Polar Bear': ('Urso-Polar', 'M'), 'Rhinoceros': ('Rinoceronte', 'M'),
+ 'Saber-Toothed Tiger': ('Tigre-Dentes-de-Sabre', 'M'), 'Skeleton': ('Esqueleto', 'M')}
 ACOES = {'Bite': 'Mordida', 'Claws': 'Garras', 'Claw': 'Garra', 'Beak': 'Bico', 'Hooves': 'Cascos', 'Talons': 'Garras',
- 'Ram': 'Marrada', 'Tusk': 'Presa', 'Sting': 'Ferrão', 'Fist': 'Soco', 'Rock': 'Pedra', 'Tentacles': 'Tentáculos',
+ 'Ram': 'Marrada', 'Gore': 'Chifrada', 'Tusk': 'Presa', 'Sting': 'Ferrão', 'Fist': 'Soco', 'Rock': 'Pedra', 'Tentacles': 'Tentáculos',
  'Constrict': 'Constrição', 'Shortsword': 'Espada Curta', 'Shortbow': 'Arco Curto', 'Blood Drain': 'Drenar Sangue'}
 TIPOS = {'piercing': 'perfurante', 'slashing': 'cortante', 'bludgeoning': 'contundente', 'poison': 'veneno', 'fire': 'fogo',
  'cold': 'frio', 'acid': 'ácido', 'lightning': 'elétrico', 'thunder': 'trovejante', 'necrotic': 'necrótico',
@@ -321,7 +324,7 @@ pacto('cr_sprite', 'Sprite', 0, 'Fada minúscula · ND 1/4', 2, '1d4', 15, 10, 4
       invisivelAcao='magia')   # até atacar ou conjurar; a do diabrete e a do quasit, só até atacar
 prontas = [k for k in OUT if 'faltam' not in OUT[k]]
 js = ('/* GERADO por gera_criaturas.py a partir do SRD 5.1 (srd/monstros_srd.json): não edite à mão.\n'
-      '   Fichas das feras até ND 1 e do esqueleto; as que têm `faltam` ainda não entram no combate. */\n'
+      '   Fichas das feras até ND 2 e do esqueleto; as que têm `faltam` ainda não entram no combate. */\n'
       'var CRIATURAS = ' + json.dumps(OUT, ensure_ascii=False, separators=(',', ':')) + ';\n'
       "(function () { var R = typeof R5 !== 'undefined' ? R5 : require('./regras.js');\n"
       ' Object.keys(CRIATURAS).forEach(function (k) { var f = CRIATURAS[k]; f.id = k; f.salvBonus = {}; R.ATR.forEach(function (a) { f.salvBonus[a] = R.mod(f.atr[a]) + (f.salv.indexOf(a) >= 0 ? f.prof : 0) });\n'
