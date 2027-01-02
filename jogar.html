@@ -12,7 +12,7 @@
 <title>Hollow Table · Jogador</title>
 <script>try { var pl = localStorage.getItem('cdm-palette'); if (pl) document.documentElement.setAttribute('data-palette', pl); } catch (e) { /* sem armazenamento */ }</script>
 <link rel="preload" href="fontes/atkinson.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=0.99.28">
+<link rel="stylesheet" href="estilo.css?v=0.99.29">
 <style>
 /* Hollow Table, página do jogador: interface v3. A base (fontes, paletas, avisos, barras de vida) está em estilo.css.
    Celular primeiro: cabeçalho de uma linha, grupo em faixa fina e as seis ferramentas embaixo, ao alcance do polegar. */
@@ -322,7 +322,7 @@ html { background: var(--bg); } body { background: transparent; }
 <body>
 <main id="app"></main>
 <script src="mapa.js?v=0.82"></script>
-<script src="tactics.js?v=0.99.28"></script>
+<script src="tactics.js?v=0.99.29"></script>
 <div class="dlg" id="dlg" hidden role="dialog" aria-modal="true"></div>
 <script>
 (function () {
@@ -3103,7 +3103,7 @@ html { background: var(--bg); } body { background: transparent; }
       (u ? '<a class="ghost" href="' + u + '" target="_blank" rel="noopener">Abrir a imagem inteira</a>' : '') +
       '<div class="field"><label for="mcap">Título</label><input id="mcap" data-mcap="' + m.id + '" maxlength="80" value="' + esc(m.cap) + '"></div>' +
       '<div class="field"><label for="mnote">Anotação</label><textarea id="mnote" data-mnote="' + m.id + '" rows="4" maxlength="2000" style="min-height:0" placeholder="O que isso lembra, onde foi, quem mostrou…">' + esc(m.note || '') + '</textarea></div>' +
-      '<p class="hint-s">Guardada em ' + new Date(m.at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + (m.show ? ', quando o Mestre mostrou' : '') + '. Só você vê a sua memória.</p>' +
+      '<p class="hint-s">Guardada em ' + new Date(m.at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + (m.show ? ', quando o Mestre mostrou' : '') + '.</p>' +
       '<div class="row"><button type="button" class="rb' + (memDelArm === m.id ? ' danger' : '') + '" data-m="del" data-id="' + m.id + '">' + (memDelArm === m.id ? 'Confirmar: apagar da memória' : 'Apagar da memória') + '</button></div></div>');
     hydrate($('#dlg'));
   }
