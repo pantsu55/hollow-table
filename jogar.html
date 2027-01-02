@@ -12,7 +12,7 @@
 <title>Hollow Table · Jogador</title>
 <script>try { var pl = localStorage.getItem('cdm-palette'); if (pl) document.documentElement.setAttribute('data-palette', pl); } catch (e) { /* sem armazenamento */ }</script>
 <link rel="preload" href="fontes/atkinson.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=0.99.27">
+<link rel="stylesheet" href="estilo.css?v=0.99.28">
 <style>
 /* Hollow Table, página do jogador: interface v3. A base (fontes, paletas, avisos, barras de vida) está em estilo.css.
    Celular primeiro: cabeçalho de uma linha, grupo em faixa fina e as seis ferramentas embaixo, ao alcance do polegar. */
@@ -322,7 +322,7 @@ html { background: var(--bg); } body { background: transparent; }
 <body>
 <main id="app"></main>
 <script src="mapa.js?v=0.82"></script>
-<script src="tactics.js?v=0.99.27"></script>
+<script src="tactics.js?v=0.99.28"></script>
 <div class="dlg" id="dlg" hidden role="dialog" aria-modal="true"></div>
 <script>
 (function () {
@@ -765,6 +765,7 @@ html { background: var(--bg); } body { background: transparent; }
     if (!cur || EMBED || !me()) return;
     if (pend(skey(me().id)) && !shT && !shSaving) flushSheet(cur.id);
     if (pend(nkey()) && !noteT) flushNotes(cur.id);
+    if (pend(mkey()) && !memT && !memBusy) memSave().then(function (ok) { if (ok && tab === 'memoria' && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) paintMem(); });
   }
   window.addEventListener('online', retryPending);
   /* ao fechar a página: avisa a saída na hora (sem esperar os 70 s) */
@@ -2921,18 +2922,99 @@ html { background: var(--bg); } body { background: transparent; }
   }
 
   /* memória: imagens guardadas pelo jogador, com anotação */
+  /* o que ainda não chegou à nuvem fica anotado no aparelho (itens novos ou mudados e itens apagados).
+     Antes de gravar, lê a nuvem e aplica só essas mudanças por cima: nada some ao reabrir o app,
+     nem o que outro aparelho guardou. */
+  const mpend = function (k) { return lsGet(k + ':pend', null) || { up: {}, del: {} }; };
+  const mwait = function (p) { return Object.keys(p.up).length + Object.keys(p.del).length > 0; };
+  function mpSet(k, p) { if (mwait(p)) lsSet(k + ':pend', p); else pendDel(k); }
+  let mSeq = 0;
+  const mstamp = function () { return Date.now() + '-' + (++mSeq); };
+  /* de cada item pendente fica a base (como a nuvem estava quando o aparelho a viu) e o que foi enviado por último */
+  const mver = function (x) { return x ? { cap: x.cap || '', note: x.note || '' } : null; };
+  function memMark(id, before) { const p = mpend(mkey()), e = p.up[id]; p.up[id] = { s: mstamp(), base: e ? e.base : mver(before), sent: e ? e.sent : null }; mpSet(mkey(), p); lsSet(mkey(), MEM); }
+  function memMarkGone(m) { const p = mpend(mkey()); delete p.up[m.id]; p.del[m.id] = { s: mstamp(), path: m.path }; mpSet(mkey(), p); lsSet(mkey(), MEM); }
+  /* junta campo a campo: vale o lado que mudou. Se os dois mudaram a anotação, ficam as duas; se os dois
+     mudaram o título, fica o deste aparelho e o outro vai para a anotação. A nuvem lida passa a ser a base. */
+  function memJoin(mine, theirs, e) {
+    const now = mver(theirs), base = e.sent && same(now, e.sent) ? e.sent : e.base;
+    if (!base) return Object.assign({}, theirs, mver(mine));
+    const m = Object.assign({}, theirs), me_ = mver(mine);
+    ['cap', 'note'].forEach(function (f) { if (me_[f] !== base[f]) m[f] = me_[f]; });
+    if (me_.note !== base.note && now.note !== base.note && me_.note !== now.note) m.note = [me_.note, now.note].filter(Boolean).join('\n');
+    if (me_.cap !== base.cap && now.cap !== base.cap && me_.cap !== now.cap && now.cap) m.note = [m.note, 'Outro título: ' + now.cap].filter(Boolean).join('\n');
+    e.base = now;
+    return m;
+  }
+  function memMerge(list, p, local) {
+    const out = list.filter(function (x) { return !p.del[x.id]; });
+    Object.keys(p.up).forEach(function (id) {
+      const mine = local.filter(function (x) { return x.id === id; })[0], e = p.up[id];
+      if (!mine) return;
+      const i = out.findIndex(function (x) { return x.id === id; });
+      if (i < 0) { if (!e.base) out.unshift(mine); return; } /* tinha na nuvem e sumiu: apagado em outro aparelho */
+      out[i] = memJoin(mine, out[i], e);
+    });
+    return out;
+  }
+  /* caixas abertas passam a mostrar o que chegou de outro aparelho, senão a próxima tecla apagaria */
+  function memFields() {
+    document.querySelectorAll('[data-mnote], [data-mcap]').forEach(function (el) {
+      const id = el.dataset.mnote || el.dataset.mcap, m = MEM && MEM.items.filter(function (x) { return x.id === id; })[0];
+      if (!m) return;
+      const v = (el.dataset.mnote ? m.note : m.cap) || '';
+      if (el.value !== v) el.value = v;
+    });
+  }
+  function memLocal() { if (!MEM || memFor !== cur.id) { MEM = lsGet(mkey(), { items: [] }); memFor = cur.id; memOk = false; } }
+  /* uma ida à nuvem: lê, junta e, se houver pendência, grava */
+  async function memRound(k, cid, uid) {
+    const r = await api('/rest/v1/pdocs?campaign_id=eq.' + cid + '&kind=eq.memory&user_id=eq.' + uid + '&select=data');
+    if (!r.ok) throw new Error('x');
+    const j = await r.json();
+    if (!cur || cur.id !== cid || memFor !== cid) return false;
+    const p = mpend(k), cloud = j[0] && j[0].data && Array.isArray(j[0].data.items) ? j[0].data : null;
+    MEM = Object.assign({}, cloud || MEM, { items: memMerge(cloud ? cloud.items : MEM.items, p, MEM.items) });
+    memFields();
+    const items = MEM.items;
+    Object.keys(p.up).forEach(function (id) { const m = items.filter(function (x) { return x.id === id; })[0]; if (m) p.up[id].sent = mver(m); });
+    lsSet(k, MEM);
+    mpSet(k, p);
+    memOk = true;
+    if (!mwait(p)) return true;
+    const w = await api('/rest/v1/pdocs?on_conflict=campaign_id,user_id,kind', { method: 'POST', headers: Object.assign({ Prefer: 'resolution=merge-duplicates,return=minimal' }, JSONH), body: JSON.stringify({ campaign_id: cid, kind: 'memory', data: MEM }) });
+    if (!w.ok) throw new Error('x');
+    const q = mpend(k);
+    Object.keys(p.up).forEach(function (id) {
+      const e = q.up[id];
+      if (!e) return;
+      if (e.s === p.up[id].s) delete q.up[id];
+      else { e.base = p.up[id].sent; e.sent = null; } /* mudou durante o envio: a base é o que acabou de subir */
+    });
+    Object.keys(p.del).forEach(function (id) {
+      if (q.del[id] && q.del[id].s === p.del[id].s) delete q.del[id];
+      /* o arquivo só é apagado depois que a lista sem ele está salva */
+      api('/storage/v1/object/players/' + p.del[id].path, { method: 'DELETE' }).catch(function () { /* ok */ });
+    });
+    mpSet(k, q);
+    return true;
+  }
+  /* devolve true quando a nuvem respondeu e não sobrou nada para enviar */
+  async function memSync() {
+    if (!cur) return false;
+    memLocal();
+    const k = mkey(), cid = cur.id, uid = me().id;
+    const ok = await once(k, function () { return memRound(k, cid, uid); });
+    if (ok && mwait(mpend(k)) && cur && cur.id === cid) return memSync(); /* mudou enquanto enviava */
+    return ok;
+  }
+  const MEM_WAIT = 'Falta enviar. Guardado neste aparelho; tento de novo quando a conexão voltar.';
   async function ensureMem() {
-    if (MEM && memFor === cur.id && memOk) return;
-    if (!MEM || memFor !== cur.id) MEM = lsGet(mkey(), { items: [] });
-    memFor = cur.id;
-    try {
-      const r = await api('/rest/v1/pdocs?campaign_id=eq.' + cur.id + '&kind=eq.memory&user_id=eq.' + me().id + '&select=data');
-      if (!r.ok) throw new Error('x');
-      const j = await r.json();
-      if (memFor !== cur.id) return;
-      if (j[0] && j[0].data && Array.isArray(j[0].data.items)) { MEM = j[0].data; lsSet(mkey(), MEM); }
-      memOk = true;
-    } catch (e) { memSv = 'Sem conexão. Mostrando o que está neste aparelho.'; }
+    if (MEM && memFor === cur.id && memOk && !mwait(mpend(mkey()))) return;
+    memLocal();
+    const cid = cur.id;
+    if (await memSync()) { if (memSv === MEM_WAIT) memSv = 'Salvo na nuvem'; return; }
+    if (cur && cur.id === cid) memSv = mwait(mpend(mkey())) ? MEM_WAIT : 'Sem conexão. Mostrando o que está neste aparelho.';
   }
   async function loadMem() {
     if (memFor !== cur.id) { MEM = null; memOk = false; SHOWS = null; }
@@ -2958,18 +3040,16 @@ html { background: var(--bg); } body { background: transparent; }
   function memSaveSoon() { memSv = 'Salvando…'; paintMemSv(); clearTimeout(memT); memT = setTimeout(memSave, 800); }
   async function memSave() {
     clearTimeout(memT); memT = null;
-    lsSet(mkey(), MEM);
-    try {
-      const r = await api('/rest/v1/pdocs?on_conflict=campaign_id,user_id,kind', { method: 'POST', headers: Object.assign({ Prefer: 'resolution=merge-duplicates,return=minimal' }, JSONH), body: JSON.stringify({ campaign_id: cur.id, kind: 'memory', data: MEM }) });
-      if (!r.ok) throw new Error('x');
-      memSv = 'Salvo na nuvem';
-    } catch (e) { memSv = 'Sem conexão. Salvo neste aparelho.'; }
+    if (!cur) return false;
+    const ok = await memSync();
+    memSv = ok ? 'Salvo na nuvem' : MEM_WAIT;
     paintMemSv();
+    return ok;
   }
   function paintMemSv() { const el = $('#memsv'); if (el) el.textContent = memSv; }
   async function memAdd(blob, cap, showId) {
     await ensureMem();
-    if (showId && memHasShow(showId)) return MEM.items.filter(function (x) { return x.show === showId; })[0];
+    if (showId && memHasShow(showId)) return !mwait(mpend(mkey()));
     const jpg = await toJpeg(blob, 1600);
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const path = cur.id + '/' + me().id + '/mem-' + id + '.jpg';
@@ -2978,8 +3058,8 @@ html { background: var(--bg); } body { background: transparent; }
     imgUrls['players/' + path] = URL.createObjectURL(jpg);
     const m = { id: id, path: path, cap: String(cap || '').slice(0, 80), note: '', at: Date.now(), show: showId || null };
     MEM.items.unshift(m);
-    await memSave();
-    return m;
+    memMark(id, null);
+    return memSave();
   }
   async function memorizeShow(sh) {
     if (!sh || memBusy) return;
@@ -2987,8 +3067,8 @@ html { background: var(--bg); } body { background: transparent; }
     try {
       const u = await imgUrl('mesa', sh.path);
       const blob = await (await fetch(u)).blob();
-      await memAdd(blob, sh.caption || 'Imagem da mesa', sh.id);
-      msgToast('Guardada na sua memória.', 'good');
+      const saved = await memAdd(blob, sh.caption || 'Imagem da mesa', sh.id);
+      msgToast(saved ? 'Guardada na sua memória.' : 'Guardada neste aparelho. Vou enviar quando a conexão voltar.', saved ? 'good' : '');
     } catch (e) { msgToast('Não consegui guardar esta imagem. Tente de novo.', 'bad'); }
     memBusy = false; refreshMemViews();
   }
@@ -3001,8 +3081,8 @@ html { background: var(--bg); } body { background: transparent; }
   async function memUpload(file) {
     if (memBusy) return;
     memBusy = true; memSv = 'Guardando a imagem…'; paintMem();
-    try { await memAdd(file, String(file.name || 'Imagem').replace(/\.[a-z0-9]+$/i, '')); memSv = 'Salvo na nuvem'; }
-    catch (e) { memSv = 'Não consegui usar esta imagem.'; }
+    try { await memAdd(file, String(file.name || 'Imagem').replace(/\.[a-z0-9]+$/i, '')); }
+    catch (e) { memSv = 'Não consegui enviar esta imagem. Tente de novo.'; }
     memBusy = false; paintMem();
   }
   async function memDelete(id) {
@@ -3010,8 +3090,8 @@ html { background: var(--bg); } body { background: transparent; }
     if (!m) return;
     MEM.items = MEM.items.filter(function (x) { return x.id !== id; });
     memDelArm = ''; memOpenId = ''; dlgClose();
+    memMarkGone(m);
     paintMem(); await memSave();
-    api('/storage/v1/object/players/' + m.path, { method: 'DELETE' }).catch(function () { /* ok */ });
   }
   function memView(id) {
     const m = MEM && MEM.items.filter(function (x) { return x.id === id; })[0];
@@ -3071,7 +3151,10 @@ html { background: var(--bg); } body { background: transparent; }
   function memInput(t) {
     const id = t.dataset.mnote || t.dataset.mcap, m = MEM && MEM.items.filter(function (x) { return x.id === id; })[0];
     if (!m) return;
-    if (t.dataset.mnote) m.note = t.value.slice(0, 2000); else m.cap = t.value.slice(0, 80);
+    const before = Object.assign({}, m);
+    /* uma anotação juntada pode passar de 2000: digitar não corta o excesso */
+    if (t.dataset.mnote) m.note = t.value.slice(0, Math.max(2000, (m.note || '').length)); else m.cap = t.value.slice(0, 80);
+    memMark(id, before); /* já fica no aparelho, mesmo se a página fechar antes de enviar */
     memSaveSoon();
   }
 
