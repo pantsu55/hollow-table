@@ -3,7 +3,8 @@ L = open('/tmp/vila/original.html').read().split('\n')
 motor = '\n'.join(L[296:456])
 # mapas de teste (mapas.js): o mapa da vila vira o padrão e cada mapa de teste monta o seu chão (monta) e o elenco (def)
 motor_txt = '\n'.join(L[297:455])
-for a, b in [("var COLS=14,ROWS=14,M=[];", "var MAPA=(window.MAPAS&&MAPAS[window.__MAPA])||{id:'vila'};var COLS=MAPA.cols||14,ROWS=MAPA.rows||14,M=[];"),
+for a, b in [("terrain:terrain,props:props,", "terrain:terrain,props:props,refazTerreno:function(){terrain.forEach(function(m){scene.remove(m);m.geometry.dispose()});Object.keys(GEO).forEach(function(k){delete GEO[k]});var n=buildTerrain();terrain.length=0;n.forEach(function(m){terrain.push(m)})},"),
+             ("var COLS=14,ROWS=14,M=[];", "var MAPA=(window.MAPAS&&MAPAS[window.__MAPA])||{id:'vila'};var COLS=MAPA.cols||14,ROWS=MAPA.rows||14,M=[];"),
              ("var ROAD=[{to:0,m:'rock'},{to:99,m:'dirt'}];", "var ROAD=[{to:0,m:'rock'},{to:99,m:'dirt'}];\nvar TREES=[],BARRELS=[],GRAMA=[{to:0,m:'rock'},{to:99,m:'grassLip'}],AGUA=[{to:99,m:'rock'}],CAIXOTE=[{to:1,m:'dirt'},{to:99,m:'crate'}];\nif(MAPA.monta)MAPA.monta({tile:tile,T_:T_,area:area,M:M,COLS:COLS,ROWS:ROWS,TREES:TREES,BARRELS:BARRELS,GRAMA:GRAMA,PEDRA:ROAD,AGUA:AGUA,CAIXOTE:CAIXOTE});else{"),
              ("var TREES=[[0,0]", "TREES.push.apply(TREES,[[0,0]"),
              ("[8,4]];\nTREES.forEach(function(q){M[q[0]][q[1]].tree=1;M[q[0]][q[1]].walk=false});\nvar BARRELS=[[3,5],[8,8],[11,5]];BARRELS.forEach(",

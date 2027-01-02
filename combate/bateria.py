@@ -52,6 +52,7 @@ TESTES += ['c_mapa_etapa17j', 'c_mapa_etapa17j_tela', 'c_mapa_etapa17j_revisao']
 TESTES += ['c_mapa_etapa17k', 'c_mapa_etapa17k_tela']   # etapa 17b, invocações (2ª parte): Conjurar Animais; a Muralha de Água molha e conduz
 TESTES += ['c_mapa_etapa17l', 'c_mapa_etapa17l_formacao', 'c_mapa_etapa17l_formacao_tela']   # etapa 17b, invocações (3ª parte): Invocar Demônios Menores e Animar Mortos
 TESTES += ['c_criaturas3', 'c_engolir', 'c_natacao', 'c_escavar']   # etapa 5 (criaturas): Fúria Sanguinária, doença, a teia da aranha, estirge, Engolir, natação e escavar. Tinham ficado fora da lista (31/12/2026)
+TESTES += ['c_objetos']
 extra = [t for t in sys.argv[1:] if t not in TESTES]  # cenários novos da etapa (nomes sem .py)
 falhas = []
 # contas das fichas, sem navegador: os 5 heróis e todas as combinações de raça, classe, subclasse e nível

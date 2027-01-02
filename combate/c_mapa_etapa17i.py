@@ -91,7 +91,7 @@ voa('Guerreiro'); confere('voando (3 m do chão), passa por cima', custo('Guerre
 confere('nem empurrado', G("return G.destinoEmpurrao({x:4,z:5},%s).erro"%u_('Guerreiro')), 'o gelo da Muralha de Água não deixa passar')
 confere('voltar a jogada mantém o gelo', (G("var f=G.fotoJogada();G.poeFoto(f)"),espera(400),gelo())[2], [[6,5,15]])
 # "Reducing a frozen section to 0 hit points destroys it. When a section is destroyed, the wall's water doesn't fill it"
-confere('ao lado do gelo, o Guerreiro pode quebrá-lo; a Maga, longe, não', (G("return G.casasGelo(%s)"%u_('Guerreiro')),G("return G.casasGelo(%s)"%u_('Maga'))), (['6,5'],[]))
+confere('ao lado do gelo, o Guerreiro pode quebrá-lo com a arma; a Maga, de longe, com o Raio de Gelo (magia de dano também quebra)', (G("return G.casasGelo(%s)"%u_('Guerreiro')),G("return G.casasGelo(%s)"%u_('Maga'))), (['6,5'],['6,5']))
 def bate(d,*f): G("%s.acao=true;%s.ataquesRest=0"%((u_('Guerreiro'),)*2)); d20(d); faces(*f); Ga("await G.atacaGelo(%s,6,5)"%u_('Guerreiro')); return gelo()
 confere('1 no d20 erra; 1d10+3 com 5 no dado tira 8; com mais 4, ele se parte', (bate(1),bate(10,5),bate(10,4)), ([[6,5,15]],[[6,5,7]],[]))
 confere('fica um buraco na muralha: anda-se por ele, e a flecha passa sem desvantagem', ((6,5) in [tuple(q) for q in cels('muroAgua')],len(cels('muroAgua')),custo('Guerreiro',6,5),alcanca('Goblin A','Maga'),'muralha de água' in vant('Goblin A','Maga')), (False,5,1,True,False))
