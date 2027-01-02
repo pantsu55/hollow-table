@@ -73,17 +73,26 @@ with ponte(sys.argv[1], [sys.argv[2], AQUI + '/banco/receita.sql', sys.argv[3]])
     v2 = junta(ped2); e = [(p_, a_, c_) for p_, a_, c_ in zip(ped2, v2, cert2) if a_ != c_]; ok(not e, 'junção: %d sorteios com linhas repetidas e vazias (%d erradas; %d sorteados)' % (len(cert2), len(e), tot), e[:3])
 # reenvio, com a mesma pdJoin do app: A grava e perde a resposta, B junta o dele e grava, A (que pode ter escrito mais) tenta de novo
     todo = open(sys.argv[1] + '/jogar.html', encoding='utf-8').read(); peg = lambda r: (re.search(r, todo, re.S) or [''])[0]
-    dep = fonte + ''.join(peg(r) for r in (r"  function pdSlip\(.*?\n  }\n", r"  function pdJoin\(.*?\n  }\n", r"  function same\(a, b\) {.*?\n  }\n", r"  const pver = .*?\n")) + 'const vOf=x=>x.v||0,D={kind:"memory",f:["cap","note"]};'
+    dep = fonte + ''.join(peg(r) for r in (r"  function pdSlip\(.*?\n  }\n", r"  function pdOut\(.*?}\n", r"  function pdTry\(.*?\n  }\n", r"  function pdJoin\(.*?\n  }\n", r"  function same\(a, b\) {.*?\n  }\n", r"  const pver = .*?\n")) + 'const vOf=x=>x.v||0,D={kind:"memory",f:["cap","note"]};' + ('' if 'function pdTry(' in todo else 'const pdTry=(e,t,rc)=>{e.sent=t;return rc||[]};') + 'const manda=(x,e,c)=>{const r=pdTry(e,pver(D,x),c&&c.rc);return Object.assign({},x,{rc:r.length?r:x.rc})};'
     volta = lambda l: pj.evaluate("""l=>{%s const it=(t,x)=>Object.assign({},x,{cap:'T',note:t}),v=t=>pver(D,it(t));
       return l.map(([o,a,b])=>{ const e={base:v(o),sent:null}, f={base:v(o),sent:null};
-        const c1=pdJoin(D,it(a),it(o),e); e.sent=pver(D,c1); const c2=pdJoin(D,it(b),c1,f); f.sent=pver(D,c2);
-        const r=pdJoin(D,it(a),c2,JSON.parse(JSON.stringify(e))).note, r2=pdJoin(D,it(c2.note),pdJoin(D,it(a),c2,JSON.parse(JSON.stringify(e))),f).note;
-        const m=pdJoin(D,it(a+'\\nmais uma'),c2,JSON.parse(JSON.stringify(e))).note, g={base:v(o),sent:null}; pdJoin(D,it(a),it(o),g); g.sent=v(a);
+        const c1=manda(pdJoin(D,it(a),it(o),e),e,null), c2=manda(pdJoin(D,it(b),c1,f),f,c1);
+        const r=pdJoin(D,it(a),c2,JSON.parse(JSON.stringify(e))).note, e2=JSON.parse(JSON.stringify(e)), r2=pdJoin(D,it(c2.note),manda(pdJoin(D,it(a),c2,e2),e2,c2),f).note;
+        const m=pdJoin(D,it(a+'\\nmais uma'),c2,JSON.parse(JSON.stringify(e))).note, g={base:v(o),sent:null}; manda(pdJoin(D,it(a),it(o),g),g,null);
         const n=pdJoin(D,it(a),it(b),g).note; return [c2.note,r,r2,m,n,joinText(o,a,b)]; }) }""" % dep, l)
     tds = ped + ped2; w = volta(tds)
     for nm, f_ in [('reenvio que já tinha chegado não muda nada', lambda r: r[1] == r[0]), ('o outro aparelho também não muda nada', lambda r: r[2] == r[0]), ('o que A escreveu depois entra uma vez', lambda r: [x for x in r[3].split('\n') if x and x != 'mais uma'] == [x for x in r[0].split('\n') if x] and r[3].split('\n').count('mais uma') == 1),
                    ('envio que não tinha chegado junta como se fosse o primeiro', lambda r: r[4] == r[5])]:
         e = [(p_, r) for p_, r in zip(tds, w) if not f_(r)]; ok(not e, 'junção: %s (%d de %d erradas)' % (nm, len(e), len(w)), e[:2])
+    # um aparelho só, escrevendo e reescrevendo os mesmos poucos textos, com cada gravação dando certo, falhando antes ou perdendo a resposta
+    rd = random.Random(5); hist = [[rd.choice('AFB') + '|' + rd.choice(['ok', 'falha', 'perde', 'perde e escreve']) for _ in range(rd.randint(2, 9))] for _ in range(4000)]
+    w = pj.evaluate("""l=>{%s const it=(t,x)=>Object.assign({},x||{},{cap:'T',note:t});
+      return l.map(h=>{ let c=it('F'), m=it('F'), e=null, pior='';
+        const marca=(t)=>{ if(m.note===t) return; const b=pver(D,m); m=it(t,m); e=e?JSON.parse(JSON.stringify(e)):{base:b}; };
+        const roda=(como,dep)=>{ if(!e) return; const j=pdJoin(D,m,c,e), s=manda(j,e,c); m=j; if(como==='falha') return; c=s; if(como==='ok'){ e=null; m=s; } };
+        for(const p of h){ const [t,como]=p.split('|'); marca(t); roda(como.split(' ')[0]); if(m.note!==t) pior=pior||p; if(/escreve/.test(como)) { marca(t+'2'); roda('falha'); if(m.note!==t+'2') pior=pior||p+' depois'; } }
+        const q=m.note; roda('falha'); roda('ok'); return [pior, m.note===q && c.note===q, (c.rc||[]).length]; }) }""" % dep, hist)
+    e = [(h, r) for h, r in zip(hist, w) if r[0] or not r[1] or r[2] > 8]; ok(not e, 'recibo: 4000 histórias de um aparelho só, vale sempre o último texto escrito (%d erradas)' % len(e), e[:2])
     for l_, q_ in ((ped, v), (ped2, v2)): nov = junta([[p_[0], p_[1], a_] for p_, a_ in zip(l_, q_)]); print('   só pelo texto, sem recibo: %d de %d mudam, %d em conteúdo' % (sum(a_ != c_ for a_, c_ in zip(nov, q_)), len(q_), sum(sorted(a_.split('\n')) != sorted(c_.split('\n')) for a_, c_ in zip(nov, q_))))
     pj.close()
     for K in ([sys.argv[4]] if len(sys.argv) > 4 else ['notes', 'memory']):
@@ -154,6 +163,42 @@ with ponte(sys.argv[1], [sys.argv[2], AQUI + '/banco/receita.sql', sys.argv[3]])
         tudo = lambda c, k: sorted(x[k] for x in c)
         caso('os três mudam o título', ('TA',), ('TB',), lambda d, c: d[T] == 'SEGREDO' and d[X] == B0 and tudo(c, T) == ['TA', 'TB'], mest=S, perde=True)
         caso('os três mudam o texto', (None, 'do A'), (None, 'do B'), lambda d, c: d[X] == 'SEGREDO' and d[T] == 'T0' and tudo(c, X) == ['do A', 'do B'], mest=X1, perde=True)
+        # um aparelho só: volta a escrever um texto que já esteve na nuvem, e a gravação falha antes de chegar ou perde a resposta
+        pend = lambda p: p.evaluate("()=>Object.keys(localStorage).filter(k=>/^ht-(mem|notes)-.*:pend$/.test(k)).map(k=>localStorage.getItem(k))")
+        velha = "()=>Object.keys(localStorage).filter(k=>/^ht-(mem|notes)-.*:pend$/.test(k)).forEach(k=>{const p=JSON.parse(localStorage.getItem(k));Object.values(p.up||{}).forEach(e=>{const o=e.out;if(o&&o.length){e.sent=o[o.length-1].t;delete e.out}});localStorage.setItem(k,JSON.stringify(p))})"
+        for o_, (tx1, tx2) in enumerate([('Aberta de par em par', 'Aberta'), ('Aberta', 'Fechada')]):
+            if len(sys.argv) > 5 and o_ != int(sys.argv[5]): continue
+            P.zera(); P.foto('players', cam, b'foto', 'image/jpeg'); P.poe('bia', K, {CH: [dict({'id': 'a', T: 'Porta', X: 'Fechada', 'at': 1000}, **({} if NOTA else {'path': cam, 'show': None}))]})
+            A.goto(P.base + 'icon.svg'); A.evaluate("()=>{sessionStorage.clear();Object.keys(localStorage).filter(k=>/^ht-(mem|notes)-/.test(k)).forEach(k=>localStorage.removeItem(k))}"); abrir(A); cfg(A, 't-lento', 1)
+            if not NOTA: A.click('.mem-c[data-id=a]')
+            cx = '#nx' if NOTA else '#mnote'; A.fill(cx, tx1); A.wait_for_timeout(1400); A.fill(cx, tx2); A.wait_for_timeout(6000); cfg(A, 't-lento', 0)
+            A.evaluate('document.activeElement.blur()') if NOTA else A.click('#dlg [data-m=close]'); ciclo(A); ciclo(A); t = '%s: escrever outra vez enquanto a gravação está no caminho (%s)' % (K, tx2)
+            ok(ve(A) == ['Porta', tx2] and item()[X] == tx2 and not pend(A), t, (ve(A), item(), pend(A)))
+        for modo in ('falha', 'perde'):
+            for reabre in (False, True):
+                for extra in ('', 'nova edição na espera', 'volta atrás na espera', 'pendência antiga', 'outro aparelho escreve', 'o Mestre muda o título'):
+                    if len(sys.argv) > 5 and (modo == 'perde') != (sys.argv[5] == '1'): continue
+                    P.zera(); P.foto('players', cam, b'foto', 'image/jpeg'); P.foto('mesa', cp, b'foto', 'image/jpeg')
+                    P.poe('bia', K, {CH: [dict({'id': 'a', T: 'Porta', X: 'Fechada', 'at': 1000}, **({} if NOTA else {'path': cam, 'show': None}))]})
+                    for p in (A, B): p.goto(P.base + 'icon.svg'); p.evaluate("()=>{sessionStorage.clear();Object.keys(localStorage).filter(k=>/^ht-(mem|notes)-/.test(k)).forEach(k=>localStorage.removeItem(k))}"); abrir(p)
+                    t = '%s: um aparelho, %s%s%s' % (K, 'falha antes de gravar' if modo == 'falha' else 'resposta perdida', ', reabrindo' if reabre else '', ', ' + extra if extra else '')
+                    for x in ('Aberta', 'Fechada'): edita(A, tex=x); ciclo(A); ok(item()[X] == x and not pend(A), t + ': preparo ' + x, (item(), pend(A)))
+                    ciclo(B); cfg(B, 't-off', 1); cfg(A, 't-' + modo, 1); edita(A, tex='Aberta'); ciclo(A); quer, tit = 'Aberta', 'Porta'
+                    ok(item()[X] == ('Fechada' if modo == 'falha' else 'Aberta') and pend(A), t + ': a falha aconteceu mesmo', (item(), pend(A)))
+                    if extra.startswith('nova'): quer = 'Aberta de vez'; edita(A, tex=quer)
+                    if extra.startswith('volta'): quer = 'Fechada'; edita(A, tex=quer)
+                    if extra.startswith('pend'): A.evaluate(velha)
+                    if extra.startswith('outro'): edita(B, tex='Fechada\nRangendo'); cfg(B, 't-off', 0); ciclo(B); quer = 'Aberta\nRangendo'
+                    if extra.startswith('o Mestre'): mestre(**{T: 'SEGREDO'}); tit = 'SEGREDO'
+                    cfg(B, 't-off', 0)
+                    if reabre: abrir(A)
+                    ciclo(A); cfg(A, 't-' + modo, 0)
+                    for p in (A, A, B, A): ciclo(p)
+                    r0 = P.sql('select rev from public.pdocs where kind=%s', K)[0][0]
+                    for p in (A, B, A): ciclo(p)
+                    d = item(); va, vb = ve(A), ve(B)
+                    ok(va == vb == [tit, quer] == [d[T], d[X]], t + ': o último texto vale na tela e na nuvem', (va, vb, d)); ok(len(P.doc('bia', K)[CH]) == 1 and not conf(), t + ': nada duplicado, sem conflito falso', (P.doc('bia', K), conf()))
+                    ok(P.sql('select rev from public.pdocs where kind=%s', K)[0][0] == r0 and not pend(A) and not pend(B), t + ': para de reenviar', pend(A))
         A.context.close(); B.context.close()
     ok(not erros, 'sem erro de JS', erros[:3]); b.close()
 print('dois aparelhos ok (%d)' % n if not falhas else 'dois aparelhos FALHOU %d de %d' % (len(falhas), n)); sys.exit(bool(falhas))

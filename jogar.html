@@ -1032,12 +1032,12 @@ html { background: var(--bg); } body { background: transparent; }
     if (p.up) return p;
     /* marca da versão 0.99.29 das Notas: o documento inteiro como base */
     const q = { up: {}, del: {} }, was = byId(p.base && p.base[D.ch]), now = byId((lsGet(k, null) || {})[D.ch]);
-    Object.keys(now).forEach(function (id) { if (!was[id] || !same(pver(D, was[id]), pver(D, now[id]))) q.up[id] = { s: mstamp(), base: pver(D, was[id]), sent: null }; });
+    Object.keys(now).forEach(function (id) { if (!was[id] || !same(pver(D, was[id]), pver(D, now[id]))) q.up[id] = { s: mstamp(), base: pver(D, was[id]) }; });
     Object.keys(was).forEach(function (id) { if (!now[id]) q.del[id] = { s: mstamp(), v: vOf(was[id]) }; });
     return q;
   }
   function pput(k, p) { if (mwait(p)) lsSet(k + ':pend', p); else pendDel(k); }
-  function pdMark(D, k, id, before) { const p = pget(D, k), e = p.up[id]; p.up[id] = { s: mstamp(), base: e ? e.base : pver(D, before), sent: e ? e.sent : null }; pput(k, p); }
+  function pdMark(D, k, id, before) { const p = pget(D, k), e = p.up[id]; p.up[id] = { s: mstamp(), base: e ? e.base : pver(D, before), out: pdOut(e) }; pput(k, p); }
   function pdMarkGone(D, k, m) { const p = pget(D, k); delete p.up[m.id]; p.del[m.id] = { s: mstamp(), path: m.path || null, v: vOf(m) }; pput(k, p); }
   /* junta dois textos que partiram da mesma base. Cada lado vira uma lista do que fez com cada linha da base (manteve,
      trocou ou apagou) e do que pôs em cada vão entre elas; as duas listas são somadas lugar por lugar. O mesmo acréscimo
@@ -1110,19 +1110,26 @@ html { background: var(--bg); } body { background: transparent; }
     }
     return done(out);
   }
-  /* recibo de um envio: some a dúvida de ter chegado ou não quando a resposta se perde. Fica no item (rc, os 8 últimos) */
-  function pdSlip(from, to) {
-    const t = JSON.stringify([from, to]); let x = 0xdeadbeef, y = 0x41c6ce57;
-    for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); x = Math.imul(x ^ c, 2654435761); y = Math.imul(y ^ c, 1597334677); }
-    return (x >>> 0).toString(36) + (y >>> 0).toString(36);
+  /* gravações deste item que saíram sem resposta: r = identidade da gravação, t = o que ela levou. A identidade é sorteada,
+     não vem do texto: escrever de novo algo que já esteve lá é outra gravação. Ela vai no item (rc, as 8 últimas) e diz,
+     na próxima leitura, se aquela gravação chegou. Pendência de versão antiga só tem `sent`, sem identidade (r nulo) */
+  function pdOut(e) { return e ? e.out || (e.sent ? [{ r: null, t: e.sent }] : []) : []; }
+  /* registra a gravação que vai sair e devolve os recibos a mandar. Tentar de novo a mesma gravação mantém a identidade */
+  function pdTry(e, t, rc) {
+    const o = pdOut(e), z = o[o.length - 1], r = z && z.r && same(z.t, t) ? z.r : Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    e.out = (z && z.r === r ? o : o.concat({ r: r, t: t })).slice(-8); delete e.sent;
+    return (Array.isArray(rc) ? rc : []).filter(function (x) { return x !== r; }).concat(r).slice(-8);
   }
   /* o mesmo item mudou aqui e na nuvem. Nada do jogador se perde: textos são juntados; de dois títulos, fica o deste
      aparelho e o outro vai para o texto. Um campo com `vf` maior que a marca vista aqui não é juntado: vai como está,
      e quem decide é o banco. A nuvem lida passa a ser a base. */
   function pdJoin(D, mine, theirs, e) {
     const T = D.f[0], X = D.f[1], now = pver(D, theirs), my = pver(D, mine), m = Object.assign({}, theirs);
-    const rc = Array.isArray(theirs.rc) ? theirs.rc : [], came = e.sent && (same(now, e.sent) || rc.indexOf(pdSlip(e.base, e.sent)) >= 0);
-    const base = (came ? e.sent : e.base || e.sent) || pver(D, {});
+    /* a base é a última gravação daqui que chegou; se nenhuma chegou, a última versão lida */
+    const o = pdOut(e), rc = Array.isArray(theirs.rc) ? theirs.rc : [], last = function (f) { for (let i = o.length - 1; i >= 0; i--) if (f(o[i])) return i; return -1; };
+    const n = last(function (x) { return x.r && rc.indexOf(x.r) >= 0; });
+    const was = n >= 0 ? n : last(function (x) { return same(x.t, now); });
+    const base = (was >= 0 ? o[was].t : e.base || (o.length ? o[o.length - 1].t : null)) || pver(D, {});
     const apart = function (f) { return ((theirs.vf && theirs.vf[f]) || 0) > vOf(mine); };
     if (D.kind === 'notes' && mine.at) m.at = mine.at;
     m[X] = apart(X) ? (my[X] !== base[X] ? my[X] : now[X]) : joinText(base[X], my[X], now[X]);
@@ -1134,8 +1141,7 @@ html { background: var(--bg); } body { background: transparent; }
         else if (my[T].split(' / ').indexOf(now[T]) < 0) m[X] = joinText('', m[X], 'Outro título: ' + now[T]);
       }
     }
-    e.base = now;
-    m.rc = rc.concat(pdSlip(now, pver(D, m))).slice(-8);
+    e.base = now; e.out = o.slice(n + 1); delete e.sent;
     return m;
   }
   /* monta o que vai para a tela (view) e o que vai para a nuvem (send) */
@@ -1211,11 +1217,14 @@ html { background: var(--bg); } body { background: transparent; }
         }
       }
       const loc = get(), p = pget(D, k);
-      if (!cloud && D.repush && !mwait(p)) (loc[D.ch] || []).forEach(function (x) { p.up[x.id] = { s: mstamp(), base: null, sent: null }; });
+      if (!cloud && D.repush && !mwait(p)) (loc[D.ch] || []).forEach(function (x) { p.up[x.id] = { s: mstamp(), base: null }; });
       const pl = pdPlan(D, cloud, loc, p, lost), inC = byId(cloud && cloud[D.ch]);
       Object.keys(p.del).forEach(function (id) { if (!inC[id]) { pdGone(D, p.del[id], cloud); delete p.del[id]; } });
       const ups = Object.keys(p.up).filter(function (id) { return pl.held.indexOf(id) < 0; }), dels = Object.keys(p.del), sent = byId(pl.send), shown = byId(pl.view);
-      ups.forEach(function (id) { if (sent[id] && vOf(sent[id]) >= vOf(inC[id])) p.up[id].sent = pver(D, sent[id]); });
+      ups.forEach(function (id) {
+        const x = sent[id]; if (!x || vOf(x) < vOf(inC[id])) return;
+        pl.send[pl.send.indexOf(x)] = Object.assign({}, x, { rc: pdTry(p.up[id], pver(D, x), (inC[id] || x).rc) });
+      });
       set(Object.assign({}, cloud || loc, { [D.ch]: pl.view }));
       pput(k, p); D.ok(cid);
       if (!ups.length && !dels.length) return mwait(p) ? 'held' : true;
@@ -1234,7 +1243,7 @@ html { background: var(--bg); } body { background: transparent; }
         const e = q.up[id];
         if (!e) return;
         if (e.s === p.up[id].s) delete q.up[id];
-        else if (sent[id] && vOf(shown[id]) >= vOf(inC[id])) { e.base = p.up[id].sent; e.sent = null; } /* mudou durante o envio: a base é o que acabou de subir */
+        else if (sent[id] && vOf(shown[id]) >= vOf(inC[id])) { e.base = p.up[id].out[p.up[id].out.length - 1].t; e.out = []; delete e.sent; } /* mudou durante o envio: a base é o que acabou de subir (a cópia feita na hora; o item da tela já mudou) */
       });
       dels.forEach(function (id) {
         if (!O[id]) { pdGone(D, p.del[id], out); delete q.del[id]; }
