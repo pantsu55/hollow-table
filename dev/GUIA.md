@@ -69,6 +69,7 @@ Nada daqui vai ao ar sem o Gabriel aprovar.
 - **`[[Nome]]` já é botão de som** nas notas. Sintaxe nova precisa ser diferente.
 - **Cache.** Mudou `mapa.js`, `canal.js` ou `lembrancas.js`: suba o `?v=` deles nas páginas que os usam (`index.html`, `tv.html`, `jogar.html`).
 - **`lembrancas.js`** só aparece se o banco tiver o histórico das memórias (tabela `mem_versoes`). Sem a migração, o app funciona como antes.
+- **Excluir a mesa** passa pela função `memoria_excluir_mesa` do banco (mesa e histórico numa transação só); as imagens saem depois, pela lista de `memoria_limpeza`. Nunca apague imagem antes de o banco confirmar.
 - **Versão** (`APP_VER` em `index.html`, `tactics.js?v=` em `jogar.html` e `estilo.css?v=` nas quatro páginas) só muda na publicação. Nunca 1.00.
 - **Banco de produção.** Os dados do Gabriel e dos jogadores estão no Supabase de verdade. Migração só aditiva (tabela ou
   coluna nova), com RLS, escrita em `supabase/migrations` no ramo da etapa e aplicada só na publicação aprovada.

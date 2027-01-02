@@ -1,5 +1,5 @@
 """Telas do Mestre para memórias e anotações, contra um Postgres descartável com o SQL candidato.
-Uso (root):  python dev/t_lemb_mestre.py <raiz> <MEMORIA-V2-SIMULACAO.sql> <MEMORIA-V2.sql> [parte: telas|backup]"""
+Uso (root):  python dev/t_lemb_mestre.py <raiz> <MEMORIA-V2-SIMULACAO.sql> <MEMORIA-V2.sql> [parte: telas|backup|mesa]"""
 import sys, os, json, uuid, hashlib, zipfile, base64
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playwright.sync_api import sync_playwright
@@ -27,7 +27,7 @@ with ponte(sys.argv[1], [sys.argv[2], AQUI + '/banco/receita.sql', sys.argv[3]])
         d = P.doc('bia', k); x = next(y for y in d['notes' if k == 'notes' else 'items'] if y['id'] == i); x.update(m); P.poe('bia', k, d)
     def tira(i, k='notes'): d = P.doc('bia', k); ch = 'notes' if k == 'notes' else 'items'; x = next(y for y in d[ch] if y['id'] == i); d[ch] = [y for y in d[ch] if y['id'] != i]; d['ex'] = {i: x.get('v', 0)}; P.poe('bia', k, d)
     L = lambda a, v=None: p.locator('#lemb [data-l=%s]' % a + ('[data-v="%s"]' % v if v is not None else '')).first
-    tx = lambda: p.inner_text('#lemb'); cfg = lambda k, v: p.evaluate("([k,v])=>v?sessionStorage.setItem(k,'1'):sessionStorage.removeItem(k)", [k, v])
+    tx = lambda: p.inner_text('#lemb'); cfg = lambda k, v: p.evaluate("([k,v])=>v?sessionStorage.setItem(k,String(v)):sessionStorage.removeItem(k)", [k, v])
     esp = lambda t=500: p.wait_for_timeout(t)
     def abrir(k='notes'):
         if p.locator('#lemb:visible').count(): p.evaluate("()=>document.querySelector('#lemb [data-l=fecha]').click()"); d = p.locator('#lemb [data-l=descarta]'); d.count() and d.click()
@@ -113,13 +113,40 @@ with ponte(sys.argv[1], [sys.argv[2], AQUI + '/banco/receita.sql', sys.argv[3]])
         # arquivos ruins
         entra(); open('/tmp/lixo.zip', 'wb').write(b'nada' * 50); le('/tmp/lixo.zip'); ok('não parece um backup' in tx(), 'arquivo errado é recusado', tx())
         entra(); dados = bytearray(open(Z, 'rb').read()); i = dados.find(b'moleiro'); dados[i] = ord('X'); open('/tmp/ruim.zip', 'wb').write(dados); le('/tmp/ruim.zip'); ok('danificado' in tx(), 'arquivo danificado é recusado', tx())
-        # excluir a mesa
-        L('volta').click(); esp(); L('fecha').click(); p.evaluate("()=>document.querySelector('[data-action=mode][data-mode=online]')?.click()"); esp(700)
-        if not p.locator('[data-action=campDel]').count(): p.evaluate("()=>{const b=document.createElement('button');b.dataset.action='mode';b.dataset.mode='online';document.querySelector('#main').appendChild(b);b.click()}"); esp(700)
-        ok(p.locator('.lib-row [data-action=lembOpen]').count() == 4, 'atalho por jogador na página Jogadores'); cop = lambda: P.sql("select count(*) from storage.objects where bucket_id='mesa'")[0][0]; c0 = cop()
-        p.click('[data-action=campDel]'); p.click('[data-action=campDel]'); esp(700); ok(p.locator('#camp-hn').count() == 1 and cop() == c0 > 0 and P.sql('select count(*) from public.mem_versoes')[0][0] > 0, 'com histórico, pede o nome e não apaga nada')
-        p.screenshot(path='/tmp/excluir.png'); p.fill('#camp-hn', 'errado'); p.click('[data-action=campHistGo]'); esp(600); ok('não confere' in p.inner_text('#main') and cop() == c0, 'nome errado não exclui')
-        cfg('t-falha', 1); p.fill('#camp-hn', 'Os Sinos de Sinoeira'); p.click('[data-action=campHistGo]'); esp(700); ok(cop() == c0 and P.sql('select count(*) from public.mem_versoes')[0][0] > 0 and p.locator('#camp-hn').count() == 1, 'falha de rede: nada é excluído'); cfg('t-falha', 0)
-        p.fill('#camp-hn', 'Os Sinos de Sinoeira'); p.click('[data-action=campHistGo]'); esp(1200); ok(cop() == 0 and P.sql('select count(*) from public.mem_versoes')[0][0] == 0 and p.locator('[data-action=campCreate]').count() == 1, 'com o nome certo, exclui tudo')
+
+    if PARTE in ('', 'mesa'):
+        NOME = 'Os Sinos de Sinoeira'; SHOW = C1 + '/mostrada.png'
+        mostra = lambda: p.inner_text('#main')
+        hv = lambda: P.sql('select count(*) from public.mem_versoes')[0][0]; arq = lambda: sorted(n for b_, n in P.arq if b_ == 'mesa')
+        estado = lambda: (P.sql('select count(*) from public.campaigns where id=%s', C1)[0][0], hv(), P.doc('bia', 'notes') is not None, arq())
+        def online():
+            p.evaluate("()=>document.querySelector('[data-action=mode][data-mode=online]')?.click()"); esp(500)
+            if not p.locator('[data-sec=online]').count(): p.evaluate("()=>{const b=document.createElement('button');b.dataset.action='mode';b.dataset.mode='online';document.querySelector('#main').appendChild(b);b.click()}"); esp(600)
+        def monta(hist=True):
+            semeia(); P.foto('mesa', SHOW, PNG)
+            if hist:
+                cp = C1 + '/mem-' + hashlib.sha256(PNG + b'm1').hexdigest() + '.png'; P.foto('mesa', cp, PNG + b'm1')
+                P.sql('select public.memoria_alterar(%s,%s,%s,%s,%s,%s,%s, copia => %s)', C1, U['bia'], 'memory', 'editar', 'm1', '{"cap":"x"}', str(uuid.uuid4()), cp, quem='mestre')
+            p.goto(P.base + 'icon.svg'); p.evaluate("()=>{sessionStorage.clear();localStorage.removeItem('falso-db-v6')}"); p.goto(P.base + 'index.html'); p.wait_for_selector('.pb-acts [data-action=lembOpen]', timeout=15000); online()
+        def pede(): p.click('[data-action=campDel]'); p.click('[data-action=campDel]'); esp(600)
+        def vai(nome=NOME, t=1200): p.fill('#camp-hn', nome); p.click('[data-action=campHistGo]'); esp(t)
+        foi = lambda: p.locator('[data-action=campCreate]').count() == 1
+        monta(); e0 = estado(); ok(p.locator('.lib-row [data-action=lembOpen]').count() == 4, 'atalho por jogador na página Jogadores'); pede()
+        ok(p.locator('#camp-hn').count() == 1 and '2 versões' in mostra() and estado() == e0 and e0[0] == 1 and len(e0[3]) == 2, 'com histórico, pede o nome e não apaga nada', (e0, mostra()[-500:])); p.screenshot(path='/tmp/excluir.png')
+        vai('errado'); ok('não confere' in mostra() and estado() == e0, 'nome errado não exclui')
+        cfg('t-falha', 1); vai(); ok(estado() == e0 and 'Não tive resposta' in mostra() and not foi(), 'servidor fora: nada é excluído nem dado como certo', mostra()[-400:]); cfg('t-falha', 0)
+        P.sql("create or replace function pane() returns trigger language plpgsql as $$ begin raise exception 'pane no fim'; end $$"); P.sql('create constraint trigger pane after delete on public.campaigns deferrable initially deferred for each row execute function pane()')
+        vai(); ok(estado() == e0 and 'Nada foi apagado' in mostra() and not foi(), 'falha no último passo: mesa, histórico e imagens ficam', (estado(), mostra()[-400:])); P.sql('drop trigger pane on public.campaigns')
+        P.sql('update public.campaigns set owner=%s where id=%s', U['caio'], C1); vai(); ok(estado() == e0 and 'Nada foi apagado' in mostra() and not foi(), 'sem permissão: nada sai', mostra()[-400:]); P.sql('update public.campaigns set owner=%s where id=%s', U['mestre'], C1)
+        P.sql('select public.memoria_alterar(%s,%s,%s,%s,%s,%s,%s)', C1, U['bia'], 'notes', 'editar', 'a', '{"text":"novo"}', str(uuid.uuid4()), quem='mestre'); e1 = estado()
+        vai(); ok(estado() == e1 and 'mudou enquanto' in mostra() and '4 versões' in mostra(), 'histórico cresceu depois da prévia: confere de novo', mostra()[-500:])
+        cfg('t-perde', 'memoria_excluir'); vai(); ok(estado()[:3] == (0, 0, False) and len(arq()) == 2 and not foi() and 'Não tive resposta' in mostra(), 'resposta perdida: não diz que excluiu', (estado(), mostra()[-400:]))
+        cfg('t-perde', 0); cfg('t-falha', 'object/mesa'); vai(); ok(foi() and len(arq()) == 2 and '2 imagens' in mostra(), 'tentar de novo confirma; a limpeza que falhou fica pendente e à vista', mostra()[-400:]); p.screenshot(path='/tmp/limpeza.png')
+        P.sql('insert into public.shows (campaign_id,path) values (%s,%s)', '10000000-0000-4000-8000-000000000002', SHOW); cfg('t-falha', 0); p.click('[data-action=campClean]'); esp(900); ok(arq() == [SHOW] and '1 imagem' in mostra(), 'arquivo em uso em outro lugar fica, e o resto sai', (arq(), mostra()[-300:]))
+        P.sql('delete from public.shows'); p.goto(P.base + 'index.html'); esp(2500); ok(arq() == [] and P.sql('select count(*) from public.mem_exclusoes where limpa is not null')[0][0] == 1, 'ao reabrir, termina a limpeza sozinho', arq()); online(); ok('imagem' not in mostra(), 'e o aviso some', mostra()[-300:])
+        ok(('players', cam('m1')) in P.arq, 'as fotos na pasta do jogador não são tocadas')
+        monta(); pede(); vai(); ok(foi() and estado() == (0, 0, False, []), 'com o nome certo, sai tudo', (estado(), mostra()[-300:]))
+        monta(); cfg('t-perde', 'memoria_excluir'); pede(); vai(); online(); cfg('t-perde', 0); ok(estado()[0] == 0 and arq(), 'excluída sem o app saber'); p.goto(P.base + 'index.html'); esp(2500); ok(arq() == [], 'fechar o app nessa hora não deixa imagem para trás', arq())
+        monta(False); ok(hv() == 0 and len(arq()) == 1, 'mesa sem histórico'); cfg('t-falha', 'memoria_excluir'); pede(); ok(estado()[0] == 1 and len(arq()) == 1 and not foi(), 'sem histórico, a falha também não tira nada'); cfg('t-falha', 0); pede() if p.inner_text('[data-action=campDel]').startswith('Excluir') else p.click('[data-action=campDel]'); esp(1200); ok(foi() and estado()[0] == 0 and arq() == [], 'sem histórico, exclui sem pedir o nome', (estado(), mostra()[-300:]))
     ok(not erros, 'sem erro de JS', erros[:3]); b.close()
 print('lembranças do Mestre %s ok (%d)' % (PARTE, n) if not falhas else 'lembranças do Mestre %s FALHOU %d de %d' % (PARTE, len(falhas), n)); sys.exit(bool(falhas))

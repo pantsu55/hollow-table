@@ -75,6 +75,13 @@ with servidor(sys.argv[1]) as base, sync_playwright() as pw:
 
     j = c.new_page(); j.goto(base + 'jogar.html?eu=bia'); j.wait_for_timeout(1500)
     ok('Só você vê a sua memória' not in j.content(), 'frase retirada')
+    # banco de hoje, sem o histórico: a mesa sai primeiro; se falhar, nada sai; as imagens ficam e o app avisa
+    p.set_viewport_size({'width': 1180, 'height': 820}); p.goto(base + 'index.html'); p.wait_for_timeout(1500)
+    p.evaluate("()=>{const f=window.fetch;window.__ped=[];window.fetch=(r,o)=>{const u=String(r&&r.url||r),m=(o&&o.method)||'GET';if(m==='DELETE')window.__ped.push(u);return window.__pane&&m==='DELETE'?Promise.resolve(new Response('{}',{status:500})):f(r,o)};const b=document.createElement('button');b.dataset.action='mode';b.dataset.mode='online';document.querySelector('#main').appendChild(b);b.click()}"); p.wait_for_timeout(700)
+    def exclui():
+        p.click('[data-action=campDel]'); p.click('[data-action=campDel]'); p.wait_for_timeout(700)
+    p.evaluate('window.__pane=1'); exclui(); ok(p.locator('[data-action=campDel]').count() == 1 and p.locator('[data-action=campCreate]').count() == 0, 'sem o histórico: falha ao excluir mantém a mesa')
+    p.evaluate('window.__pane=0'); exclui(); ok(p.locator('[data-action=campCreate]').count() == 1 and 'continuam guardadas' in p.inner_text('body') and not any('/storage/' in u for u in p.evaluate('window.__ped')), 'sem o histórico: exclui, conserva as imagens e avisa')
     ok(not erros, 'sem erro de JS: ' + str(erros[:3]))
     b.close()
 

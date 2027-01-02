@@ -1823,6 +1823,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
   let campHist = null, campDelBusy = false;
   async function campLoad() {
     if (!sbUser()) { CAMP = null; return; }
+    if (campCleanFor !== sbUser().id) { campCleanFor = sbUser().id; campClean(); }
     campFor = A.id; campBusy = true; campMsg = '';
     if (campOnline()) render();
     try {
@@ -1917,36 +1918,60 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     try { await sbReq('/rest/v1/members?campaign_id=eq.' + CAMP.id + '&user_id=eq.' + encodeURIComponent(uidv), { method: 'DELETE' }); CAMP.members = CAMP.members.filter(function (m) { return m.user_id !== uidv; }); } catch (e) { toast('Não consegui remover.'); }
     campRm = null; render();
   }
-  async function campShowsClear(cid) {
+  /* imagens das mesas já excluídas. A lista fica no banco: se algo falhar, a próxima vez continua de onde parou */
+  let campDirty = 0, campCleanFor = null, campCleanBusy = false;
+  async function campClean() {
+    if (campCleanBusy || !LEMB || !sbUser()) return;
+    campCleanBusy = true;
     try {
-      const r = await sbReq('/storage/v1/object/list/mesa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: cid + '/', limit: 1000 }) });
-      if (!r.ok) return;
-      const names = (await r.json()).map(function (o) { return cid + '/' + o.name; });
-      if (names.length) await sbReq('/storage/v1/object/mesa', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: names }) });
+      let l = await LEMB.rpc('memoria_limpeza', {});
+      const n = l.length; campDirty = n;
+      for (let i = 0; i < n; i += 100) await sbReq('/storage/v1/object/mesa', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: l.slice(i, i + 100) }) });
+      if (n) { l = await LEMB.rpc('memoria_limpeza', {}); campDirty = l.length; }
     } catch (e) { /* fica para a próxima */ }
-    try { localStorage.removeItem(SHOWK(cid)); } catch (e) { /* ok */ }
+    campCleanBusy = false;
+    if (campOnline()) render();
   }
-  /* com histórico de memórias, a mesa só sai depois de o Mestre escrever o nome dela */
+  function dirtyHtml() {
+    return campDirty ? '<div class="row"><p class="hint" role="status">' + (campDirty === 1 ? '1 imagem de mesa excluída ainda está' : campDirty + ' imagens de mesas excluídas ainda estão') + ' na nuvem.</p><button type="button" class="btn quiet sm" data-action="campClean">Tentar limpar de novo</button></div>' : '';
+  }
+  /* A mesa e o histórico saem juntos, numa operação só do banco; as imagens, só depois de o banco confirmar.
+     Com histórico de memórias, o Mestre precisa escrever o nome da mesa. */
   async function campDelete(typed) {
     if (campDelBusy) return;
     const c = CAMP, cid = c.id;
     campDelBusy = true; render();
     const stop = function (t) { campDelBusy = false; if (t) toast(t); render(); };
-    try {
-      const r = await sbReq('/rest/v1/rpc/memoria_resumo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cid: cid }) });
-      if (r.status !== 404) {
-        if (!r.ok) throw new Error('x');
-        const h = await r.json();
-        if (h.versoes) {
-          if (typed === undefined) { campHist = h; stop(); return; }
-          if (typed.trim() !== c.name.trim()) { campHist = Object.assign(h, { err: 'O nome não confere. Nada foi excluído.' }); stop(); return; }
-          await LEMB.rpc('memoria_apagar_historico', { cid: cid, nome_da_mesa: c.name });
-        }
+    const gone = function (t) {
+      try { localStorage.removeItem(SHOWK(cid)); } catch (e) { /* ok */ }
+      if (CAMP === c) { CAMP = null; campLive = null; }
+      campDelArm = false; campHist = null; stop(t || 'Mesa online excluída.');
+    };
+    let h = campHist, r = null;
+    if (typed === undefined) {
+      try {
+        if (!LEMB) throw { status: 404 };
+        h = await LEMB.rpc('memoria_resumo', { cid: cid });
+      } catch (e) {
+        if (e.status !== 404) { stop('Não consegui conferir o histórico das memórias. Nada foi excluído.'); return; }
+        /* banco sem o histórico: depois que a mesa sai, não há permissão para apagar as imagens; elas ficam */
+        try {
+          const d = await sbReq('/rest/v1/campaigns?id=eq.' + cid, { method: 'DELETE' });
+          if (!d.ok) throw new Error('x');
+          gone('Mesa online excluída. As imagens que você mostrou continuam guardadas na nuvem.');
+        } catch (x) { campDelArm = false; stop('Não consegui confirmar a exclusão.'); }
+        return;
       }
-    } catch (e) { stop('Não consegui conferir o histórico das memórias. Nada foi excluído.'); return; }
-    await campShowsClear(cid);
-    try { const r = await sbReq('/rest/v1/campaigns?id=eq.' + cid, { method: 'DELETE' }); if (!r.ok) throw new Error('x'); CAMP = null; campLive = null; toast('Mesa online excluída.'); } catch (e) { toast('Não consegui excluir.'); }
-    campDelArm = false; campHist = null; stop();
+      if (h.excluida) { gone(); campClean(); return; }
+      if (h.versoes) { campHist = h; stop(); return; }
+    } else if (typed.trim() !== c.name.trim()) { campHist = Object.assign({}, h, { err: 'O nome não confere. Nada foi excluído.' }); stop(); return; }
+    for (let i = 0; i < 2 && !r; i++) {
+      try { r = await LEMB.rpc('memoria_excluir_mesa', { cid: cid, nome_da_mesa: c.name, versoes: h.versoes }); }
+      catch (e) { if (e.certo) { if (campHist) campHist = Object.assign({}, h, { err: 'Não consegui excluir. Nada foi apagado.' }); stop('Não consegui excluir. Nada foi apagado.'); return; } }
+    }
+    if (!r) { const t = 'Não tive resposta. Não sei se a mesa foi excluída; tente de novo para conferir.'; if (campHist) campHist = Object.assign({}, h, { err: t }); stop(t); return; }
+    if (!r.ok) { campHist = Object.assign(r.resumo, { err: 'O histórico mudou enquanto você conferia. Nada foi excluído. Veja os números e escreva o nome de novo.' }); stop(); return; }
+    gone(); campClean();
   }
   function onlinePanel() {
     const head = '<section class="sec" data-sec="online">';
@@ -1957,7 +1982,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     if (!CAMP) {
       return head + '<p class="hint">Ainda não há mesa online para ' + esc(A.name) + '. Ao criar, você adiciona as contas dos jogadores e eles entram pela página do jogador.</p>' +
         '<div class="field narrow"><label for="camp-sys">Sistema da ficha dos jogadores</label>' + sysSel(campSys) + '</div>' +
-        '<button type="button" class="btn primary add" data-action="campCreate"' + (campBusy ? ' disabled' : '') + '>Criar mesa online</button>' +
+        '<button type="button" class="btn primary add" data-action="campCreate"' + (campBusy ? ' disabled' : '') + '>Criar mesa online</button>' + dirtyHtml() +
         (campMsg ? '<p class="hint" role="status">' + esc(campMsg) + '</p>' : '') + '</section>';
     }
     const mem = (CAMP.members || []).map(function (m) {
@@ -1973,7 +1998,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
       '<form id="camp-add" class="inline-form"><div class="field"><label for="cm-email">E-mail do jogador</label><input type="email" id="cm-email" autocomplete="off" inputmode="email" autocapitalize="off" spellcheck="false" required value="' + esc(campDraft.email) + '"></div><div class="field"><label for="cm-name">Nome na mesa</label><input type="text" id="cm-name" autocomplete="off" placeholder="Ex.: Ana" maxlength="40" required value="' + esc(campDraft.name) + '"></div><button type="submit" class="btn primary"' + (campAddBusy ? ' disabled' : '') + '>' + (campAddBusy ? 'Criando…' : 'Adicionar') + '</button></form>' +
       (campMsg ? '<p class="hint" role="status">' + esc(campMsg) + '</p>' : '') + '</section>' +
       '<section class="sec"><div class="sec-h"><h2>Excluir</h2><p class="hint">Apaga a mesa online, as rolagens e o acesso dos jogadores a esta aventura. A aventura continua.</p></div>' + (campHist ? '<div class="cred" role="alert"><p>Esta mesa guarda o histórico das memórias e anotações: <b>' + campHist.versoes + (campHist.versoes === 1 ? ' versão' : ' versões') + '</b> e <b>' + campHist.fotos + (campHist.fotos === 1 ? ' foto' : ' fotos') + '</b>. Excluir apaga tudo, sem volta. Baixe antes o backup completo, na Nuvem.</p><div class="field narrow"><label for="camp-hn">Para excluir, escreva o nome da mesa: ' + esc(CAMP.name) + '</label><input type="text" id="camp-hn" autocomplete="off"></div>' + (campHist.err ? '<p class="hint" role="status">' + esc(campHist.err) + '</p>' : '') + '<div class="row"><button type="button" class="btn danger-fill" data-action="campHistGo"' + (campDelBusy ? ' disabled' : '') + '>Excluir mesa e histórico</button><button type="button" class="btn ghost" data-action="campHistNo">Cancelar</button></div></div>'
-        : '<button type="button" class="btn add' + (campDelArm ? ' danger-fill' : ' danger') + '" data-action="campDel"' + (campDelBusy ? ' disabled' : '') + '>' + (campDelArm ? 'Confirmar exclusão da mesa online' : 'Excluir mesa online') + '</button>') + '</section>';
+        : dirtyHtml() + '<button type="button" class="btn add' + (campDelArm ? ' danger-fill' : ' danger') + '" data-action="campDel"' + (campDelBusy ? ' disabled' : '') + '>' + (campDelArm ? 'Confirmar exclusão da mesa online' : 'Excluir mesa online') + '</button>') + '</section>';
   }
   function pageOnline() {
     return '<div class="page" data-keep="page"><div class="page-in"><header class="page-h"><h1>Jogadores</h1><p class="lede">Cada jogador entra em ' + esc(A.name) + ' com a própria conta: ficha, mochila, mapa, dados e as imagens que você mostrar.</p></header>' + onlinePanel() + '</div></div>';
@@ -4547,6 +4572,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     if (a === 'campCreate') { campCreate(); return; }
     if (a === 'campCopy') { const l = playUrl(); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(function () { toast('Link copiado.'); }).catch(function () { toast(l); }); return; }
     if (a === 'lembOpen') { if (lembOk()) LEMB.open(CAMP, id || ''); return; }
+    if (a === 'campClean') { campClean(); return; }
     if (a === 'campHistNo') { campHist = null; campDelArm = false; render(); return; }
     if (a === 'campHistGo') { const n = $('#camp-hn'); campDelete(n ? n.value : ''); return; }
     if (a === 'campRm') { campPwArm = null; if (campRm !== id) { campRm = id; render(); return; } campRemove(id); return; }

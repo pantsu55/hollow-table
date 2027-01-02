@@ -9,17 +9,19 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 U = {n: '00000000-0000-4000-8000-00000000000' + c for n, c in [('mestre', '1'), ('bia', 'b'), ('caio', 'c'), ('davi', 'd'), ('lia', 'e')]}
 C1, C2 = '10000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002'
 TAB = {'pdocs', 'mem_versoes', 'mem_lotes'}
-# no navegador: desvia só estes caminhos. localStorage t-falha / t-perde / t-lento simulam falhas ao gravar
+# no navegador: desvia só estes caminhos. sessionStorage t-falha / t-perde / t-lento simulam falhas ao gravar
+# (1 = em tudo; outro valor = só nos caminhos que o contêm). A mesa excluída no Postgres também sai do banco falso
 JS = """(() => { const f = window.fetch, H = 'https://ksucnjrmcagzepxahync.supabase.co';
   window.fetch = async (r, o) => { const u = String(r && r.url || r); if (!u.startsWith(H)) return f(r, o);
     const p = u.slice(H.length), m = ((o && o.method) || 'GET').toUpperCase();
     if (!/^\\/rest\\/v1\\/(pdocs|mem_|rpc\\/memoria_)|^\\/storage\\/v1\\/object\\/(authenticated\\/|list\\/)?(players|mesa)\\b/.test(p)) return f(r, o);
     if (!navigator.onLine || sessionStorage.getItem('t-off')) throw new TypeError('sem rede');
-    const g = m !== 'GET' && !/list\\//.test(p), no = () => new Response('{}', { status: 503 });
-    if (g && sessionStorage.getItem('t-falha')) return no();
-    if (g && sessionStorage.getItem('t-lento')) await new Promise(ok => setTimeout(ok, 1500));
+    const g = m !== 'GET' && !/list\\//.test(p), no = () => new Response('{}', { status: 503 }), t = k => { const v = sessionStorage.getItem(k); return g && v && (v === '1' || p.includes(v)); };
+    if (t('t-falha')) return no();
+    if (t('t-lento')) await new Promise(ok => setTimeout(ok, 1500));
     const q = await f(location.origin + '/ponte' + p, Object.assign({}, o, { headers: Object.assign({}, o && o.headers, { 'X-Eu': FALSO.eu }) }));
-    if (g && sessionStorage.getItem('t-perde')) return no();
+    if (/memoria_excluir_mesa/.test(p) && q.ok && (await q.clone().json()).ok) { const k = 'falso-db-v6', d = JSON.parse(localStorage.getItem(k)), c = JSON.parse(o.body).cid; d.campaigns = d.campaigns.filter(x => x.id !== c); localStorage.setItem(k, JSON.stringify(d)); }
+    if (t('t-perde')) return no();
     return q; }; })();"""
 
 
@@ -116,8 +118,12 @@ def ponte(raiz, sqls, com_memoria=True):
     def foto(balde, nome, dados, tipo='image/png'):
         sql('insert into storage.objects (bucket_id,name,metadata) values (%s,%s,%s) on conflict do nothing', balde, nome, json.dumps({'size': len(dados)})); P.arq[(balde, nome)] = (dados, tipo)
     P.foto = foto
+    def mesas():
+        for c, a, n in [(C1, 'demo', 'Os Sinos de Sinoeira'), (C2, 'demo2', 'A Cripta de Valdorn')]: sql('insert into public.campaigns (id,owner,adv_id,name) values (%s,%s,%s,%s) on conflict do nothing', c, U['mestre'], a, n)
+        for n in ['bia', 'caio', 'davi', 'lia']: sql('insert into public.members values (%s,%s,%s),(%s,%s,%s) on conflict do nothing', C1, U[n], n.capitalize(), C2, U[n], n.capitalize())
     def zera():
-        sql("set session_replication_role=replica; delete from public.mem_versoes; delete from public.mem_lotes; delete from public.pdocs; delete from storage.objects" if com_memoria else "delete from public.pdocs; delete from storage.objects"); P.arq.clear()
+        mesas()
+        sql("set session_replication_role=replica; delete from public.mem_versoes; delete from public.mem_lotes; delete from public.pdocs; delete from storage.objects" + ('; delete from public.mem_exclusoes' if sql("select to_regclass('public.mem_exclusoes') is not null")[0][0] else '') if com_memoria else "delete from public.pdocs; delete from storage.objects"); P.arq.clear()
     P.zera = zera
     def doc(quem, k='memory'):
         r = sql('select data from public.pdocs where campaign_id=%s and user_id=%s and kind=%s', C1, U[quem], k); return r[0][0] if r else None
@@ -132,8 +138,7 @@ def ponte(raiz, sqls, com_memoria=True):
             shutil.copy(f, D + '/%d.sql' % i); os.chmod(D + '/%d.sql' % i, 0o644)
             pg(BIN + '/psql', '-h', D, '-q', '-v', 'ON_ERROR_STOP=1', '-d', 'teste', '-f', D + '/%d.sql' % i)
         for n, i in U.items(): sql('insert into auth.users values (%s,%s)', i, n + '@exemplo.invalid')
-        for c, a, n in [(C1, 'demo', 'Os Sinos de Sinoeira'), (C2, 'demo2', 'A Cripta de Valdorn')]: sql('insert into public.campaigns (id,owner,adv_id,name) values (%s,%s,%s,%s)', c, U['mestre'], a, n)
-        for n in ['bia', 'caio', 'davi', 'lia']: sql('insert into public.members values (%s,%s,%s),(%s,%s,%s)', C1, U[n], n.capitalize(), C2, U[n], n.capitalize())
+        mesas()
         srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); srv.daemon_threads = True
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         P.base = 'http://127.0.0.1:%d/' % srv.server_address[1]
