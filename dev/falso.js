@@ -74,6 +74,8 @@
   function fput(k, v) { return DB().then(function (d) { return new Promise(function (res) { var t = d.transaction('f', 'readwrite'); t.objectStore('f').put(v, k); t.oncomplete = res; }); }); }
   function fget(k) { return DB().then(function (d) { return new Promise(function (res) { var q = d.transaction('f').objectStore('f').get(k); q.onsuccess = function () { res(q.result); }; q.onerror = function () { res(null); }; }); }); }
 
+  function fkeys() { return DB().then(function (d) { return new Promise(function (res) { var q = d.transaction('f').objectStore('f').getAllKeys(); q.onsuccess = function () { res(q.result.map(String)); }; q.onerror = function () { res([]); }; }); }); }
+
   var R = function (b, s) { return new Response(b == null ? null : JSON.stringify(b), { status: s || 200, headers: { 'Content-Type': 'application/json' } }); };
   function val(x, t) { if (t === 'null') return x == null; if (t === 'true' || t === 'false') return String(!!x) === t; return String(x) === t; }
   function match(row, p) {
@@ -121,7 +123,11 @@
     if (/^\/functions/.test(p)) { var fb = JSON.parse(body || '{}'), dd = load(), cc = dd.campaigns.filter(function (x) { return x.id === fb.cid; })[0]; if (fb.action === 'criar' && cc) { cc.members.push({ user_id: uid(), name: fb.name }); keep(dd); } return R({ created: true, password: 'corvo-lua-27' }); }
     if (/^\/storage/.test(p)) {
       var key = p.replace(/^\/storage\/v1\/object\/(authenticated\/)?/, '');
-      if (/\/list\//.test(p)) return R([]);
+      if (/\/list\//.test(p)) {
+        var lq = JSON.parse(body || '{}'), pre = key.replace(/^list\//, '') + '/' + (lq.prefix || ''), keys = await fkeys(), seen = {}, out2 = [];
+        keys.forEach(function (k) { if (k.indexOf(pre) !== 0) return; var rest = k.slice(pre.length), i = rest.indexOf('/'), nm = i < 0 ? rest : rest.slice(0, i); if (!seen[nm]) { seen[nm] = 1; out2.push({ name: nm, id: i < 0 ? k : null }); } });
+        return R(out2.sort(function (a, b) { return a.name > b.name ? 1 : -1; }).slice(lq.offset || 0, (lq.offset || 0) + (lq.limit || 100)));
+      }
       if (m === 'POST' || m === 'PUT') { await fput(key, body); return R({ Key: key }); }
       if (m === 'DELETE') return R({});
       var dj = key.match(/^media\/demo\/(\w+)\.(svg|jpg)$/);
@@ -132,8 +138,8 @@
     }
     var db = load(), t = p.replace('/rest/v1/', ''), j = typeof body === 'string' && body ? JSON.parse(body) : null;
     if (/^rpc\//.test(t)) { var rr = rpc(db, t.slice(4), j || {}); keep(db); return rr; }
-    var P = [], sel = '', ord = '', lim = 0, conf = '';
-    u.searchParams.forEach(function (v, k) { if (k === 'select') sel = v; else if (k === 'order') ord = v; else if (k === 'limit') lim = +v; else if (k === 'on_conflict') conf = v; else P.push([k, v]); });
+    var P = [], sel = '', ord = '', lim = 0, off = 0, conf = '';
+    u.searchParams.forEach(function (v, k) { if (k === 'select') sel = v; else if (k === 'order') ord = v; else if (k === 'limit') lim = +v; else if (k === 'offset') off = +v; else if (k === 'on_conflict') conf = v; else P.push([k, v]); });
     if (t === 'members') { if (m === 'DELETE') { db.campaigns.forEach(function (c) { if (match({ campaign_id: c.id }, [P[0]])) c.members = c.members.filter(function (x) { return !match(x, [P[1]]); }); }); keep(db); } return R([]); }
     var T = db[t] || (db[t] = []), rep = /return=representation/.test(((opt && opt.headers) || {}).Prefer || '');
     if (m === 'GET') {
@@ -141,6 +147,7 @@
       if (t === 'campaigns' && EU !== 'mestre') L = L.filter(function (c) { return c.members.some(function (x) { return x.user_id === U[EU]; }); });
       if (t === 'map_objs' && EU !== 'mestre') L = L.filter(function (x) { return !x.hidden; });
       if (ord) { var ks = ord.split(',').map(function (s) { return s.split('.'); }); L = L.slice().sort(function (a, b) { for (var i = 0; i < ks.length; i++) { var x = a[ks[i][0]], y = b[ks[i][0]]; if (x !== y) return (x > y ? 1 : -1) * (ks[i][1] === 'desc' ? -1 : 1); } return 0; }); }
+      if (off) L = L.slice(off);
       if (lim) L = L.slice(0, lim);
       return R(L);
     }
