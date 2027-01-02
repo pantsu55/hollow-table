@@ -1179,40 +1179,73 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     }
   }
   function sbExport() {
-    const advs = IDX.advs.map(function (e) { return e.id === A.id ? advSnap(A) : lsRaw(ADV_KEY(e.id)); }).filter(Boolean);
-    const blob = new Blob([JSON.stringify({ app: 'hollow-table', version: 3, saved: new Date().toISOString(), advs: advs, library: LIBR.items }, null, 2)], { type: 'application/json' });
+    const out = [], missing = [];
+    IDX.advs.forEach(function (e) { const a = e.id === A.id ? advSnap(A) : lsRaw(ADV_KEY(e.id)); if (a) out.push(a); else missing.push(e.name); });
+    const blob = new Blob([JSON.stringify({ app: 'hollow-table', version: 3, saved: new Date().toISOString(), advs: out, library: LIBR.items }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'hollow-table-backup-' + new Date().toISOString().slice(0, 10) + '.json';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    if (missing.length) toast('Ficou de fora do backup, por não estar neste aparelho: ' + missing.join(', ') + '.');
   }
-  function restoreBackup(j) {
-    const list = Array.isArray(j.advs) ? j.advs : (j.data && Array.isArray(j.data.notes) ? [{ id: uid(), name: 'Backup importado', cur: 0, scenes: [Object.assign({ sample: true }, j.data)] }] : null);
+  /* Importar um backup só ACRESCENTA: cada aventura do arquivo entra como cópia, com identificador novo.
+     Nada do que já existe é trocado nem apagado. O arquivo inteiro é conferido antes de gravar. */
+  function readBackup(j) {
+    const list = j && Array.isArray(j.advs) ? j.advs : (j && j.data && Array.isArray(j.data.notes) ? [{ name: 'Backup importado', cur: 0, scenes: [Object.assign({ sample: true }, j.data)] }] : null);
+    const obj = function (x) { return !!x && typeof x === 'object' && !Array.isArray(x); };
+    const arr = function (x) { return x === undefined || x === null || (Array.isArray(x) && x.every(obj)); };
     if (!list || !list.length) throw new Error('formato');
-    list.forEach(function (a) { a.id = a.id || uid(); });
-    /* primeiro grava o que vem do backup; só depois apaga o que sobrou. Se não couber, nada muda */
-    const old = list.map(function (a) { return localStorage.getItem(ADV_KEY(a.id)); });
-    try { list.forEach(function (a) { localStorage.setItem(ADV_KEY(a.id), JSON.stringify(a)); }); }
-    catch (e) {
-      list.forEach(function (a, i) { if (old[i] === null) localStorage.removeItem(ADV_KEY(a.id)); });
-      list.forEach(function (a, i) { if (old[i] !== null) localStorage.setItem(ADV_KEY(a.id), old[i]); });
+    list.forEach(function (a) {
+      if (!obj(a) || !Array.isArray(a.scenes) || !a.scenes.length || !a.scenes.every(function (sc) { return obj(sc) && arr(sc.notes) && arr(sc.upImages) && arr(sc.images) && arr(sc.cues) && arr(sc.combos) && arr(sc.tracks) && arr(sc.foes); })) throw new Error('formato');
+      advFrom(JSON.parse(JSON.stringify(a)));
+    });
+    if (j.library !== undefined && !arr(j.library)) throw new Error('formato');
+    return { advs: list, library: (j.library || []).filter(function (x) { return x.id; }), saved: typeof j.saved === 'string' ? j.saved.slice(0, 10) : '' };
+  }
+  function importPlan(b) {
+    const names = IDX.advs.map(function (e) { return e.name; });
+    const advs = b.advs.map(function (a) {
+      const name = String(a.name || 'Aventura'), twin = names.some(function (n) { return fold(n) === fold(name); });
+      let out = name, n = 2;
+      if (twin) { out = name + ' (importada)'; while (names.some(function (x) { return fold(x) === fold(out); })) out = name + ' (importada ' + n++ + ')'; }
+      names.push(out);
+      return { from: name, name: out, twin: twin, scenes: a.scenes.length };
+    });
+    return { advs: advs, lib: b.library.filter(function (x) { return !libFind(x.id); }) };
+  }
+  function importBackup(b) {
+    const plan = importPlan(b);
+    const added = b.advs.map(function (a, i) { return Object.assign(JSON.parse(JSON.stringify(a)), { id: uid() + i, name: plan.advs[i].name }); });
+    const idx = { advs: IDX.advs.concat(added.map(function (a) { return { id: a.id, name: a.name }; })), cur: IDX.cur };
+    const lib = { items: LIBR.items.concat(plan.lib) };
+    const oldIdx = localStorage.getItem(IDX_KEY), oldLib = localStorage.getItem(LIB_KEY);
+    try {
+      added.forEach(function (a) { localStorage.setItem(ADV_KEY(a.id), JSON.stringify(a)); });
+      if (plan.lib.length) localStorage.setItem(LIB_KEY, JSON.stringify(lib));
+      localStorage.setItem(IDX_KEY, JSON.stringify(idx));
+    } catch (e) {
+      added.forEach(function (a) { localStorage.removeItem(ADV_KEY(a.id)); });
+      [[IDX_KEY, oldIdx], [LIB_KEY, oldLib]].forEach(function (k) { try { if (k[1] === null) localStorage.removeItem(k[0]); else localStorage.setItem(k[0], k[1]); } catch (x) { /* ok */ } });
       throw new Error('espaco');
     }
-    stopAll();
-    if (sbState === 'conflict') { sbConflict = null; setSb('ok'); }
-    const over = !!sbUser();
-    const mark = function (kind) { if (over) metaSet(kind, { over: true }); sbDirty(kind); };
-    if (Array.isArray(j.library)) { LIBR = { items: j.library }; try { localStorage.setItem(LIB_KEY, JSON.stringify(LIBR)); } catch (e) { /* ok */ } mark('lib'); }
-    IDX.advs.forEach(function (e) {
-      if (list.some(function (a) { return a.id === e.id; })) return;
-      try { localStorage.removeItem(ADV_KEY(e.id)); } catch (x) { /* ok */ } sbDeleteDoc('adv:' + e.id); metaSet('adv:' + e.id, null);
-    });
-    IDX.advs = list.map(function (a) { return { id: a.id, name: a.name || 'Aventura' }; });
-    IDX.cur = IDX.advs[0].id; saveIdx();
-    list.forEach(function (a) { mark('adv:' + a.id); });
-    mark('index');
-    advLoad(IDX.cur);
+    IDX = idx;
+    if (plan.lib.length) { LIBR = lib; sbDirty('lib'); }
+    added.forEach(function (a) { sbDirty('adv:' + a.id); });
+    sbDirty('index');
+    render();
+    return added.length;
+  }
+  function importHtml() {
+    const b = dlg.backup, plan = importPlan(b);
+    const rows = plan.advs.map(function (a) {
+      return '<li class="adv-row"><span class="adv-pick">' + esc(a.name) + '<small>' + a.scenes + (a.scenes === 1 ? ' cena' : ' cenas') + (a.twin ? '. Já existe “' + esc(a.from) + '” aqui: ela fica como está.' : '') + '</small></span></li>';
+    }).join('');
+    return '<div class="gate-card dlg-card"><h1>Importar backup</h1>' +
+      '<p class="hint">' + (b.saved ? 'Arquivo de ' + esc(b.saved.split('-').reverse().join('/')) + '. ' : '') + 'Entra como cópia. Nada do que você já tem é trocado nem apagado.</p>' +
+      '<ul class="adv-list">' + rows + '</ul>' +
+      '<p class="hint-s">' + (plan.lib.length ? 'Biblioteca: ' + plan.lib.length + (plan.lib.length === 1 ? ' item novo.' : ' itens novos.') : 'Biblioteca: nada novo.') + ' O arquivo não leva as imagens nem os áudios: só aponta para os que estão na sua nuvem.</p>' +
+      '<button type="button" class="btn primary" data-action="impOk">Importar como cópia</button><button type="button" class="skip" data-action="advClose">Cancelar</button></div>';
   }
   /* ---------- biblioteca (sons e imagens reutilizáveis) ---------- */
   const LIB_KEY = 'ht-lib';
@@ -2099,7 +2132,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
       (sbState === 'conflict' ? '<div class="row"><button type="button" class="btn primary" data-action="sbCloud">Usar a versão da nuvem</button><button type="button" class="btn quiet" data-action="sbLocal">Manter a deste aparelho</button></div>' : '') +
       '<div class="row"><button type="button" class="btn quiet" data-action="sbSync">Sincronizar agora</button><button type="button" class="btn quiet" data-action="profile">Trocar senha</button><button type="button" class="btn ghost" data-action="sbOut">Sair da conta</button></div></section>' +
       '<section class="sec"><div class="sec-h"><h2>Backup</h2><p class="hint">Um arquivo com o texto e as configurações de todas as aventuras. Imagens e áudios ficam na nuvem.</p></div>' +
-      '<div class="row"><button type="button" class="btn quiet" data-action="sbExport">Baixar backup</button><label class="btn quiet file-btn">Restaurar backup<input type="file" id="file-restore" accept="application/json,.json"></label></div></section>';
+      '<div class="row"><button type="button" class="btn quiet" data-action="sbExport">Baixar backup</button><label class="btn quiet file-btn">Importar backup<input type="file" id="file-restore" accept="application/json,.json"></label></div></section>';
   }
   function pageAjustes() {
     const cur = document.documentElement.getAttribute('data-palette') || '';
@@ -3908,7 +3941,14 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     const sl = $('#save-line');
     if (sl) { const st = saveStatus(); sl.setAttribute('data-k', st.k === 'dirty' || st.k === 'local' ? 'warn' : st.k); sl.querySelector('span').textContent = st.t; }
   }
-  const pathInUse = function (p) { return A.scenes.some(function (sc) { return sc.images.concat(sc.cues).some(function (x) { return x.path === p; }); }); };
+  /* cópias importadas apontam para os mesmos arquivos: olha todas as aventuras. Sem o conteúdo de uma delas aqui, não apaga. */
+  const pathInUse = function (p) {
+    return A.scenes.some(function (sc) { return sc.images.concat(sc.cues).some(function (x) { return x.path === p; }); }) || IDX.advs.some(function (e) {
+      if (e.id === A.id) return false;
+      const raw = lsRaw(ADV_KEY(e.id));
+      return !raw || (raw.scenes || []).some(function (sc) { return (sc.upImages || []).concat(sc.cues || []).some(function (x) { return x.path === p; }); });
+    });
+  };
   function carry(next) { stopped = null; next.fear = S.fear; next.vol = S.vol; }
   function afterSceneChange() {
     beat = 0; edI = 0; edRange = null; sheet = null; imp = null; noteArm = -1;
@@ -3973,14 +4013,14 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
   function advDelete(id) {
     if (IDX.advs.length < 2) return;
     const raw = id === A.id ? advSnap(A) : lsRaw(ADV_KEY(id));
-    if (raw) raw.scenes.forEach(function (sc) {
-      (sc.upImages || []).concat((sc.cues || []).filter(function (c) { return c.path; })).forEach(function (x) { if (!x.lib) sbRemove(x.path); });
-    });
     IDX.advs = IDX.advs.filter(function (x) { return x.id !== id; });
     try { localStorage.removeItem(ADV_KEY(id)); } catch (x) { /* ok */ }
     metaSet('adv:' + id, null); sbDeleteDoc('adv:' + id);
     sbDirty('index');
     if (id === A.id) { IDX.cur = IDX.advs[0].id; advLoad(IDX.cur); } else saveIdx();
+    if (raw) raw.scenes.forEach(function (sc) {
+      (sc.upImages || []).concat((sc.cues || []).filter(function (c) { return c.path; })).forEach(function (x) { if (!x.lib && x.path && !pathInUse(x.path)) sbRemove(x.path); });
+    });
   }
   let dlg = null, armDel = false;
   function renderDlg() {
@@ -3988,6 +4028,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     if (!el) return;
     if (!dlg) { el.hidden = true; return; }
     el.hidden = false;
+    if (dlg.mode === 'imp') { el.innerHTML = importHtml(); return; }
     const home = !!dlg.home;
     const countOf = function (e) { const raw = e.id === A.id ? A : lsRaw(ADV_KEY(e.id)); const n = raw && raw.scenes ? raw.scenes.length : 0; return n ? n + (n === 1 ? ' cena' : ' cenas') : ''; };
     const coverOf = function (e) {
@@ -4313,6 +4354,13 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     if (a === 'sceneDelNo') { armDel = false; render(); return; }
     if (a === 'cdAdd') { S.countdown = { name: 'Contagem', max: 3, value: 0, cue: '', done: '' }; commit(); return; }
     if (a === 'cdDel') { S.countdown = null; commit(); return; }
+    if (a === 'impOk') {
+      if (!dlg || dlg.mode !== 'imp') return;
+      const b = dlg.backup; dlg = null; renderDlg();
+      try { const n = importBackup(b); toast(n === 1 ? 'Aventura importada como cópia.' : n + ' aventuras importadas como cópia.'); }
+      catch (e) { toast('Não há espaço neste aparelho para o backup. Nada foi mudado.'); }
+      return;
+    }
     if (a === 'advOpen') { dlg = { mode: 'list' }; renderDlg(); return; }
     if (a === 'advClose' || a === 'advCancel') { dlg = a === 'advCancel' ? { mode: 'list', home: dlg && dlg.home } : null; renderDlg(); return; }
     if (a === 'advPick') { dlg = null; renderDlg(); if (id !== A.id) advLoad(id); return; }
@@ -4411,9 +4459,8 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     }
     if (t.id === 'file-restore' && t.files && t.files[0]) {
       t.files[0].text().then(function (tx) {
-        const j = JSON.parse(tx);
-        restoreBackup(j); toast('Backup restaurado.');
-      }).catch(function (e) { toast(e && e.message === 'espaco' ? 'Não há espaço neste aparelho para o backup. Nada foi mudado.' : 'Este arquivo não parece um backup do Hollow Table.'); });
+        dlg = { mode: 'imp', backup: readBackup(JSON.parse(tx)) }; renderDlg();
+      }).catch(function () { toast('Este arquivo não é um backup do Hollow Table ou está incompleto. Nada foi mudado.'); });
       t.value = '';
       return;
     }
