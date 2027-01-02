@@ -101,6 +101,20 @@ D.classes.forEach(function (c) { c.subs.forEach(function (s) { D.feats.slice(0, 
   Object.keys(f.recursos).forEach(function (k) { if (vistoR[k] || MOCHILA[k] || /^raca_/.test(k)) return; vistoR[k] = 1; eq('recurso ' + k + ' volta num descanso', /^(curto|longo)$/.test(B5t.volta(f, k) || ''), true); eq('recurso ' + k + ' tem nome', new RegExp('\\b' + k + ":'").test(NREC), true) }) }) }) });
 var chavesEf = {}, mE, reE = /poeEf\([^,()]+(?:\([^)]*\))?,\s*'(\w+)'|\.ef\.(\w+)\s*=[^=]/g; while ((mE = reE.exec(JOGO))) chavesEf[mE[1] || mE[2]] = 1;
 Object.keys(chavesEf).forEach(function (k) { eq('efeito ' + k + ' tem nome', !!B5t.COND[k] || new RegExp('\\b' + k + ":'").test(NEF), true) });
+/* criaturas: a imunidade a condição e a resistência só valem quando a chave é a do motor ("enfeitiçado", com cedilha, não valia nada e não dava aviso) */
+(function () { var C = require('./criaturas.js'), TIPOS = ['ácido', 'contundente', 'cortante', 'elétrico', 'energia', 'fogo', 'frio', 'necrótico', 'perfurante', 'psíquico', 'radiante', 'trovejante', 'veneno'];
+  Object.keys(C).forEach(function (k) { var c = C[k];
+    eq(c.nome + ': imunidades a condição', (c.imuneCond || []).filter(function (x) { return !B5t.COND[x] }), []);
+    eq(c.nome + ': tipos de dano', [].concat(c.resist || [], c.imune || [], c.vuln || [], (c.armas || []).filter(function (a) { return !a.semDano }).map(function (a) { return a.tipo })).filter(function (x) { return TIPOS.indexOf(x) < 0 }), []) });
+  function atq(k) { return C[k].armas.map(function (a) { return a.ataque }) }
+  /* errata oficial do Livro dos Monstros: "Black Bear: the attack bonus [...] +4"; "Brown Bear: [...] +6"; os demais, a ficha impressa (o pacote do SRD vinha com outro número) */
+  eq('urso-negro: +4 nas duas, Percepção +3', [atq('cr_black_bear'), C.cr_black_bear.per.percepcao], [[4, 4], 3]);
+  eq('urso-pardo: +6 nas duas', atq('cr_brown_bear'), [6, 6]);
+  eq('crocodilo: 6 m e natação 9 m; vespa gigante não nada', [C.cr_crocodile.desloc, C.cr_crocodile.nado, C.cr_giant_wasp.nado], [20, 30, undefined]);
+  eq('tubarão-caçador: percepção às cegas 9 m, sem visão no escuro', C.cr_hunter_shark.sentidos, { blindsight: 30 });
+  eq('esqueleto: imune a veneno, a exaustão e a envenenado; vulnerável a contundente', [C.cr_skeleton.imune, C.cr_skeleton.imuneCond.slice().sort(), C.cr_skeleton.vuln], [['veneno'], ['envenenado', 'exaustao'], ['contundente']]);
+  eq('manes, miserável abissal e demônio bocarra: enfeitiçado, amedrontado e envenenado', ['cr_manes', 'cr_abyssal_wretch', 'cr_maw_demon'].map(function (k) { return C[k].imuneCond.slice().sort().join() }), ['amedrontado,enfeiticado,envenenado', 'amedrontado,enfeiticado,envenenado', 'amedrontado,enfeiticado,envenenado']);
+})();
 /* Bruxo: Guerreiro Hex usa Carisma numa arma que não seja de duas mãos; a Arma de Pacto Aprimorada soma 1; Dádiva do Mar e Dádiva das Profundezas dão natação; o Gênio tem o dano do seu tipo */
 (function () { function bx(sub, ch, base) { return F.cria({ cls: 'bruxo', sub: sub, race: 'humano', sr: 'padrao', lvl: 5, ch: ch || {}, base: base }) } var B8 = { for: 8, des: 12, con: 13, int: 10, sab: 14, car: 15 };
   var a = bx('lamina', { pacto: ['lamina'] }, B8), b = bx('corruptor', { pacto: ['lamina'] }, B8), c = bx('lamina', { pacto: ['lamina'], inv: ['arma-pacto-aprimorada'] }, B8), car = R5.mod(a.atr.car), des = R5.mod(a.atr.des);

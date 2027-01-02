@@ -687,7 +687,7 @@ async function danoBase0(alvo,qtd,tipo,fonte,opt){
  var sg=alvo.ef.sugerido;if(sg&&fonte&&sg.fonte&&fonte.team===sg.fonte.team&&!alvo.morto&&sg.fonte.conc&&sg.fonte.conc.efeito==='sugerido')fimConc(sg.fonte,(fonte===sg.fonte?'machuca ':'um aliado machuca ')+alvo.name);
  var ri=alvo.ef.incapacitado&&alvo.ef.incapacitado.riso;if(ri&&!alvo.morto&&alvo.hp>0){var okR=await salvaguarda(alvo,'sab',ri.cd,alvo.name+': salvaguarda contra o riso (com vantagem, pelo dano)',{pos:['sofreu dano']});if(okR){var fR=alvo.ef.incapacitado.fonte;tiraEf(alvo,'incapacitado',alvo.name+' para de rir.');if(fR&&fR.conc&&fR.conc.efeito==='incapacitado'){fR.conc.alvos=fR.conc.alvos.filter(function(a){return a!==alvo});if(!fR.conc.alvos.length)fR.conc=null}}}
  var qEl=opt.eletrica?0:(opt.partes||[{q:qtd0,tipo:tipo}]).reduce(function(s2,p){return s2+(p.tipo==='elétrico'?Math.max(0,p.q):0)},0);
- if(qEl>0&&!noAr(alvo)&&!dentro(alvo)&&aguaEm(alvo.x,alvo.z))await eletrifica(alvo,qEl,fonte);
+ if(qEl>0&&naAgua(alvo))await eletrifica(alvo,qEl,fonte);
  if(!alvo.morto&&alvo.hp>0)await reage('dano',{alvo:alvo,fonte:fonte||null,qtd:sofrido,tipo:tipo,ataque:!!opt.ataque});
  if(implR&&!alvo.morto&&alvo.hp>0)await reage('implacavel',{quem:alvo,fonte:fonte||null});
 }
@@ -2496,7 +2496,7 @@ async function andar(u,no){
   var teA=teiaDe(u);if(teA&&entraNaTeia(u,teA,de)&&await teiaSalva(u,teA,'entra na'))break;
   await espiritoCura(u,'entra');
   var arA=armadilhaEm(p.x,p.z);if(arA&&await disparaArmadilha(u,arA,'pisa na')){checaVisao();break}
-  if(!noAr(u))molhaAqui(u);
+  molhaAqui(u);
   var ilA=ilusaoEm(p.x,p.z);if(ilA&&!sabeIlusao(ilA,u)){ilA.sabem.add(u);visV++;log('<b>'+u.name+'</b> passa através '+NOME_IL[ilA.forma].de+': é uma ilusão.');flutua(u,'ilusão!','#c9b8ff')}
   for(var j=0;j<arr.length;j++){var ao=arr[j];if(FOGO[chave(ao.x,ao.z)]&&!noAr(ao)&&!ao.morto)await queimaNoFogo(ao,'é arrastad'+oa(ao)+' por cima');var esO=espinhosEm(ao.x,ao.z);if(esO&&!ao.morto&&!noAr(ao))await danoEspinhos(ao,esO,1,'é arrastad'+oa(ao)+' sobre');await espiritoCura(ao,'entra');await entraNasAreas(ao,'é arrastad'+oa(ao)+' para',deA[j]);await guardioesVarre(ao,aurArr[j])}
   checaVisao();checaAgarres();
@@ -2895,7 +2895,7 @@ function listaApoio(alvo,ponto){return ponto&&ponto.length&&ponto[0]&&ponto[0].f
 function magiasNaCriatura(t){var L=[],vistas=[];
  U.forEach(function(d){var c=d.conc;if(!c||c.efeito==='preparada'||c.efeito==='predileto')return;var inv=c.invocado===t,gr=!!c.grupo&&c.grupo.indexOf(t)>=0,ks=Object.keys(t.ef).filter(function(k){var e=t.ef[k];return e&&e.fonte===d&&(e.conc||k===c.efeito)}),alvo=c.alvos&&c.alvos.indexOf(t)>=0;
   if(!inv&&!gr&&!ks.length&&!(alvo&&t.ef[c.efeito]))return;ks.forEach(function(k){vistas.push(k)});vistas.push(c.efeito);
-  L.push({nome:MG[c.magia].nome,circ:c.circ||MG[c.magia].circ,tira:function(){if(gr){tiraInvocado(t,'some: a magia que a trouxe foi dissipada');saiDoGrupo(t);return}if(inv||(!c.zona&&c.alvos.filter(function(a){return a!==t}).length===0)){fimConc(d,'tem a magia dissipada');return}
+  L.push({nome:MG[c.magia].nome,circ:c.circ||MG[c.magia].circ,tira:function(){if(gr){tiraInvocado(t,'some: a magia que '+(fem(t)?'a':'o')+' trouxe foi dissipada');saiDoGrupo(t);return}if(inv||(!c.zona&&c.alvos.filter(function(a){return a!==t}).length===0)){fimConc(d,'tem a magia dissipada');return}
    ks.forEach(function(k){if(k!==c.efeito&&t.ef[k])tiraEf(t,k)});c.alvos=c.alvos.filter(function(a){return a!==t});soltaDaConc(d,c,t);painel(t)}})});
  Object.keys(t.ef).forEach(function(k){if(vistas.indexOf(k)>=0||EF_MAGIA.indexOf(k)<0||k==='comandado'||!t.ef[k])return;var e=t.ef[k];if(e.conc||e.sombras)return;
   var ids=Object.keys(MG).filter(function(i){var m=MG[i];return m.circ&&(m.efeito===k||m.apoio===k||(m.condAlvo&&m.condAlvo.k===k))}).sort(function(a,b){return MG[a].circ-MG[b].circ}),m=MG[ids[0]];
@@ -3128,7 +3128,7 @@ async function guardioesToca(u,como,de,surge){if(!u||u.morto||u.hp<=0||dentro(u)
   await mostra({titulo:'Espíritos Guardiões → '+u.name,linhas:[{rot:'Dano',chips:r.faces.map(function(fc){return {v:fc.v,f:fc.f}}),resto:' = '+r.total+' '+e.tipo+(ok?' (passou: metade, '+q+')':''),fim:q,cls:'dn'}]});
   log('<b>'+u.name+'</b> '+como+' aura dos Espíritos Guardiões de '+f.name+(ok?', passa e sofre metade: ':': ')+q+' de dano '+e.tipo+'.');await danoMagia(u,q,e.tipo,f)}}
 /* entrar sem andar (empurrado, arrastado, teleporte) na aura dos Espíritos Guardiões e na Tempestade de Granizo */
-async function entraNasAreas(o,como,de){await guardioesToca(o,como+(como.slice(-1)==='n'?'a':' dentro da'),de);await granizoToca(o,'entra na',de)}
+async function entraNasAreas(o,como,de){await guardioesToca(o,como+(como.slice(-1)==='n'?'a':' dentro da'),de);await granizoToca(o,'entra na',de);molhaAqui(o)}   /* empurrado, arrastado ou teleportado para a água: molha na hora, como quem entra andando */
 /* Regra da casa (Gabriel, 25/12/2026): a área que surge em cima de alguém, ou é levada até a pessoa, fere na hora. Em troca, o começo do primeiro turno dela depois disso já está
    pago: assim ninguém escapa do dano por ser empurrado para fora antes do próprio turno, nem sofre duas vezes. Quem entra na área sofre como sempre. Vale para a Nuvem de Adagas, o
    Raio Lunar, os Espíritos Guardiões e a Tempestade de Granizo. Pelo livro (Sage Advice), surgir em cima não feriria: para voltar a ele, basta AREA_SURGE_FERE=false.
@@ -3323,17 +3323,19 @@ function naChuva(x,z){return MAGICO.some(function(a){return a.tipo==='chuva'&&ro
 function aguaEm(x,z){if(x<0||z<0||x>=V.COLS||z>=V.ROWS)return false;return !!magicoEm('poca',x,z)||muroMolha(x,z)||info(x,z).agua}
 /* decisão do Gabriel, 01/01/2027: a Muralha de Água (menos a parte congelada) molha quem está nela e conduz eletricidade, como o rio e a poça */
 function muroMolha(x,z){var m=magicoEm('muroAgua',x,z);return !!m&&!(m.gelo>0)}
+/* a criatura está na água que molha e conduz? No rio e na poça, só quem está no chão; na Muralha de Água, quem não passa por cima dela (3 m de altura) */
+function naAgua(o){if(dentro(o)||o.subterraneo)return false;return (!noAr(o)&&(!!magicoEm('poca',o.x,o.z)||!!info(o.x,o.z).agua))||(muroMolha(o.x,o.z)&&pegaNoMuro('muroAgua',o,o.x,o.z))}
 function molha(o,deque){if(o.morto||o.ef.voo||o.ef.gasosa||o.subterraneo||dentro(o))return;var ja=!!o.ef.molhado;
  poeEf(o,'molhado',{vuln:['elétrico','frio'],resist:['fogo'],dur:{n:10,u:o,quando:'fim'}},true);if(o.ef.queimando)tiraEf(o,'queimando',o.name+' se molha: as chamas apagam.');
  if(naChuva(o.x,o.z)&&o.luzes){var ab=o.luzes.filter(function(l){return ABERTA[l.tipo]});ab.forEach(function(l){apagaLuzDe(o,l)});if(ab.length){log('A chuva apaga a chama que '+o.name+' segura.');checaVisao()}}
  if(!ja){flutua(o,'molhad'+oa(o),'#8ad0ff');log('<b>'+o.name+'</b> fica molhad'+oa(o)+' ('+deque+'): vulnerável a elétrico e frio, resistente a fogo, até secar.')}}
-function molhaAqui(o,deque){if(naChuva(o.x,o.z))molha(o,'a chuva');else if(aguaEm(o.x,o.z))molha(o,deque||(magicoEm('poca',o.x,o.z)?'a poça':muroMolha(o.x,o.z)?'a muralha de água':'a água'))}
+function molhaAqui(o,deque){if(naChuva(o.x,o.z))molha(o,'a chuva');else if(naAgua(o))molha(o,deque||(magicoEm('poca',o.x,o.z)?'a poça':muroMolha(o.x,o.z)?'a muralha de água':'a água'))}
 /* dano elétrico em quem está na água (poça ou rio) (decisão do Gabriel, 15/12/2026): a água ligada ao alvo conduz até 3 m (2 casas pela água);
    quem está nessas casas faz Destreza (CD da magia de quem causou; sem magia, 10) ou sofre metade do dano elétrico. Estar só molhado pela
    chuva não conduz; quem causou o dano nunca é atingido */
 async function eletrifica(alvo,q,fonte){var dist={},fila=[[alvo.x,alvo.z]];dist[alvo.x+','+alvo.z]=0;
  while(fila.length){var c=fila.shift(),d0=dist[c[0]+','+c[1]];if(d0>=2)continue;for(var dx=-1;dx<=1;dx++)for(var dz=-1;dz<=1;dz++){var x=c[0]+dx,z=c[1]+dz,k=x+','+z;if(dist[k]!=null||!aguaEm(x,z))continue;dist[k]=d0+1;fila.push([x,z])}}
- var pegos=U.filter(function(o){return o!==alvo&&o!==fonte&&!o.morto&&!dentro(o)&&!noAr(o)&&dist[o.x+','+o.z]!=null}),meia=Math.floor(q/2),cd=fonte&&fonte.fi&&fonte.fi.conjurador?fonte.fi.conjurador.cd:10;
+ var pegos=U.filter(function(o){return o!==alvo&&o!==fonte&&!o.morto&&naAgua(o)&&dist[o.x+','+o.z]!=null}),meia=Math.floor(q/2),cd=fonte&&fonte.fi&&fonte.fi.conjurador?fonte.fi.conjurador.cd:10;
  Object.keys(dist).forEach(function(k,i){var p=k.split(',');setTimeout(function(){fx('choque',noChao(+p[0],+p[1]),{tinta:'#fff08a'})},i*30)});
  if(!pegos.length||meia<1){log('A água em volta de '+alvo.name+' faísca, mas não há mais ninguém nela por perto.');return}
  log('A água em volta de '+alvo.name+' fica eletrificada (até 3 m): '+nomes(pegos)+' faz'+(pegos.length>1?'em':'')+' Destreza (CD '+cd+') ou sofre'+(pegos.length>1?'m':'')+' '+meia+' elétrico.');
@@ -5612,7 +5614,8 @@ function prevLugar(u,mg,x,z){var cj=cjDe(u,mg.id);
 function escolheOpcaoR(titulo,msg,ops){if(reaTeste){var q=window.__opcaoR&&window.__opcaoR.length?window.__opcaoR.shift():null,o=ops.filter(function(p){return p.v===q})[0];return Promise.resolve((o||ops[0]).v)}
  return new Promise(function(res){reageEl.innerHTML='<div class="tx"><div class="tt">'+titulo+'</div><div class="ms">'+msg+'</div></div><div class="bt">'+ops.map(function(p,i){return '<button class="ci'+(i?'':' ok')+'" data-i="'+i+'">'+ic(p.ic||'ponto')+p.rot+'</button>'}).join('')+'</div>';
   [].forEach.call(reageEl.querySelectorAll('[data-i]'),function(b){b.onclick=function(){reageEl.hidden=true;reageEl.innerHTML='';reageFim=null;arranjo();res(ops[+b.dataset.i].v)}});
-  reageFim=function(){reageEl.hidden=true;reageEl.innerHTML='';reageFim=null;arranjo();res(ops[0].v)};var longas=ops.some(function(p){return p.rot.length>40});reageEl.classList.toggle('muitos',ops.length>3||msg.length>90||longas);if(longas)reageEl.querySelector('.bt').classList.add('longas');reageEl.hidden=false;arranjo()})}
+  reageFim=function(){reageEl.hidden=true;reageEl.innerHTML='';reageFim=null;arranjo();res(ops[0].v)};var longas=ops.some(function(p){return p.rot.length>40}),letras=ops.reduce(function(s,p){return s+p.rot.length},0);reageEl.classList.toggle('muitos',ops.length>3||msg.length>90||longas||letras>44);   /* senão os botões espremem o texto numa coluna de uma palavra por linha */
+  if(longas)reageEl.querySelector('.bt').classList.add('longas');reageEl.hidden=false;arranjo()})}
 function escolheCasaR(casas,titulo,msg,prev){if(reaTeste){var q=window.__casaR&&window.__casaR.length?window.__casaR.shift():null;return Promise.resolve(q&&casas.indexOf(q)>=0?q:casas[0])}
  return new Promise(function(res){var p=null;
  function fim(v){pontoR=null;reageFim=null;limpaMarcas();reageEl.hidden=true;reageEl.innerHTML='';arranjo();res(v)}
@@ -6105,7 +6108,7 @@ var ZONA={
   visV++;log(n?'As plantas crescem e se enroscam ('+n+' casas): andar ali custa 4 vezes mais movimento. Quem voa passa por cima.':'Não há plantas na área: nada cresce.')},
  muroAgua:async function(u,mg,cj,p,id){var cel=await poeMuro(u,mg,cj,p,id,'muroAgua');delete u.muroAnel;
   log('Uma muralha de água se ergue ('+cel.length+' casas, concentração, 10 minutos): terreno difícil, desvantagem nos ataques à distância com arma que entram nela, o dano de fogo que a atravessa cai pela metade, e ela molha e conduz eletricidade. Quem voa passa por cima.');
-  U.forEach(function(o){if(!o.morto&&!dentro(o)&&pegaNoMuro('muroAgua',o,o.x,o.z))molhaAqui(o)});checaVisao()},
+  U.forEach(function(o){if(muroMolha(o.x,o.z))molhaAqui(o)});checaVisao()},
  muroAreia:async function(u,mg,cj,p,id){var cel=await poeMuro(u,mg,cj,p,id,'muroAreia');
   log('Uma muralha de areia se ergue ('+cel.length+' casas, concentração, 10 minutos): ninguém enxerga através dela; quem está dentro fica cego e gasta 4,5 m para andar cada 1,5 m. Quem voa passa por cima.');visV++;checaVisao()},
  vinhas:async function(u,mg,cj,p,id){await gesto(u);var cel=celulas(u,mg,p),ch=cel.filter(chaoZona),pres=[];

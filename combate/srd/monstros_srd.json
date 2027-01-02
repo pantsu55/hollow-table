@@ -317,7 +317,13 @@
 "intelligence": 2,
 "wisdom": 12,
 "charisma": 7,
-"proficiencies": [],
+"proficiencies": [
+{
+"name": "Skill: Perception",
+"url": "http://www.dnd5eapi.co/api/proficiencies/116",
+"value": 3
+}
+],
 "damage_vulnerabilities": [],
 "damage_resistances": [],
 "damage_immunities": [],
@@ -340,8 +346,8 @@
 },
 {
 "name": "Bite",
-"desc": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.",
-"attack_bonus": 3,
+"desc": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.",
+"attack_bonus": 4,
 "damage": [
 {
 "damage_type": {
@@ -355,8 +361,8 @@
 },
 {
 "name": "Claws",
-"desc": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 7 (2d4 + 2) slashing damage.",
-"attack_bonus": 3,
+"desc": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (2d4 + 2) slashing damage.",
+"attack_bonus": 4,
 "damage": [
 {
 "damage_type": {
@@ -553,8 +559,8 @@
 },
 {
 "name": "Bite",
-"desc": "Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 8 (1d8 + 4) piercing damage.",
-"attack_bonus": 5,
+"desc": "Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 8 (1d8 + 4) piercing damage.",
+"attack_bonus": 6,
 "damage": [
 {
 "damage_type": {
@@ -568,8 +574,8 @@
 },
 {
 "name": "Claws",
-"desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) slashing damage.",
-"attack_bonus": 5,
+"desc": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) slashing damage.",
+"attack_bonus": 6,
 "damage": [
 {
 "damage_type": {
@@ -837,7 +843,7 @@
 "hit_dice": "3d10",
 "speed": {
 "walk": "20 ft.",
-"swim": "20 ft."
+"swim": "30 ft."
 },
 "strength": 15,
 "dexterity": 10,
@@ -2552,8 +2558,7 @@
 "hit_dice": "3d8",
 "speed": {
 "walk": "10 ft.",
-"fly": "50 ft.",
-"swim": "50 ft."
+"fly": "50 ft."
 },
 "strength": 10,
 "dexterity": 14,
@@ -3967,8 +3972,14 @@
 "bludgeoning"
 ],
 "damage_resistances": [],
-"damage_immunities": [],
+"damage_immunities": [
+"poison"
+],
 "condition_immunities": [
+{
+"name": "Exhaustion",
+"url": "http://www.dnd5eapi.co/api/conditions/5"
+},
 {
 "name": "Poisoned",
 "url": "http://www.dnd5eapi.co/api/conditions/10"
@@ -4707,7 +4718,7 @@
 "damage_immunities": [],
 "condition_immunities": [],
 "senses": {
-"darkvision": "30 ft.",
+"blindsight": "30 ft.",
 "passive_perception": 12
 },
 "languages": "",

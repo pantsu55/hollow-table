@@ -332,15 +332,15 @@ pacto('cr_dretch', 'Dretch', 0, 'Corruptor pequeno (demônio) · ND 1/4', 18, '4
 pacto('cr_manes', 'Manes', 0, 'Corruptor pequeno (demônio) · ND 1/8', 9, '2d6', 9, 20, 0, atrs(10, 9, 13, 3, 8, 4), {},
       [arma('claws', 'Garras', 2, '2d4', 'cortante')], 9, {'darkvision': 60},
       'Deslocamento: 6 m. Visão no escuro 18 m. Resiste a frio, fogo e elétrico; imune a veneno e às condições enfeitiçado, amedrontado e envenenado.',
-      tam='P', imuneCond=['enfeitiçado', 'amedrontado', 'envenenado'], nd=0.125, **_DEM)
+      tam='P', imuneCond=['enfeiticado', 'amedrontado', 'envenenado'], nd=0.125, **_DEM)
 pacto('cr_abyssal_wretch', 'Miserável Abissal', 0, 'Corruptor médio (demônio) · ND 1/4', 18, '4d8', 11, 20, 0, atrs(9, 12, 11, 5, 8, 5), {},
       [arma('bite', 'Mordida', 3, '1d8+1', 'cortante')], 9, {'darkvision': 120},
       'Deslocamento: 6 m. Visão no escuro 36 m. Resiste a frio, fogo e elétrico; imune a veneno e às condições enfeitiçado, amedrontado e envenenado.',
-      tam='M', imuneCond=['enfeitiçado', 'amedrontado', 'envenenado'], nd=0.25, **_DEM)
+      tam='M', imuneCond=['enfeiticado', 'amedrontado', 'envenenado'], nd=0.25, **_DEM)
 pacto('cr_maw_demon', 'Demônio Bocarra', 0, 'Corruptor médio (demônio) · ND 1', 33, '6d8', 13, 30, 0, atrs(14, 8, 13, 5, 8, 5), {},
       [arma('bite', 'Mordida', 4, '2d8+2', 'perfurante')], 9, {'darkvision': 60},
       'Deslocamento: 9 m. Visão no escuro 18 m. Resiste a frio, fogo e elétrico; imune a veneno e às condições enfeitiçado, amedrontado e envenenado. Vômito (volta com 6 no d6 do começo do turno): cubo de 4,5 m, Destreza CD 11 ou 2d10 de ácido e caído.',
-      tam='M', imuneCond=['enfeitiçado', 'amedrontado', 'envenenado'], vomito={'cd': 11, 'dano': '2d10'}, recursos={'vomito': 1}, recargaRec={'vomito': 6}, nd=1, **_DEM)
+      tam='M', imuneCond=['enfeiticado', 'amedrontado', 'envenenado'], vomito={'cd': 11, 'dano': '2d10'}, recursos={'vomito': 1}, recargaRec={'vomito': 6}, nd=1, **_DEM)
 pacto('cr_zombie', 'Zumbi', 0, 'Morto-vivo médio · ND 1/4', 22, '3d8', 8, 20, 0, atrs(13, 6, 16, 3, 6, 5), {},
       [arma('slam', 'Pancada', 3, '1d6+1', 'contundente')], 8, {'darkvision': 60},
       'Deslocamento: 6 m. Visão no escuro 18 m. Imune a veneno e à condição envenenado. Fortitude de Morto-Vivo: caindo a 0 PV (sem ser por dano radiante ou acerto crítico), faz Constituição (CD 5 + o dano) e, passando, fica com 1 PV.',

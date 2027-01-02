@@ -55,5 +55,5 @@ pg.keyboard.press('Escape'); ur=None
 for (x,z) in [(8,8),(9,8),(9,6),(8,6),(10,7),(10,8),(3,9),(3,10)]:
     ur=ur or cria('cr_black_bear',x,z,'a')
 e=vez(ur); m=ev('__G.menu()'); confere('menu da criatura', [x for x in m if x in ('Mordida','Garras','Encerrar turno')], ['Mordida','Garras','Encerrar turno'])
-confere('contador do Ataques Múltiplos', item('Mordida')[1].split(' · ')[0] if item('Mordida') else None, '+3')
+confere('contador do Ataques Múltiplos', item('Mordida')[1].split(' · ')[0] if item('Mordida') else None, '+4')   # errata do Livro dos Monstros: o urso-negro ataca com +4
 tela('criatura_turno')
