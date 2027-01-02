@@ -15,7 +15,7 @@ G("%s.slots={1:4,2:3,3:3,4:1,5:0};%s.slotsMax={1:4,2:3,3:3,4:1,5:0}"%(M,M)); G("
 ev("__G.forca(function(G){var i=%s.i;document.querySelector('[data-p=animar][data-u=\"'+i+'\"]').scrollIntoView();document.querySelector('[data-p=animar][data-u=\"'+i+'\"]').click()})"%M if False else "__G.forca(function(G){var i=G.U.filter(function(o){return o.name==='Maga'})[0].i;var b=document.querySelector('[data-p=animar][data-u=\"'+i+'\"]');b.scrollIntoView();b.click()})"); espera(800)
 confere('as opções de Animar Mortos cabem na tela', (len(botoes())>=3,na_tela(),cabe('#reage .ci')), (True,True,True)); foto('e17l_animar')
 clica('Espaço de 4º'); confere('esqueleto ou zumbi', (len(botoes()),na_tela()), (2,True)); foto('e17l_animar_tipo')
-clica('Esqueleto'); espera(1200); foto('e17l_prep'); confere('três mortos-vivos e o painel cabe', (G("return G.mortosDe(%s).length"%M),cabe('#cmd .ci')), (3,True))
+clica('Esqueleto'); confere('quando animou: três botões na tela', (len(botoes()),na_tela(),cabe('#reage .ci')), (3,True,True)); foto('e17l_quando'); clica('Depois do último descanso'); espera(1200); foto('e17l_prep'); confere('três mortos-vivos e o painel cabe', (G("return G.mortosDe(%s).length"%M),cabe('#cmd .ci')), (3,True))
 ev("document.querySelector('[data-p=vai]').scrollIntoView();document.querySelector('[data-p=vai]').click()"); espera(3000); pronto()
 ev("__G.semConfirma(true);__G.reacoes(null)")
 vez('Maga'); espera(1800); G("G.menu()"); espera(800); foto('e17l_menu'); confere('"Mandar os mortos-vivos" no menu', item('Mandar os mortos-vivos')[0], True)

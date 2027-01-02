@@ -24,9 +24,16 @@ confere('gasta o espaço', G("return %s.slots[3]"%M), 1)
 opcao(4,'cr_zombie'); botao('Maga')
 confere('espaço de 4º: mais três zumbis', (len(mortos(M)),sum(1 for m in mortos(M) if m[0].startswith('Zumbi')),G("return %s.slots[4]"%M)), (4,3,0))
 opcao('desfaz'); botao('Maga'); confere('tirar devolve os espaços', (len(mortos(M)),G("return [%s.slots[3],%s.slots[4]]"%(M,M))), (0,[2,1]))
+# o controle dura 24 horas: animado antes do último descanso, o espaço já voltou
+opcao(3,'cr_skeleton','antes'); botao('Maga'); confere('animado antes do descanso: o esqueleto entra e nada é gasto', (len(mortos(M)),G("return %s.slots[3]"%M)), (1,2))
+opcao('desfaz'); botao('Maga'); confere('tirar não devolve o que não foi gasto', (len(mortos(M)),G("return %s.slots[3]"%M)), (0,2))
+G("%s.slots[3]=0;%s.slots[4]=0"%(M,M)); opcao(4,'cr_zombie','antes'); botao('Maga'); confere('sem espaço hoje, ainda dá para pôr os de antes', (len(mortos(M)),G("return %s.slots[4]"%M)), (3,0))
+opcao('desfaz'); botao('Maga'); opcao(3,'cr_zombie','nada'); botao('Maga'); confere('cancelar na pergunta não põe ninguém', len(mortos(M)), 0)
+G("%s.slots[3]=2;%s.slots[4]=1"%(M,M))
 # Servidão Imortal: "cast animate dead without using a spell slot. Once you do so, you can't do so again until you finish a long rest"
 opcao('servidao','cr_zombie'); botao('Bruxo'); confere('Servidão Imortal: um zumbi, sem gastar espaço', (len(mortos(B)),G("return %s.slots[2]"%B)), (1,2))
 opcao('nada'); botao('Bruxo'); confere('uma vez por descanso longo: não há segundo', len(mortos(B)), 1)
+opcao('servidao','cr_skeleton','antes'); botao('Bruxo'); confere('mas o de antes do descanso ainda entra, sem contar o uso', (len(mortos(B)),G("return %s.rec.servidaoUsada"%B)), (2,1))
 opcao('desfaz'); botao('Bruxo'); opcao('servidao','cr_zombie'); botao('Bruxo'); confere('tirando antes da luta, o uso volta', len(mortos(B)), 1)
 opcao(3,'cr_skeleton'); botao('Maga'); opcao(3,'cr_zombie'); botao('Maga')
 Z=mortos(M)[1][0]; E=mortos(M)[0][0]; ZB=mortos(B)[0][0]

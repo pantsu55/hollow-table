@@ -6547,18 +6547,22 @@ function poeMortos(u,k,n,gasto){var b=R5.CRIATURAS[k],feitos=0,lote=++loteMortos
  for(var j=0;j<n;j++){var c=casaParaMorto(u,b);if(!c)break;var num=1;while(U.some(function(o){return o.name===b.nome+' '+num+' de '+u.name}))num++;
   var f=poeCriatura(k,c[0],c[1],u.team,{nome:b.nome+' '+num+' de '+u.name,semIni:true});if(!f)break;f.animadoDe=u;f.cls='Morto-vivo de '+u.name;f.mvLote=lote;f.mvGasto=gasto;olhar(f,u);if(u.ef.surpreso)f.ef.surpreso={};feitos++}
  return feitos}
-function devolveMortos(u){var L=U.filter(function(o){return o.animadoDe===u}),visto={};L.forEach(function(o){if(!visto[o.mvLote]){visto[o.mvLote]=1;if(o.mvGasto==='servidao')u.rec.servidaoUsada=0;else u.slots[o.mvGasto]++}tiraDoMapa(o)});return L.length}
+function devolveMortos(u){var L=U.filter(function(o){return o.animadoDe===u}),visto={};L.forEach(function(o){if(!visto[o.mvLote]){visto[o.mvLote]=1;if(o.mvGasto==='servidao')u.rec.servidaoUsada=0;else if(o.mvGasto!=='antes')u.slots[o.mvGasto]++}tiraDoMapa(o)});return L.length}
 async function prepAnimar(u){var ops=[],tem=mortosDe(u).length;
- if(temInv(u,'servidao-imortal')&&!u.rec.servidaoUsada)ops.push({v:'servidao',rot:'Servidão Imortal: 1, sem gastar espaço',ic:'coracao'});
- if(temMagia(u,'animar-mortos'))circulosPossiveis(u,'animar-mortos').forEach(function(c){var n=1+2*(c-3);ops.push({v:c,rot:'Espaço de '+c+'º: '+n+' morto'+(n>1?'s-vivos':'-vivo'),ic:'coracao'})});
- if(tem)ops.push({v:'desfaz',rot:'Tirar os mortos-vivos (o espaço volta)',ic:'x'});ops.push({v:'nada',rot:'Fechar',ic:'recua'});
- var v=await escolheOpcaoR('Animar Mortos',(tem?u.name+' tem '+tem+' morto'+(tem>1?'s-vivos':'-vivo')+'. ':'')+'Leva 1 minuto: os mortos-vivos já chegam de pé, do lado dos heróis.'+(ops.length<(tem?3:2)?' '+u.name+' está sem espaços de 3º ou maior.':''),ops);if(!prep||v==='nada'||v==null)return;
+ if(temInv(u,'servidao-imortal'))ops.push({v:'servidao',rot:'Servidão Imortal: 1, sem gastar espaço',ic:'coracao'});
+ if(temMagia(u,'animar-mortos'))[3,4,5,6,7,8,9].filter(function(c){return (u.slotsMax||{})[c]>0}).forEach(function(c){var n=1+2*(c-3);ops.push({v:c,rot:'Espaço de '+c+'º: '+n+' morto'+(n>1?'s-vivos':'-vivo'),ic:'coracao'})});
+ if(tem)ops.push({v:'desfaz',rot:'Tirar os mortos-vivos (o que foi gasto volta)',ic:'x'});ops.push({v:'nada',rot:'Fechar',ic:'recua'});
+ var v=await escolheOpcaoR('Animar Mortos',(tem?u.name+' tem '+tem+' morto'+(tem>1?'s-vivos':'-vivo')+'. ':'')+'Leva 1 minuto: os mortos-vivos já chegam de pé, do lado dos heróis.'+(ops.length<(tem?3:2)?' '+u.name+' não tem espaços de 3º ou maior.':''),ops);if(!prep||v==='nada'||v==null)return;
  if(v==='desfaz'){var nt=devolveMortos(u);if(nt)log('<b>'+u.name+'</b> desfaz Animar Mortos ('+nt+' a menos; o que foi gasto volta).');prepGuarda();prepPinta();return}
  var n=v==='servidao'?1:1+2*(v-3),C=R5.CRIATURAS;
  var k=await escolheOpcaoR('Animar Mortos',n>1?'De que são os '+n+'? (um monte de ossos vira esqueleto; um cadáver, zumbi)':'De que é? (um monte de ossos vira esqueleto; um cadáver, zumbi)',MORTOS.map(function(m){return {v:m,rot:C[m].nome,ic:m==='cr_zombie'?'punho':'arco'}}));if(!prep||k==null)return;
- var feitos=poeMortos(u,k,n,v);if(!feitos){prepAviso='Não há casa azul livre para o morto-vivo.';prepPinta();return}
- if(v==='servidao')u.rec.servidaoUsada=1;else u.slots[v]--;
- log('<b>'+u.name+'</b> anima '+feitos+' '+(feitos>1?C[k].nome.toLowerCase()+'s':C[k].nome.toLowerCase())+(v==='servidao'?' (Servidão Imortal)':' (espaço de '+v+'º)')+'.'+(feitos<n?' Faltou casa azul para '+(n-feitos)+'.':''));prepGuarda();prepPinta()}
+ /* o controle dura 24 horas: o que foi animado antes do último descanso não gasta o espaço (nem o uso) de hoje (decisão do Gabriel, 02/01/2027) */
+ var sv=v==='servidao',quando=[];if(sv?!u.rec.servidaoUsada:u.slots[v]>0)quando.push({v:'hoje',rot:'Depois do último descanso: gasta o '+(sv?'uso':'espaço'),ic:'coracao'});
+ quando.push({v:'antes',rot:'Antes do último descanso: não gasta',ic:'ok'},{v:'nada',rot:'Cancelar',ic:'recua'});
+ var q=await escolheOpcaoR('Animar Mortos','Quando '+u.name+' animou? O controle dura 24 horas.',quando);if(!prep||q==null||q==='nada')return;var antes=q==='antes';
+ var feitos=poeMortos(u,k,n,antes?'antes':v);if(!feitos){prepAviso='Não há casa azul livre para o morto-vivo.';prepPinta();return}
+ if(!antes){if(sv)u.rec.servidaoUsada=1;else u.slots[v]--}
+ log('<b>'+u.name+'</b> anima '+feitos+' '+(feitos>1?C[k].nome.toLowerCase()+'s':C[k].nome.toLowerCase())+(antes?' (antes do último descanso: nada gasto)':sv?' (Servidão Imortal)':' (espaço de '+v+'º)')+'.'+(feitos<n?' Faltou casa azul para '+(n-feitos)+'.':''));prepGuarda();prepPinta()}
 /* os mortos-vivos agem logo depois de quem os animou, para a ordem valer no turno seguinte */
 function mortosNaOrdem(){var dn=[];ORDEM.forEach(function(c){if(c.animadoDe&&dn.indexOf(c.animadoDe)<0)dn.push(c.animadoDe)});dn.forEach(function(d){if(ORDEM.indexOf(d)<0)return;var L=ORDEM.filter(function(c){return c.animadoDe===d});L.forEach(function(c){ORDEM.splice(ORDEM.indexOf(c),1);c.ini=d.ini;c.iniD=d.iniD});var i=ORDEM.indexOf(d);
   var j=i+1;while(ORDEM[j]&&ORDEM[j].companheiroDe===d)j++;Array.prototype.splice.apply(ORDEM,[j,0].concat(L))})}
