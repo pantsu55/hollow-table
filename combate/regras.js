@@ -311,6 +311,10 @@ var MAGIAS = {
   'invocar-morto-vivo': { veja: 1, rod: 600, nome: 'Invocar Morto-Vivo', en: 'Summon Undead', circ: 3, tempo: 'acao', alcance: 90, alvo: 'lugar', lugar: 'mortoVivo', conc: 1 },
   'invocar-cria-sombras': { veja: 1, rod: 600, nome: 'Invocar Cria das Sombras', en: 'Summon Shadowspawn', circ: 3, tempo: 'acao', alcance: 90, alvo: 'lugar', lugar: 'sombra', conc: 1 },
   'invocar-demonios': { veja: 1, rod: 600, nome: 'Invocar Demônios Menores', en: 'Summon Lesser Demons', circ: 3, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'demonios', conc: 1 },
+  'circulo-magico': { nome: 'Círculo Mágico', en: 'Magic Circle', circ: 3, tempo: 'minuto', alcance: 10, alvo: 'preparo' },
+  'glifo-protecao': { nome: 'Glifo de Proteção', en: 'Glyph of Warding', circ: 3, tempo: 'minuto', alcance: 5, alvo: 'preparo' },
+  'fundir-rochas': { rod: 4800, nome: 'Fundir-se às Rochas', en: 'Meld into Stone', circ: 3, tempo: 'acao', alcance: 5, alvo: 'si', efeito: 'fundido', apoio: 'fundido' },
+  'ampliar-plantas': { nome: 'Ampliar Plantas', en: 'Plant Growth', circ: 3, tempo: 'acao', alcance: 150, alvo: 'ponto', raio: 100, zona: 'mato' },
   'animar-mortos': { nome: 'Animar Mortos', en: 'Animate Dead', circ: 3, tempo: 'minuto', alcance: 10, alvo: 'preparo' },
   'conjurar-animais': { veja: 1, rod: 600, nome: 'Conjurar Animais', en: 'Conjure Animals', circ: 3, tempo: 'acao', alcance: 60, alvo: 'lugar', lugar: 'animais', conc: 1 },
   'invocar-fera': { veja: 1, rod: 600, nome: 'Invocar Fera', en: 'Summon Beast', circ: 2, tempo: 'acao', alcance: 90, alvo: 'lugar', lugar: 'fera', conc: 1 },
@@ -379,6 +383,7 @@ function caminhos(u, info, ocup, W, H) {
       var o = ocup(nx, nz), ot = o ? (o.time || o.team) : null; if (o && ot !== u.time) continue;
       var aliado = !!o;
       var un = diag ? (c.p ? 2 : 1) : 1, base = un, np = diag ? 1 - c.p : c.p, teste = null, queda = 0, extra = 0;
+      if (!u.voa && u.mato && u.mato(nx, nz)) base += 3 * un;   /* Ampliar Plantas: "must spend 4 feet of movement for every 1 foot it moves" */
       var dif = aliado || tb.obstaculo || !!(u.dificil && u.dificil(nx, nz));   /* u.dificil: terreno difícil que vale até para quem voa (Vento Protetor) */
       if (u.voa) { if (dif) base *= 2 }
       else {

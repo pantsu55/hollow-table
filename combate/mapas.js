@@ -1524,5 +1524,27 @@ var MAPAS = {
       'Dretch tem a Nuvem Fétida (quem começa o turno nela pode ficar envenenado e só faz uma coisa); o demônio bocarra vomita ácido num cubo.',
       'Demônio a 0 PV some; encerrar a concentração tira todos. Com os goblins caídos, a luta continua enquanto houver demônio.'
     ]
+  },
+  etapa17m: {
+    id: 'etapa17m', nome: 'Etapa 17b · Glifo, plantas e pedra', cols: 16, rows: 12, luz: 'dia', prep: true, prepC: [3, 6],
+    desc: 'Glifo de Proteção e Círculo Mágico na preparação, Ampliar Plantas, Fundir-se às Rochas, objetos que quebram e as formas das muralhas.',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+      a.area(1, 9, 3, 11, function () { return a.tile(1, 'stoneTop', a.PEDRA) });   /* chão de pedra: Fundir-se às Rochas */
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 2, z: 5, f: [1, 0], fi: { magias: ['glifo-protecao', 'circulo-magico', 'ampliar-plantas', 'fundir-rochas', 'muralha-agua', 'muralha-areia', 'despedacar', 'raio-fogo'] } },
+      { id: 'zarek', n: 'Guerreiro', x: 2, z: 8, f: [1, 0] },
+      { id: 'goblin', n: 'Goblin A', x: 11, z: 4, f: [-1, 0] },
+      { id: 'goblin', n: 'Goblin B', x: 11, z: 5, f: [-1, 0] },
+      { id: 'goblin', n: 'Goblin C', x: 13, z: 8, f: [-1, 0] }],
+    inicio: function (a) {},
+    testes: [
+      'Preparação: armar o Glifo de Proteção (escolha o dano) e desenhar o Círculo Mágico. Cada um gasta um espaço de 3º; dá para tirar antes de começar.',
+      'Inimigo que pisa no glifo o faz explodir (Destreza, metade). O círculo não deixa celestial, elemental, fada, corruptor ou morto-vivo entrar andando.',
+      'Maga: Ampliar Plantas num ponto; escolha se poupa o chão dos aliados. Andar no mato custa 4 vezes mais.',
+      'Nas pedras do canto, a Maga pode Fundir-se às Rochas; “Sair da pedra” gasta 1,5 m de movimento.',
+      'Muralhas: “Desenhar” casa a casa ou “Reta inteira”; a de Água também faz anel. Raio de Fogo e o menu “Quebrar caixote ou barril” quebram objetos onde houver.'
+    ]
   }
 };
