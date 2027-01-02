@@ -9,7 +9,7 @@ FALSO = open(AQUI + '/falso-dados.js').read() + open(AQUI + '/falso.js').read()
 # chave de falha: com localStorage['t-falha']='1', gravar em pdocs devolve 503 (o resto funciona)
 # 't-lento' demora a gravação; 't-perde' grava mas devolve 503 (a resposta se perdeu)
 FALHA = """(() => { const f = window.fetch; window.fetch = async (r, o) => {
-  if (o && o.method === 'POST' && String(r).includes('/rest/v1/pdocs')) {
+  if (o && /^(POST|PATCH)$/.test(o.method) && String(r).includes('/rest/v1/pdocs')) {
     const no = () => new Response('{}', { status: 503 });
     if (localStorage.getItem('t-falha')) return no();
     if (localStorage.getItem('t-lento')) await new Promise(ok => setTimeout(ok, 2500));
