@@ -10,6 +10,24 @@ def ok(c, t, x=''):
     if not c: falhas.append(t); print('FALHOU', t, '>>', str(x)[:500], flush=True)
 with ponte(sys.argv[1], [sys.argv[2], AQUI + '/banco/receita.sql', sys.argv[3]]) as P, sync_playwright() as pw:
     b = pw.chromium.launch(); erros = []
+    # a junção sozinha, tirada do próprio jogar.html
+    import re, random
+    fonte = re.search(r"  function joinText\(.*?\n  }\n", open(sys.argv[1] + '/jogar.html', encoding='utf-8').read(), re.S).group(0)
+    pj = b.new_page(); junta = lambda l: pj.evaluate('l=>{' + fonte + ';return l.map(x=>joinText(x[0],x[1],x[2]))}', l)
+    FIX = [('vizinhas', 'Porta fechada\nGuarda vivo', 'Porta aberta\nGuarda vivo', 'Porta fechada\nGuarda morto', 'Porta aberta\nGuarda morto', None), ('apaga e troca', 'A\nB', 'B', 'A\nC', 'C', None), ('três vizinhas', 'a1\nb1\nc1', 'a2\nb1\nc2', 'a1\nb2\nc1', 'a2\nb2\nc2', None),
+           ('apaga tudo e troca uma', 'A\nB', '', 'A\nC', 'C', None), ('mesma linha', 'x\nA\ny', 'x\nB\ny', 'x\nC\ny', 'x\nB\nC\ny', 'x\nC\nB\ny'), ('mesma linha e vizinha', 'A\nD', 'B\nD', 'C\nE', 'B\nC\nE', 'C\nB\nE'),
+           ('troca vence apagar', 'A\nB', 'B', 'A2\nB', 'A2\nB', None), ('insere entre vizinhas', 'A\nB', 'A\nx\nB', 'A\nC', 'A\nx\nC', None), ('repetidas', 'A\nA', 'A\nA\nx', 'y\nA\nA', 'y\nA\nA\nx', None),
+           ('já enviado', '2', 'A', 'B\nA', 'A\nB', 'B\nA'), ('mesma troca e apaga', 'A\nB', 'C', 'A\nC', 'C', None), ('sem base', '', 'x', 'y', 'x\ny', 'y\nx')]
+    for nm, o, x, y, q, r in FIX: v = junta([[o, x, y], [o, y, x]]); ok(v == [q, r or q], 'junção: ' + nm, v)
+    # sorteio: cada linha é mexida por no máximo um aparelho; o resultado certo é conhecido
+    rd = random.Random(7); ped, cert = [], []
+    for i in range(1500):
+        o = ['linha %d %s' % (j, rd.choice(['porta', 'guarda', 'sino', 'vela'])) for j in range(rd.randint(1, 8))]; x, y, z = [], [], []
+        for l in o:
+            q = rd.choice(['', '', 'x', 'y']); m = rd.choice([[], [l + '!'], [l, 'nova ' + l]]); x += m if q == 'x' else [l]; y += m if q == 'y' else [l]; z += m if q else [l]
+        ped += [['\n'.join(o), '\n'.join(x), '\n'.join(y)], ['\n'.join(o), '\n'.join(y), '\n'.join(x)]]; cert += ['\n'.join(z)] * 2
+    v = junta(ped); e = [(p_, a_, c_) for p_, a_, c_ in zip(ped, v, cert) if a_ != c_]; ok(not e, 'junção: 3000 sorteios de mudanças independentes (%d erradas)' % len(e), e[:1])
+    nov = junta([[p_[0], p_[1], a_] for p_, a_ in zip(ped, v)]); ord_ = lambda t: sorted(t.split('\n')); ok(all(ord_(a_) == ord_(c_) for a_, c_ in zip(nov, v)), 'junção: juntar de novo o que já foi junto não perde nem duplica linha'); mud = sum(a_ != c_ for a_, c_ in zip(nov, v)); ok(mud < 10, 'junção: e quase nunca muda a ordem', mud); pj.close()
     for K in ([sys.argv[4]] if len(sys.argv) > 4 else ['notes', 'memory']):
         NOTA = K == 'notes'; T, X, CH = ('title', 'text', 'notes') if NOTA else ('cap', 'note', 'items'); cam = '%s/%s/mem-a.jpg' % (C1, U['bia'])
         cp = '%s/mem-%s.jpg' % (C1, hashlib.sha256(b'foto').hexdigest())
@@ -58,6 +76,12 @@ with ponte(sys.argv[1], [sys.argv[2], AQUI + '/banco/receita.sql', sys.argv[3]])
         caso('dois textos', (None, B0 + '\nmais A'), (None, B0 + '\nmais B'), dx('T0')); caso('dois textos, reabrindo, com resposta perdida', (None, B0 + '\nmais A'), (None, B0 + '\nmais B'), dx('T0'), reabre=True, perde=True)
         caso('campos diferentes', ('TA',), (None, B0 + '\nmais B'), lambda d, c: d[T] == 'TA' and d[X] == B0 + '\nmais B' and not c)
         caso('a mesma linha reescrita nos dois', (None, 'linha 1\nA'), (None, 'linha 1\nB'), lambda d, c: L(d)[0] == 'linha 1' and sorted(L(d)[1:]) == ['A', 'B'], ordens=(0,))
+        V = 'Porta fechada\nGuarda vivo'; fim = lambda *l: lambda d, c: d[T] == 'T0' and L(d) == list(l) and not c; seg = lambda *l: lambda d, c: d[T] == 'SEGREDO' and L(d) == list(l) and not c
+        viz = [('linhas vizinhas', 'Porta aberta\nGuarda vivo', 'Porta fechada\nGuarda morto', ('Porta aberta', 'Guarda morto'), V), ('um apaga, o outro troca a seguinte', 'B', 'A\nC', ('C',), 'A\nB')]
+        for nm, xa, xb, fica, bs in viz:
+            caso(nm, (None, xa), (None, xb), fim(*fica), base=bs); caso(nm + ', reabrindo, com resposta perdida', (None, xa), (None, xb), fim(*fica), base=bs, reabre=True, perde=True)
+            caso(nm + ', o Mestre muda o título, reabrindo, com resposta perdida', (None, xa), (None, xb), seg(*fica), base=bs, mest={T: 'SEGREDO'}, reabre=True, perde=True)
+        caso('linhas vizinhas, o Mestre muda o texto', (None, viz[0][1]), (None, viz[0][2]), lambda d, c: d[X] == 'SEGREDO' and sorted(x[X] for x in c) == sorted(viz[0][1:3]), base=V, mest={X: 'SEGREDO'}, perde=True)
         S = {T: 'SEGREDO'}; X1 = {X: 'SEGREDO'}
         caso('o Mestre muda o título, os dois o texto', (None, B0 + '\nmais A'), (None, B0 + '\nmais B'), dx('SEGREDO'), mest=S); caso('idem, reabrindo, com resposta perdida', (None, B0 + '\nmais A'), (None, B0 + '\nmais B'), dx('SEGREDO'), mest=S, reabre=True, perde=True)
         caso('idem, mas A já tinha visto', (None, B0 + '\nmais A'), (None, B0 + '\nmais B'), dx('SEGREDO'), mest=S, viu=True)

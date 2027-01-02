@@ -1039,31 +1039,69 @@ html { background: var(--bg); } body { background: transparent; }
   function pput(k, p) { if (mwait(p)) lsSet(k + ':pend', p); else pendDel(k); }
   function pdMark(D, k, id, before) { const p = pget(D, k), e = p.up[id]; p.up[id] = { s: mstamp(), base: e ? e.base : pver(D, before), sent: e ? e.sent : null }; pput(k, p); }
   function pdMarkGone(D, k, m) { const p = pget(D, k); delete p.up[m.id]; p.del[m.id] = { s: mstamp(), path: m.path || null, v: vOf(m) }; pput(k, p); }
-  /* junta dois textos que partiram da mesma base, linha a linha: cada mudança entra uma vez só.
-     Onde os dois mexeram nas mesmas linhas, ficam as deste aparelho e, abaixo, as do outro. */
+  /* junta dois textos que partiram da mesma base. Cada lado vira uma lista do que fez com cada linha da base (manteve,
+     trocou ou apagou) e do que pôs entre elas; as duas listas são somadas. Só há conflito quando os dois trocaram a
+     mesma linha: aí ficam a deste aparelho e, abaixo, a do outro. Trocar vence apagar. */
   function joinText(base, a, b) {
     if (a === b || b === base) return a;
     if (a === base) return b;
-    const O = base ? base.split('\n') : [], A = a ? a.split('\n') : [], B = b ? b.split('\n') : [];
-    const has = function (x, y) { let i = 0; y.forEach(function (l) { if (i < x.length && x[i] === l) i++; }); return i === x.length; };
-    const both = function (x, y) { return has(x, y) ? y : (has(y, x) ? x : x.concat(y.filter(function (l) { return x.indexOf(l) < 0; }))); };
-    const eq = function (x, y) { return x.length === y.length && x.every(function (l, i) { return l === y[i]; }); };
-    if (O.length * Math.max(A.length, B.length) > 4e6) return both(A, B).join('\n');
-    const pairs = function (N) { /* linhas da base que continuam em N */
-      const w = N.length + 1, t = new Uint32Array((O.length + 1) * w), m = {};
-      for (let i = O.length - 1; i >= 0; i--) for (let j = N.length - 1; j >= 0; j--) t[i * w + j] = O[i] === N[j] ? t[(i + 1) * w + j + 1] + 1 : Math.max(t[(i + 1) * w + j], t[i * w + j + 1]);
-      for (let i = 0, j = 0; i < O.length && j < N.length;) { if (O[i] === N[j]) m[i++] = j++; else if (t[(i + 1) * w + j] >= t[i * w + j + 1]) i++; else j++; }
+    const rows = function (t) { return t ? t.split('\n') : []; }, O = rows(base), A = rows(a), B = rows(b);
+    if (O.length * Math.max(A.length, B.length) > 4e6) return A.concat(B.filter(function (l) { return A.indexOf(l) < 0; })).join('\n');
+    /* melhor pareamento em ordem entre x e y, pela nota de cada par (0 = não parear) */
+    const align = function (x, y, rate) {
+      const w = y.length + 1, t = new Float64Array((x.length + 1) * w), g = new Float64Array((x.length + 1) * w), m = [];
+      for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) {
+        const k = i * w + j; g[k] = rate(x[i], y[j]);
+        t[k] = Math.max(g[k] ? g[k] + t[k + w + 1] : 0, t[k + w], t[k + 1]);
+      }
+      for (let i = 0, j = 0; i < x.length && j < y.length;) {
+        const k = i * w + j;
+        if (g[k] && t[k] === g[k] + t[k + w + 1]) { m.push([i, j]); i++; j++; } else if (t[k] === t[k + w]) i++; else j++;
+      }
       return m;
     };
-    const pa = pairs(A), pb = pairs(B), out = [];
-    let o = 0, x = 0, y = 0;
+    /* quanto duas linhas se parecem (pares de letras em comum); mesmo sem nada em comum, podem ser par */
+    const near = function (x, y) {
+      const c = {}; let n = 0;
+      for (let i = 0; i < x.length - 1; i++) { const p = x.substr(i, 2); c[p] = (c[p] || 0) + 1; }
+      for (let i = 0; i < y.length - 1; i++) { const p = y.substr(i, 2); if (c[p]) { c[p]--; n++; } }
+      return 0.01 + 2 * n / Math.max(1, x.length + y.length - 2);
+    };
+    const edits = function (N) {
+      const line = O.map(function () { return null; }), add = [];
+      for (let i = 0; i <= O.length; i++) add.push([]);
+      const keep = align(O, N, function (x, y) { return x === y ? 1 : 0; }).concat([[O.length, N.length]]);
+      let o = 0, n = 0;
+      keep.forEach(function (k) {
+        const x = O.slice(o, k[0]), y = N.slice(n, k[1]), pair = align(x, y, x.length * y.length > 1e4 ? function () { return 0.01; } : near);
+        let u = 0, last = o;
+        pair.concat([[x.length, y.length]]).forEach(function (q) {
+          while (u < q[1]) add[q[0] === x.length ? k[0] : last].push(y[u++]);
+          if (q[0] < x.length) { line[o + q[0]] = y[u++]; last = o + q[0] + 1; }
+        });
+        if (k[0] < O.length) line[k[0]] = O[k[0]];
+        o = k[0] + 1; n = k[1] + 1;
+      });
+      return { line: line, add: add };
+    };
+    const ea = edits(A), eb = edits(B), out = [];
+    let na = [], part = [];
+    /* o que os dois puseram igual, no mesmo trecho, entra uma vez só (reenvio depois de resposta perdida) */
+    const flush = function () {
+      const left = na.slice();
+      part.forEach(function (x) { const i = x[1] === 'b' ? left.indexOf(x[0]) : -1; if (i >= 0) left.splice(i, 1); else out.push(x[0]); });
+      na = []; part = [];
+    };
+    const putA = function (l) { na.push(l); part.push([l, 'a']); }, putB = function (l) { part.push([l, 'b']); };
     for (let i = 0; i <= O.length; i++) {
-      const end = i === O.length;
-      if (!end && (pa[i] === undefined || pb[i] === undefined)) continue;
-      const ho = O.slice(o, i), ha = A.slice(x, end ? A.length : pa[i]), hb = B.slice(y, end ? B.length : pb[i]);
-      (eq(ha, ho) ? hb : (eq(hb, ho) ? ha : both(ha, hb))).forEach(function (l) { out.push(l); });
-      if (!end) { out.push(O[i]); o = i + 1; x = pa[i] + 1; y = pb[i] + 1; }
+      ea.add[i].forEach(putA); eb.add[i].forEach(putB);
+      if (i === O.length) break;
+      const x = ea.line[i], y = eb.line[i], l = O[i];
+      if (x === l && y === l) { flush(); out.push(l); continue; }
+      if (x !== null && x !== l) putA(x);
+      if (y !== null && y !== l) putB(y);
     }
+    flush();
     return out.join('\n');
   }
   /* o mesmo item mudou aqui e na nuvem. Nada do jogador se perde: textos são juntados; de dois títulos, fica o deste
