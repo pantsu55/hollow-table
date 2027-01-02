@@ -1502,5 +1502,27 @@ var MAPAS = {
       'Uma fera a 0 PV some e as outras ficam. Encerrar a concentração da Maga tira todas. Dissipar Magia numa delas tira só aquela.',
       'Maga: Muralha de Água em cima dos Goblins A e B: os dois ficam molhados (vulneráveis a elétrico e frio, resistentes a fogo). Dano elétrico em quem está nela passa para quem estiver a até 3 m na mesma água.'
     ]
+  },
+  etapa17l: {
+    id: 'etapa17l', nome: 'Etapa 17b · Demônios e mortos-vivos', cols: 16, rows: 12, luz: 'dia', prep: true, prepC: [3, 6],
+    desc: 'Invocar Demônios Menores (hostis a todos, com o círculo de sangue) e Animar Mortos (preparação e ordens).',
+    monta: function (a) {
+      a.area(0, 0, a.COLS - 1, a.ROWS - 1, function () { return a.tile(1, 'grass', a.GRAMA) });
+    },
+    def: [
+      { id: 'ilyra', n: 'Maga', x: 2, z: 5, f: [1, 0], fi: { magias: ['invocar-demonios', 'animar-mortos', 'dissipar-magia'] } },
+      { id: 'zarek', n: 'Bruxo', x: 2, z: 8, f: [1, 0], cfg: { cls: 'bruxo', sub: 'corruptor', race: 'humano', sr: 'padrao', lvl: 5, ch: { inv: ['servidao-imortal'] }, nome: 'Bruxo' } },
+      { id: 'goblin', n: 'Goblin A', x: 11, z: 4, f: [-1, 0] },
+      { id: 'goblin', n: 'Goblin B', x: 11, z: 5, f: [-1, 0] },
+      { id: 'goblin', n: 'Goblin C', x: 13, z: 8, f: [-1, 0] }],
+    inicio: function (a) {},
+    testes: [
+      'Preparação: Animar Mortos (Maga com espaços de 3º ou maior; Bruxo pela Servidão Imortal, 1 sem gastar espaço). Os mortos-vivos já chegam na área azul, agem logo depois de quem os animou, e dá para movê-los ou tirá-los (o espaço volta).',
+      'Na vez de quem animou, ação bônus “Mandar os mortos-vivos”: jogar o próximo turno deles, mandar atacar os inimigos (seguem sozinhos até outra ordem) ou parar. Sem ordem, só se defendem.',
+      'Maga: Invocar Demônios Menores numa casa a até 18 m. O d6 diz quantos e o ND; escolha o demônio, onde surgem e se desenha o círculo de sangue.',
+      'Os demônios atacam quem estiver mais perto que não seja demônio, inclusive a Maga. Com o círculo, eles não entram na casa dela nem a têm como alvo.',
+      'Dretch tem a Nuvem Fétida (quem começa o turno nela pode ficar envenenado e só faz uma coisa); o demônio bocarra vomita ácido num cubo.',
+      'Demônio a 0 PV some; encerrar a concentração tira todos. Com os goblins caídos, a luta continua enquanto houver demônio.'
+    ]
   }
 };

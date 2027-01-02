@@ -316,12 +316,35 @@ pacto('cr_pseudodragon', 'Pseudodragão', 0, 'Dragão minúsculo · ND 1/4', 7, 
 pacto('cr_quasit', 'Quasit', 0, 'Corruptor minúsculo (demônio) · ND 1', 7, '3d4', 13, 40, 0, atrs(5, 17, 10, 7, 10, 10), {'furtividade': 5},
       [arma('claw', 'Garras', 4, '1d4+3', 'perfurante', envenena={'cd': 10, 'rod': 10, 'dano': '2d4', 'repete': 1})], 10, {'darkvision': 120},
       'Deslocamento: 12 m. Visão no escuro 36 m. ' + MAGIA_RES + ' Resiste a frio, fogo, elétrico e a ataques não mágicos de dano físico; imune a veneno e à condição envenenado. Garras: Constituição CD 10 ou 2d4 de veneno e envenenado por 1 minuto (repete no fim do turno). Susto (1/dia) e Invisibilidade (ação). Metamorfo (morcego, centopeia ou sapo): o mestre narra.',
-      resist=['frio', 'fogo', 'elétrico'], resistNaoMagico=1, imune=['veneno'], imuneCond=['envenenado'], tracosR=['Resistência à Magia'], invisivelAcao=1, susto={'cd': 10}, recursos={'susto': 1})
+      resist=['frio', 'fogo', 'elétrico'], resistNaoMagico=1, imune=['veneno'], imuneCond=['envenenado'], tracosR=['Resistência à Magia'], invisivelAcao=1, susto={'cd': 10}, recursos={'susto': 1}, demonio=1, nd=1)
 del OUT['cr_quasit']['voo']
 pacto('cr_sprite', 'Sprite', 0, 'Fada minúscula · ND 1/4', 2, '1d4', 15, 10, 40, atrs(3, 18, 10, 14, 13, 11), {'percepcao': 3, 'furtividade': 8},
       [arma('longsword', 'Espada', 2, '1', 'cortante'), arma('shortbow', 'Arco Curto', 6, '1', 'perfurante', dist=[40, 160], envenena={'cd': 10, 'rod': 10, 'dormeAte': 5})], 13, {},
       'Deslocamento: 3 m, voo 12 m. Arco Curto: Constituição CD 10 ou envenenado por 1 minuto; com 5 ou menos na salvaguarda, também desacordado (acorda com dano ou sacudido). Invisibilidade (ação): até atacar ou conjurar. Visão do Coração: o mestre narra.',
       invisivelAcao='magia')   # até atacar ou conjurar; a do diabrete e a do quasit, só até atacar
+# Demônios de Invocar Demônios Menores e o zumbi de Animar Mortos (etapa 17b). Fora do SRD: Livro dos Monstros (dretch, manes, zumbi), Tomo de Mordenkainen
+# (miserável abissal) e Mordenkainen Presents (demônio bocarra), conferidos no 5etools (decisão do Gabriel, 01/01/2027). Desenho: o marcador, até a arte existir
+_DEM = {'resist': ['frio', 'fogo', 'elétrico'], 'imune': ['veneno'], 'demonio': 1, 'soFamiliar': 0}
+pacto('cr_dretch', 'Dretch', 0, 'Corruptor pequeno (demônio) · ND 1/4', 18, '4d6', 11, 20, 0, atrs(11, 11, 12, 5, 8, 3), {},
+      [arma('bite', 'Mordida', 2, '1d6', 'perfurante'), arma('claws', 'Garras', 2, '2d4', 'cortante')], 9, {'darkvision': 60},
+      'Ataques Múltiplos: mordida e garras. Deslocamento: 6 m. Visão no escuro 18 m. Resiste a frio, fogo e elétrico; imune a veneno e à condição envenenado. Nuvem Fétida (1 por dia): 3 m de raio, contorna cantos, 1 minuto ou até um vento forte; quem começa o turno nela faz Constituição CD 11 ou fica envenenado até o começo do próximo turno (só uma ação ou uma ação bônus, e sem reação).',
+      tam='P', multi=['bite', 'claws'], extra=2, imuneCond=['envenenado'], nuvemFetida={'cd': 11, 'raio': 10}, recursos={'nuvem': 1}, nd=0.25, **_DEM)
+pacto('cr_manes', 'Manes', 0, 'Corruptor pequeno (demônio) · ND 1/8', 9, '2d6', 9, 20, 0, atrs(10, 9, 13, 3, 8, 4), {},
+      [arma('claws', 'Garras', 2, '2d4', 'cortante')], 9, {'darkvision': 60},
+      'Deslocamento: 6 m. Visão no escuro 18 m. Resiste a frio, fogo e elétrico; imune a veneno e às condições enfeitiçado, amedrontado e envenenado.',
+      tam='P', imuneCond=['enfeitiçado', 'amedrontado', 'envenenado'], nd=0.125, **_DEM)
+pacto('cr_abyssal_wretch', 'Miserável Abissal', 0, 'Corruptor médio (demônio) · ND 1/4', 18, '4d8', 11, 20, 0, atrs(9, 12, 11, 5, 8, 5), {},
+      [arma('bite', 'Mordida', 3, '1d8+1', 'cortante')], 9, {'darkvision': 120},
+      'Deslocamento: 6 m. Visão no escuro 36 m. Resiste a frio, fogo e elétrico; imune a veneno e às condições enfeitiçado, amedrontado e envenenado.',
+      tam='M', imuneCond=['enfeitiçado', 'amedrontado', 'envenenado'], nd=0.25, **_DEM)
+pacto('cr_maw_demon', 'Demônio Bocarra', 0, 'Corruptor médio (demônio) · ND 1', 33, '6d8', 13, 30, 0, atrs(14, 8, 13, 5, 8, 5), {},
+      [arma('bite', 'Mordida', 4, '2d8+2', 'perfurante')], 9, {'darkvision': 60},
+      'Deslocamento: 9 m. Visão no escuro 18 m. Resiste a frio, fogo e elétrico; imune a veneno e às condições enfeitiçado, amedrontado e envenenado. Vômito (volta com 6 no d6 do começo do turno): cubo de 4,5 m, Destreza CD 11 ou 2d10 de ácido e caído.',
+      tam='M', imuneCond=['enfeitiçado', 'amedrontado', 'envenenado'], vomito={'cd': 11, 'dano': '2d10'}, recursos={'vomito': 1}, recargaRec={'vomito': 6}, nd=1, **_DEM)
+pacto('cr_zombie', 'Zumbi', 0, 'Morto-vivo médio · ND 1/4', 22, '3d8', 8, 20, 0, atrs(13, 6, 16, 3, 6, 5), {},
+      [arma('slam', 'Pancada', 3, '1d6+1', 'contundente')], 8, {'darkvision': 60},
+      'Deslocamento: 6 m. Visão no escuro 18 m. Imune a veneno e à condição envenenado. Fortitude de Morto-Vivo: caindo a 0 PV (sem ser por dano radiante ou acerto crítico), faz Constituição (CD 5 + o dano) e, passando, fica com 1 PV.',
+      tam='M', mortoVivo=1, fortitude=1, salv=['sab'], imune=['veneno'], imuneCond=['envenenado'], soFamiliar=0, nd=0.25)
 prontas = [k for k in OUT if 'faltam' not in OUT[k]]
 js = ('/* GERADO por gera_criaturas.py a partir do SRD 5.1 (srd/monstros_srd.json): não edite à mão.\n'
       '   Fichas das feras até ND 2 e do esqueleto; as que têm `faltam` ainda não entram no combate. */\n'
