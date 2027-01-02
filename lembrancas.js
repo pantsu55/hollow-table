@@ -334,7 +334,7 @@ window.Lembrancas = function (X) {
       const itens = [];
       (m.fichas_e_memorias || []).forEach(function (r) {
         if (!CH[r.kind] || !r.data || !Array.isArray(r.data[CH[r.kind]])) return;
-        r.data[CH[r.kind]].forEach(function (x, i) { if (x && typeof x.id === 'string') { const c = Object.assign({}, x); delete c.v; delete c.sinal; itens.push({ uid: r.user_id, k: r.kind, item: c, pos: i, on: false, pedido: crypto.randomUUID() }); } });
+        r.data[CH[r.kind]].forEach(function (x, i) { if (x && typeof x.id === 'string') { const c = Object.assign({}, x); delete c.v; delete c.vf; delete c.sinal; itens.push({ uid: r.user_id, k: r.kind, item: c, pos: i, on: false, pedido: crypto.randomUUID() }); } });
       });
       const p = await sit(s.cid, itens); itens.forEach(function (x, i) { x.sit = p[i].situacao; });
       const tem = {}; (await rows('mem_versoes', 'campaign_id=eq.' + s.cid + '&select=pedido&order=user_id,kind,n')).forEach(function (v) { tem[v.pedido] = 1; });

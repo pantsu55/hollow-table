@@ -87,7 +87,7 @@ with ponte(sys.argv[1], SQL) as P, sync_playwright() as pw:
     ok(it('a')['title'] == 'Título do PC' and it('a')['text'] == 'ninguém mesmo', 'dois aparelhos: um viu a alterada, o outro não', it('a'))
     ok(A.input_value('#nx') == B.input_value('#nx') == 'ninguém mesmo' and not conf('a'), 'os dois terminam iguais', (A.input_value('#nx'), B.input_value('#nx'), conf('a')))
     comeca(A, B); cfg(B, 't-off', 1); B.fill('#nx', 'do PC'); B.wait_for_timeout(1200); A.fill('#nx', 'do celular'); A.wait_for_timeout(1400); cfg(B, 't-off', 0); sai(B); ciclo(B)
-    ts = sorted(x['text'] for x in P.doc('bia', 'notes')['notes']); ok(ts == ['do PC', 'do celular', 'sabe mais'], 'sem intervenção, tudo segue como antes', ts)
+    ts = sorted(x['text'] for x in P.doc('bia', 'notes')['notes']); ok(ts == ['do PC\ndo celular', 'sabe mais'], 'os dois textos ficam na mesma nota, sem criar outra', ts)   # mudou de propósito: antes virava uma nota "(outra versão)"
     comeca(A, B); A.click('[data-a=nnew]'); A.fill('#nt', 'N1'); B.click('[data-a=nnew]'); B.fill('#nt', 'N2'); A.wait_for_timeout(1800); sai(A); ciclo(A); ciclo(B)
     ok(sorted(x['title'] for x in P.doc('bia', 'notes')['notes']) == ['Bertrão', 'N1', 'N2', 'Sedra'], 'criar nos dois ao mesmo tempo', P.doc('bia', 'notes'))
 

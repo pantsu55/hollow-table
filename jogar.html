@@ -1039,6 +1039,53 @@ html { background: var(--bg); } body { background: transparent; }
   function pput(k, p) { if (mwait(p)) lsSet(k + ':pend', p); else pendDel(k); }
   function pdMark(D, k, id, before) { const p = pget(D, k), e = p.up[id]; p.up[id] = { s: mstamp(), base: e ? e.base : pver(D, before), sent: e ? e.sent : null }; pput(k, p); }
   function pdMarkGone(D, k, m) { const p = pget(D, k); delete p.up[m.id]; p.del[m.id] = { s: mstamp(), path: m.path || null, v: vOf(m) }; pput(k, p); }
+  /* junta dois textos que partiram da mesma base, linha a linha: cada mudança entra uma vez só.
+     Onde os dois mexeram nas mesmas linhas, ficam as deste aparelho e, abaixo, as do outro. */
+  function joinText(base, a, b) {
+    if (a === b || b === base) return a;
+    if (a === base) return b;
+    const O = base ? base.split('\n') : [], A = a ? a.split('\n') : [], B = b ? b.split('\n') : [];
+    const has = function (x, y) { let i = 0; y.forEach(function (l) { if (i < x.length && x[i] === l) i++; }); return i === x.length; };
+    const both = function (x, y) { return has(x, y) ? y : (has(y, x) ? x : x.concat(y.filter(function (l) { return x.indexOf(l) < 0; }))); };
+    const eq = function (x, y) { return x.length === y.length && x.every(function (l, i) { return l === y[i]; }); };
+    if (O.length * Math.max(A.length, B.length) > 4e6) return both(A, B).join('\n');
+    const pairs = function (N) { /* linhas da base que continuam em N */
+      const w = N.length + 1, t = new Uint32Array((O.length + 1) * w), m = {};
+      for (let i = O.length - 1; i >= 0; i--) for (let j = N.length - 1; j >= 0; j--) t[i * w + j] = O[i] === N[j] ? t[(i + 1) * w + j + 1] + 1 : Math.max(t[(i + 1) * w + j], t[i * w + j + 1]);
+      for (let i = 0, j = 0; i < O.length && j < N.length;) { if (O[i] === N[j]) m[i++] = j++; else if (t[(i + 1) * w + j] >= t[i * w + j + 1]) i++; else j++; }
+      return m;
+    };
+    const pa = pairs(A), pb = pairs(B), out = [];
+    let o = 0, x = 0, y = 0;
+    for (let i = 0; i <= O.length; i++) {
+      const end = i === O.length;
+      if (!end && (pa[i] === undefined || pb[i] === undefined)) continue;
+      const ho = O.slice(o, i), ha = A.slice(x, end ? A.length : pa[i]), hb = B.slice(y, end ? B.length : pb[i]);
+      (eq(ha, ho) ? hb : (eq(hb, ho) ? ha : both(ha, hb))).forEach(function (l) { out.push(l); });
+      if (!end) { out.push(O[i]); o = i + 1; x = pa[i] + 1; y = pb[i] + 1; }
+    }
+    return out.join('\n');
+  }
+  /* o mesmo item mudou aqui e na nuvem. Nada do jogador se perde: textos são juntados; de dois títulos, fica o deste
+     aparelho e o outro vai para o texto. Um campo com `vf` maior que a marca vista aqui não é juntado: vai como está,
+     e quem decide é o banco. A nuvem lida passa a ser a base. */
+  function pdJoin(D, mine, theirs, e) {
+    const T = D.f[0], X = D.f[1], now = pver(D, theirs), my = pver(D, mine), m = Object.assign({}, theirs);
+    const base = (e.sent && same(now, e.sent) ? e.sent : e.base || e.sent) || pver(D, {});
+    const apart = function (f) { return ((theirs.vf && theirs.vf[f]) || 0) > vOf(mine); };
+    if (D.kind === 'notes' && mine.at) m.at = mine.at;
+    m[X] = apart(X) ? (my[X] !== base[X] ? my[X] : now[X]) : joinText(base[X], my[X], now[X]);
+    if (my[T] !== base[T] && my[T] !== now[T] && (my[T] || apart(T) || now[T] === base[T])) {
+      m[T] = my[T];
+      if (!apart(T) && now[T] && now[T] !== base[T]) {
+        if (now[T].split(' / ').indexOf(my[T]) >= 0) m[T] = now[T];
+        else if (apart(X)) m[T] = my[T] + ' / ' + now[T];
+        else if (my[T].split(' / ').indexOf(now[T]) < 0) m[X] = joinText('', m[X], 'Outro título: ' + now[T]);
+      }
+    }
+    e.base = now;
+    return m;
+  }
   /* monta o que vai para a tela (view) e o que vai para a nuvem (send) */
   function pdPlan(D, cloud, loc, p, lost) {
     const cl = cloud ? cloud[D.ch] : (loc[D.ch] || []), C = byId(cl), L = byId(loc[D.ch]), send = [], view = [], held = [];
@@ -1050,14 +1097,12 @@ html { background: var(--bg); } body { background: transparent; }
       if (newer(c, m) && D.open(c.id)) { held.push(c.id); send.push(c); view.push(m); return; } /* aberto na tela: troca quando fechar */
       if (!m || !e) { send.push(c); view.push(c); return; }
       if (newer(c, m)) {
-        const x = Object.assign({}, c), mine = pver(D, m);
-        D.f.forEach(function (f) { if (!e.base || mine[f] !== e.base[f]) x[f] = mine[f]; });
+        const x = pdJoin(D, m, c, Object.assign({}, e));
         if (m.v) x.v = m.v; else delete x.v;
         delete x.sinal; send.push(x); view.push(m); return;
       }
-      const j = D.join(m, c, e);
-      send.push(j[0]); view.push(j[0]);
-      if (j[1]) { send.push(j[1]); view.push(j[1]); p.up[j[1].id] = { s: mstamp(), base: null, sent: null }; }
+      const j = pdJoin(D, m, c, e);
+      send.push(j); view.push(j);
     });
     Object.keys(L).forEach(function (id) {
       if (C[id] || p.del[id]) return;
@@ -1149,23 +1194,9 @@ html { background: var(--bg); } body { background: transparent; }
     }
     return !mwait(pget(D, k));
   }
-  /* se o mesmo texto mudou em dois aparelhos, o outro vira uma nota à parte */
-  function noteJoin(mine, theirs, e) {
-    const now = pver(DN, theirs), m_ = pver(DN, mine), base = e.sent && same(now, e.sent) ? e.sent : e.base;
-    const m = Object.assign({}, theirs);
-    let copy = null;
-    if (mine.at) m.at = mine.at;
-    DN.f.forEach(function (f) { if (!base || m_[f] !== base[f]) m[f] = m_[f]; });
-    if (now.text !== m_.text && (!base || (now.text !== base.text && m_.text !== base.text))) {
-      if (theirs.v) m.text = [m_.text, now.text].filter(Boolean).join('\n');
-      else copy = { id: mine.id + '-' + Math.random().toString(36).slice(2, 7), title: (theirs.title || 'Sem título').slice(0, 64) + ' (outra versão)', text: theirs.text, at: theirs.at };
-    }
-    e.base = now;
-    return [m, copy];
-  }
   const typing = function () { const a = document.activeElement; return !document.hidden && a ? a : {}; };
   const DN = {
-    kind: 'notes', ch: 'notes', f: ['title', 'text'], repush: true, join: noteJoin,
+    kind: 'notes', ch: 'notes', f: ['title', 'text'], repush: true,
     key: function (cid, uid) { return 'ht-notes-' + cid + '-' + uid; },
     here: function (cid) { return !!(cur && cur.id === cid && notesFor === cid); },
     get: function () { return notes; },
@@ -3080,23 +3111,10 @@ html { background: var(--bg); } body { background: transparent; }
      Antes de gravar, lê a nuvem e aplica só essas mudanças por cima: nada some ao reabrir o app,
      nem o que outro aparelho guardou. */
   const mpend = function (k) { return pget(DM, k); };
-  const mver = function (x) { return pver(DM, x); };
   function memMark(id, before) { pdMark(DM, mkey(), id, before); lsSet(mkey(), MEM); }
   function memMarkGone(m) { pdMarkGone(DM, mkey(), m); lsSet(mkey(), MEM); }
-  /* junta campo a campo: vale o lado que mudou. Se os dois mudaram a anotação, ficam as duas; se os dois
-     mudaram o título, fica o deste aparelho e o outro vai para a anotação. A nuvem lida passa a ser a base. */
-  function memJoin(mine, theirs, e) {
-    const now = mver(theirs), base = e.sent && same(now, e.sent) ? e.sent : e.base;
-    if (!base) return Object.assign({}, theirs, mver(mine));
-    const m = Object.assign({}, theirs), me_ = mver(mine);
-    ['cap', 'note'].forEach(function (f) { if (me_[f] !== base[f]) m[f] = me_[f]; });
-    if (me_.note !== base.note && now.note !== base.note && me_.note !== now.note) m.note = [me_.note, now.note].filter(Boolean).join('\n');
-    if (me_.cap !== base.cap && now.cap !== base.cap && me_.cap !== now.cap && now.cap) m.note = [m.note, 'Outro título: ' + now.cap].filter(Boolean).join('\n');
-    e.base = now;
-    return m;
-  }
   const DM = {
-    kind: 'memory', ch: 'items', f: ['cap', 'note'], files: true, join: function (m, t, e) { return [memJoin(m, t, e), null]; },
+    kind: 'memory', ch: 'items', f: ['cap', 'note'], files: true,
     key: function (cid, uid) { return 'ht-mem-' + cid + '-' + uid; },
     here: function (cid) { return !!(cur && cur.id === cid && memFor === cid && MEM); },
     get: function () { return MEM; },
