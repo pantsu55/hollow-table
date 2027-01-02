@@ -12,7 +12,7 @@
 <title>Hollow Table</title>
 <script>try { var pl = localStorage.getItem('cdm-palette'); if (pl) document.documentElement.setAttribute('data-palette', pl); } catch (e) { /* sem armazenamento */ }</script>
 <link rel="preload" href="fontes/atkinson.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=0.99.28">
+<link rel="stylesheet" href="estilo.css?v=0.99.29">
 <style>
 /*
   Hollow Table, app do Mestre: interface v7.
@@ -742,7 +742,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     }).join('');
   }
   /* ---------- ícones (traço simples, herdam a cor do texto) ---------- */
-  const APP_VER = '0.99.28';
+  const APP_VER = '0.99.29';
   const RAVEN = '<svg viewBox="96 180 344 220" aria-hidden="true"><path d="M40 392 C140 336 372 336 472 392" fill="none" stroke="currentColor" stroke-width="30" stroke-linecap="round" opacity=".55"/><path fill="currentColor" d="M112 252 C132 242 152 234 166 232 C170 210 196 196 224 200 C256 206 292 232 330 262 L424 322 L388 332 L422 356 L364 356 C332 372 292 360 262 338 C238 322 212 304 202 282 C194 270 178 264 164 266 C146 262 126 256 112 252 Z"/></svg>';
   const SV = function (p, extra) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra || '') + '>' + p + '</svg>'; };
   const ICO = {
@@ -1188,6 +1188,111 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
     if (missing.length) toast('Ficou de fora do backup, por não estar neste aparelho: ' + missing.join(', ') + '.');
+  }
+  /* Backup completo: um .zip com tudo o que a conta do Mestre consegue ler, com o próprio login. Só lê.
+     O que falhar é anotado, o arquivo sai marcado como INCOMPLETO e o Mestre é avisado. */
+  let bkBusy = false, bkMsg = '';
+  function bkSay(t) { bkMsg = t; const el = $('#bk-line'); if (el) { el.textContent = t; el.hidden = !t; } const b = $('[data-action="sbExportAll"]'); if (b) b.disabled = bkBusy; }
+  const CRC = (function () { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; } return t; })();
+  /* zip sem compressão (imagens e áudios já são comprimidos) */
+  function zipMake() {
+    const parts = [], dir = [], enc = new TextEncoder(); let off = 0;
+    const head = function (n) { const b = new Uint8Array(n); return { b: b, v: new DataView(b.buffer) }; };
+    const now = new Date(), time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1), date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    return {
+      add: async function (name, blob) {
+        const data = new Uint8Array(await blob.arrayBuffer()), nm = enc.encode(name);
+        let c = 0xFFFFFFFF; for (let i = 0; i < data.length; i++) c = CRC[(c ^ data[i]) & 255] ^ (c >>> 8); c = (c ^ 0xFFFFFFFF) >>> 0;
+        const h = head(30); h.v.setUint32(0, 0x04034b50, true); h.v.setUint16(4, 20, true); h.v.setUint16(6, 0x0800, true); h.v.setUint16(10, time, true); h.v.setUint16(12, date, true);
+        h.v.setUint32(14, c, true); h.v.setUint32(18, data.length, true); h.v.setUint32(22, data.length, true); h.v.setUint16(26, nm.length, true);
+        const d = head(46); d.v.setUint32(0, 0x02014b50, true); d.v.setUint16(4, 20, true); d.v.setUint16(6, 20, true); d.v.setUint16(8, 0x0800, true); d.v.setUint16(12, time, true); d.v.setUint16(14, date, true);
+        d.v.setUint32(16, c, true); d.v.setUint32(20, data.length, true); d.v.setUint32(24, data.length, true); d.v.setUint16(28, nm.length, true); d.v.setUint32(42, off, true);
+        dir.push(d.b, nm); parts.push(h.b, nm, new Blob([data])); off += 30 + nm.length + data.length;
+      },
+      done: function () {
+        const n = dir.length / 2, size = dir.reduce(function (a, x) { return a + x.length; }, 0), e = head(22);
+        e.v.setUint32(0, 0x06054b50, true); e.v.setUint16(8, n, true); e.v.setUint16(10, n, true); e.v.setUint32(12, size, true); e.v.setUint32(16, off, true);
+        return new Blob(parts.concat(dir, [e.b]), { type: 'application/zip' });
+      }
+    };
+  }
+  async function bkTry(fn) { try { return await fn(); } catch (e) { await new Promise(function (r) { setTimeout(r, 1200); }); return fn(); } }
+  /* lê a tabela inteira, de 1000 em 1000, até vir vazio */
+  async function bkRows(table, query) {
+    const out = [];
+    for (;;) {
+      const got = await bkTry(async function () { const r = await sbReq('/rest/v1/' + table + '?select=*&' + query + '&limit=1000&offset=' + out.length); if (!r.ok) throw new Error(table); return r.json(); });
+      if (!got.length) return out;
+      Array.prototype.push.apply(out, got);
+    }
+  }
+  async function bkFiles(bucket, prefix) {
+    const out = [];
+    for (let off = 0; ;) {
+      const got = await bkTry(async function () { const r = await sbReq('/storage/v1/object/list/' + bucket, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: prefix, limit: 100, offset: off, sortBy: { column: 'name', order: 'asc' } }) }); if (!r.ok) throw new Error(bucket); return r.json(); });
+      if (!got.length) return out;
+      off += got.length;
+      for (const o of got) {
+        const path = prefix + o.name;
+        if (o.id === null) Array.prototype.push.apply(out, await bkFiles(bucket, path + '/'));
+        else out.push(path);
+      }
+    }
+  }
+  /* nome dentro do zip: nada de ".." nem de caracteres que o Windows recusa */
+  const bkName = function (p) { return p.split('/').map(function (x) { return x.replace(/[\\:*?"<>|\u0000-\u001f]/g, '_').replace(/^\.+$/, '_'); }).join('/'); };
+  async function sbExportAll() {
+    if (bkBusy) return;
+    const u = sbUser();
+    if (!u) { toast('Entre na nuvem para baixar o backup completo.'); return; }
+    bkBusy = true;
+    const zip = zipMake(), fails = [], count = {};
+    const json = function (name, x) { return zip.add(name, new Blob([JSON.stringify(x, null, 2)])); };
+    const rows = async function (table, query, label) { try { const r = await bkRows(table, query); count[table] = (count[table] || 0) + r.length; return r; } catch (e) { fails.push('tabela ' + table + (label ? ' (' + label + ')' : '')); return []; } };
+    try {
+      bkSay('Juntando as aventuras e as mesas…');
+      const advs = [];
+      IDX.advs.forEach(function (e) { const a = e.id === A.id ? advSnap(A) : lsRaw(ADV_KEY(e.id)); if (a) advs.push(a); });
+      await json('aventuras.json', { app: 'hollow-table', version: 3, saved: new Date().toISOString(), advs: advs, library: LIBR.items });
+      count.aventuras = advs.length;
+      const docs = await rows('docs', 'order=kind');
+      await json('nuvem/documentos.json', docs);
+      /* aventura que não está neste aparelho vem da cópia da nuvem */
+      IDX.advs.forEach(function (e) { if (!advs.some(function (a) { return a.id === e.id; }) && !docs.some(function (d) { return d.kind === 'adv:' + e.id; })) fails.push('aventura “' + e.name + '” (não está neste aparelho nem na nuvem)'); });
+      const camps = await rows('campaigns', 'owner=eq.' + u.id + '&order=id');
+      const files = [], seen = {};
+      const list = async function (bucket, prefix) { try { (await bkFiles(bucket, prefix)).forEach(function (p) { if (!seen[bucket + '/' + p]) { seen[bucket + '/' + p] = 1; files.push([bucket, p]); } }); } catch (e) { fails.push('lista de arquivos ' + bucket); } };
+      await list('media', '');
+      for (const c of camps) {
+        const q = 'campaign_id=eq.' + c.id, m = { mesa: c };
+        const T = [['members', 'membros', 'user_id'], ['pdocs', 'fichas_e_memorias', 'user_id,kind', '&kind=neq.notes'], ['items', 'itens', 'id'], ['rolls', 'rolagens', 'id'], ['shows', 'imagens_mostradas', 'id'], ['maps', 'mapas', 'id'], ['map_objs', 'objetos_dos_mapas', 'id'], ['map_views', 'visoes_dos_mapas', 'map_id'], ['combats', 'combate', 'campaign_id']];
+        for (const t of T) m[t[1]] = await rows(t[0], q + (t[3] || '') + '&order=' + t[2], c.name);
+        await json('mesas/' + bkName(String(c.name).replace(/\//g, '-')) + ' (' + c.id.slice(-4) + ').json', m);
+        await list('players', c.id + '/'); await list('mesa', c.id + '/'); await list('mapas', c.id + '/');
+      }
+      let n = 0;
+      for (const f of files) {
+        bkSay('Baixando arquivos: ' + (++n) + ' de ' + files.length + '…');
+        try {
+          const blob = await bkTry(async function () { const r = await sbReq('/storage/v1/object/authenticated/' + f[0] + '/' + f[1].split('/').map(encodeURIComponent).join('/')); if (!r.ok) throw new Error('x'); return r.blob(); });
+          await zip.add('arquivos/' + f[0] + '/' + bkName(f[1]), blob);
+          count['arquivos_' + f[0]] = (count['arquivos_' + f[0]] || 0) + 1;
+        } catch (e) { fails.push('arquivo ' + f[0] + '/' + f[1]); }
+      }
+      await json('conferencia.json', { feito_em: new Date().toISOString(), completo: !fails.length, quantidades: count, faltou: fails });
+      await zip.add('LEIA.txt', new Blob(['Backup completo do Hollow Table.\r\n' + (fails.length ? '\r\nATENÇÃO: INCOMPLETO. Faltou:\r\n- ' + fails.join('\r\n- ') + '\r\n' : '') +
+        '\r\naventuras.json  pode ser usado em "Importar backup".\r\nnuvem/  cópia do que está salvo na nuvem.\r\nmesas/  jogadores, fichas, memórias, itens, rolagens, imagens mostradas e mapas.\r\narquivos/  imagens e sons.\r\nconferencia.json  quantidades e o que faltou.\r\n\r\nAs anotações particulares dos jogadores não entram.\r\nAs mesas e os arquivos ainda não têm botão para devolver.\r\nEste arquivo tem dados dos jogadores: guarde num lugar só seu.\r\n']));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(zip.done());
+      a.download = 'hollow-table-completo-' + new Date().toISOString().slice(0, 10) + (fails.length ? '-INCOMPLETO' : '') + '.zip';
+      document.body.appendChild(a); a.click(); a.remove();
+      const url = a.href; setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
+      bkBusy = false;
+      bkSay(fails.length ? 'Baixado, mas INCOMPLETO: ' + (fails.length === 1 ? 'faltou 1 item' : 'faltaram ' + fails.length + ' itens') + '. A lista está no LEIA.txt. Tente de novo.' : 'Backup completo baixado: ' + advs.length + ' aventuras, ' + camps.length + ' mesas e ' + files.length + ' arquivos.');
+    } catch (e) {
+      bkBusy = false;
+      bkSay('Não consegui fazer o backup completo. Nada foi alterado. Tente de novo.');
+    }
   }
   /* Importar um backup só ACRESCENTA: cada aventura do arquivo entra como cópia, com identificador novo.
      Nada do que já existe é trocado nem apagado. O arquivo inteiro é conferido antes de gravar. */
@@ -2133,8 +2238,9 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
       '<p class="status-line" id="save-line" data-k="' + k + '"><i></i><span>' + esc(st) + '</span></p>' +
       (sbState === 'conflict' ? '<div class="row"><button type="button" class="btn primary" data-action="sbCloud">Usar a versão da nuvem</button><button type="button" class="btn quiet" data-action="sbLocal">Manter a deste aparelho</button></div>' : '') +
       '<div class="row"><button type="button" class="btn quiet" data-action="sbSync">Sincronizar agora</button><button type="button" class="btn quiet" data-action="profile">Trocar senha</button><button type="button" class="btn ghost" data-action="sbOut">Sair da conta</button></div></section>' +
-      '<section class="sec"><div class="sec-h"><h2>Backup</h2><p class="hint">Um arquivo com o texto e as configurações de todas as aventuras. Imagens e áudios ficam na nuvem.</p></div>' +
-      '<div class="row"><button type="button" class="btn quiet" data-action="sbExport">Baixar backup</button><label class="btn quiet file-btn">Importar backup<input type="file" id="file-restore" accept="application/json,.json"></label></div></section>';
+      '<section class="sec"><div class="sec-h"><h2>Backup</h2><p class="hint">O backup completo leva aventuras, fichas, Memória, itens, imagens, mapas e sons. Pode demorar; prefira o PC. O de texto leva só as aventuras.</p></div>' +
+      '<div class="row"><button type="button" class="btn primary" data-action="sbExportAll"' + (bkBusy ? ' disabled' : '') + '>Baixar backup completo</button></div><p class="hint" id="bk-line" role="status"' + (bkMsg ? '' : ' hidden') + '>' + esc(bkMsg) + '</p>' +
+      '<div class="row"><button type="button" class="btn quiet" data-action="sbExport">Baixar só o texto</button><label class="btn quiet file-btn">Importar backup<input type="file" id="file-restore" accept="application/json,.json"></label></div></section>';
   }
   function pageAjustes() {
     const cur = document.documentElement.getAttribute('data-palette') || '';
@@ -4445,6 +4551,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     if (a === 'sbOut') { try { localStorage.removeItem('cdm-sb'); localStorage.removeItem('cdm-sbmeta'); } catch (e) { /* ok */ } sbConflict = null; setSb('out'); render(); return; }
     if (a === 'sbSync') { sbSync(); return; }
     if (a === 'sbExport') { sbExport(); return; }
+    if (a === 'sbExportAll') { sbExportAll(); return; }
     if (a === 'sbCloud') { sbResolve(true); return; }
     if (a === 'sbLocal') { sbResolve(false); return; }
     if (a === 'imgDel') { const gone = S.images.filter(function (im) { return im.id === id; })[0]; sheet = null; if (gone) imgKeep(S, function () { S.images = S.images.filter(function (im) { return im.id !== id; }); }); if (gone && gone.path && !gone.lib && !pathInUse(gone.path)) sbRemove(gone.path); if (revealed === id) revealed = null; commit(); return; }
