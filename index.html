@@ -12,7 +12,7 @@
 <title>Hollow Table</title>
 <script>try { var pl = localStorage.getItem('cdm-palette'); if (pl) document.documentElement.setAttribute('data-palette', pl); } catch (e) { /* sem armazenamento */ }</script>
 <link rel="preload" href="fontes/atkinson.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=0.99.27">
+<link rel="stylesheet" href="estilo.css?v=0.99.28">
 <style>
 /*
   Hollow Table, app do Mestre: interface v7.
@@ -742,7 +742,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     }).join('');
   }
   /* ---------- ícones (traço simples, herdam a cor do texto) ---------- */
-  const APP_VER = '0.99.27';
+  const APP_VER = '0.99.28';
   const RAVEN = '<svg viewBox="96 180 344 220" aria-hidden="true"><path d="M40 392 C140 336 372 336 472 392" fill="none" stroke="currentColor" stroke-width="30" stroke-linecap="round" opacity=".55"/><path fill="currentColor" d="M112 252 C132 242 152 234 166 232 C170 210 196 196 224 200 C256 206 292 232 330 262 L424 322 L388 332 L422 356 L364 356 C332 372 292 360 262 338 C238 322 212 304 202 282 C194 270 178 264 164 266 C146 262 126 256 112 252 Z"/></svg>';
   const SV = function (p, extra) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra || '') + '>' + p + '</svg>'; };
   const ICO = {
@@ -1179,40 +1179,73 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     }
   }
   function sbExport() {
-    const advs = IDX.advs.map(function (e) { return e.id === A.id ? advSnap(A) : lsRaw(ADV_KEY(e.id)); }).filter(Boolean);
-    const blob = new Blob([JSON.stringify({ app: 'hollow-table', version: 3, saved: new Date().toISOString(), advs: advs, library: LIBR.items }, null, 2)], { type: 'application/json' });
+    const out = [], missing = [];
+    IDX.advs.forEach(function (e) { const a = e.id === A.id ? advSnap(A) : lsRaw(ADV_KEY(e.id)); if (a) out.push(a); else missing.push(e.name); });
+    const blob = new Blob([JSON.stringify({ app: 'hollow-table', version: 3, saved: new Date().toISOString(), advs: out, library: LIBR.items }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'hollow-table-backup-' + new Date().toISOString().slice(0, 10) + '.json';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    if (missing.length) toast('Ficou de fora do backup, por não estar neste aparelho: ' + missing.join(', ') + '.');
   }
-  function restoreBackup(j) {
-    const list = Array.isArray(j.advs) ? j.advs : (j.data && Array.isArray(j.data.notes) ? [{ id: uid(), name: 'Backup importado', cur: 0, scenes: [Object.assign({ sample: true }, j.data)] }] : null);
+  /* Importar um backup só ACRESCENTA: cada aventura do arquivo entra como cópia, com identificador novo.
+     Nada do que já existe é trocado nem apagado. O arquivo inteiro é conferido antes de gravar. */
+  function readBackup(j) {
+    const list = j && Array.isArray(j.advs) ? j.advs : (j && j.data && Array.isArray(j.data.notes) ? [{ name: 'Backup importado', cur: 0, scenes: [Object.assign({ sample: true }, j.data)] }] : null);
+    const obj = function (x) { return !!x && typeof x === 'object' && !Array.isArray(x); };
+    const arr = function (x) { return x === undefined || x === null || (Array.isArray(x) && x.every(obj)); };
     if (!list || !list.length) throw new Error('formato');
-    list.forEach(function (a) { a.id = a.id || uid(); });
-    /* primeiro grava o que vem do backup; só depois apaga o que sobrou. Se não couber, nada muda */
-    const old = list.map(function (a) { return localStorage.getItem(ADV_KEY(a.id)); });
-    try { list.forEach(function (a) { localStorage.setItem(ADV_KEY(a.id), JSON.stringify(a)); }); }
-    catch (e) {
-      list.forEach(function (a, i) { if (old[i] === null) localStorage.removeItem(ADV_KEY(a.id)); });
-      list.forEach(function (a, i) { if (old[i] !== null) localStorage.setItem(ADV_KEY(a.id), old[i]); });
+    list.forEach(function (a) {
+      if (!obj(a) || !Array.isArray(a.scenes) || !a.scenes.length || !a.scenes.every(function (sc) { return obj(sc) && arr(sc.notes) && arr(sc.upImages) && arr(sc.images) && arr(sc.cues) && arr(sc.combos) && arr(sc.tracks) && arr(sc.foes); })) throw new Error('formato');
+      advFrom(JSON.parse(JSON.stringify(a)));
+    });
+    if (j.library !== undefined && !arr(j.library)) throw new Error('formato');
+    return { advs: list, library: (j.library || []).filter(function (x) { return x.id; }), saved: typeof j.saved === 'string' ? j.saved.slice(0, 10) : '' };
+  }
+  function importPlan(b) {
+    const names = IDX.advs.map(function (e) { return e.name; });
+    const advs = b.advs.map(function (a) {
+      const name = String(a.name || 'Aventura'), twin = names.some(function (n) { return fold(n) === fold(name); });
+      let out = name, n = 2;
+      if (twin) { out = name + ' (importada)'; while (names.some(function (x) { return fold(x) === fold(out); })) out = name + ' (importada ' + n++ + ')'; }
+      names.push(out);
+      return { from: name, name: out, twin: twin, scenes: a.scenes.length };
+    });
+    return { advs: advs, lib: b.library.filter(function (x) { return !libFind(x.id); }) };
+  }
+  function importBackup(b) {
+    const plan = importPlan(b);
+    const added = b.advs.map(function (a, i) { return Object.assign(JSON.parse(JSON.stringify(a)), { id: uid() + i, name: plan.advs[i].name }); });
+    const idx = { advs: IDX.advs.concat(added.map(function (a) { return { id: a.id, name: a.name }; })), cur: IDX.cur };
+    const lib = { items: LIBR.items.concat(plan.lib) };
+    const oldIdx = localStorage.getItem(IDX_KEY), oldLib = localStorage.getItem(LIB_KEY);
+    try {
+      added.forEach(function (a) { localStorage.setItem(ADV_KEY(a.id), JSON.stringify(a)); });
+      if (plan.lib.length) localStorage.setItem(LIB_KEY, JSON.stringify(lib));
+      localStorage.setItem(IDX_KEY, JSON.stringify(idx));
+    } catch (e) {
+      added.forEach(function (a) { localStorage.removeItem(ADV_KEY(a.id)); });
+      [[IDX_KEY, oldIdx], [LIB_KEY, oldLib]].forEach(function (k) { try { if (k[1] === null) localStorage.removeItem(k[0]); else localStorage.setItem(k[0], k[1]); } catch (x) { /* ok */ } });
       throw new Error('espaco');
     }
-    stopAll();
-    if (sbState === 'conflict') { sbConflict = null; setSb('ok'); }
-    const over = !!sbUser();
-    const mark = function (kind) { if (over) metaSet(kind, { over: true }); sbDirty(kind); };
-    if (Array.isArray(j.library)) { LIBR = { items: j.library }; try { localStorage.setItem(LIB_KEY, JSON.stringify(LIBR)); } catch (e) { /* ok */ } mark('lib'); }
-    IDX.advs.forEach(function (e) {
-      if (list.some(function (a) { return a.id === e.id; })) return;
-      try { localStorage.removeItem(ADV_KEY(e.id)); } catch (x) { /* ok */ } sbDeleteDoc('adv:' + e.id); metaSet('adv:' + e.id, null);
-    });
-    IDX.advs = list.map(function (a) { return { id: a.id, name: a.name || 'Aventura' }; });
-    IDX.cur = IDX.advs[0].id; saveIdx();
-    list.forEach(function (a) { mark('adv:' + a.id); });
-    mark('index');
-    advLoad(IDX.cur);
+    IDX = idx;
+    if (plan.lib.length) { LIBR = lib; sbDirty('lib'); }
+    added.forEach(function (a) { sbDirty('adv:' + a.id); });
+    sbDirty('index');
+    render();
+    return added.length;
+  }
+  function importHtml() {
+    const b = dlg.backup, plan = importPlan(b);
+    const rows = plan.advs.map(function (a) {
+      return '<li class="adv-row"><span class="adv-pick">' + esc(a.name) + '<small>' + a.scenes + (a.scenes === 1 ? ' cena' : ' cenas') + (a.twin ? '. Já existe “' + esc(a.from) + '” aqui: ela fica como está.' : '') + '</small></span></li>';
+    }).join('');
+    return '<div class="gate-card dlg-card"><h1>Importar backup</h1>' +
+      '<p class="hint">' + (b.saved ? 'Arquivo de ' + esc(b.saved.split('-').reverse().join('/')) + '. ' : '') + 'Entra como cópia. Nada do que você já tem é trocado nem apagado.</p>' +
+      '<ul class="adv-list">' + rows + '</ul>' +
+      '<p class="hint-s">' + (plan.lib.length ? 'Biblioteca: ' + plan.lib.length + (plan.lib.length === 1 ? ' item novo.' : ' itens novos.') : 'Biblioteca: nada novo.') + ' O arquivo não leva as imagens nem os áudios: só aponta para os que estão na sua nuvem.</p>' +
+      '<button type="button" class="btn primary" data-action="impOk">Importar como cópia</button><button type="button" class="skip" data-action="advClose">Cancelar</button></div>';
   }
   /* ---------- biblioteca (sons e imagens reutilizáveis) ---------- */
   const LIB_KEY = 'ht-lib';
@@ -1275,7 +1308,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     const it = libFind(id);
     if (!it) return;
     if (S.images.some(function (im) { return im.id === 'L' + id; })) { if (!quiet) toast('Esta imagem já está na cena.'); return; }
-    S.images.push({ id: 'L' + id, caption: it.name, path: it.path, lib: id, src: libUrl[it.path] || '' });
+    imgKeep(S, function () { S.images.push({ id: 'L' + id, caption: it.name, path: it.path, lib: id, src: libUrl[it.path] || '' }); });
     if (!quiet) { commit(); toast('Imagem adicionada à cena.'); sbHydrate(S); }
   }
   function libUsage(id) {
@@ -1294,7 +1327,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     if (libPlaying === id) libStop();
     A.scenes.forEach(function (sc) {
       sc.cues = sc.cues.filter(function (c) { if (c.lib === id) { stopAmb(c.id); delete fileBuffers[c.id]; return false; } return true; });
-      sc.images = sc.images.filter(function (i) { return i.lib !== id; });
+      imgKeep(sc, function () { sc.images = sc.images.filter(function (i) { return i.lib !== id; }); }, true);
     });
     IDX.advs.forEach(function (e) {
       if (e.id === A.id) return;
@@ -1304,7 +1337,9 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
       (raw.scenes || []).forEach(function (sc) {
         const c0 = (sc.cues || []).length, i0 = (sc.upImages || []).length;
         sc.cues = (sc.cues || []).filter(function (c) { return c.lib !== id; });
-        sc.upImages = (sc.upImages || []).filter(function (i) { return i.lib !== id; });
+        const view = { notes: sc.notes, images: sc.upImages || [] }, map = imgSnap(view);
+        sc.upImages = view.images = view.images.filter(function (i) { return i.lib !== id; });
+        imgApply(view, map, true);
         if (sc.cues.length !== c0 || sc.upImages.length !== i0) ch = true;
       });
       if (ch) { try { localStorage.setItem(ADV_KEY(e.id), JSON.stringify(raw)); } catch (x) { /* ok */ } sbDirty('adv:' + e.id); }
@@ -2099,7 +2134,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
       (sbState === 'conflict' ? '<div class="row"><button type="button" class="btn primary" data-action="sbCloud">Usar a versão da nuvem</button><button type="button" class="btn quiet" data-action="sbLocal">Manter a deste aparelho</button></div>' : '') +
       '<div class="row"><button type="button" class="btn quiet" data-action="sbSync">Sincronizar agora</button><button type="button" class="btn quiet" data-action="profile">Trocar senha</button><button type="button" class="btn ghost" data-action="sbOut">Sair da conta</button></div></section>' +
       '<section class="sec"><div class="sec-h"><h2>Backup</h2><p class="hint">Um arquivo com o texto e as configurações de todas as aventuras. Imagens e áudios ficam na nuvem.</p></div>' +
-      '<div class="row"><button type="button" class="btn quiet" data-action="sbExport">Baixar backup</button><label class="btn quiet file-btn">Restaurar backup<input type="file" id="file-restore" accept="application/json,.json"></label></div></section>';
+      '<div class="row"><button type="button" class="btn quiet" data-action="sbExport">Baixar backup</button><label class="btn quiet file-btn">Importar backup<input type="file" id="file-restore" accept="application/json,.json"></label></div></section>';
   }
   function pageAjustes() {
     const cur = document.documentElement.getAttribute('data-palette') || '';
@@ -2979,6 +3014,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     const was = tvUp(), wasSound = tvSound(), id0 = TVC.info && TVC.info.id;
     TVC.info = m; TVC.seen = Date.now(); TVC.lost = false;
     if (m.need || !was || id0 !== m.id) tvSync();
+    else tvSend({ t: 'gm' }); /* sinal de que o Mestre segue aqui: sem ele a TV para o som depois de 90 s parados */
     if (!wasSound && tvSound()) tvTake();
     if (!was) toast('TV ligada' + (tvSound() ? ': os sons agora saem nela.' : '.'));
     tvPaint();
@@ -3204,10 +3240,48 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
      Linha só com [[…]] vira cartão; no meio da frase vira botão; "> " no começo da linha é texto para ler em voz alta. */
   function audText() { return audience.indexOf('todos') >= 0 ? 'todos' : audience.join(', '); }
   function comboCues(cb) { return (cb.ids || []).map(findCue).filter(Boolean); }
-  const CUE_RE = /\[\[([^\[\]\n]{1,90})\]\]/g;
+  const CUE_RE = /\[\[([^\[\]\n]{1,120})\]\]/g;
   const fold = function (x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); };
   const refClean = function (s) { return String(s || '').replace(/[\[\]\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 70); };
-  const refImg = function (im) { return 'Imagem: ' + refClean(im.caption); }, refFoe = function (f) { return 'Adversário: ' + refClean(f.name); };
+  /* Imagens podem ter a mesma legenda. No texto fica "Imagem: legenda"; só quando há repetidas entra o
+     identificador interno, "{#id}", que nunca aparece na tela. "{#?}" ou uma referência antiga com mais de
+     uma candidata fica esperando a pessoa escolher: nunca vale a primeira por conta própria. */
+  const refCap = function (x) { return fold(refClean(x)); };
+  function imgParse(name) { const m = /^\s*imagem\s*:\s*(.*?)\s*(?:\{#([\w-]+|\?)\})?\s*$/i.exec(name); return m ? { cap: m[1], id: m[2] || '' } : null; }
+  function imgMatches(sc, cap) { return sc.images.filter(function (i) { return refCap(i.caption) === refCap(cap); }); }
+  function imgResolve(name, sc) {
+    const q = imgParse(name);
+    if (!q) return null;
+    if (q.id && q.id !== '?') { const im = sc.images.filter(function (i) { return i.id === q.id; })[0]; return im ? { im: im } : {}; }
+    const m = q.cap ? imgMatches(sc, q.cap) : [];
+    if (m.length === 1 && !q.id) return { im: m[0] };
+    return m.length ? { amb: m, cap: q.cap } : {};
+  }
+  const refImg = function (im, sc) { sc = sc || S; return 'Imagem: ' + refClean(im.caption) + (imgMatches(sc, im.caption).length > 1 ? ' {#' + im.id + '}' : ''); };
+  const refFoe = function (f) { return 'Adversário: ' + refClean(f.name); };
+  const refShow = function (name) { return String(name).replace(/\s*\{#[^}]*\}\s*$/, ''); };
+  /* antes de mudar as imagens de uma cena, anota para onde cada referência aponta; depois reescreve o texto */
+  function imgSnap(sc) {
+    const map = {};
+    (sc.notes || []).forEach(function (n) { textRefs(n.text).forEach(function (nm) { const r = imgResolve(nm, sc); if (r && r.im) map[nm] = { id: r.im.id }; else if (r && r.amb) map[nm] = { cap: r.cap }; }); });
+    return map;
+  }
+  function imgApply(sc, map, keepGone) {
+    (sc.notes || []).forEach(function (n) {
+      n.text = String(n.text || '').replace(CUE_RE, function (all, nm) {
+        const t = map[nm];
+        if (!t) return all;
+        if (t.id) {
+          const im = sc.images.filter(function (i) { return i.id === t.id; })[0];
+          if (im) return '[[' + refImg(im, sc) + ']]';
+          return keepGone ? '[[Imagem: ' + refShow(nm.replace(/^\s*imagem\s*:\s*/i, '')) + ' {#' + t.id + '}]]' : '';
+        }
+        /* era ambígua: se sobrou uma só, ainda pergunta, porque a outra pode ser a que se queria */
+        return imgMatches(sc, t.cap).length === 1 ? '[[Imagem: ' + refClean(t.cap) + ' {#?}]]' : all;
+      });
+    });
+  }
+  function imgKeep(sc, change, keepGone) { const map = imgSnap(sc); change(); imgApply(sc, map, keepGone); }
   const COMBO_ICO = SV('<path d="M12 3v18M5.500 7v10M18.500 7v10M2.500 10v4M21.500 10v4M8.700 5v14M15.300 5v14"/>');
   const PIC_ICO = SV('<rect x="3" y="4.500" width="18" height="15" rx="2.500"/><circle cx="8.500" cy="10" r="1.700"/><path d="m4 18 5.500-5 3.500 3 3-2.500 4.500 4"/>');
   const QUOTE_ICO = SV('<path d="M4 6h16M4 18h10"/><path d="M8 12h12M4 10.500v3"/>');
@@ -3216,10 +3290,15 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
   const K_NAME = { fx: 'Efeito', amb: 'Ambiente', combo: 'Clima', track: 'Música' };
   const K_ICO = { fx: ICO.play, amb: ICO.vol, combo: COMBO_ICO, track: ICO.note, img: PIC_ICO, foe: ICO.foe, map: ICO.map };
   function cueRef(name) {
-    const m = /^\s*(imagem|advers[aá]rio)\s*:\s*(.+)$/i.exec(name);
+    const p = imgResolve(name, S);
+    if (p) {
+      if (p.im) return { t: 'img', i: S.images.indexOf(p.im), id: p.im.id, name: p.im.caption };
+      return p.amb ? { t: 'img', i: -1, id: '', name: p.cap, amb: p.amb, key: name } : null;
+    }
+    const m = /^\s*advers[aá]rio\s*:\s*(.+)$/i.exec(name);
     if (m) {
-      const img = /^i/i.test(m[1]), k = fold(refClean(m[2])), L = img ? S.images : S.foes;
-      for (let i = 0; i < L.length; i++) if (fold(refClean(img ? L[i].caption : L[i].name)) === k) return { t: img ? 'img' : 'foe', i: i, id: L[i].id, name: img ? L[i].caption : L[i].name };
+      const k = fold(refClean(m[1]));
+      for (let i = 0; i < S.foes.length; i++) if (fold(refClean(S.foes[i].name)) === k) return { t: 'foe', i: i, id: S.foes[i].id, name: S.foes[i].name };
       return null;
     }
     const k = fold(name);
@@ -3238,14 +3317,15 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     if (r.t === 'amb') return ' data-action="amb" data-id="' + esc(r.id) + '" aria-pressed="' + !!active[r.id] + '"';
     if (r.t === 'combo') return ' data-action="combo" data-i="' + r.i + '" aria-pressed="' + comboOn(S.combos[r.i]) + '"';
     if (r.t === 'track') return ' data-action="trackGo" data-i="' + r.i + '" aria-pressed="' + (r.i === S.mi && spPlaying) + '"';
+    if (r.amb) return ' data-action="imgPick" data-id="' + esc(r.key) + '"';
     if (r.t === 'img') return ' data-action="reveal" data-id="' + esc(r.id) + '" aria-pressed="' + (revealed === r.id) + '"';
     if (r.t === 'foe') return ' data-action="imp" data-id="adv"';
     return ' data-action="mode" data-mode="jogo"';
   }
   function cuePill(name) {
     const r = cueRef(name);
-    if (!r) return '<span class="cue-pill miss" title="Não existe nada com esse nome nesta cena">' + esc(name) + '</span>';
-    return '<button type="button" class="cue-pill k-' + r.t + '"' + refAct(r) + '>' + K_ICO[r.t] + esc(r.name) + '</button>';
+    if (!r) return '<span class="cue-pill miss" title="Não existe nada com esse nome nesta cena">' + esc(refShow(name)) + '</span>';
+    return '<button type="button" class="cue-pill k-' + r.t + '"' + refAct(r) + '>' + K_ICO[r.t] + esc(r.name) + (r.amb ? ' (qual?)' : '') + '</button>';
   }
   function inlineCue(line, pill) {
     const names = [];
@@ -3258,7 +3338,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     String(text || '').split(/\n{2,}/).forEach(function (b) {
       let last = null;
       b.split('\n').filter(function (l) { return l.trim(); }).forEach(function (l) {
-        const k = /^\s*(\[\[[^\[\]\n]{1,90}\]\]\s*)+$/.test(l) ? 'cards' : (/^\s*>\s?/.test(l) ? 'read' : (/^\s*-\s+/.test(l) ? 'ul' : 'p'));
+        const k = /^\s*(\[\[[^\[\]\n]{1,120}\]\]\s*)+$/.test(l) ? 'cards' : (/^\s*>\s?/.test(l) ? 'read' : (/^\s*-\s+/.test(l) ? 'ul' : 'p'));
         if (!last || last.k !== k) { last = { k: k, v: [] }; out.push(last); }
         if (k === 'cards') l.replace(CUE_RE, function (m, nm) { last.v.push(nm); }); else last.v.push(k === 'read' ? l.replace(/^\s*>\s?/, '') : (k === 'ul' ? l.replace(/^\s*-\s+/, '') : l));
       });
@@ -3269,7 +3349,8 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
   const foeOpen = {};
   function refCard(name) {
     const r = cueRef(name);
-    if (!r) return '<span class="cue-pill miss" title="Não existe nada com esse nome nesta cena">' + esc(name) + '</span>';
+    if (!r) return '<span class="cue-pill miss" title="Não existe nada com esse nome nesta cena">' + esc(refShow(name)) + '</span>';
+    if (r.amb) return '<button type="button" class="rc rc-img"' + refAct(r) + '><span class="pic"></span><span class="rc-t"><b>' + esc(r.name) + '</b><small>Há mais de uma imagem possível. Toque para escolher.</small></span></button>';
     if (r.t === 'img') {
       const im = S.images[r.i], on = revealed === r.id;
       return '<button type="button" class="rc rc-img"' + refAct(r) + '><span class="pic"' + bgOf(im.src) + '></span><span class="rc-t"><b>' + esc(im.caption || 'Imagem') + '</b><small>' + ICO.eye + (on ? 'Na tela. Toque para esconder' : 'Mostrar aos jogadores') + '</small></span></button>';
@@ -3300,19 +3381,20 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     const used = {};
     S.notes.forEach(function (n) { textRefs(n.text).forEach(function (nm) { const r = cueRef(nm); if (r) used[r.t + (r.id != null ? r.id : r.i)] = 1; }); });
     S.combos.forEach(function (cb, i) { if (used['combo' + i]) comboCues(cb).forEach(function (c) { used[(c.kind === 'amb' ? 'amb' : 'fx') + c.id] = 1; }); });
-    return { img: S.images.filter(function (im) { return !used['img' + im.id]; }).map(refImg), foe: S.foes.filter(function (f) { return !used['foe' + f.id]; }).map(refFoe),
+    return { img: S.images.filter(function (im) { return !used['img' + im.id]; }).map(function (im) { return refImg(im); }), foe: S.foes.filter(function (f) { return !used['foe' + f.id]; }).map(refFoe),
       snd: S.combos.filter(function (c, i) { return c.name && !used['combo' + i]; }).map(function (c) { return refClean(c.name); }).concat(S.cues.filter(function (c) { return !used[(c.kind === 'amb' ? 'amb' : 'fx') + c.id]; }).map(function (c) { return refClean(label(c)); })) };
   }
   let beat = 0;
   /* "Tocar o momento": o que um momento põe na mesa de uma vez (primeira imagem, ambientes e música) */
   function beatSet(i) {
     const n = S.notes[i], o = { img: null, amb: [], combo: [], track: null };
-    if (n) textRefs(n.text).forEach(function (nm) { const r = cueRef(nm); if (!r) return; if (r.t === 'img' && !o.img) o.img = r; if (r.t === 'amb') o.amb.push(r); if (r.t === 'combo') o.combo.push(r); if (r.t === 'track' && !o.track) o.track = r; });
+    if (n) textRefs(n.text).forEach(function (nm) { const r = cueRef(nm); if (!r) return; if (r.amb) { o.ask = true; return; } if (r.t === 'img' && !o.img) o.img = r; if (r.t === 'amb') o.amb.push(r); if (r.t === 'combo') o.combo.push(r); if (r.t === 'track' && !o.track) o.track = r; });
     o.n = (o.img ? 1 : 0) + o.amb.length + o.combo.length + (o.track ? 1 : 0);
     return o;
   }
   function beatGo(i) {
     const o = beatSet(i); stopped = null;
+    if (o.ask && !o.img) toast('Há imagens com a mesma legenda neste momento: toque nela para escolher.');
     const want = {}; o.amb.forEach(function (r) { want[r.id] = 1; });
     o.combo.forEach(function (r) { comboCues(S.combos[r.i]).forEach(function (c) { if (c.kind === 'amb') want[c.id] = 1; }); });
     if (Object.keys(want).length) { ensure(); Object.keys(active).forEach(function (id) { if (!want[id]) stopAmb(id); }); Object.keys(want).forEach(function (id) { if (!active[id]) toggleAmb(id); }); }
@@ -3379,7 +3461,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     if (imp === 'dado') return '<div class="dados">' + ['1d4', '1d6', '1d8', '1d10', '1d12', '1d20', '1d100', '2d6'].map(function (d) { return '<button type="button" data-action="dado" data-id="' + d + '">' + d.replace(/^1/, '') + '</button>'; }).join('') + '</div>' + (dadoR ? '<p class="dado-r" role="status"><b>' + dadoR.total + '</b>' + esc(dadoR.expr + ' · ' + dadoR.text) + '</p>' : '') + '<p class="hint-s">Só você vê estas rolagens.</p>';
     if (imp === 'adv') return '<div class="foes">' + renderAdv() + '</div>';
     if (imp === 'img') {
-      const here = S.images.filter(function (im) { return hit(im.caption); }).map(refImg), lib = LIBR.items.filter(function (x) { return x.type === 'img' && hit(x.name) && !S.images.some(function (i) { return i.lib === x.id; }); });
+      const here = S.images.filter(function (im) { return hit(im.caption); }).map(function (im) { return refImg(im); }), lib = LIBR.items.filter(function (x) { return x.type === 'img' && hit(x.name) && !S.images.some(function (i) { return i.lib === x.id; }); });
       libThumbs();
       return (here.length ? cardsHtml(here) : '') + (lib.length ? '<h3>Da biblioteca</h3><div class="rcs im">' + lib.map(function (it) { return '<button type="button" class="rc rc-img" data-action="impLib" data-id="' + it.id + '"><span class="pic"' + bgOf(libUrl[it.path]) + '></span><span class="rc-t"><b>' + esc(it.name) + '</b></span></button>'; }).join('') + '</div>' : '') || '<p class="hint">Nada com esse nome.</p>';
     }
@@ -3586,12 +3668,13 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
   }
   /* ---------- Preparar: a mesma página, escrevível ---------- */
   let edI = 0, edRange = null, shT = 'snd', sheet = null, noteArm = -1, force = false;
-  function edPill(name) { const r = cueRef(name); return '<span class="cue-pill k-' + (r ? r.t : 'x miss') + '" contenteditable="false" data-ref="' + esc(name) + '">' + (r ? K_ICO[r.t] + esc(r.name) : esc(name)) + '</span>'; }
+  function edPill(name) { const r = cueRef(name); return '<span class="cue-pill k-' + (r ? r.t : 'x miss') + '" contenteditable="false" data-ref="' + esc(name) + '">' + (r ? K_ICO[r.t] + esc(r.name) + (r.amb ? ' (qual?)' : '') : esc(refShow(name))) + '</span>'; }
   function edCard(name) {
     const r = cueRef(name), t = r ? r.t : 'x', im = t === 'img' ? S.images[r.i] : null;
     const key = t === 'img' || t === 'fx' || t === 'amb' ? r.id : (r ? r.i : '');
-    return '<div class="ed-c k-' + t + (r ? '' : ' miss') + '" contenteditable="false" data-ref="' + esc(name) + '">' + (im ? '<span class="pic" data-pic="' + esc(im.id) + '"' + bgOf(im.src) + '></span>' : (K_ICO[t] || '')) + '<span class="rc-t"><b>' + esc(r ? r.name : name) + '</b><small>' + (r ? ({ img: 'Imagem para mostrar', foe: esc(S.foes[r.i] && S.foes[r.i].stats || 'Adversário'), map: 'Abre o mapa desta cena' }[t] || K_NAME[t]) : 'Não existe mais nesta cena') + '</small></span>' +
-      (r && t !== 'map' && t !== 'fx' && t !== 'amb' ? '<button type="button" class="icon-btn" data-action="sheet" data-t="' + t + '" data-id="' + esc(key) + '" aria-label="Editar" title="Editar">' + PEN_ICO + '</button>' : '') + '<button type="button" class="icon-btn" data-action="edRm" aria-label="Tirar do texto" title="Tirar do texto">' + ICO.x + '</button></div>';
+    return '<div class="ed-c k-' + t + (r ? '' : ' miss') + '" contenteditable="false" data-ref="' + esc(name) + '">' + (im ? '<span class="pic" data-pic="' + esc(im.id) + '"' + bgOf(im.src) + '></span>' : (K_ICO[t] || '')) + '<span class="rc-t"><b>' + esc(r ? r.name : refShow(name)) + '</b><small>' + (r && r.amb ? 'Há mais de uma imagem possível' : r ? ({ img: 'Imagem para mostrar', foe: esc(S.foes[r.i] && S.foes[r.i].stats || 'Adversário'), map: 'Abre o mapa desta cena' }[t] || K_NAME[t]) : 'Não existe mais nesta cena') + '</small></span>' +
+      (r && r.amb ? '<button type="button" class="btn sm" data-action="imgPick" data-id="' + esc(name) + '">Escolher</button>' : '') +
+      (r && !r.amb && t !== 'map' && t !== 'fx' && t !== 'amb' ? '<button type="button" class="icon-btn" data-action="sheet" data-t="' + t + '" data-id="' + esc(key) + '" aria-label="Editar" title="Editar">' + PEN_ICO + '</button>' : '') + '<button type="button" class="icon-btn" data-action="edRm" aria-label="Tirar do texto" title="Tirar do texto">' + ICO.x + '</button></div>';
   }
   function edHtml(t) {
     const f = function (l) { return inlineCue(l, edPill); };
@@ -3752,7 +3835,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
   function putNew(t, id) {
     if (t === 'syn') { S.cues.push({ id: id, kind: LIB[id].kind, src: 'synth' }); edPut(LIB[id].label); return; }
     const it = libFind(id); if (!it) return;
-    if (it.type === 'img') { const nm = uniq(it.name, S.images.map(function (x) { return x.caption; })); addLibImage(id, true); const im = S.images[S.images.length - 1]; im.caption = nm; edPut(refImg(im)); }
+    if (it.type === 'img') { addLibImage(id, true); const im = S.images.filter(function (x) { return x.id === 'L' + id; })[0]; if (im) edPut(refImg(im)); }
     else { addLibSound(id, true); edPut(refClean(it.name)); }
     save(); sbHydrate(S);
   }
@@ -3762,7 +3845,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     const k = fold(from);
     S.notes.forEach(function (n) { n.text = String(n.text || '').replace(CUE_RE, function (m, nm) { return fold(nm) === k ? (to ? '[[' + to + ']]' : '') : m; }); });
   }
-  const refOfBind = function (p, v) { return /^images\.\d+\.caption$/.test(p) ? 'Imagem: ' + refClean(v) : (/^foes\.\d+\.name$/.test(p) ? 'Adversário: ' + refClean(v) : (/^(tracks|combos)\.\d+\.name$/.test(p) ? refClean(v) : '')); };
+  const refOfBind = function (p, v) { return /^images\.\d+\.caption$/.test(p) ? '' : (/^foes\.\d+\.name$/.test(p) ? 'Adversário: ' + refClean(v) : (/^(tracks|combos)\.\d+\.name$/.test(p) ? refClean(v) : '')); };
   function edFmt(k) {
     const el = edEl(); if (!el) return;
     if (!el.contains(getSelection().anchorNode)) { el.focus(); if (edRange && el.contains(edRange.startContainer)) { const s = getSelection(); s.removeAllRanges(); s.addRange(edRange); } }
@@ -3785,7 +3868,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     const m = n && n.nodeType === 3 && el.contains(n) ? /(?:^|[\s\u00a0])\/([^\/]{0,24})$/.exec(n.nodeValue.slice(0, s.anchorOffset)) : null, box = $('#slash');
     if (!m || !box) { slashClose(); return; }
     const q = fold(m[1]), has = function (x) { return !q || fold(x).indexOf(q) >= 0; };
-    slashL = [{ t: 'map', name: 'Mapa', put: 'Mapa' }].concat(sndRefs().map(function (r) { return { t: r.t, name: r.name, put: refClean(r.name) }; }), S.images.map(function (x) { return { t: 'img', name: x.caption, put: refImg(x) }; }), S.foes.map(function (x) { return { t: 'foe', name: x.name, put: refFoe(x) }; }),
+    slashL = [{ t: 'map', name: 'Mapa', put: 'Mapa' }].concat(sndRefs().map(function (r) { return { t: r.t, name: r.name, put: refClean(r.name) }; }), S.images.map(function (x) { const m = imgMatches(S, x.caption); return { t: 'img', name: x.caption + (m.length > 1 ? ' (' + (m.indexOf(x) + 1) + ' de ' + m.length + ')' : ''), put: refImg(x) }; }), S.foes.map(function (x) { return { t: 'foe', name: x.name, put: refFoe(x) }; }),
       LIBR.items.filter(function (x) { return !S.cues.concat(S.images).some(function (c) { return c.lib === x.id; }); }).map(function (x) { return { t: x.type === 'img' ? 'img' : (x.kind === 'amb' ? 'amb' : 'fx'), name: x.name, lib: x.id }; })).filter(function (x) { return x.name && has(x.name); }).slice(0, 7);
     if (!slashL.length) { box.hidden = true; return; }
     box.innerHTML = slashL.map(function (x, i) { return '<button type="button" data-ks data-action="slash" data-i="' + i + '" class="k-' + x.t + (i ? '' : ' at') + '">' + K_ICO[x.t] + '<span>' + esc(x.name) + '</span></button>'; }).join('');
@@ -3808,9 +3891,9 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
   });
   document.addEventListener('focusin', function (e) {
     const t = e.target, b = t.closest && t.closest('[data-ed-b]'); if (b && +b.dataset.edB !== edI) { edRange = null; edCur(+b.dataset.edB); }
-    if (t.getAttribute && t.getAttribute('data-bind')) t._de = refOfBind(t.getAttribute('data-bind'), t.value);
+    if (t.getAttribute && t.getAttribute('data-bind')) { t._de = refOfBind(t.getAttribute('data-bind'), t.value); t._img = /^images\.\d+\.caption$/.test(t.getAttribute('data-bind')) ? imgSnap(S) : null; }
   });
-  document.addEventListener('change', function (e) { const t = e.target, p = t.getAttribute && t.getAttribute('data-bind'); if (p && t._de) { const nv = refOfBind(p, t.value); if (nv && !/:\s*$/.test(nv)) { refRename(t._de, nv); t._de = nv; commit(); } } });
+  document.addEventListener('change', function (e) { const t = e.target, p = t.getAttribute && t.getAttribute('data-bind'); if (p && t._img) { const before = JSON.stringify(S.notes); imgApply(S, t._img); t._img = imgSnap(S); if (JSON.stringify(S.notes) !== before) commit(); } if (p && t._de) { const nv = refOfBind(p, t.value); if (nv && !/:\s*$/.test(nv)) { refRename(t._de, nv); t._de = nv; commit(); } } });
   document.addEventListener('input', function (e) {
     const t = e.target;
     if (t.id === 'sh-q') { shQ = t.value; shPaint(); return; }
@@ -3907,7 +3990,14 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     const sl = $('#save-line');
     if (sl) { const st = saveStatus(); sl.setAttribute('data-k', st.k === 'dirty' || st.k === 'local' ? 'warn' : st.k); sl.querySelector('span').textContent = st.t; }
   }
-  const pathInUse = function (p) { return A.scenes.some(function (sc) { return sc.images.concat(sc.cues).some(function (x) { return x.path === p; }); }); };
+  /* cópias importadas apontam para os mesmos arquivos: olha todas as aventuras. Sem o conteúdo de uma delas aqui, não apaga. */
+  const pathInUse = function (p) {
+    return A.scenes.some(function (sc) { return sc.images.concat(sc.cues).some(function (x) { return x.path === p; }); }) || IDX.advs.some(function (e) {
+      if (e.id === A.id) return false;
+      const raw = lsRaw(ADV_KEY(e.id));
+      return !raw || (raw.scenes || []).some(function (sc) { return (sc.upImages || []).concat(sc.cues || []).some(function (x) { return x.path === p; }); });
+    });
+  };
   function carry(next) { stopped = null; next.fear = S.fear; next.vol = S.vol; }
   function afterSceneChange() {
     beat = 0; edI = 0; edRange = null; sheet = null; imp = null; noteArm = -1;
@@ -3972,14 +4062,14 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
   function advDelete(id) {
     if (IDX.advs.length < 2) return;
     const raw = id === A.id ? advSnap(A) : lsRaw(ADV_KEY(id));
-    if (raw) raw.scenes.forEach(function (sc) {
-      (sc.upImages || []).concat((sc.cues || []).filter(function (c) { return c.path; })).forEach(function (x) { if (!x.lib) sbRemove(x.path); });
-    });
     IDX.advs = IDX.advs.filter(function (x) { return x.id !== id; });
     try { localStorage.removeItem(ADV_KEY(id)); } catch (x) { /* ok */ }
     metaSet('adv:' + id, null); sbDeleteDoc('adv:' + id);
     sbDirty('index');
     if (id === A.id) { IDX.cur = IDX.advs[0].id; advLoad(IDX.cur); } else saveIdx();
+    if (raw) raw.scenes.forEach(function (sc) {
+      (sc.upImages || []).concat((sc.cues || []).filter(function (c) { return c.path; })).forEach(function (x) { if (!x.lib && x.path && !pathInUse(x.path)) sbRemove(x.path); });
+    });
   }
   let dlg = null, armDel = false;
   function renderDlg() {
@@ -3987,6 +4077,14 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     if (!el) return;
     if (!dlg) { el.hidden = true; return; }
     el.hidden = false;
+    if (dlg.mode === 'imp') { el.innerHTML = importHtml(); return; }
+    if (dlg.mode === 'pick') {
+      const r = imgResolve(dlg.name, S), list = r && r.amb || [];
+      el.innerHTML = '<div class="gate-card dlg-card"><h1>Qual imagem?</h1><p class="hint">Mais de uma imagem serve para “' + esc(r && r.cap || '') + '”. A escolha vale para as menções iguais nesta cena. Nada é mostrado agora.</p><div class="rcs im">' +
+        list.map(function (im, i) { return '<button type="button" class="rc rc-img" data-action="imgChoose" data-id="' + esc(im.id) + '"><span class="pic"' + bgOf(im.src) + '></span><span class="rc-t"><b>' + esc(im.caption || 'Imagem') + '</b><small>Imagem ' + (i + 1) + '</small></span></button>'; }).join('') +
+        '</div><button type="button" class="skip" data-action="advClose">Cancelar</button></div>';
+      return;
+    }
     const home = !!dlg.home;
     const countOf = function (e) { const raw = e.id === A.id ? A : lsRaw(ADV_KEY(e.id)); const n = raw && raw.scenes ? raw.scenes.length : 0; return n ? n + (n === 1 ? ' cena' : ' cenas') : ''; };
     const coverOf = function (e) {
@@ -4312,6 +4410,21 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     if (a === 'sceneDelNo') { armDel = false; render(); return; }
     if (a === 'cdAdd') { S.countdown = { name: 'Contagem', max: 3, value: 0, cue: '', done: '' }; commit(); return; }
     if (a === 'cdDel') { S.countdown = null; commit(); return; }
+    if (a === 'imgPick') { dlg = { mode: 'pick', name: id }; renderDlg(); return; }
+    if (a === 'imgChoose') {
+      const im = S.images.filter(function (x) { return x.id === id; })[0], name = dlg && dlg.name;
+      dlg = null; renderDlg();
+      if (!im || !name) return;
+      S.notes.forEach(function (n) { n.text = String(n.text || '').replace(CUE_RE, function (all, nm) { return nm === name ? '[[' + refImg(im) + ']]' : all; }); });
+      commit(); return;
+    }
+    if (a === 'impOk') {
+      if (!dlg || dlg.mode !== 'imp') return;
+      const b = dlg.backup; dlg = null; renderDlg();
+      try { const n = importBackup(b); toast(n === 1 ? 'Aventura importada como cópia.' : n + ' aventuras importadas como cópia.'); }
+      catch (e) { toast('Não há espaço neste aparelho para o backup. Nada foi mudado.'); }
+      return;
+    }
     if (a === 'advOpen') { dlg = { mode: 'list' }; renderDlg(); return; }
     if (a === 'advClose' || a === 'advCancel') { dlg = a === 'advCancel' ? { mode: 'list', home: dlg && dlg.home } : null; renderDlg(); return; }
     if (a === 'advPick') { dlg = null; renderDlg(); if (id !== A.id) advLoad(id); return; }
@@ -4334,7 +4447,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     if (a === 'sbExport') { sbExport(); return; }
     if (a === 'sbCloud') { sbResolve(true); return; }
     if (a === 'sbLocal') { sbResolve(false); return; }
-    if (a === 'imgDel') { const gone = S.images.filter(function (im) { return im.id === id; })[0]; sheet = null; if (gone) refRename(refImg(gone), ''); S.images = S.images.filter(function (im) { return im.id !== id; }); if (gone && gone.path && !gone.lib && !pathInUse(gone.path)) sbRemove(gone.path); if (revealed === id) revealed = null; commit(); return; }
+    if (a === 'imgDel') { const gone = S.images.filter(function (im) { return im.id === id; })[0]; sheet = null; if (gone) imgKeep(S, function () { S.images = S.images.filter(function (im) { return im.id !== id; }); }); if (gone && gone.path && !gone.lib && !pathInUse(gone.path)) sbRemove(gone.path); if (revealed === id) revealed = null; commit(); return; }
   });
 
   let libNameT = null;
@@ -4410,9 +4523,8 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     }
     if (t.id === 'file-restore' && t.files && t.files[0]) {
       t.files[0].text().then(function (tx) {
-        const j = JSON.parse(tx);
-        restoreBackup(j); toast('Backup restaurado.');
-      }).catch(function (e) { toast(e && e.message === 'espaco' ? 'Não há espaço neste aparelho para o backup. Nada foi mudado.' : 'Este arquivo não parece um backup do Hollow Table.'); });
+        dlg = { mode: 'imp', backup: readBackup(JSON.parse(tx)) }; renderDlg();
+      }).catch(function () { toast('Este arquivo não é um backup do Hollow Table ou está incompleto. Nada foi mudado.'); });
       t.value = '';
       return;
     }
@@ -4445,7 +4557,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
       readFile(f).then(function (u) { return downscale(u, 1280); }).then(function (u) {
         if (!u) { toast('Não consegui abrir esta imagem.'); return; }
         const im = { id: 'u' + Date.now(), caption: f.name.replace(/\.[^.]+$/, ''), src: u };
-        S.images.push(im);
+        imgKeep(S, function () { S.images.push(im); });
         commit();
         toast(sbUser() ? 'Imagem adicionada. Enviando para a nuvem…' : 'Imagem adicionada (só neste aparelho; entre na Nuvem para guardá-la).');
         fetch(u).then(function (r) { return r.blob(); }).then(function (bl) { return sbAttach(im, bl, 'jpg', 'image/jpeg'); }).then(function (ok) { if (sbUser()) toast(ok ? 'Imagem guardada na nuvem.' : 'Não consegui enviar a imagem para a nuvem.'); });
