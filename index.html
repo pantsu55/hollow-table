@@ -692,6 +692,26 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
   .adv-btn { display: none !important; } .scene-btn { max-width: 56vw; }
   .dock-in { grid-template-columns: minmax(0, 1fr) auto; } .dock-l { display: contents; } .bn { order: -2; grid-column: 1 / -1; } .bn-t { flex: 1; width: auto; } .fear .trk-n { font-size: 15px; } .dock .dock-r { order: 0; grid-column: 2; } body:not([data-view="jogo"]) .dock .dock-r .btn { width: 56px; padding: 0; font-size: 0; gap: 0; } .dock .dock-r .btn svg { width: 22px; height: 22px; } .cd { order: 1; grid-column: 1 / -1; justify-content: space-between; } .dock .cd .trk-n { max-width: none; white-space: nowrap; font-size: 15px; } .dock .cd-pip { width: 44px; height: 34px; }
 }
+/* memórias e anotações dos jogadores */
+.lemb { position: fixed; inset: 0; z-index: 90; background: var(--bg); } .lemb[hidden] { display: none; }
+.lm-in { height: 100%; display: flex; flex-direction: column; max-width: 1080px; margin: 0 auto; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.lm-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 20px; border-bottom: 1px solid var(--line); } .lm-head h2 { font: 580 22px/1.2 var(--font-display); text-align: center; }
+.lm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 20px 48px; display: grid; gap: 18px; align-content: start; } .lm-body > h3 { font: 580 24px/1.25 var(--font-display); overflow-wrap: anywhere; }
+.lm-pick { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; } .lm-pick .field { flex: 0 1 260px; } .lm-body .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.lm-l { list-style: none; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.lm-c { width: 100%; height: 100%; display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px; min-height: 76px; border-radius: 14px; background: var(--surface); } .lm-c:hover { background: var(--surface-2); }
+.lm-t { flex: 1; min-width: 0; display: grid; gap: 2px; } .lm-t b { overflow-wrap: anywhere; line-height: 1.3; } .lm-t > span { color: var(--muted); font-size: 15px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.lm-c em { flex: none; max-width: 92px; font-style: normal; font-size: 13px; line-height: 1.25; color: var(--accent); text-align: right; }
+.lm-i { flex: none; width: 64px; height: 64px; border-radius: 10px; overflow: hidden; background: var(--stage); display: grid; place-items: center; font-size: 12px; color: var(--muted); } .lm-i img { width: 100%; height: 100%; object-fit: cover; } .lm-i.big { width: min(360px, 100%); height: 220px; } .lm-i.big img { object-fit: contain; }
+.lm-foto { display: grid; gap: 10px; justify-items: start; } .lemb .file-btn { position: relative; overflow: hidden; } .lemb .file-btn input { position: absolute; inset: 0; opacity: 0; font-size: 0; cursor: pointer; } .lemb .file-btn:focus-within { outline: 2px solid var(--active); outline-offset: 2px; }
+.lm-ask { display: grid; gap: 12px; padding: 16px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); } .lm-in > .lm-ask { margin: 12px 20px 0; } .lm-ask p { font-weight: 650; }
+.lm-msg { padding: 12px 14px; border-radius: 12px; background: var(--surface-2); } .lm-msg.ruim { background: var(--hp-soft); } .lm-msg.bom { color: var(--ok); } .lm-ruins { padding-left: 20px; }
+.lm-foot { display: flex; flex-wrap: wrap; gap: 6px; border-top: 1px solid var(--line); padding-top: 12px; }
+.lm-h { list-style: none; padding: 0; display: grid; gap: 12px; } .lm-h > li { display: grid; gap: 10px; justify-items: start; padding: 14px; border-radius: 14px; background: var(--surface); } .lm-hh { display: grid; gap: 2px; } .lm-hh span { color: var(--muted); font-size: 14px; } .lm-h .meu .lm-hh b { color: var(--accent); }
+.lm-hb { display: flex; gap: 12px; min-width: 0; } .lm-hb p, .lm-box p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; } .lm-hb b, .lm-box b { overflow-wrap: anywhere; }
+.lm-4 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); } .lm-box { display: grid; gap: 8px; align-content: start; padding: 14px; border-radius: 14px; background: var(--surface); min-width: 0; } .lm-box h4 { color: var(--muted); font-size: 14px; font-weight: 650; } .lm-box.vai { background: var(--surface-2); border: 1px solid var(--active); } .lm-box .muted { color: var(--muted); }
+.lm-dec { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 4px; min-width: 0; } .lm-dec legend { font-weight: 650; padding: 0 6px; } .lm-r { display: flex; gap: 10px; align-items: center; min-height: 44px; } .lm-r input { flex: none; width: 20px; height: 20px; min-height: 0; accent-color: var(--active); } .lm-r.item { align-items: start; padding: 10px 12px; border-radius: 12px; background: var(--surface); } .lm-r small { color: var(--muted); } .lm-r span { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .lm-head { padding: 10px 12px; } .lm-head h2 { font-size: 18px; } .lm-body { padding: 16px 14px 40px; } }
 </style>
 
 </head>
@@ -723,6 +743,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
 
 <script src="mapa.js?v=0.82"></script>
 <script src="canal.js?v=1"></script>
+<script src="lembrancas.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -1241,6 +1262,8 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
   }
   /* nome dentro do zip: nada de ".." nem de caracteres que o Windows recusa */
   const bkName = function (p) { return p.split('/').map(function (x) { return x.replace(/[\\:*?"<>|\u0000-\u001f]/g, '_').replace(/^\.+$/, '_'); }).join('/'); };
+  /* null = não deu para saber */
+  async function bkHasHist(cid) { try { return await bkTry(async function () { const r = await sbReq('/rest/v1/mem_versoes?campaign_id=eq.' + cid + '&select=n&limit=1'); if (r.status === 404) return false; if (!r.ok) throw new Error('x'); await r.json(); return true; }); } catch (e) { return null; } }
   async function sbExportAll() {
     if (bkBusy) return;
     const u = sbUser();
@@ -1265,7 +1288,10 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
       await list('media', '');
       for (const c of camps) {
         const q = 'campaign_id=eq.' + c.id, m = { mesa: c };
-        const T = [['members', 'membros', 'user_id'], ['pdocs', 'fichas_e_memorias', 'user_id,kind', '&kind=neq.notes'], ['items', 'itens', 'id'], ['rolls', 'rolagens', 'id'], ['shows', 'imagens_mostradas', 'id'], ['maps', 'mapas', 'id'], ['map_objs', 'objetos_dos_mapas', 'id'], ['map_views', 'visoes_dos_mapas', 'map_id'], ['combats', 'combate', 'campaign_id']];
+        const T = [['members', 'membros', 'user_id'], ['pdocs', 'fichas_e_memorias', 'user_id,kind'], ['items', 'itens', 'id'], ['rolls', 'rolagens', 'id'], ['shows', 'imagens_mostradas', 'id'], ['maps', 'mapas', 'id'], ['map_objs', 'objetos_dos_mapas', 'id'], ['map_views', 'visoes_dos_mapas', 'map_id'], ['combats', 'combate', 'campaign_id']];
+        const hm = await bkHasHist(c.id);
+        if (hm) T.push(['mem_versoes', 'historico_das_memorias', 'user_id,kind,n'], ['mem_lotes', 'lotes_das_memorias', 'id']);
+        else if (hm === null) fails.push('histórico das memórias (' + c.name + ')');
         for (const t of T) m[t[1]] = await rows(t[0], q + (t[3] || '') + '&order=' + t[2], c.name);
         await json('mesas/' + bkName(String(c.name).replace(/\//g, '-')) + ' (' + c.id.slice(-4) + ').json', m);
         await list('players', c.id + '/'); await list('mesa', c.id + '/'); await list('mapas', c.id + '/');
@@ -1281,14 +1307,14 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
       }
       await json('conferencia.json', { feito_em: new Date().toISOString(), completo: !fails.length, quantidades: count, faltou: fails });
       await zip.add('LEIA.txt', new Blob(['Backup completo do Hollow Table.\r\n' + (fails.length ? '\r\nATENÇÃO: INCOMPLETO. Faltou:\r\n- ' + fails.join('\r\n- ') + '\r\n' : '') +
-        '\r\naventuras.json  pode ser usado em "Importar backup".\r\nnuvem/  cópia do que está salvo na nuvem.\r\nmesas/  jogadores, fichas, memórias, itens, rolagens, imagens mostradas e mapas.\r\narquivos/  imagens e sons.\r\nconferencia.json  quantidades e o que faltou.\r\n\r\nAs anotações particulares dos jogadores não entram.\r\nAs mesas e os arquivos ainda não têm botão para devolver.\r\nEste arquivo tem dados dos jogadores: guarde num lugar só seu.\r\n']));
+        '\r\naventuras.json  pode ser usado em "Importar backup".\r\nnuvem/  cópia do que está salvo na nuvem.\r\nmesas/  jogadores, fichas, memórias, anotações, histórico delas, itens, rolagens, imagens mostradas e mapas.\r\narquivos/  imagens e sons.\r\nconferencia.json  quantidades e o que faltou.\r\n\r\nMemórias e anotações podem ser recuperadas em Memórias, "Recuperar de um backup", quando a mesa ainda existe.\r\nO resto da mesa e os arquivos ainda não têm botão para devolver.\r\nEste arquivo tem dados dos jogadores: guarde num lugar só seu.\r\n']));
       const a = document.createElement('a');
       a.href = URL.createObjectURL(zip.done());
       a.download = 'hollow-table-completo-' + new Date().toISOString().slice(0, 10) + (fails.length ? '-INCOMPLETO' : '') + '.zip';
       document.body.appendChild(a); a.click(); a.remove();
       const url = a.href; setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
       bkBusy = false;
-      bkSay(fails.length ? 'Baixado, mas INCOMPLETO: ' + (fails.length === 1 ? 'faltou 1 item' : 'faltaram ' + fails.length + ' itens') + '. A lista está no LEIA.txt. Tente de novo.' : 'Backup completo baixado: ' + advs.length + ' aventuras, ' + camps.length + ' mesas e ' + files.length + ' arquivos.');
+      bkSay(fails.length ? 'Baixado, mas INCOMPLETO: ' + (fails.length === 1 ? 'faltou 1 item' : 'faltaram ' + fails.length + ' itens') + '. A lista está no LEIA.txt. Tente de novo.' : 'Backup completo baixado: ' + advs.length + (advs.length === 1 ? ' aventura, ' : ' aventuras, ') + camps.length + (camps.length === 1 ? ' mesa e ' : ' mesas e ') + files.length + (files.length === 1 ? ' arquivo.' : ' arquivos.'));
     } catch (e) {
       bkBusy = false;
       bkSay('Não consegui fazer o backup completo. Nada foi alterado. Tente de novo.');
@@ -1789,6 +1815,12 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
   let campCred = null, campAddBusy = false, campPwArm = null, campPwBusy = null, campDraft = { email: '', name: '' };
   const playUrl = function () { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'jogar.html'; };
   const campOnline = function () { return mode === 'online'; };
+  /* memórias e anotações dos jogadores: só aparece quando o banco já tem o histórico */
+  const LEMB = window.Lembrancas ? window.Lembrancas({ req: function (p, o) { return sbReq(p, o); }, esc: esc, bkName: function (p) { return bkName(p); } }) : null;
+  const LEMB_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h9.5A2.5 2.5 0 0 1 18 6v14.5H7.5A2.5 2.5 0 0 1 5 18V4.5a1 1 0 0 1 1-1z"/><path d="M5 18a2.5 2.5 0 0 1 2.5-2.5H18M9 8h5M9 11h3"/></svg>';
+  const lembOk = function () { return !!(LEMB && CAMP && LEMB.known(CAMP.id)); };
+  function lembProbe() { const c = CAMP; if (!LEMB || !c || LEMB.known(c.id)) return; LEMB.ready(c.id).then(function (ok) { if (ok && CAMP === c && (campOnline() || mode === 'mesa')) render(); }); }
+  let campHist = null, campDelBusy = false;
   async function campLoad() {
     if (!sbUser()) { CAMP = null; return; }
     campFor = A.id; campBusy = true; campMsg = '';
@@ -1799,7 +1831,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
       const j = await r.json();
       CAMP = j[0] || null;
       campLive = null;
-      if (CAMP) setTimeout(campLiveLoad, 0);
+      if (CAMP) { setTimeout(campLiveLoad, 0); lembProbe(); }
       if (CAMP && CAMP.name !== A.name) { sbReq('/rest/v1/campaigns?id=eq.' + CAMP.id, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: A.name }) }).catch(function () { /* ok */ }); CAMP.name = A.name; }
     } catch (e) { CAMP = null; campMsg = 'Não consegui consultar a nuvem agora.'; }
     campBusy = false;
@@ -1894,11 +1926,27 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     } catch (e) { /* fica para a próxima */ }
     try { localStorage.removeItem(SHOWK(cid)); } catch (e) { /* ok */ }
   }
-  async function campDelete() {
-    const cid = CAMP.id;
+  /* com histórico de memórias, a mesa só sai depois de o Mestre escrever o nome dela */
+  async function campDelete(typed) {
+    if (campDelBusy) return;
+    const c = CAMP, cid = c.id;
+    campDelBusy = true; render();
+    const stop = function (t) { campDelBusy = false; if (t) toast(t); render(); };
+    try {
+      const r = await sbReq('/rest/v1/rpc/memoria_resumo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cid: cid }) });
+      if (r.status !== 404) {
+        if (!r.ok) throw new Error('x');
+        const h = await r.json();
+        if (h.versoes) {
+          if (typed === undefined) { campHist = h; stop(); return; }
+          if (typed.trim() !== c.name.trim()) { campHist = Object.assign(h, { err: 'O nome não confere. Nada foi excluído.' }); stop(); return; }
+          await LEMB.rpc('memoria_apagar_historico', { cid: cid, nome_da_mesa: c.name });
+        }
+      }
+    } catch (e) { stop('Não consegui conferir o histórico das memórias. Nada foi excluído.'); return; }
     await campShowsClear(cid);
     try { const r = await sbReq('/rest/v1/campaigns?id=eq.' + cid, { method: 'DELETE' }); if (!r.ok) throw new Error('x'); CAMP = null; campLive = null; toast('Mesa online excluída.'); } catch (e) { toast('Não consegui excluir.'); }
-    campDelArm = false; render();
+    campDelArm = false; campHist = null; stop();
   }
   function onlinePanel() {
     const head = '<section class="sec" data-sec="online">';
@@ -1915,7 +1963,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     const mem = (CAMP.members || []).map(function (m) {
       const pw = campPwBusy === m.user_id ? '<button type="button" class="btn sm ghost" disabled>Gerando…</button>'
         : '<button type="button" class="btn sm ' + (campPwArm === m.user_id ? 'quiet' : 'ghost') + '" data-action="campPw" data-id="' + m.user_id + '" title="Gera uma senha provisória nova para quem esqueceu a dele">' + (campPwArm === m.user_id ? 'Confirmar nova senha' : 'Nova senha') + '</button>';
-      return '<li class="lib-row">' + '<span class="lib-n">' + esc(m.name) + '</span>' + pw + '<button type="button" class="btn sm' + (campRm === m.user_id ? ' danger-fill' : ' ghost danger') + '" data-action="campRm" data-id="' + m.user_id + '">' + (campRm === m.user_id ? 'Confirmar remover' : 'Remover') + '</button></li>';
+      return '<li class="lib-row">' + '<span class="lib-n">' + esc(m.name) + '</span>' + (lembOk() ? '<button type="button" class="btn sm ghost" data-action="lembOpen" data-id="' + m.user_id + '">Memórias</button>' : '') + pw + '<button type="button" class="btn sm' + (campRm === m.user_id ? ' danger-fill' : ' ghost danger') + '" data-action="campRm" data-id="' + m.user_id + '">' + (campRm === m.user_id ? 'Confirmar remover' : 'Remover') + '</button></li>';
     }).join('');
     return head + '<div class="sec-h"><h2>Entrada dos jogadores</h2></div><div class="link-box"><code>' + esc(playUrl()) + '</code><button type="button" class="btn quiet sm" data-action="campCopy">Copiar link</button></div>' +
       '<div class="field narrow"><label for="camp-sys">Sistema da ficha</label>' + sysSel(CAMP.system) + '</div></section>' +
@@ -1924,7 +1972,8 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
       (mem ? '<ul class="lib-list">' + mem + '</ul>' : '<p class="empty-hint">Nenhum jogador ainda.</p>') +
       '<form id="camp-add" class="inline-form"><div class="field"><label for="cm-email">E-mail do jogador</label><input type="email" id="cm-email" autocomplete="off" inputmode="email" autocapitalize="off" spellcheck="false" required value="' + esc(campDraft.email) + '"></div><div class="field"><label for="cm-name">Nome na mesa</label><input type="text" id="cm-name" autocomplete="off" placeholder="Ex.: Ana" maxlength="40" required value="' + esc(campDraft.name) + '"></div><button type="submit" class="btn primary"' + (campAddBusy ? ' disabled' : '') + '>' + (campAddBusy ? 'Criando…' : 'Adicionar') + '</button></form>' +
       (campMsg ? '<p class="hint" role="status">' + esc(campMsg) + '</p>' : '') + '</section>' +
-      '<section class="sec"><div class="sec-h"><h2>Excluir</h2><p class="hint">Apaga a mesa online, as rolagens e o acesso dos jogadores a esta aventura. A aventura continua.</p></div><button type="button" class="btn add' + (campDelArm ? ' danger-fill' : ' danger') + '" data-action="campDel">' + (campDelArm ? 'Confirmar exclusão da mesa online' : 'Excluir mesa online') + '</button></section>';
+      '<section class="sec"><div class="sec-h"><h2>Excluir</h2><p class="hint">Apaga a mesa online, as rolagens e o acesso dos jogadores a esta aventura. A aventura continua.</p></div>' + (campHist ? '<div class="cred" role="alert"><p>Esta mesa guarda o histórico das memórias e anotações: <b>' + campHist.versoes + (campHist.versoes === 1 ? ' versão' : ' versões') + '</b> e <b>' + campHist.fotos + (campHist.fotos === 1 ? ' foto' : ' fotos') + '</b>. Excluir apaga tudo, sem volta. Baixe antes o backup completo, na Nuvem.</p><div class="field narrow"><label for="camp-hn">Para excluir, escreva o nome da mesa: ' + esc(CAMP.name) + '</label><input type="text" id="camp-hn" autocomplete="off"></div>' + (campHist.err ? '<p class="hint" role="status">' + esc(campHist.err) + '</p>' : '') + '<div class="row"><button type="button" class="btn danger-fill" data-action="campHistGo"' + (campDelBusy ? ' disabled' : '') + '>Excluir mesa e histórico</button><button type="button" class="btn ghost" data-action="campHistNo">Cancelar</button></div></div>'
+        : '<button type="button" class="btn add' + (campDelArm ? ' danger-fill' : ' danger') + '" data-action="campDel"' + (campDelBusy ? ' disabled' : '') + '>' + (campDelArm ? 'Confirmar exclusão da mesa online' : 'Excluir mesa online') + '</button>') + '</section>';
   }
   function pageOnline() {
     return '<div class="page" data-keep="page"><div class="page-in"><header class="page-h"><h1>Jogadores</h1><p class="lede">Cada jogador entra em ' + esc(A.name) + ' com a própria conta: ficha, mochila, mapa, dados e as imagens que você mostrar.</p></header>' + onlinePanel() + '</div></div>';
@@ -2081,6 +2130,7 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     return bar('<div class="pfs" id="pfs" role="group" aria-label="Jogadores">' + framesHtml() + '</div>' +
       '<div class="pb-acts"><button type="button" class="btn quiet sm" data-action="jogOpen" data-t="fichas">' + ICO.people + 'Fichas</button>' +
       '<button type="button" class="btn quiet sm" data-action="jogOpen" data-t="mochilas">' + ICO.bag + 'Mochilas</button>' +
+      (lembOk() ? '<button type="button" class="btn quiet sm" data-action="lembOpen">' + LEMB_I + 'Memórias</button>' : '') +
       '<button type="button" class="btn quiet sm hist-b" id="histbtn" data-action="histOpen" aria-expanded="' + histIsOpen() + '" aria-controls="mhist">' + DIE + 'Rolagens<span class="cnt" id="histcnt"' + (histN ? '' : ' hidden') + '>' + (histN > 9 ? '9+' : histN) + '</span></button></div>');
   }
 
@@ -4496,6 +4546,9 @@ main.app:has(.sheet) { overflow: visible; z-index: 40; }
     if (a === 'proClose') { $('#prodlg').hidden = true; return; }
     if (a === 'campCreate') { campCreate(); return; }
     if (a === 'campCopy') { const l = playUrl(); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(function () { toast('Link copiado.'); }).catch(function () { toast(l); }); return; }
+    if (a === 'lembOpen') { if (lembOk()) LEMB.open(CAMP, id || ''); return; }
+    if (a === 'campHistNo') { campHist = null; campDelArm = false; render(); return; }
+    if (a === 'campHistGo') { const n = $('#camp-hn'); campDelete(n ? n.value : ''); return; }
     if (a === 'campRm') { campPwArm = null; if (campRm !== id) { campRm = id; render(); return; } campRemove(id); return; }
     if (a === 'campPw') { campRm = null; if (campPwArm !== id) { campPwArm = id; render(); return; } campNewPw(id); return; }
     if (a === 'credDone') { campCred = null; render(); return; }

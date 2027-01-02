@@ -51,8 +51,10 @@ with servidor(sys.argv[1]) as base, sync_playwright() as pw:
     m1 = [m for m in mesas.values() if m['mesa']['id'] == C1]
     ok(len(mesas) == 2 and len(m1) == 1, 'uma mesa por arquivo: ' + str(list(mesas)))
     for chave, tab in [('fichas_e_memorias', 'pdocs'), ('itens', 'items'), ('rolagens', 'rolls'), ('mapas', 'maps'), ('objetos_dos_mapas', 'map_objs')]:
-        ok(m1 and len(m1[0][chave]) == len([r for r in db[tab] if r['campaign_id'] == C1 and not (tab == 'pdocs' and r['kind'] == 'notes')]) > 0, 'quantidade de ' + tab)
-    ok(any(r['kind'] == 'notes' for r in db['pdocs']) and 'Quem é quem' not in b''.join(z.read(x) for x in mesas).decode(), 'anotações particulares ficam de fora')
+        ok(m1 and len(m1[0][chave]) == len([r for r in db[tab] if r['campaign_id'] == C1]) > 0, 'quantidade de ' + tab)
+    # mudou de propósito: o Gabriel decidiu que as anotações entram no backup (02/01/2027)
+    ok('Quem é quem' in b''.join(z.read(x) for x in mesas).decode() and 'não entram' not in z.read('LEIA.txt').decode(), 'anotações entram no backup')
+    ok('historico_das_memorias' not in m1[0] and p.locator('[data-action=lembOpen]').count() == 0, 'banco sem o histórico: o backup não falha e as telas novas não aparecem')
     av = json.loads(z.read('aventuras.json'))
     ok(len(av['advs']) == 2, 'aventuras no arquivo')
     ok('access_token' not in b''.join(z.read(x) for x in nomes).decode('utf-8', 'ignore'), 'sem sessão no arquivo')

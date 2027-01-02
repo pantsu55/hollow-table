@@ -137,6 +137,7 @@
       var b = await fget(key); return b ? new Response(b, { status: 200, headers: { 'Content-Type': b.type || 'application/octet-stream' } }) : R({ message: 'não achei' }, 404);
     }
     var db = load(), t = p.replace('/rest/v1/', ''), j = typeof body === 'string' && body ? JSON.parse(body) : null;
+    if (/^mem_/.test(t)) return R({ message: 'tabela não existe' }, 404); /* como o banco de hoje, sem o histórico */
     if (/^rpc\//.test(t)) { var rr = rpc(db, t.slice(4), j || {}); keep(db); return rr; }
     var P = [], sel = '', ord = '', lim = 0, off = 0, conf = '';
     u.searchParams.forEach(function (v, k) { if (k === 'select') sel = v; else if (k === 'order') ord = v; else if (k === 'limit') lim = +v; else if (k === 'offset') off = +v; else if (k === 'on_conflict') conf = v; else P.push([k, v]); });
