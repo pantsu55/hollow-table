@@ -17,7 +17,12 @@ with ponte(sys.argv[1], [sys.argv[2], AQUI + '/banco/receita.sql', sys.argv[3]])
     FIX = [('vizinhas', 'Porta fechada\nGuarda vivo', 'Porta aberta\nGuarda vivo', 'Porta fechada\nGuarda morto', 'Porta aberta\nGuarda morto', None), ('apaga e troca', 'A\nB', 'B', 'A\nC', 'C', None), ('três vizinhas', 'a1\nb1\nc1', 'a2\nb1\nc2', 'a1\nb2\nc1', 'a2\nb2\nc2', None),
            ('apaga tudo e troca uma', 'A\nB', '', 'A\nC', 'C', None), ('mesma linha', 'x\nA\ny', 'x\nB\ny', 'x\nC\ny', 'x\nB\nC\ny', 'x\nC\nB\ny'), ('mesma linha e vizinha', 'A\nD', 'B\nD', 'C\nE', 'B\nC\nE', 'C\nB\nE'),
            ('troca vence apagar', 'A\nB', 'B', 'A2\nB', 'A2\nB', None), ('insere entre vizinhas', 'A\nB', 'A\nx\nB', 'A\nC', 'A\nx\nC', None), ('repetidas', 'A\nA', 'A\nA\nx', 'y\nA\nA', 'y\nA\nA\nx', None),
-           ('já enviado', '2', 'A', 'B\nA', 'A\nB', 'B\nA'), ('mesma troca e apaga', 'A\nB', 'C', 'A\nC', 'C', None), ('sem base', '', 'x', 'y', 'x\ny', 'y\nx')]
+           ('já enviado', '2', 'A', 'B\nA', 'B\nA', None), ('mesma troca e apaga', 'A\nB', 'C', 'A\nC', 'C', None), ('sem base', '', 'x', 'y', 'x\ny', 'y\nx'),
+           ('iguais antes e depois da trocada', 'Ana\nBia', 'Ana\nPoção\nBia', 'Ana\nBia Silva\nPoção', 'Ana\nPoção\nBia Silva\nPoção', None), ('idem, nome todo novo', 'Ana\nBia', 'Ana\nPoção\nBia', 'Ana\nZeca\nPoção', 'Ana\nPoção\nZeca\nPoção', None),
+           ('idem, chegando de novo', 'Ana\nBia', 'Ana\nPoção\nBia', 'Ana\nPoção\nBia Silva\nPoção', 'Ana\nPoção\nBia Silva\nPoção', None), ('mesma inclusão no mesmo lugar', 'A\nB', 'A\nx\nB', 'A\nx\nB2', 'A\nx\nB2', None),
+           ('mesma inclusão dupla no mesmo lugar', 'A\nB', 'A\nx\nx\nB', 'A\nx\nx\nB2', 'A\nx\nx\nB2', None), ('trocas iguais em linhas vizinhas', 'a1\nb1', 'x\nb1', 'a1\nx', 'x\nx', None), ('idem, chegando de novo', 'a1\nb1', 'x\nb1', 'x\nx', 'x\nx', None),
+           ('igual no meio de outras', 'Ana\nBia', 'Ana\nPoção\nBia', 'Ana\nBia Silva\nPoção\nCorda', 'Ana\nPoção\nBia Silva\nPoção\nCorda', None), ('linhas vazias', 'A\nB', 'A\n\nB', 'A\nB2\n\nC', 'A\n\nB2\n\nC', None), ('vazias da base', 'A\n\n\nB', 'A\n\n\nB\nx', 'A2\n\n\nB', 'A2\n\n\nB\nx', None), ('repetidas na base, troca nas duas pontas', 'v\nv\nv', 'v1\nv\nv', 'v\nv\nv3', 'v1\nv\nv3', None),
+           ('repetida excluída e igual incluída', 'v\nA\nv', 'A\nv', 'v\nA\nv\nv', 'A\nv\nv', None), ('conflito com igual vizinha', 'A\nB', 'x\nB', 'y\nB\nx', 'x\ny\nB\nx', 'y\nx\nB\nx'), ('inclusão igual antes e depois de excluída', 'A\nB\nC', 'A\nx\nB\nC', 'A\nC\nx', 'A\nx\nC\nx', None)]
     for nm, o, x, y, q, r in FIX: v = junta([[o, x, y], [o, y, x]]); ok(v == [q, r or q], 'junção: ' + nm, v)
     # sorteio: cada linha é mexida por no máximo um aparelho; o resultado certo é conhecido
     rd = random.Random(7); ped, cert = [], []
@@ -27,7 +32,60 @@ with ponte(sys.argv[1], [sys.argv[2], AQUI + '/banco/receita.sql', sys.argv[3]])
             q = rd.choice(['', '', 'x', 'y']); m = rd.choice([[], [l + '!'], [l, 'nova ' + l]]); x += m if q == 'x' else [l]; y += m if q == 'y' else [l]; z += m if q else [l]
         ped += [['\n'.join(o), '\n'.join(x), '\n'.join(y)], ['\n'.join(o), '\n'.join(y), '\n'.join(x)]]; cert += ['\n'.join(z)] * 2
     v = junta(ped); e = [(p_, a_, c_) for p_, a_, c_ in zip(ped, v, cert) if a_ != c_]; ok(not e, 'junção: 3000 sorteios de mudanças independentes (%d erradas)' % len(e), e[:1])
-    nov = junta([[p_[0], p_[1], a_] for p_, a_ in zip(ped, v)]); ord_ = lambda t: sorted(t.split('\n')); ok(all(ord_(a_) == ord_(c_) for a_, c_ in zip(nov, v)), 'junção: juntar de novo o que já foi junto não perde nem duplica linha'); mud = sum(a_ != c_ for a_, c_ in zip(nov, v)); ok(mud < 10, 'junção: e quase nunca muda a ordem', mud); pj.close()
+# sorteio com linhas repetidas e vazias: um segundo juntador, por força bruta, lista todas as leituras de menor mudança.
+    # Quando todas dão o mesmo texto o caso é inequívoco e o app tem de dar exatamente esse texto, nas duas ordens
+    import functools
+    def leituras(o, t):
+        """todas as leituras de o -> t com o máximo de linhas mantidas, depois de trocas, depois de trocas que só estendem a linha"""
+        @functools.lru_cache(None)
+        def vai(i, j):
+            c = []
+            if i == len(o) and j == len(t): return ((0, 0, 0), ((),))
+            if j < len(t): (q, r) = vai(i, j + 1); c.append((q, [(('+', i, t[j]),) + x for x in r]))
+            if i < len(o): (q, r) = vai(i + 1, j); c.append((q, [(('-', i, None),) + x for x in r]))
+            if i < len(o) and j < len(t):
+                (q, r) = vai(i + 1, j + 1); g = o[i] == t[j]; c.append(((q[0] + g, q[1] + (not g), q[2] + (not g and o[i] != '' and t[j].startswith(o[i]))), [(('=', i, t[j]),) + x for x in r]))
+            m = max(x[0] for x in c); return m, tuple({x for q, r in c if q == m for x in r})
+        return {(tuple(dict([(i, l) for s, i, l in x if s == '=']).get(i) for i in range(len(o))), tuple(tuple(l for s, i, l in x if s == '+' and i == g) for g in range(len(o) + 1))) for x in vai(0, 0)[1]}
+    def soma(o, x, y):
+        r = []
+        for g in range(len(o) + 1):
+            p_, q_ = x[1][g], y[1][g]
+            if p_ and q_ and p_ != q_: return None  # dois acréscimos diferentes no mesmo lugar: a ordem é escolha, não certeza
+            r += p_ or q_
+            if g == len(o): return '\n'.join(r)
+            a_, b_, l = x[0][g], y[0][g], o[g]
+            if a_ != b_ and l not in (a_, b_) and None not in (a_, b_): return None
+            z = a_ if a_ == b_ or b_ == l else b_ if a_ == l else a_ if b_ is None else b_
+            if z is not None: r.append(z)
+    rd = random.Random(11); ped2, cert2, tot = [], [], 0
+    while len(cert2) < 6000:
+        tot += 1; pal = rd.choice([['v', 'p', ''], ['v', 'p'], ['Ana', 'Bia', 'Poção', '']]); o = [rd.choice(pal) for _ in range(rd.randint(1, 4))]
+        def lado():
+            r = []
+            for l in o:
+                q = rd.random(); r += [rd.choice(pal)] if rd.random() < .2 else []; r += [l] if q < .6 else [] if q < .75 else [l + '!'] if q < .9 else [rd.choice(pal)]
+            return r + ([rd.choice(pal)] if rd.random() < .2 else [])
+        x, y = lado(), lado()
+        if [''] in (o, x, y): continue  # no texto, uma linha vazia sozinha é igual a nenhuma linha
+        z = {soma(o, p_, q_) for p_ in leituras(tuple(o), tuple(x)) for q_ in leituras(tuple(o), tuple(y))}
+        if len(z) == 1 and None not in z: t_ = ['\n'.join(w) for w in (o, x, y)]; ped2 += [t_, [t_[0], t_[2], t_[1]]]; cert2 += list(z) * 2
+    v2 = junta(ped2); e = [(p_, a_, c_) for p_, a_, c_ in zip(ped2, v2, cert2) if a_ != c_]; ok(not e, 'junção: %d sorteios com linhas repetidas e vazias (%d erradas; %d sorteados)' % (len(cert2), len(e), tot), e[:3])
+# reenvio, com a mesma pdJoin do app: A grava e perde a resposta, B junta o dele e grava, A (que pode ter escrito mais) tenta de novo
+    todo = open(sys.argv[1] + '/jogar.html', encoding='utf-8').read(); peg = lambda r: (re.search(r, todo, re.S) or [''])[0]
+    dep = fonte + ''.join(peg(r) for r in (r"  function pdSlip\(.*?\n  }\n", r"  function pdJoin\(.*?\n  }\n", r"  function same\(a, b\) {.*?\n  }\n", r"  const pver = .*?\n")) + 'const vOf=x=>x.v||0,D={kind:"memory",f:["cap","note"]};'
+    volta = lambda l: pj.evaluate("""l=>{%s const it=(t,x)=>Object.assign({},x,{cap:'T',note:t}),v=t=>pver(D,it(t));
+      return l.map(([o,a,b])=>{ const e={base:v(o),sent:null}, f={base:v(o),sent:null};
+        const c1=pdJoin(D,it(a),it(o),e); e.sent=pver(D,c1); const c2=pdJoin(D,it(b),c1,f); f.sent=pver(D,c2);
+        const r=pdJoin(D,it(a),c2,JSON.parse(JSON.stringify(e))).note, r2=pdJoin(D,it(c2.note),pdJoin(D,it(a),c2,JSON.parse(JSON.stringify(e))),f).note;
+        const m=pdJoin(D,it(a+'\\nmais uma'),c2,JSON.parse(JSON.stringify(e))).note, g={base:v(o),sent:null}; pdJoin(D,it(a),it(o),g); g.sent=v(a);
+        const n=pdJoin(D,it(a),it(b),g).note; return [c2.note,r,r2,m,n,joinText(o,a,b)]; }) }""" % dep, l)
+    tds = ped + ped2; w = volta(tds)
+    for nm, f_ in [('reenvio que já tinha chegado não muda nada', lambda r: r[1] == r[0]), ('o outro aparelho também não muda nada', lambda r: r[2] == r[0]), ('o que A escreveu depois entra uma vez', lambda r: [x for x in r[3].split('\n') if x and x != 'mais uma'] == [x for x in r[0].split('\n') if x] and r[3].split('\n').count('mais uma') == 1),
+                   ('envio que não tinha chegado junta como se fosse o primeiro', lambda r: r[4] == r[5])]:
+        e = [(p_, r) for p_, r in zip(tds, w) if not f_(r)]; ok(not e, 'junção: %s (%d de %d erradas)' % (nm, len(e), len(w)), e[:2])
+    for l_, q_ in ((ped, v), (ped2, v2)): nov = junta([[p_[0], p_[1], a_] for p_, a_ in zip(l_, q_)]); print('   só pelo texto, sem recibo: %d de %d mudam, %d em conteúdo' % (sum(a_ != c_ for a_, c_ in zip(nov, q_)), len(q_), sum(sorted(a_.split('\n')) != sorted(c_.split('\n')) for a_, c_ in zip(nov, q_))))
+    pj.close()
     for K in ([sys.argv[4]] if len(sys.argv) > 4 else ['notes', 'memory']):
         NOTA = K == 'notes'; T, X, CH = ('title', 'text', 'notes') if NOTA else ('cap', 'note', 'items'); cam = '%s/%s/mem-a.jpg' % (C1, U['bia'])
         cp = '%s/mem-%s.jpg' % (C1, hashlib.sha256(b'foto').hexdigest())
@@ -48,7 +106,7 @@ with ponte(sys.argv[1], [sys.argv[2], AQUI + '/banco/receita.sql', sys.argv[3]])
         item = lambda: P.doc('bia', K)[CH][0]
         conf = lambda: [r[0] for r in P.sql("select retrato from public.mem_versoes where tipo='conflito' order by n")]
         A, B = aparelho(), aparelho()
-        def caso(nome, ea, eb, confere, mest=None, ordens=(0, 1), reabre=False, perde=False, viu=False, base='linha 1\nlinha 2'):
+        def caso(nome, ea, eb, confere, mest=None, ordens=(0, 1), reabre=False, perde=False, viu=False, base='linha 1\nlinha 2', rep=0):
             for o in ordens if len(sys.argv) < 6 else [x for x in ordens if x == int(sys.argv[5])]:
                 P.zera(); P.foto('players', cam, b'foto', 'image/jpeg'); P.foto('mesa', cp, b'foto', 'image/jpeg')
                 P.poe('bia', K, {CH: [dict({'id': 'a', T: 'T0', X: base, 'at': 1000}, **({} if NOTA else {'path': cam, 'show': None}))]})
@@ -67,7 +125,7 @@ with ponte(sys.argv[1], [sys.argv[2], AQUI + '/banco/receita.sql', sys.argv[3]])
                 r0 = P.sql('select rev from public.pdocs where kind=%s', K); ciclo(um); ciclo(dois); ciclo(um)
                 d = item(); t = '%s: %s, ordem %s' % (K, nome, 'AB' if o == 0 else 'BA'); cs = conf()
                 ok(confere(d, cs), t, (d, cs)); va, vb = ve(A), ve(B); ok(va == vb == [d[T], d[X]], t + ': os dois aparelhos iguais à nuvem', (va, vb, d))
-                ok(len(P.doc('bia', K)[CH]) == 1 and len(d[X].split('\n')) == len(set(d[X].split('\n'))) and 'versão' not in json.dumps(P.doc('bia', K), ensure_ascii=False), t + ': nada duplicado nem item a mais', P.doc('bia', K))
+                ok(len(P.doc('bia', K)[CH]) == 1 and len(d[X].split('\n')) == len(set(d[X].split('\n'))) + rep and 'versão' not in json.dumps(P.doc('bia', K), ensure_ascii=False), t + ': nada duplicado nem item a mais', P.doc('bia', K))
                 ok(P.sql('select rev from public.pdocs where kind=%s', K) == r0, t + ': para de gravar depois de igualar')
         L = lambda d: d[X].split('\n'); B0 = 'linha 1\nlinha 2'
         dt = lambda d, c: d[T] in ('TA', 'TB') and L(d) == ['linha 1', 'linha 2', 'Outro título: ' + ('TB' if d[T] == 'TA' else 'TA')] and not c
@@ -81,6 +139,12 @@ with ponte(sys.argv[1], [sys.argv[2], AQUI + '/banco/receita.sql', sys.argv[3]])
         for nm, xa, xb, fica, bs in viz:
             caso(nm, (None, xa), (None, xb), fim(*fica), base=bs); caso(nm + ', reabrindo, com resposta perdida', (None, xa), (None, xb), fim(*fica), base=bs, reabre=True, perde=True)
             caso(nm + ', o Mestre muda o título, reabrindo, com resposta perdida', (None, xa), (None, xb), seg(*fica), base=bs, mest={T: 'SEGREDO'}, reabre=True, perde=True)
+        IG = ('Ana\nPoção\nBia', 'Ana\nBia Silva\nPoção'); fi = ('Ana', 'Poção', 'Bia Silva', 'Poção'); BI = 'Ana\nBia'
+        caso('linhas iguais em lugares diferentes', (None, IG[0]), (None, IG[1]), fim(*fi), base=BI, rep=1); caso('linhas iguais em lugares diferentes, reabrindo, com resposta perdida', (None, IG[0]), (None, IG[1]), fim(*fi), base=BI, rep=1, reabre=True, perde=True)
+        caso('linhas iguais, o Mestre muda o título, reabrindo, com resposta perdida', (None, IG[0]), (None, IG[1]), seg(*fi), base=BI, rep=1, mest={T: 'SEGREDO'}, reabre=True, perde=True)
+        caso('linhas iguais, o Mestre muda o texto', (None, IG[0]), (None, IG[1]), lambda d, c: d[X] == 'SEGREDO' and sorted(x[X] for x in c) == sorted(IG), base=BI, mest={X: 'SEGREDO'}, perde=True)
+        caso('um inclui antes da linha que o outro apaga, com resposta perdida', (None, IG[0]), (None, 'Ana'), fim('Ana', 'Poção'), base=BI, perde=True)
+        caso('a mesma inclusão nos dois, com resposta perdida', (None, IG[0]), (None, 'Ana\nPoção\nBia Silva'), fim('Ana', 'Poção', 'Bia Silva'), base=BI, perde=True)
         caso('linhas vizinhas, o Mestre muda o texto', (None, viz[0][1]), (None, viz[0][2]), lambda d, c: d[X] == 'SEGREDO' and sorted(x[X] for x in c) == sorted(viz[0][1:3]), base=V, mest={X: 'SEGREDO'}, perde=True)
         S = {T: 'SEGREDO'}; X1 = {X: 'SEGREDO'}
         caso('o Mestre muda o título, os dois o texto', (None, B0 + '\nmais A'), (None, B0 + '\nmais B'), dx('SEGREDO'), mest=S); caso('idem, reabrindo, com resposta perdida', (None, B0 + '\nmais A'), (None, B0 + '\nmais B'), dx('SEGREDO'), mest=S, reabre=True, perde=True)
